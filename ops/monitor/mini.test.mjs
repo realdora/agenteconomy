@@ -9,6 +9,20 @@ import {buildMiniReport,reportMini} from './mini-reporter.mjs'
 const now=Date.parse('2026-09-20T07:17:00Z')
 const payload=()=>({version:1,sentAt:'2026-09-19T11:25:00Z',diskFreeGiB:90,tempo:{status:'healthy',lastSuccessAt:'2026-09-19T05:25:00Z',through:'2026-09-18'},archive:{status:'healthy',lastSuccessDate:'2026-09-19'},backup:{status:'healthy',lastUploadDate:'2026-09-19',archiveThrough:'2026-09-19',lastRestoredAt:'2026-09-19T15:35:00Z'}})
 const record=()=>({receivedAt:'2026-09-19T11:25:01Z',payload:payload()})
+test('network reports are optional for legacy clients, validated, and pressure stays visible',()=>{
+ const r=record();r.payload.sentAt=r.receivedAt=new Date(now).toISOString();
+ assert.doesNotThrow(()=>validateMini(r.payload,now));
+ r.payload.network={status:'healthy',sampledAt:new Date(now).toISOString(),ephemeralPorts:32,capacity:16384,lastPressureAt:null,osVersion:'26.3',uptimeSeconds:3600};
+ assert.doesNotThrow(()=>validateMini(r.payload,now));assert(!inspectMini(r,now).some(i=>i.id.startsWith('mini.network')));
+ r.payload.network.uptimeSeconds=40*86400;assert(inspectMini(r,now).some(i=>i.id==='mini.networkUptime'));
+ r.payload.network.osVersion='26.7.2';assert(!inspectMini(r,now).some(i=>i.id==='mini.networkUptime'));
+ r.payload.network.lastPressureAt=new Date(now-3600000).toISOString();
+ assert(inspectMini(r,now).some(i=>i.id==='mini.networkPressure'));
+ r.payload.network.sampledAt=new Date(now-600000).toISOString();
+ assert(inspectMini(r,now).some(i=>i.id==='mini.networkSample'));
+ r.payload.network.ephemeralPorts=20000;assert.throws(()=>validateMini(r.payload,now));
+ r.payload.network.ephemeralPorts=32;r.payload.network.token='secret';assert.throws(()=>validateMini(r.payload,now));
+})
 test('normal previous-day report passes morning check; healthy is silent',()=>{assert.deepEqual(inspectMini(record(),now),[]);assert.equal(notificationPlan({},[],now),null)})
 test('offline Mini is caught externally; fresh heartbeat cannot mask stale archive or missing R2 contents',()=>{
  const r=record();assert(inspectMini(r,now+86400000).some(i=>i.id==='mini.heartbeat'))
