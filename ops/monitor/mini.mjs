@@ -7,7 +7,7 @@ function shape(value, fields) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(k => !fields.includes(k))) throw Error('Invalid Mini fields')
 }
 export function validateMini(payload, now = Date.now()) {
-  shape(payload, ['version', 'sentAt', 'diskFreeGiB', 'tempo', 'archive', 'backup'])
+  shape(payload, ['version', 'sentAt', 'diskFreeGiB', 'tempo', 'archive', 'backup', 'network'])
   if (payload.version !== 1 || !validStamp(payload.sentAt) || Date.parse(payload.sentAt) > now + 60000 || now - Date.parse(payload.sentAt) > 6 * 3600000) throw Error('Invalid Mini timestamp')
   if (payload.diskFreeGiB !== null && (!Number.isFinite(payload.diskFreeGiB) || payload.diskFreeGiB < 0 || payload.diskFreeGiB > 1000000)) throw Error('Invalid disk value')
   const schema = { tempo: ['status', 'lastSuccessAt', 'through'], archive: ['status', 'lastSuccessDate'], backup: ['status', 'lastUploadDate', 'archiveThrough', 'lastRestoredAt'] }
@@ -19,6 +19,15 @@ export function validateMini(payload, now = Date.now()) {
       if (value === null) continue
       if (field.endsWith('At') ? !validStamp(value) || Date.parse(value) > now + 60000 : !validDate(value) || value > date(now)) throw Error('Invalid Mini coverage')
     }
+  }
+  if (payload.network !== undefined) {
+    const n=payload.network;
+    shape(n,['status','sampledAt','ephemeralPorts','capacity','lastPressureAt','osVersion','uptimeSeconds']);
+    if(!['healthy','warning','critical','error'].includes(n.status)||!validStamp(n.sampledAt)||Date.parse(n.sampledAt)>now+60000)throw Error('Invalid network sample');
+    if(n.lastPressureAt!==null&&(!validStamp(n.lastPressureAt)||Date.parse(n.lastPressureAt)>now+60000))throw Error('Invalid network pressure timestamp');
+    if((n.osVersion!==null&&(typeof n.osVersion!=='string'||!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(n.osVersion)))||!Number.isInteger(n.uptimeSeconds)||n.uptimeSeconds<0||n.uptimeSeconds>10*365*86400)throw Error('Invalid network system info');
+    if(n.status==='error') {if(n.ephemeralPorts!==null||n.capacity!==null)throw Error('Invalid network error');}
+    else if(!Number.isInteger(n.ephemeralPorts)||!Number.isInteger(n.capacity)||n.ephemeralPorts<0||n.capacity<1||n.capacity>65535||n.ephemeralPorts>n.capacity)throw Error('Invalid network counts');
   }
   return payload
 }
@@ -52,6 +61,12 @@ export function inspectMini(record, now = Date.now()) {
     const tempoDue = date(now - 2 * DAY)
     if (!p.tempo.through || p.tempo.through < tempoDue || !validStamp(p.tempo.lastSuccessAt) || now - Date.parse(p.tempo.lastSuccessAt) > 42 * 3600000) add('tempo', `Mini Tempo影子数据应至少覆盖 ${tempoDue}；当前至 ${p.tempo.through || '缺失'}，最近成功 ${p.tempo.lastSuccessAt || '缺失'}。`)
     if (!Number.isFinite(p.diskFreeGiB) || p.diskFreeGiB < 40) add('disk', `Mini可用磁盘 ${p.diskFreeGiB ?? '未知'} GiB，归档/备份要求至少40 GiB。`)
+  }
+  if(p?.network) {
+    const n=p.network;
+    if(/^26\.[0-3](?:\.|$)/.test(n.osVersion)&&n.uptimeSeconds>=40*86400) add('networkUptime',`Mini 的 macOS ${n.osVersion} 存在约49.7天 TCP计时器缺陷，当前连续运行 ${(n.uptimeSeconds/86400).toFixed(1)} 天。请安排升级到含修复的系统版本；升级前应在40天内安排受控重启。不会自动重启。`);
+    if(n.status==='error'||Date.parse(p.sentAt)-Date.parse(n.sampledAt)>5*60000) add('networkSample','Mini 网络资源采样异常或停止，请检查本地 network-health 任务。');
+    else if(n.status!=='healthy'||n.ephemeralPorts>=n.capacity*.25||(n.lastPressureAt&&now-Date.parse(n.lastPressureAt)<48*3600000)) add('networkPressure',`Mini 临时端口曾达到预警阈值（25%）；本次 ${n.ephemeralPorts}/${n.capacity}，最近压力时间 ${n.lastPressureAt||n.sampledAt}。请检查本地 network-history.jsonl 的进程归属，避免再次耗尽。`);
   }
   // Server-owned deadlines still alert if Mini is offline or its jobs expire.
   for (const [id, label, end, lead] of [

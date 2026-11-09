@@ -12,7 +12,9 @@ const atomic = (file,v) => { fs.writeFileSync(file+'.tmp',JSON.stringify(v,null,
 export function buildMiniReport(root, now = new Date(), outcome) {
   const tempo=read(path.join(root,'health.json')),archive=read(path.join(root,'production/health.json')),backup=read(path.join(root,'backup-health.json'))
   let free=null;try{const s=fs.statfsSync(root);free=Math.floor(s.bavail*s.bsize/1024**3*10)/10}catch{}
-  return {version:1,sentAt:now.toISOString(),diskFreeGiB:free,
+  const network=read(path.join(root,'network-health.json'))
+  const networkReport=network.sampledAt?{network:{status:network.status,sampledAt:network.sampledAt,ephemeralPorts:network.ephemeralPorts,capacity:network.capacity,lastPressureAt:network.lastPressureAt||null,osVersion:network.osVersion,uptimeSeconds:network.uptimeSeconds}}:{}
+  return {version:1,sentAt:now.toISOString(),diskFreeGiB:free,...networkReport,
     tempo:{status:status(tempo.status),lastSuccessAt:tempo.lastSuccessAt||null,through:tempo.contiguousThrough||null},
     archive:{status:status(archive.status),lastSuccessDate:archive.lastSuccessDate||null},
     backup:{status:status(['error','expired'].includes(outcome?.status)?outcome.status:backup.status),lastUploadDate:backup.lastUploadDate||null,archiveThrough:[...(backup.productionArchive?.datesIncluded||[])].sort().at(-1)||null,lastRestoredAt:backup.lastRestoredAt||null}}
@@ -22,7 +24,7 @@ export async function reportMini(root, {now=new Date(), outcome, fetcher=fetch, 
   const file=path.join(root,'mini-monitor-health.json'),previous=read(file),day=now.toISOString().slice(0,10)
   const payload=buildMiniReport(root,now,outcome)
   // Routine timestamps/disk drift do not produce another same-day heartbeat.
-  const fingerprint=createHash('sha256').update(JSON.stringify({tempo:payload.tempo.status,through:payload.tempo.through,archive:payload.archive,backup:payload.backup.status,uploaded:payload.backup.lastUploadDate,included:payload.backup.archiveThrough,restored:payload.backup.lastRestoredAt,lowDisk:payload.diskFreeGiB===null||payload.diskFreeGiB<40})).digest('hex')
+  const fingerprint=createHash('sha256').update(JSON.stringify({tempo:payload.tempo.status,through:payload.tempo.through,archive:payload.archive,backup:payload.backup.status,uploaded:payload.backup.lastUploadDate,included:payload.backup.archiveThrough,restored:payload.backup.lastRestoredAt,lowDisk:payload.diskFreeGiB===null||payload.diskFreeGiB<40,network:payload.network?{status:payload.network.status,uptimeRisk:/^26\.[0-3](?:\.|$)/.test(payload.network.osVersion)&&payload.network.uptimeSeconds>=40*86400,recentPressure:!!payload.network.lastPressureAt&&now-Date.parse(payload.network.lastPressureAt)<86400000}:undefined})).digest('hex')
   if(previous.lastSentDate===day&&previous.fingerprint===fingerprint)return {status:'already-reported'}
   const attempts=previous.lastAttemptDate===day?previous.attemptsToday||0:0
   if(attempts>=3)return {status:'daily-report-limit'}

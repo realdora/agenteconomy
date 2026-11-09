@@ -96,3 +96,30 @@ Heartbeat ingestion never sends mail or fetches website data. GitHub callbacks p
 Source of truth for delivery on Mini: `mini-monitor-health.json` (`externalAlertsConfigured`, lastSentAt, status). Older collector/backup files retain legacy `externalAlertsConfigured:false` placeholders; those fields are not consulted by this integration. R2 reports reflect successful upload receipts, not an independent cloud-side object read. A deleted remote object needs a restore drill or future independent R2 check. The restore-only R2 credential is still a separate pending task.
 
 Tests: `node --test ops/monitor/core.test.mjs ops/monitor/mini.test.mjs ops/monitor/worker.test.mjs`. Fault injection is isolated from production and never sends synthetic incident email. Rollback: disable MINI_MONITOR_ENABLED, remove its existing `mini.*` incident state through a reviewed migration if needed, and restore Mini's saved pre-hook r2-daily.mjs/backup.mjs. Do not erase whole monitor state or rotate unrelated tokens.
+
+### Mini network resource sampling (2026-11-09)
+
+`network-health.mjs` runs locally once per minute via `network-health.plist`.
+Install the script under the Mini pilot's `ops/` directory; the plist records
+that existing pilot path. It reads netstat, sysctl, OS version and uptime only.
+It never changes kernel settings, kills a process, reboots, or calls a remote API.
+`network-health.json` holds the latest summary; `network-history.jsonl` retains
+at most 1,440 samples with TCP states and process ownership, without IP addresses.
+25% use of the ephemeral-port range is warning; 50% is critical. Counts are unique
+local ports per source address, using the highest count, not raw socket totals.
+
+The existing daily Mini reporter includes a bounded network summary. Alerts
+retain the existing daily schedule and 24-hour reminder policy. Local sampling
+is per minute; email delivery is not per minute. The reporter marks stale samples
+and recent port pressure; process details remain on the Mini. macOS 26.0–26.3
+hosts warn at 40 days uptime because of the TCP timer wrap defect. Upgrade to a
+release containing the fix; these warnings do not repair the kernel.
+
+Incident evidence: Mini ran macOS 26.3 / xnu-12377.81.4, uptime about 53 days,
+16,204 TIME_WAIT sockets and `Can't assign requested address` while gateway ping
+succeeded. Reboot cleared the exhaustion. Apple's 26.4 distribution uses
+xnu-12377.101.15, whose `calculate_tcp_clock` uses wrap-safe comparison:
+https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.101.15/bsd/netinet/tcp_subr.c#L3682
+https://github.com/apple-oss-distributions/distribution-macOS/blob/macos-264/release.json
+This strongly matches the incident; the pre-reboot kernel clock itself was not
+captured. Application polling safeguards reduce amplification but cannot fix it.
