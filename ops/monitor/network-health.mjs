@@ -2,7 +2,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 export function summarizeSockets(raw, first=49152, last=65535) {
   const states={}, owners={}, addresses=new Map();let sockets=0;
@@ -21,16 +20,16 @@ export function summarizeSockets(raw, first=49152, last=65535) {
   return {status:ephemeralPorts>=capacity*.5?'critical':ephemeralPorts>=capacity*.25?'warning':'healthy',
     sockets,ephemeralPorts,capacity,states,owners:Object.entries(owners).sort((a,b)=>b[1]-a[1]).slice(0,10)};
 }
-export function sample(root,now=new Date()) {
+export function sample(root,now=new Date(),snapshot) {
   const file=path.join(root,'network-health.json'),history=path.join(root,'network-history.jsonl');
   let previous={};try{previous=JSON.parse(fs.readFileSync(file,'utf8'))}catch{}
   let result;
   try {
-    const run=(cmd,args)=>execFileSync(cmd,args,{encoding:'utf8',timeout:10000,maxBuffer:16*1024**2});
-    const first=Number(run('/usr/sbin/sysctl',['-n','net.inet.ip.portrange.first']).trim());
-    const last=Number(run('/usr/sbin/sysctl',['-n','net.inet.ip.portrange.last']).trim());
+    if(!snapshot||snapshot.error)throw Error('Collector unavailable');
+    const {first,last,tcp,osVersion}=snapshot;
     if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>65535||first>=last)throw Error('Invalid port range');
-    result={...summarizeSockets(run('/usr/sbin/netstat',['-anv','-p','tcp']),first,last),sampledAt:now.toISOString(),osVersion:run('/usr/bin/sw_vers',['-productVersion']).trim(),uptimeSeconds:Math.floor(os.uptime())};
+    if(typeof tcp!=='string'||typeof osVersion!=='string'||!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(osVersion))throw Error('Invalid collector output');
+    result={...summarizeSockets(tcp,first,last),sampledAt:now.toISOString(),osVersion,uptimeSeconds:Math.floor(os.uptime())};
     result.lastPressureAt=result.status==='healthy'?previous.lastPressureAt||null:result.sampledAt;
   }catch{result={status:'error',sampledAt:now.toISOString(),ephemeralPorts:null,capacity:null,lastPressureAt:previous.lastPressureAt||null,osVersion:null,uptimeSeconds:Math.floor(os.uptime())};}
   fs.writeFileSync(file+'.tmp',JSON.stringify(result,null,2)+'\n',{mode:0o600});fs.renameSync(file+'.tmp',file);
@@ -40,6 +39,6 @@ export function sample(root,now=new Date()) {
   return result;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
-  const root=process.argv[2];if(!root)throw Error('Usage: network-health.mjs PILOT_ROOT');
-  sample(root);
+  const root=process.argv[2];if(!root||process.argv[3]!=='--stdin')throw Error('Run network-health-runner.py PILOT_ROOT');
+  sample(root,new Date(),JSON.parse(fs.readFileSync(0,'utf8')));
 }

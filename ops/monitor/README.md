@@ -99,8 +99,9 @@ Tests: `node --test ops/monitor/core.test.mjs ops/monitor/mini.test.mjs ops/moni
 
 ### Mini network resource sampling (2026-11-09)
 
-`network-health.mjs` runs locally once per minute via `network-health.plist`.
-Install the script under the Mini pilot's `ops/` directory; the plist records
+`network-health-runner.py` collects locally once per minute via `network-health.plist`,
+then passes a snapshot to `network-health.mjs` for validation and recording.
+Install both files under the Mini pilot's `ops/` directory; the plist records
 that existing pilot path. It reads netstat, sysctl, OS version and uptime only.
 It never changes kernel settings, kills a process, reboots, or calls a remote API.
 `network-health.json` holds the latest summary; `network-history.jsonl` retains
@@ -123,3 +124,8 @@ https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.101.15/bsd/netinet
 https://github.com/apple-oss-distributions/distribution-macOS/blob/macos-264/release.json
 This strongly matches the incident; the pre-reboot kernel clock itself was not
 captured. Application polling safeguards reduce amplification but cannot fix it.
+
+On the observed macOS 27.2 host, netstat launched within Node returned empty output,
+while the same command from the system Python collector returned TCP rows. The
+launch agent now starts the Python collector directly. Empty or failed collection
+still records an error; it never becomes a false healthy/zero-port sample.

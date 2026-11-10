@@ -8,8 +8,8 @@
 	<string>Background</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/opt/homebrew/bin/node</string>
-		<string>/Users/dora/agenteconomy-data-pilot-20260914/ops/network-health.mjs</string>
+		<string>/usr/bin/python3</string>
+		<string>/Users/dora/agenteconomy-data-pilot-20260914/ops/network-health-runner.py</string>
 		<string>/Users/dora/agenteconomy-data-pilot-20260914</string>
 	</array>
 	<key>RunAtLoad</key>
