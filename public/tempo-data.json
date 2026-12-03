@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-02T09:47:58.001Z",
-  "totalEvents": 48638,
+  "updatedAt": "2026-12-03T14:10:01.688Z",
+  "totalEvents": 48642,
   "uniquePayers": 1874,
   "uniquePayees": 92,
   "byType": {
     "ChannelOpened": 24076,
     "CloseRequested": 3180,
-    "ChannelExpired": 2989,
-    "ChannelClosed": 17193,
+    "ChannelExpired": 2991,
+    "ChannelClosed": 17195,
     "Settled": 385,
     "TopUp": 815
   },
@@ -194,13 +194,13 @@
     },
     {
       "day": "2026-04-16",
-      "events": 1684,
+      "events": 1693,
       "payers": 57,
       "payees": 10
     },
     {
       "day": "2026-04-17",
-      "events": 470,
+      "events": 461,
       "payers": 35,
       "payees": 6
     },
@@ -1419,6 +1419,12 @@
     {
       "day": "2026-12-01",
       "events": 5,
+      "payers": 1,
+      "payees": 1
+    },
+    {
+      "day": "2026-12-02",
+      "events": 4,
       "payers": 1,
       "payees": 1
     }

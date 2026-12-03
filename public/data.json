@@ -3234,24 +3234,18 @@
     ]
   },
   "tempoMpp": {
-    "totalEvents": 48638,
+    "totalEvents": 48642,
     "uniquePayers": 1874,
     "uniquePayees": 92,
     "byType": {
       "ChannelOpened": 24076,
       "CloseRequested": 3180,
-      "ChannelExpired": 2989,
-      "ChannelClosed": 17193,
+      "ChannelExpired": 2991,
+      "ChannelClosed": 17195,
       "Settled": 385,
       "TopUp": 815
     },
     "daily": [
-      {
-        "day": "2026-08-12",
-        "events": 36,
-        "payers": 3,
-        "payees": 2
-      },
       {
         "day": "2026-08-13",
         "events": 9,
@@ -3783,6 +3777,12 @@
       {
         "day": "2026-12-01",
         "events": 5,
+        "payers": 1,
+        "payees": 1
+      },
+      {
+        "day": "2026-12-02",
+        "events": 4,
         "payers": 1,
         "payees": 1
       }
