@@ -149,6 +149,9 @@ const QUERIES = [
     id: Number(process.env.DUNE_QID_VIRTUALS_ACP || 6200422),
     limit: 1000,
     baselineKey: 'virtualsAcp',
+    // Legacy ACP contracts: activity moved to ACP v2 (collected separately in
+    // coverage-extensions.json), so an empty recent window is expected.
+    allowEmptyWindow: true,
     maxAgeHours: 20,
     slaHours: 54,
     label: 'Virtuals ACP',
@@ -285,13 +288,26 @@ function assertCompleteChainResult(payload) {
   }
 }
 
-function resultRows(payload, context) {
+function resultRows(payload, context, { allowEmpty = false } = {}) {
   if (payload?.error) {
     throw new Error(`${context}: ${payload.error.message || JSON.stringify(payload.error)}`)
   }
   const rows = payload?.result?.rows || []
-  if (rows.length === 0) throw new Error(`${context}: returned 0 rows`)
+  if (rows.length === 0 && !allowEmpty) throw new Error(`${context}: returned 0 rows`)
   return rows
+}
+
+// A recent-window query over a retired contract legitimately returns nothing
+// once the frozen baseline has moved past its last event. That is "no new
+// activity", not a failed source, and must not block every other series.
+// Accepted only for a query that opts in, has a frozen baseline to stand on,
+// and whose fresh execution finished completely; the parser then publishes
+// the baseline unchanged and the monotonic check still guards the total.
+function emptyWindowAllowed(query, baselines, payload) {
+  return Boolean(query.allowEmptyWindow) &&
+    Boolean(baselines?.[query.baselineKey]?.cutoff) &&
+    payload?._executionStatus?.state === 'QUERY_STATE_COMPLETED' &&
+    payload?.result?.metadata?.total_row_count === 0
 }
 
 function assertRowShape(rows, requiredKeys, label) {
@@ -1089,7 +1105,12 @@ async function main() {
     try {
       if (state.execResult) {
         if (query.key === 'x402Chains' && !query.readOnly) assertCompleteChainResult(state.execResult)
-        rows = resultRows(state.execResult, `${query.label} fresh execution`)
+        const allowEmpty = emptyWindowAllowed(query, baselines, state.execResult)
+        rows = resultRows(state.execResult, `${query.label} fresh execution`, { allowEmpty })
+        if (rows.length === 0) {
+          warnings.push(`${query.label}: fresh window returned no rows; publishing the frozen baseline unchanged (no new activity since ${baselines[query.baselineKey].cutoff})`)
+          console.warn(warnings[warnings.length - 1])
+        }
         source = 'execution'
         executionId = state.execId
         executedAt = state.execEndedAt
