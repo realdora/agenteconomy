@@ -38,6 +38,13 @@ SELECT
 FROM evms.logs
 WHERE block_time >= CAST('{{window_start}}' AS TIMESTAMP)
   AND block_time < date_trunc('day', now())
+  -- Chain filter added 2026-12-04. Without it the scan covers every chain in
+  -- evms.logs, and its cost follows total log volume across all of them: the
+  -- same three-day window went from ~0.3 credits to over 5 and hit the cap.
+  -- With the filter it measured 0.05 credits and returned identical rows.
+  -- These are the three chains the SDK deploys to; a deployment on a new
+  -- chain will NOT appear until it is added here.
+  AND blockchain IN ('base', 'robinhood', 'arc')
   AND contract_address = 0x238E541BfefD82238730D00a2208E5497F1832E0
   AND topic0 IN (
     0xb0f0239bfdd96453e24733e18bfc24b70d8fadf123dd977473518dd577ee79b9,
