@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-04T03:25:28.543Z",
+ "updatedAt": "2026-12-05T10:58:06.792Z",
  "acpV2": {
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-04",
   "unit": "jobs",
   "contract": "0x238E541BfefD82238730D00a2208E5497F1832E0",
   "covers": "EVM deployments of the ACP v2 contract indexed by Dune (Base, Robinhood Chain, Arc)",
@@ -755,27 +755,55 @@
     "rejected": 0,
     "clients": 2,
     "providers": 2
+   },
+   {
+    "day": "2026-12-03",
+    "chain": "base",
+    "created": 19,
+    "funded": 11,
+    "submitted": 11,
+    "completed": 6,
+    "rejected": 5,
+    "clients": 5,
+    "providers": 5
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "base",
+    "created": 7,
+    "funded": 6,
+    "submitted": 6,
+    "completed": 5,
+    "rejected": 0,
+    "clients": 3,
+    "providers": 2
    }
   ]
  },
  "erc8004Sources": {
-  "asOf": "2026-12-03",
+  "asOf": "2026-12-04",
   "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
   "method": "Registered events on every Dune-indexed EVM chain, grouped by the host of the agent-card URI; testnets excluded",
   "since": "2026-01-25",
   "last7": {
-   "from": "2026-11-27",
-   "to": "2026-12-03",
+   "from": "2026-11-28",
+   "to": "2026-12-04",
    "days": 7,
-   "total": 11995,
+   "total": 10266,
    "largestSource": "centralcity.ai",
-   "largestRegistered": 7077,
-   "largestShare": 0.59,
-   "exLargest": 4918
+   "largestRegistered": 6789,
+   "largestShare": 0.661,
+   "exLargest": 3477
   },
   "reconcile": {
-   "comparedDays": 0,
-   "mismatches": []
+   "comparedDays": 1,
+   "mismatches": [
+    {
+     "day": "2026-12-02",
+     "published": 1674,
+     "sources": 1873
+    }
+   ]
   },
   "daily": [
    {
@@ -9166,209 +9194,37 @@
       "registered": 5
      }
     ]
+   },
+   {
+    "day": "2026-12-04",
+    "total": 974,
+    "canonicalRegistry": 962,
+    "exLargestSource": 237,
+    "topSources": [
+     {
+      "source": "centralcity.ai",
+      "registered": 737
+     },
+     {
+      "source": "taskmarket.dev",
+      "registered": 89
+     },
+     {
+      "source": "app.neotrade.pro",
+      "registered": 35
+     },
+     {
+      "source": "termix-platform-prod.s3.ap-southeast-1.amazonaws.com",
+      "registered": 13
+     },
+     {
+      "source": "spin.trading",
+      "registered": 9
+     }
+    ]
    }
   ],
   "recentRows": [
-   {
-    "day": "2026-10-30",
-    "chain": "base",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "centralcity.ai",
-    "registered": 1911,
-    "owners": 1911
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "bnb",
-    "contract": "0x350f9358976cca44ee29de7d30ae158da850034f",
-    "source": "(empty)",
-    "registered": 624,
-    "owners": 86
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "bnb",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "termix-platform-prod.s3.ap-southeast-1.amazonaws.com",
-    "registered": 393,
-    "owners": 214
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "bnb",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "metadata.evoevo.ai",
-    "registered": 328,
-    "owners": 321
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "base",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "termix-platform-prod.s3.ap-southeast-1.amazonaws.com",
-    "registered": 219,
-    "owners": 106
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "bnb",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
-    "registered": 182,
-    "owners": 166
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "robinhood",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "tokyofuturo-syndicates.gate-server.workers.dev",
-    "registered": 95,
-    "owners": 95
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "base",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "taskmarket.dev",
-    "registered": 68,
-    "owners": 1
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "bnb",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(empty)",
-    "registered": 36,
-    "owners": 36
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "robinhood",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "ipfs",
-    "registered": 11,
-    "owners": 8
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "robinhood",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
-    "registered": 9,
-    "owners": 6
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "arc",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "ipfs",
-    "registered": 8,
-    "owners": 3
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "base",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "execution.market",
-    "registered": 8,
-    "owners": 1
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "tempo",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "taskmarket.dev",
-    "registered": 7,
-    "owners": 1
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "base",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(long tail)",
-    "registered": 6,
-    "owners": 6
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "ethereum",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "api.normies.art",
-    "registered": 5,
-    "owners": 1
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "robinhood",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "launch.fomo4nft.com",
-    "registered": 4,
-    "owners": 2
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "ethereum",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(long tail)",
-    "registered": 4,
-    "owners": 3
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "celo",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(long tail)",
-    "registered": 4,
-    "owners": 4
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "arbitrum",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "ipfs",
-    "registered": 4,
-    "owners": 4
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "base",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(empty)",
-    "registered": 3,
-    "owners": 3
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "robinhood",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(empty)",
-    "registered": 3,
-    "owners": 3
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "gnosis",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(long tail)",
-    "registered": 1,
-    "owners": 1
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "bnb",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(long tail)",
-    "registered": 1,
-    "owners": 1
-   },
-   {
-    "day": "2026-10-30",
-    "chain": "robinhood",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(long tail)",
-    "registered": 1,
-    "owners": 1
-   },
    {
     "day": "2026-10-31",
     "chain": "base",
@@ -17451,14 +17307,6 @@
    },
    {
     "day": "2026-12-02",
-    "chain": "bnb",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "app.neotrade.pro",
-    "registered": 9,
-    "owners": 9
-   },
-   {
-    "day": "2026-12-02",
     "chain": "arc",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "ipfs",
@@ -17467,11 +17315,11 @@
    },
    {
     "day": "2026-12-02",
-    "chain": "celo",
+    "chain": "bnb",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
-    "registered": 8,
-    "owners": 8
+    "source": "app.neotrade.pro",
+    "registered": 9,
+    "owners": 9
    },
    {
     "day": "2026-12-02",
@@ -17483,6 +17331,14 @@
    },
    {
     "day": "2026-12-02",
+    "chain": "celo",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 8,
+    "owners": 8
+   },
+   {
+    "day": "2026-12-02",
     "chain": "robinhood",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "(long tail)",
@@ -17491,19 +17347,19 @@
    },
    {
     "day": "2026-12-02",
-    "chain": "bnb",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
-    "registered": 5,
-    "owners": 5
-   },
-   {
-    "day": "2026-12-02",
     "chain": "ethereum",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "data:",
     "registered": 5,
     "owners": 2
+   },
+   {
+    "day": "2026-12-02",
+    "chain": "bnb",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 5,
+    "owners": 5
    },
    {
     "day": "2026-12-02",
@@ -17531,38 +17387,6 @@
    },
    {
     "day": "2026-12-02",
-    "chain": "celo",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "raw.githubusercontent.com",
-    "registered": 3,
-    "owners": 3
-   },
-   {
-    "day": "2026-12-02",
-    "chain": "arc",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
-    "registered": 3,
-    "owners": 3
-   },
-   {
-    "day": "2026-12-02",
-    "chain": "celo",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(long tail)",
-    "registered": 3,
-    "owners": 2
-   },
-   {
-    "day": "2026-12-02",
-    "chain": "robinhood",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
-    "registered": 3,
-    "owners": 2
-   },
-   {
-    "day": "2026-12-02",
     "chain": "bnb",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "metadata.evoevo.ai",
@@ -17571,11 +17395,11 @@
    },
    {
     "day": "2026-12-02",
-    "chain": "base",
+    "chain": "celo",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "aiarena-base-chain.kult.games",
+    "source": "raw.githubusercontent.com",
     "registered": 3,
-    "owners": 1
+    "owners": 3
    },
    {
     "day": "2026-12-02",
@@ -17587,6 +17411,38 @@
    },
    {
     "day": "2026-12-02",
+    "chain": "celo",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 3,
+    "owners": 2
+   },
+   {
+    "day": "2026-12-02",
+    "chain": "base",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "aiarena-base-chain.kult.games",
+    "registered": 3,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-02",
+    "chain": "arc",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 3,
+    "owners": 3
+   },
+   {
+    "day": "2026-12-02",
+    "chain": "robinhood",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 3,
+    "owners": 2
+   },
+   {
+    "day": "2026-12-02",
     "chain": "arbitrum",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "(long tail)",
@@ -17595,7 +17451,7 @@
    },
    {
     "day": "2026-12-02",
-    "chain": "bnb",
+    "chain": "polygon",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "(long tail)",
     "registered": 2,
@@ -17611,7 +17467,7 @@
    },
    {
     "day": "2026-12-02",
-    "chain": "polygon",
+    "chain": "bnb",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "(long tail)",
     "registered": 2,
@@ -17619,8 +17475,8 @@
    },
    {
     "day": "2026-12-02",
-    "chain": "celo",
-    "contract": "0xac3df9abf80d0f5c020c06b04cced27763355944",
+    "chain": "arc",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "(long tail)",
     "registered": 1,
     "owners": 1
@@ -17635,8 +17491,8 @@
    },
    {
     "day": "2026-12-02",
-    "chain": "arc",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "chain": "celo",
+    "contract": "0xac3df9abf80d0f5c020c06b04cced27763355944",
     "source": "(long tail)",
     "registered": 1,
     "owners": 1
@@ -17739,17 +17595,17 @@
    },
    {
     "day": "2026-12-03",
-    "chain": "celo",
+    "chain": "base",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
+    "source": "(long tail)",
     "registered": 7,
     "owners": 7
    },
    {
     "day": "2026-12-03",
-    "chain": "base",
+    "chain": "celo",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(long tail)",
+    "source": "data:",
     "registered": 7,
     "owners": 7
    },
@@ -17773,9 +17629,9 @@
     "day": "2026-12-03",
     "chain": "base",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(empty)",
+    "source": "(other)",
     "registered": 4,
-    "owners": 4
+    "owners": 3
    },
    {
     "day": "2026-12-03",
@@ -17789,23 +17645,15 @@
     "day": "2026-12-03",
     "chain": "base",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(other)",
+    "source": "(empty)",
     "registered": 4,
-    "owners": 3
-   },
-   {
-    "day": "2026-12-03",
-    "chain": "arbitrum",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
-    "registered": 3,
-    "owners": 3
+    "owners": 4
    },
    {
     "day": "2026-12-03",
     "chain": "ethereum",
-    "contract": "0x8004a818bfb912233c491871b3d84c89a494bd9e",
-    "source": "ochlos.online",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
     "registered": 3,
     "owners": 1
    },
@@ -17819,17 +17667,9 @@
    },
    {
     "day": "2026-12-03",
-    "chain": "base",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
-    "registered": 3,
-    "owners": 3
-   },
-   {
-    "day": "2026-12-03",
     "chain": "ethereum",
-    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "data:",
+    "contract": "0x8004a818bfb912233c491871b3d84c89a494bd9e",
+    "source": "ochlos.online",
     "registered": 3,
     "owners": 1
    },
@@ -17843,11 +17683,19 @@
    },
    {
     "day": "2026-12-03",
-    "chain": "bnb",
+    "chain": "arbitrum",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
-    "source": "(long tail)",
-    "registered": 2,
-    "owners": 2
+    "source": "data:",
+    "registered": 3,
+    "owners": 3
+   },
+   {
+    "day": "2026-12-03",
+    "chain": "base",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 3,
+    "owners": 3
    },
    {
     "day": "2026-12-03",
@@ -17859,7 +17707,7 @@
    },
    {
     "day": "2026-12-03",
-    "chain": "ethereum",
+    "chain": "bnb",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "(long tail)",
     "registered": 2,
@@ -17875,7 +17723,255 @@
    },
    {
     "day": "2026-12-03",
+    "chain": "ethereum",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 2,
+    "owners": 2
+   },
+   {
+    "day": "2026-12-03",
     "chain": "arbitrum",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 1,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "arc",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "centralcity.ai",
+    "registered": 508,
+    "owners": 508
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "optimism",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "centralcity.ai",
+    "registered": 206,
+    "owners": 206
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "base",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "taskmarket.dev",
+    "registered": 56,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "bnb",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "app.neotrade.pro",
+    "registered": 35,
+    "owners": 34
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "tempo",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "taskmarket.dev",
+    "registered": 33,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "base",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "centralcity.ai",
+    "registered": 23,
+    "owners": 23
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "celo",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 13,
+    "owners": 13
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "bnb",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "termix-platform-prod.s3.ap-southeast-1.amazonaws.com",
+    "registered": 13,
+    "owners": 9
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "robinhood",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "spin.trading",
+    "registered": 9,
+    "owners": 9
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "celo",
+    "contract": "0xac3df9abf80d0f5c020c06b04cced27763355944",
+    "source": "(empty)",
+    "registered": 9,
+    "owners": 7
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "base",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 7,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "arc",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "ipfs",
+    "registered": 6,
+    "owners": 2
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "bnb",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 5,
+    "owners": 5
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "celo",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "raw.githubusercontent.com",
+    "registered": 5,
+    "owners": 5
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "base",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "ipfs",
+    "registered": 4,
+    "owners": 4
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "celo",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 4,
+    "owners": 4
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "base",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 4,
+    "owners": 4
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "robinhood",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 4,
+    "owners": 3
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "robinhood",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 4,
+    "owners": 3
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "ethereum",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "data:",
+    "registered": 3,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "arbitrum",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 3,
+    "owners": 3
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "bnb",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(empty)",
+    "registered": 3,
+    "owners": 3
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "polygon",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 3,
+    "owners": 2
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "ethereum",
+    "contract": "0x8004a818bfb912233c491871b3d84c89a494bd9e",
+    "source": "ochlos.online",
+    "registered": 3,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "base",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(empty)",
+    "registered": 3,
+    "owners": 3
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "base",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "api.bluechip.markets",
+    "registered": 3,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "arc",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 2,
+    "owners": 2
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "optimism",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 1,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "monad",
+    "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+    "source": "(long tail)",
+    "registered": 1,
+    "owners": 1
+   },
+   {
+    "day": "2026-12-04",
+    "chain": "bnb",
     "contract": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
     "source": "(long tail)",
     "registered": 1,
@@ -17885,27 +17981,24 @@
  },
  "runs": {
   "acpV2": {
-   "ok": false,
-   "collectedDay": "2026-12-03",
+   "ok": true,
+   "collectedDay": "2026-12-05",
    "window": {
-    "start": "2026-11-30",
-    "end": "2026-12-02"
+    "start": "2026-12-02",
+    "end": "2026-12-04"
    },
-   "executionId": "01M8WNV24H1RF07VMAQT1Z21BB",
-   "credits": 3.179,
-   "lastError": "execution 01M8ZH882P7G93AAMV45388HDW cancelled at 5.43 credits (cap 5)",
-   "lastErrorDay": "2026-12-04",
-   "lastErrorCredits": 5.433282666
+   "executionId": "01M92XM4YAMS3ZQGGKB6MC6YJP",
+   "credits": 0.378
   },
   "erc8004Sources": {
    "ok": true,
-   "collectedDay": "2026-12-04",
+   "collectedDay": "2026-12-05",
    "window": {
-    "start": "2026-12-01",
-    "end": "2026-12-03"
+    "start": "2026-12-02",
+    "end": "2026-12-04"
    },
-   "executionId": "01M8ZHB93DKHXYQ9AWZFRQ2DWV",
-   "credits": 0.539
+   "executionId": "01M92XMSQRT0NJBKFNBMPNQYQJ",
+   "credits": 0.543
   }
  }
 }
