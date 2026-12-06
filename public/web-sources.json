@@ -1,64 +1,64 @@
 {
-  "updatedAt": "2026-12-06T06:24:34.620Z",
+  "updatedAt": "2026-12-06T19:59:49.492Z",
   "schema": 2,
   "agentTokens": {
-    "asOf": "2026-12-06T06:24:34.944Z",
+    "asOf": "2026-12-06T19:59:49.728Z",
     "basket": [
-      {
-        "label": "Kite",
-        "symbol": "KITE",
-        "note": "x402 facilitator",
-        "mcap": 228163940,
-        "price": 0.095418,
-        "change24h": -2.37283
-      },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 215066564,
-        "price": 0.093042,
-        "change24h": -6.3298
+        "mcap": 222951747,
+        "price": 0.096453,
+        "change24h": 2.0138
+      },
+      {
+        "label": "Kite",
+        "symbol": "KITE",
+        "note": "x402 facilitator",
+        "mcap": 221586722,
+        "price": 0.092668,
+        "change24h": -4.03101
       },
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 169485824,
-        "price": 0.257426,
-        "change24h": -4.61365
+        "mcap": 177359145,
+        "price": 0.269385,
+        "change24h": 7.42471
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 8638974,
-        "price": 0.02820353,
-        "change24h": -0.80682
+        "mcap": 9109398,
+        "price": 0.02973931,
+        "change24h": 11.06009
       }
     ],
-    "basketMcap": 621355302,
-    "basketVol24h": 109922904,
+    "basketMcap": 631007012,
+    "basketVol24h": 94163923,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 2386520717,
-        "vol24h": 277416827,
-        "updatedAt": "2026-12-06T06:17:40.000Z"
+        "mcap": 2426144977,
+        "vol24h": 232086818,
+        "updatedAt": "2026-12-06T19:52:40.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 590658919,
-        "vol24h": 116913743,
-        "updatedAt": "2026-12-06T06:17:40.000Z"
+        "mcap": 618630676,
+        "vol24h": 109539286,
+        "updatedAt": "2026-12-06T19:52:40.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402Services": {
-    "asOf": "2026-12-06T06:30:40.745Z",
-    "uniqueProviders": 3610,
-    "totalListings": 92319,
+    "asOf": "2026-12-06T20:05:28.041Z",
+    "uniqueProviders": 3624,
+    "totalListings": 92401,
     "top2ListingSharePct": 52,
     "note": "Coinbase x402 Bazaar discovery, full enumeration. Headline = unique provider domains; raw listing count is concentration-skewed (a few hosts bulk-list thousands of endpoints) and churns daily."
   },
@@ -69,11 +69,11 @@
     "note": "Official MCP Registry counted by full cursor walk (version=latest, includes all listing statuses). Smithery shown as corroboration — registries differ in inclusion criteria."
   },
   "virtuals": {
-    "asOf": "2026-12-06T06:24:38.523Z",
-    "launchedAgents": 60246,
+    "asOf": "2026-12-06T20:03:53.911Z",
+    "launchedAgents": 60252,
     "acpRegisteredAgents": 44608,
     "aggregates": {
-      "asOf": "2026-12-05T20:04:04.044Z",
+      "asOf": "2026-12-06T20:03:53.911Z",
       "grossAgenticUsd": 429985260,
       "totalJobs": 2578220,
       "successfulJobs": 2387493,
@@ -135,7 +135,7 @@
     "note": "Weekly downloads, 4-week trailing average, fixed basket of agent-payment SDKs (npm + PyPI). Download counts include CI/mirror traffic — an activity proxy, not a human-developer count. MCP/A2A SDKs excluded (general agent infra, 100x volume would swamp the payment signal)."
   },
   "masumi": {
-    "asOf": "2026-12-06T06:24:36.611Z",
+    "asOf": "2026-12-06T19:59:57.949Z",
     "totalTxs": 40613,
     "lastBlock": 14249373,
     "weekly": [
