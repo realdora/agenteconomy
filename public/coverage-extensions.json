@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-06T10:39:38.924Z",
+ "updatedAt": "2026-12-07T11:50:48.507Z",
  "acpV2": {
-  "asOf": "2026-12-05",
+  "asOf": "2026-12-06",
   "unit": "jobs",
   "contract": "0x238E541BfefD82238730D00a2208E5497F1832E0",
   "covers": "EVM deployments of the ACP v2 contract indexed by Dune (Base, Robinhood Chain, Arc)",
@@ -788,6 +788,17 @@
     "rejected": 0,
     "clients": 8,
     "providers": 11
+   },
+   {
+    "day": "2026-12-06",
+    "chain": "base",
+    "created": 1,
+    "funded": 0,
+    "submitted": 0,
+    "completed": 0,
+    "rejected": 0,
+    "clients": 1,
+    "providers": 1
    }
   ]
  },
@@ -18007,23 +18018,26 @@
  "runs": {
   "acpV2": {
    "ok": true,
-   "collectedDay": "2026-12-06",
+   "collectedDay": "2026-12-07",
    "window": {
-    "start": "2026-12-03",
-    "end": "2026-12-05"
+    "start": "2026-12-04",
+    "end": "2026-12-06"
    },
-   "executionId": "01M95EXH6YKBJXXTNK8D7EWV37",
-   "credits": 0.393
+   "executionId": "01M985D6T44YQDTWS1YJXKBSMK",
+   "credits": 0.05
   },
   "erc8004Sources": {
-   "ok": true,
+   "ok": false,
    "collectedDay": "2026-12-06",
    "window": {
     "start": "2026-12-03",
     "end": "2026-12-05"
    },
    "executionId": "01M95EYPJH0NW0A8Y17CX9YA5Q",
-   "credits": 0.578
+   "credits": 0.578,
+   "lastError": "execution 01M985DW9R8ZHB34ACF2PJA43K cancelled at 5.39 credits (cap 5)",
+   "lastErrorDay": "2026-12-07",
+   "lastErrorCredits": 5.388382353
   }
  }
 }
