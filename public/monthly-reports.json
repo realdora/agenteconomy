@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-09T03:37:09.060Z",
+  "updatedAt": "2026-12-09T08:31:29.420Z",
   "reports": {
     "2026-05": {
       "revisions": [
@@ -3239,6 +3239,406 @@
             }
           ],
           "omissions": [
+            "Tempo MPP events: a full set of dated daily observations and a post-close source timestamp are not available; omitted, not zero."
+          ]
+        }
+      ]
+    },
+    "2026-11": {
+      "revisions": [
+        {
+          "month": "2026-11",
+          "revision": 1,
+          "publishedAt": "2026-12-09T08:31:29.420Z",
+          "note": "First fixed edition.",
+          "source": {
+            "commit": "3156dfaf11ecb44cfe744f39738d39dd88c84232",
+            "sha256": {
+              "public/data.json": "bcfcb88e47d089e80054a7461560a0f96115dba034d1a6ac79041904b8eeb878",
+              "scripts/dune/baselines.json": "652c7ffdb9fb7e2c1432b3cb9f8248b1f6b85114d158ee243ebc717ebea86c38",
+              "public/tempo-data.json": "85c2aa06e9aa26b4f858d4e0bd0b0796d8416ddd7dd8264e3d518074557a1327"
+            }
+          },
+          "metrics": [
+            {
+              "id": "x402Txs",
+              "family": "x402",
+              "label": "x402 transactions",
+              "value": 13423639,
+              "unit": "count",
+              "grain": "month",
+              "start": "2026-11-01",
+              "end": "2026-12-01",
+              "sourceAsOf": "2026-12-09T08:31:25.821447Z",
+              "comparisonKey": "x402:2026-10-22-coinbase-base-v2",
+              "rows": [
+                {
+                  "date": "2026-11-01",
+                  "value": 13423639
+                }
+              ],
+              "note": "Coinbase Base coverage expanded and backfilled from 2026-09-16. Earlier frozen aggregates retain their historical scope; this is tracked-address activity, not an exhaustive payment census.",
+              "momPct": 163.8,
+              "comparison": {
+                "month": "2026-10",
+                "revision": 1,
+                "value": 5087812,
+                "comparisonKey": "x402:2026-10-22-coinbase-base-v2"
+              }
+            },
+            {
+              "id": "x402Volume",
+              "family": "x402",
+              "label": "x402 settled volume",
+              "value": 1630120,
+              "unit": "USD",
+              "grain": "month",
+              "start": "2026-11-01",
+              "end": "2026-12-01",
+              "sourceAsOf": "2026-12-09T08:31:25.821447Z",
+              "comparisonKey": "x402:2026-10-22-coinbase-base-v2",
+              "rows": [
+                {
+                  "date": "2026-11-01",
+                  "value": 1630120
+                }
+              ],
+              "note": "Coinbase Base coverage expanded and backfilled from 2026-09-16. Earlier frozen aggregates retain their historical scope; this is tracked-address activity, not an exhaustive payment census.",
+              "momPct": 494.5,
+              "comparison": {
+                "month": "2026-10",
+                "revision": 1,
+                "value": 274220,
+                "comparisonKey": "x402:2026-10-22-coinbase-base-v2"
+              }
+            },
+            {
+              "id": "ercRegistrations",
+              "family": "erc8004Registry",
+              "label": "New ERC-8004 registrations",
+              "value": 651542,
+              "unit": "count",
+              "grain": "day",
+              "start": "2026-11-01",
+              "end": "2026-12-01",
+              "sourceAsOf": "2026-12-08T09:29:59.213911Z",
+              "comparisonKey": "erc8004Registry:v1",
+              "rows": [
+                {
+                  "date": "2026-11-01",
+                  "value": 40695
+                },
+                {
+                  "date": "2026-11-02",
+                  "value": 106301
+                },
+                {
+                  "date": "2026-11-03",
+                  "value": 72715
+                },
+                {
+                  "date": "2026-11-04",
+                  "value": 102922
+                },
+                {
+                  "date": "2026-11-05",
+                  "value": 59344
+                },
+                {
+                  "date": "2026-11-06",
+                  "value": 50111
+                },
+                {
+                  "date": "2026-11-07",
+                  "value": 6730
+                },
+                {
+                  "date": "2026-11-08",
+                  "value": 6248
+                },
+                {
+                  "date": "2026-11-09",
+                  "value": 7039
+                },
+                {
+                  "date": "2026-11-10",
+                  "value": 4985
+                },
+                {
+                  "date": "2026-11-11",
+                  "value": 6273
+                },
+                {
+                  "date": "2026-11-12",
+                  "value": 1546
+                },
+                {
+                  "date": "2026-11-13",
+                  "value": 1575
+                },
+                {
+                  "date": "2026-11-14",
+                  "value": 12921
+                },
+                {
+                  "date": "2026-11-15",
+                  "value": 34774
+                },
+                {
+                  "date": "2026-11-16",
+                  "value": 11285
+                },
+                {
+                  "date": "2026-11-17",
+                  "value": 8217
+                },
+                {
+                  "date": "2026-11-18",
+                  "value": 6064
+                },
+                {
+                  "date": "2026-11-19",
+                  "value": 4424
+                },
+                {
+                  "date": "2026-11-20",
+                  "value": 9192
+                },
+                {
+                  "date": "2026-11-21",
+                  "value": 8401
+                },
+                {
+                  "date": "2026-11-22",
+                  "value": 7586
+                },
+                {
+                  "date": "2026-11-23",
+                  "value": 59641
+                },
+                {
+                  "date": "2026-11-24",
+                  "value": 12460
+                },
+                {
+                  "date": "2026-11-25",
+                  "value": 1154
+                },
+                {
+                  "date": "2026-11-26",
+                  "value": 1404
+                },
+                {
+                  "date": "2026-11-27",
+                  "value": 2703
+                },
+                {
+                  "date": "2026-11-28",
+                  "value": 1649
+                },
+                {
+                  "date": "2026-11-29",
+                  "value": 1578
+                },
+                {
+                  "date": "2026-11-30",
+                  "value": 1605
+                }
+              ],
+              "momPct": -41.4,
+              "comparison": {
+                "month": "2026-10",
+                "revision": 1,
+                "value": 1112435,
+                "comparisonKey": "erc8004Registry:v1"
+              }
+            },
+            {
+              "id": "baseTransactions",
+              "family": "baseAgentic",
+              "label": "Base agentic-ecosystem transactions",
+              "value": 103536,
+              "unit": "count",
+              "grain": "day",
+              "start": "2026-11-01",
+              "end": "2026-12-01",
+              "sourceAsOf": "2026-12-09T08:30:36.146595Z",
+              "comparisonKey": "baseAgentic:v1",
+              "rows": [
+                {
+                  "date": "2026-11-01",
+                  "value": 2616
+                },
+                {
+                  "date": "2026-11-02",
+                  "value": 2858
+                },
+                {
+                  "date": "2026-11-03",
+                  "value": 3065
+                },
+                {
+                  "date": "2026-11-04",
+                  "value": 4999
+                },
+                {
+                  "date": "2026-11-05",
+                  "value": 4766
+                },
+                {
+                  "date": "2026-11-06",
+                  "value": 4386
+                },
+                {
+                  "date": "2026-11-07",
+                  "value": 4535
+                },
+                {
+                  "date": "2026-11-08",
+                  "value": 3744
+                },
+                {
+                  "date": "2026-11-09",
+                  "value": 4093
+                },
+                {
+                  "date": "2026-11-10",
+                  "value": 4242
+                },
+                {
+                  "date": "2026-11-11",
+                  "value": 3906
+                },
+                {
+                  "date": "2026-11-12",
+                  "value": 3320
+                },
+                {
+                  "date": "2026-11-13",
+                  "value": 2980
+                },
+                {
+                  "date": "2026-11-14",
+                  "value": 3775
+                },
+                {
+                  "date": "2026-11-15",
+                  "value": 3212
+                },
+                {
+                  "date": "2026-11-16",
+                  "value": 2627
+                },
+                {
+                  "date": "2026-11-17",
+                  "value": 2760
+                },
+                {
+                  "date": "2026-11-18",
+                  "value": 2720
+                },
+                {
+                  "date": "2026-11-19",
+                  "value": 3330
+                },
+                {
+                  "date": "2026-11-20",
+                  "value": 4319
+                },
+                {
+                  "date": "2026-11-21",
+                  "value": 3745
+                },
+                {
+                  "date": "2026-11-22",
+                  "value": 2829
+                },
+                {
+                  "date": "2026-11-23",
+                  "value": 3705
+                },
+                {
+                  "date": "2026-11-24",
+                  "value": 2943
+                },
+                {
+                  "date": "2026-11-25",
+                  "value": 4155
+                },
+                {
+                  "date": "2026-11-26",
+                  "value": 3652
+                },
+                {
+                  "date": "2026-11-27",
+                  "value": 3060
+                },
+                {
+                  "date": "2026-11-28",
+                  "value": 2367
+                },
+                {
+                  "date": "2026-11-29",
+                  "value": 2265
+                },
+                {
+                  "date": "2026-11-30",
+                  "value": 2562
+                }
+              ],
+              "momPct": -16.6,
+              "comparison": {
+                "month": "2026-10",
+                "revision": 1,
+                "value": 124098,
+                "comparisonKey": "baseAgentic:v1"
+              }
+            },
+            {
+              "id": "olasTransactions",
+              "family": "olas",
+              "label": "Olas transactions (weeks starting in month)",
+              "value": 245048,
+              "unit": "count",
+              "grain": "week",
+              "start": "2026-11-01",
+              "end": "2026-12-07",
+              "sourceAsOf": "2026-12-07T05:07:14.191369Z",
+              "comparisonKey": "olas:weeks-starting:v1",
+              "rows": [
+                {
+                  "date": "2026-11-02",
+                  "value": 60235
+                },
+                {
+                  "date": "2026-11-09",
+                  "value": 62805
+                },
+                {
+                  "date": "2026-11-16",
+                  "value": 62075
+                },
+                {
+                  "date": "2026-11-23",
+                  "value": 23181
+                },
+                {
+                  "date": "2026-11-30",
+                  "value": 36752
+                }
+              ],
+              "note": "Complete weeks starting in the month; not a calendar-month total.",
+              "momPct": null,
+              "comparison": {
+                "month": "2026-10",
+                "revision": 1,
+                "value": 243481,
+                "comparisonKey": "olas:weeks-starting:v1"
+              }
+            }
+          ],
+          "omissions": [
+            "Virtuals ACP memos: a full set of dated daily observations and a post-close source timestamp are not available; omitted, not zero.",
             "Tempo MPP events: a full set of dated daily observations and a post-close source timestamp are not available; omitted, not zero."
           ]
         }
