@@ -1,64 +1,64 @@
 {
-  "updatedAt": "2026-12-09T20:10:37.297Z",
+  "updatedAt": "2026-12-10T13:34:29.286Z",
   "schema": 2,
   "agentTokens": {
-    "asOf": "2026-12-09T20:10:37.784Z",
+    "asOf": "2026-12-10T13:34:29.908Z",
     "basket": [
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 254972557,
-        "price": 0.10663,
-        "change24h": 7.53009
+        "mcap": 275462454,
+        "price": 0.115199,
+        "change24h": 11.53074
       },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 199878494,
-        "price": 0.086471,
-        "change24h": -4.59705
+        "mcap": 212930026,
+        "price": 0.092117,
+        "change24h": 10.20514
       },
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 175398172,
-        "price": 0.266406,
-        "change24h": 0.07561
+        "mcap": 176593531,
+        "price": 0.268222,
+        "change24h": 0.14974
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9224413,
-        "price": 0.03011865,
-        "change24h": 2.23544
+        "mcap": 9174253,
+        "price": 0.02995487,
+        "change24h": -0.85786
       }
     ],
-    "basketMcap": 639473636,
-    "basketVol24h": 143583449,
+    "basketMcap": 674160264,
+    "basketVol24h": 133216320,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 2488824853,
-        "vol24h": 348235009,
-        "updatedAt": "2026-12-09T20:04:40.000Z"
+        "mcap": 2674356872,
+        "vol24h": 301678520,
+        "updatedAt": "2026-12-10T13:27:40.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 605644689,
-        "vol24h": 148069127,
-        "updatedAt": "2026-12-09T20:04:40.000Z"
+        "mcap": 623947024,
+        "vol24h": 135239683,
+        "updatedAt": "2026-12-10T13:27:40.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402Services": {
-    "asOf": "2026-12-09T20:13:50.551Z",
-    "uniqueProviders": 3779,
-    "totalListings": 47779,
+    "asOf": "2026-12-10T13:37:36.813Z",
+    "uniqueProviders": 3835,
+    "totalListings": 48146,
     "top2ListingSharePct": 6,
     "note": "Coinbase x402 Bazaar discovery, full enumeration. Headline = unique provider domains; raw listing count is concentration-skewed (a few hosts bulk-list thousands of endpoints) and churns daily."
   },
@@ -69,8 +69,8 @@
     "note": "Official MCP Registry counted by full cursor walk (version=latest, includes all listing statuses). Smithery shown as corroboration — registries differ in inclusion criteria."
   },
   "virtuals": {
-    "asOf": "2026-12-09T20:13:53.962Z",
-    "launchedAgents": 60265,
+    "asOf": "2026-12-10T13:34:41.459Z",
+    "launchedAgents": 60271,
     "acpRegisteredAgents": 44608,
     "aggregates": {
       "asOf": "2026-12-09T20:13:53.962Z",
@@ -135,7 +135,7 @@
     "note": "Weekly downloads, 4-week trailing average, fixed basket of agent-payment SDKs (npm + PyPI). Download counts include CI/mirror traffic — an activity proxy, not a human-developer count. MCP/A2A SDKs excluded (general agent infra, 100x volume would swamp the payment signal)."
   },
   "masumi": {
-    "asOf": "2026-12-09T20:10:41.735Z",
+    "asOf": "2026-12-10T13:34:32.064Z",
     "totalTxs": 40613,
     "lastBlock": 14249373,
     "weekly": [
@@ -1121,10 +1121,10 @@
     "note": "Daily token usage of top-50 public models on OpenRouter + aggregated other row (trailing default window). Provider-specific tokenizers — totals not comparable across models. Demand-side CONTEXT metric, not on-chain data."
   },
   "x402TokenSplit": {
-    "asOf": "2026-12-09T08:30:13.918473Z",
+    "asOf": "2026-12-10T11:58:09.979098Z",
     "windowDays": 30,
     "usdcSharePct": 100,
-    "totalPayments": 7527957,
+    "totalPayments": 7627788,
     "note": "trailing 30d, Base, live facilitator registry scope; volume-weighted share"
   }
 }
