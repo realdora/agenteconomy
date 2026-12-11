@@ -75,8 +75,8 @@ export function inspectMini(record, now = Date.now()) {
   if(p&&(!p.observation||p.observation.status!=='healthy'||!validStamp(p.observation.checkedAt)||now-Date.parse(p.observation.checkedAt)>36*3600000)) add('payaiObservation','PayAI 地址观察失败或超过36小时未更新，请检查 Mini 的 x402-watch 任务；生产统计不会自动添加地址。');
   // Server-owned deadlines still alert if Mini is offline or its jobs expire.
   for (const [id, label, end, lead] of [
-    ['credential', 'R2上传凭证', '2026-12-07T00:00:00Z', 7],
-    ['restoreCredential', 'R2只读恢复凭证', '2026-12-07T00:00:00Z', 7],
+    ['credential', 'R2上传凭证', '2027-12-10T00:00:00Z', 30],
+    ['restoreCredential', 'R2只读恢复凭证', '2027-12-10T00:00:00Z', 30],
   ]) {
     const remaining = Date.parse(end) - now
     if (remaining <= lead * DAY) add('expiry.' + id, `${label}${remaining <= 0 ? '已到期' : '即将到期'}：${end.slice(0,10)}。需人工确认后续配置；监控不会自动续费、延长试用或替换凭证。`)
