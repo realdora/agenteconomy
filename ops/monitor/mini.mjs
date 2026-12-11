@@ -7,7 +7,7 @@ function shape(value, fields) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(k => !fields.includes(k))) throw Error('Invalid Mini fields')
 }
 export function validateMini(payload, now = Date.now()) {
-  shape(payload, ['version', 'sentAt', 'diskFreeGiB', 'tempo', 'archive', 'backup', 'network'])
+  shape(payload, ['version', 'sentAt', 'diskFreeGiB', 'tempo', 'archive', 'backup', 'network', 'observation'])
   if (payload.version !== 1 || !validStamp(payload.sentAt) || Date.parse(payload.sentAt) > now + 60000 || now - Date.parse(payload.sentAt) > 6 * 3600000) throw Error('Invalid Mini timestamp')
   if (payload.diskFreeGiB !== null && (!Number.isFinite(payload.diskFreeGiB) || payload.diskFreeGiB < 0 || payload.diskFreeGiB > 1000000)) throw Error('Invalid disk value')
   const schema = { tempo: ['status', 'lastSuccessAt', 'through'], archive: ['status', 'lastSuccessDate'], backup: ['status', 'lastUploadDate', 'archiveThrough', 'lastRestoredAt'] }
@@ -19,6 +19,10 @@ export function validateMini(payload, now = Date.now()) {
       if (value === null) continue
       if (field.endsWith('At') ? !validStamp(value) || Date.parse(value) > now + 60000 : !validDate(value) || value > date(now)) throw Error('Invalid Mini coverage')
     }
+  }
+  if (payload.observation !== undefined) {
+    const o=payload.observation;shape(o,['status','checkedAt']);
+    if(!['healthy','error'].includes(o.status)||(o.checkedAt!==null&&(!validStamp(o.checkedAt)||Date.parse(o.checkedAt)>now+60000)))throw Error('Invalid observation status');
   }
   if (payload.network !== undefined) {
     const n=payload.network;
@@ -68,6 +72,7 @@ export function inspectMini(record, now = Date.now()) {
     if(n.status==='error'||Date.parse(p.sentAt)-Date.parse(n.sampledAt)>5*60000) add('networkSample','Mini 网络资源采样异常或停止，请检查本地 network-health 任务。');
     else if(n.status!=='healthy'||n.ephemeralPorts>=n.capacity*.25||(n.lastPressureAt&&now-Date.parse(n.lastPressureAt)<48*3600000)) add('networkPressure',`Mini 临时端口曾达到预警阈值（25%）；本次 ${n.ephemeralPorts}/${n.capacity}，最近压力时间 ${n.lastPressureAt||n.sampledAt}。请检查本地 network-history.jsonl 的进程归属，避免再次耗尽。`);
   }
+  if(p&&(!p.observation||p.observation.status!=='healthy'||!validStamp(p.observation.checkedAt)||now-Date.parse(p.observation.checkedAt)>36*3600000)) add('payaiObservation','PayAI 地址观察失败或超过36小时未更新，请检查 Mini 的 x402-watch 任务；生产统计不会自动添加地址。');
   // Server-owned deadlines still alert if Mini is offline or its jobs expire.
   for (const [id, label, end, lead] of [
     ['credential', 'R2上传凭证', '2026-12-07T00:00:00Z', 7],

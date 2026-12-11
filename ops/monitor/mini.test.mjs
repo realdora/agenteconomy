@@ -7,7 +7,7 @@ import {validateMini,readMini,inspectMini} from './mini.mjs'
 import {notificationPlan} from './core.mjs'
 import {buildMiniReport,reportMini} from './mini-reporter.mjs'
 const now=Date.parse('2026-09-20T07:17:00Z')
-const payload=()=>({version:1,sentAt:'2026-09-19T11:25:00Z',diskFreeGiB:90,tempo:{status:'healthy',lastSuccessAt:'2026-09-19T05:25:00Z',through:'2026-09-18'},archive:{status:'healthy',lastSuccessDate:'2026-09-19'},backup:{status:'healthy',lastUploadDate:'2026-09-19',archiveThrough:'2026-09-19',lastRestoredAt:'2026-09-19T15:35:00Z'}})
+const payload=()=>({version:1,sentAt:'2026-09-19T11:25:00Z',diskFreeGiB:90,observation:{status:'healthy',checkedAt:'2026-09-19T05:25:00Z'},tempo:{status:'healthy',lastSuccessAt:'2026-09-19T05:25:00Z',through:'2026-09-18'},archive:{status:'healthy',lastSuccessDate:'2026-09-19'},backup:{status:'healthy',lastUploadDate:'2026-09-19',archiveThrough:'2026-09-19',lastRestoredAt:'2026-09-19T15:35:00Z'}})
 const record=()=>({receivedAt:'2026-09-19T11:25:01Z',payload:payload()})
 test('network reports are optional for legacy clients, validated, and pressure stays visible',()=>{
  const r=record();r.payload.sentAt=r.receivedAt=new Date(now).toISOString();
@@ -72,4 +72,13 @@ test('sender excludes secrets, sends once, allows state recovery, caps failures 
  assert.equal((await reportMini(root,{...opts,outcome:{status:'error'}})).status,'reported');assert.equal((await reportMini(root,opts)).status,'daily-report-limit')
  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'backup-health.json'))),backup)
  const tomorrow={...opts,now:new Date('2026-09-20T15:00:00Z'),fetcher:async()=>{throw Error('secret network details')}};assert.equal((await reportMini(root,tomorrow)).status,'report-failed');assert(!fs.readFileSync(path.join(root,'mini-monitor-health.json'),'utf8').includes('secret network details'))
+})
+
+test('PayAI observation detects stopped, missing and failed observer independently of fresh heartbeat',()=>{
+ const r=record();assert(!inspectMini(r,now).some(x=>x.id==='mini.payaiObservation'));
+ r.payload.observation.checkedAt=new Date(now-37*3600000).toISOString();assert(inspectMini(r,now).some(x=>x.id==='mini.payaiObservation'));
+ r.payload.observation={status:'error',checkedAt:new Date(now).toISOString()};assert(inspectMini(r,now).some(x=>x.id==='mini.payaiObservation'));
+ r.payload.sentAt=new Date(now).toISOString();assert.equal(validateMini(r.payload,now),r.payload);
+ r.payload.observation.token='secret';assert.throws(()=>validateMini(r.payload,now));
+ delete r.payload.observation;assert(inspectMini(r,now).some(x=>x.id==='mini.payaiObservation'));
 })

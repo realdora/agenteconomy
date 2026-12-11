@@ -129,3 +129,5 @@ On the observed macOS 27.2 host, netstat launched within Node returned empty out
 while the same command from the system Python collector returned TCP rows. The
 launch agent now starts the Python collector directly. Empty or failed collection
 still records an error; it never becomes a false healthy/zero-port sample.
+
+PayAI public address observation was restored on 2026-11-10 without a trial expiry. The existing six-hour LaunchAgent checks once per UTC day, retaining bounded requests and original observations. Mini heartbeats include only observation status and timestamp; the existing daily monitor flags missing, failed, or older-than-36-hour observations. No registry changes or paid queries are automated.
