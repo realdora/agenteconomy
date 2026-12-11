@@ -10,7 +10,7 @@
 
 import { asOfLabel, fmt, usd, type StatsContext } from "./stats-data";
 import { completeDays, x402DailyExecution } from "./complete-days";
-import { acpNote, erc8004Note } from "./coverage-notes";
+import { acpNote, erc8004Note, X402_POLYGON_NOTE } from "./coverage-notes";
 import { erc8004Concentration, pct, x402Concentration } from "./concentration";
 
 export type ChartSpec = {
@@ -523,6 +523,7 @@ const x402Daily: StatDoc = {
     },
   ],
   sections: [
+    { heading: "What changed in December 2026", body: [X402_POLYGON_NOTE] },
     {
       heading: "The daily rate is the honest growth signal",
       body: [
@@ -1247,6 +1248,7 @@ const isX402Growing: StatDoc = {
   related: ["x402-transactions", "x402-daily-transactions", "average-x402-transaction-size"],
   sources: [{ label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" }],
   sections: [
+    { heading: "What changed in December 2026", body: [X402_POLYGON_NOTE] },
     {
       heading: "Why the cumulative number cannot answer this",
       body: [

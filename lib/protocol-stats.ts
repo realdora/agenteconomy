@@ -4,7 +4,7 @@
 // and AI crawlers. This replaces the old pattern of hardcoding figures in the
 // long-form prose, which froze June numbers into pages that looked current.
 
-import { acpNote, erc8004Note } from "./coverage-notes";
+import { acpNote, erc8004Note, X402_POLYGON_NOTE } from "./coverage-notes";
 import { getCoverage, type CoverageSummary } from "./coverage-feed";
 import { fetchFeed } from "./feed-fetch";
 
@@ -77,6 +77,7 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
             a: `${String(topChain.name ?? "Base")} is currently the largest chain by x402 transactions, with ${fmt(topChain.txs)} recorded settlements. ${String(topFac.name ?? "Coinbase")} is the largest facilitator at ${num(topFac.share)}% share.`,
           },
         ],
+        coverageNote: X402_POLYGON_NOTE,
         isLive: true,
       };
     }

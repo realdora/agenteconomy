@@ -23,6 +23,11 @@ const STATIC_ERC8004_NOTE =
 const STATIC_ACP_NOTE =
   `Scope: the memo series counts ACP's two legacy contracts on Base, where activity fell to near zero in early November 2026. Virtuals' current ACP contract is deployed on Base, Robinhood Chain, Arc and Solana; this site tracks its EVM deployments separately, in jobs, and does not cover Solana. Read the memo series as the wind-down of the legacy contracts, not as a measure of all ACP activity. Reviewed ${NOTES_REVIEWED}.`;
 
+// Dated, hand-checked note. Figures are from agent economy's own Dune checks
+// (evidence: data-pilot artifacts/polygon-drop-20261211); no cause is asserted.
+export const X402_POLYGON_NOTE =
+  "Scope note, reviewed December 12, 2026. The daily count fell by roughly half after December 7, 2026. One facilitator, listed here as Polygon, had been settling about 230,000 payments a day; its last on-chain settlement to its main payee was at 14:07 UTC on December 7, and it has recorded none since. In our November check, 99.9% of that facilitator's payments went to a single payee address (0x66fa4d79…2ec8) at a median of $0.01. We report what the chain shows and do not know why the activity stopped. Earlier totals still include it.";
+
 const windowSentence = (w: SourceWindow, period: string): string =>
   `${period}, ${pct(w.largestShare)} of ${fmt(w.total)} registrations across all tracked chains carried agent-card URLs on a single domain (${w.largestSource}); excluding it leaves ${fmt(w.exLargest)}.`;
 
