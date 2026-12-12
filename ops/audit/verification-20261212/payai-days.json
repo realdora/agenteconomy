@@ -1,0 +1,144 @@
+[
+  {
+    "id": "01M9FX4ADWWF7G9C8HSJJR1R35",
+    "query": 8748139,
+    "at": "2026-12-10T11:59:10.023365Z",
+    "key": "x402Daily",
+    "rows": [
+      {
+        "period": "2026-12-09 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 2533
+      },
+      {
+        "period": "2026-12-08 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 1520
+      },
+      {
+        "period": "2026-12-07 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 3452
+      },
+      {
+        "period": "2026-12-06 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 27134
+      },
+      {
+        "period": "2026-12-05 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 26345
+      }
+    ]
+  },
+  {
+    "id": "01M9FX5FS3B7A2RF638DNNC0KR",
+    "query": 8748138,
+    "at": "2026-12-10T11:59:41.045142Z",
+    "key": "x402Cumulative",
+    "rows": [
+      {
+        "day": "2026-12-09 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 4401,
+        "total_vol": 1359.0404321084663
+      },
+      {
+        "day": "2026-12-08 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 2486,
+        "total_vol": 609.9919075546145
+      },
+      {
+        "day": "2026-12-07 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 6468,
+        "total_vol": 776.8582391338847
+      },
+      {
+        "day": "2026-12-06 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 38362,
+        "total_vol": 1621.9613141215682
+      },
+      {
+        "day": "2026-12-05 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 36042,
+        "total_vol": 339.09409869785185
+      }
+    ]
+  },
+  {
+    "id": "01M9JJ2NG2CCK4BBTK0HWPCR5X",
+    "query": 8748139,
+    "at": "2026-12-11T12:43:49.769589Z",
+    "key": "x402Daily",
+    "rows": [
+      {
+        "period": "2026-12-10 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 2436
+      },
+      {
+        "period": "2026-12-09 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 2533
+      },
+      {
+        "period": "2026-12-08 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 1520
+      },
+      {
+        "period": "2026-12-07 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 3452
+      },
+      {
+        "period": "2026-12-06 00:00:00.000 UTC",
+        "project": "PayAI",
+        "txs": 27134
+      }
+    ]
+  },
+  {
+    "id": "01M9JJ3NZTK9YDMKJCY7W0MW96",
+    "query": 8748138,
+    "at": "2026-12-11T12:44:10.90484Z",
+    "key": "x402Cumulative",
+    "rows": [
+      {
+        "day": "2026-12-10 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 4466,
+        "total_vol": 2094.34652055059
+      },
+      {
+        "day": "2026-12-09 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 4401,
+        "total_vol": 1359.0404321084734
+      },
+      {
+        "day": "2026-12-08 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 2486,
+        "total_vol": 609.991907554614
+      },
+      {
+        "day": "2026-12-07 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 6468,
+        "total_vol": 776.8582391338863
+      },
+      {
+        "day": "2026-12-06 00:00:00.000 UTC",
+        "facilitator": "PayAI",
+        "total_txn": 38362,
+        "total_vol": 1621.9613141215223
+      }
+    ]
+  }
+]
