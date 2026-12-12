@@ -32,21 +32,25 @@
     const start = performance.now()
     const base = Number(number.dataset.v)
     const rate = Number(number.dataset.rate)
-    let previous = ''
+    const [leading, trailing] = number.children
+    // Sample the estimate at a reading pace. Never replay missed ticks.
+    const refreshMs = 2000
+    let timer
     function paint() {
-      if (document.hidden) return
       const elapsed = (performance.now() - start) / 1000
       const digits = Math.floor(base + elapsed * rate).toLocaleString('en-US')
-      if (digits === previous) return
-      number.innerHTML = Array.from(digits, (digit, i) => {
-        const accent = i >= digits.length - 3 ? ' accent' : ''
-        const roll = previous && previous[i] !== digit ? ' roll' : ''
-        return '<span class="digit' + accent + roll + '">' + digit + '</span>'
-      }).join('')
-      previous = digits
+      if (leading.textContent !== digits.slice(0,-3)) leading.textContent = digits.slice(0,-3)
+      if (trailing.textContent !== digits.slice(-3)) trailing.textContent = digits.slice(-3)
     }
-    paint()
-    setInterval(paint, Math.max(100, Math.min(1000, 1000 / rate)))
+    function syncCounter() {
+      clearInterval(timer)
+      if (document.hidden || reduced.matches || !(rate > 0)) return
+      paint()
+      timer = setInterval(paint, refreshMs)
+    }
+    document.addEventListener('visibilitychange', syncCounter)
+    reduced.addEventListener('change', syncCounter)
+    syncCounter()
   }
   for(const button of $$('[data-sort]')){
     button.onclick=()=>{

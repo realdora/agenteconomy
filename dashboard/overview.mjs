@@ -69,7 +69,7 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,ac
   <div class="mast">
     <div class="index-counter">
       <div class="counter-title">Total events indexed</div>
-      <div id="bignum" data-v="${totalEvents}" data-rate="${perSec}">${fmt(totalEvents).slice(0,-3)}<span class="digit accent">${fmt(totalEvents).slice(-3)}</span></div>
+      <div id="bignum" data-v="${totalEvents}" data-rate="${perSec}"><span class="digit">${fmt(totalEvents).slice(0,-3)}</span><span class="digit accent">${fmt(totalEvents).slice(-3)}</span></div>
       <p><b>+${perSec.toFixed(2)}/s</b> Estimated from x402 activity on ${date(lastDay.day)}.</p>
     </div>
     <div class="composition"><div class="counter-title">Share of measured events</div>
