@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {walkMcp} from './registry-walk.mjs'
+import {walkMcp,namesDigest} from './registry-walk.mjs'
 import {complete,inspect} from './sources.mjs'
 import {hostWeek,reconcileWithRegistry,parseAcpRows,addDays} from '../coverage/lib.mjs'
 import {readFileSync} from 'node:fs'
@@ -9,7 +9,7 @@ const page=(name,nextCursor)=>({metadata:{count:1,nextCursor},servers:[{server:{
 test('MCP can go beyond old page 400 and requires a terminal page',async()=>{
   let n=0
   const p=()=>page('server'+(++n),n<401?String(n):null)
-  assert.deepEqual(await walkMcp(p),{count:401,pages:401,exhausted:true})
+  assert.deepEqual(await walkMcp(p),{count:401,pages:401,exhausted:true,sha256:namesDigest(Array.from({length:401},(_,i)=>'server'+(i+1)))})
   n=0
   await assert.rejects(walkMcp(p,400),/limit/)
 })
@@ -47,4 +47,15 @@ test('inconsistent cross-feed summaries cannot appear as confirmed',()=>{
   assert.equal(q.shares.length,0)
   assert.ok(q.errors.includes('contract.x402Reconcile'))
   assert.equal(new Set(q.sources.map(r=>r.id)).size,q.sources.length)
+})
+test('MCP must have a plausible page count, a digest and a terminal page',()=>{
+  const d=read('data'), w=read('web-sources'), e=read('coverage-extensions'), t=read('tempo-data')
+  const today=addDays(e.acpV2.asOf,1)
+  const count=w.agentSupply.officialMcpServers
+  const verify=walk=>{w.agentSupply.walk=walk;return inspect(d,w,e,t,today).mcp}
+  const walk={count,pages:Math.ceil(count/100),sha256:'1'.repeat(64),exhausted:true}
+  assert.equal(verify(walk),true)
+  assert.equal(verify({...walk,pages:walk.pages-1}),false)
+  assert.equal(verify({...walk,sha256:undefined}),false)
+  assert.equal(verify({...walk,exhausted:false}),false)
 })

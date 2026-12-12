@@ -1,0 +1,616 @@
+{
+  "date": "2026-12-12",
+  "baseMethod": "First and last outgoing transactions per candidate by nonce within Dec 5 through Dec 11 UTC. USDC logs in integer micro-USDC. Transfer legs are not distinct sales.",
+  "solanaMethod": "First and last successful signatures after Dec 5 UTC within the five most recent finalized signatures per active candidate. The observation includes Dec 12. Checked fee payer, signing role and top-level + inner SPL instructions.",
+  "base": [
+    {
+      "project": "daydreams",
+      "address": "0x1363c7ff51ccce10258a7f7bddd63baab6aaf678",
+      "block": 66223938,
+      "timestamp": 1796435163,
+      "hash": "0x0abffd04ece4f2dd357f6bbf7d1e80a80f94803ab45ba5468ac7690b713bdc7f",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0x29fe93e59421b3390b1ed058cdb916a9097e1061",
+          "to": "0x3c0820e2dabd5feae1fd03b78079dee15c7f83d8",
+          "units": 1000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x0abffd04ece4f2dd357f6bbf7d1e80a80f94803ab45ba5468ac7690b713bdc7f"
+    },
+    {
+      "project": "fluxa",
+      "address": "0x24d4f332d8e886fc005bb4a103bad21d9ebc2b7f",
+      "block": 66206037,
+      "timestamp": 1796431583,
+      "hash": "0xa4a84105cc81ef1f387556b461314769ce88ad7ef61d0ae5c40a7f02ddd31ae7",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0xb9956087bdf4fd4d9c1ebc3aa32b06f2496d4d5b",
+          "to": "0xbcd55653cdbee66f6bca5104c8616e827045e5ce",
+          "units": 100000
+        }
+      ],
+      "link": "https://basescan.org/tx/0xa4a84105cc81ef1f387556b461314769ce88ad7ef61d0ae5c40a7f02ddd31ae7"
+    },
+    {
+      "project": "meridian",
+      "address": "0x3210d7b21bfe1083c9dddbe17e8f947c9029a584",
+      "block": 66193502,
+      "timestamp": 1796429076,
+      "hash": "0x7595eff9c8283b786fa4c6ddbf57529717a9d9c0006c22decd382c2c3313ada0",
+      "to": "0x8e7769d440b3460b92159dd9c6d17302b036e2d6",
+      "selector": "0x10f70a77",
+      "status": "0x1",
+      "usdcTransfers": 2,
+      "usdcLogs": [
+        {
+          "from": "0xa6a90366a307080bccb859642d3378121fe8809d",
+          "to": "0x8e7769d440b3460b92159dd9c6d17302b036e2d6",
+          "units": 14477461
+        },
+        {
+          "from": "0x8e7769d440b3460b92159dd9c6d17302b036e2d6",
+          "to": "0x1cec447da1915f018bd74006ff6d695468b68dd4",
+          "units": 14332687
+        }
+      ],
+      "link": "https://basescan.org/tx/0x7595eff9c8283b786fa4c6ddbf57529717a9d9c0006c22decd382c2c3313ada0"
+    },
+    {
+      "project": "dexter",
+      "address": "0x402feee072d655b85e08f1751af9ddbcd249521f",
+      "block": 68804119,
+      "timestamp": 1796951199,
+      "hash": "0x3fc261fc4fea12946d97471c51292e944e57d07f9983a358a5c495ff571ec079",
+      "to": "0x6ba27d5e27951691e0a759cd66bb97d29789998b",
+      "selector": "0x",
+      "status": "0x1",
+      "usdcTransfers": 0,
+      "usdcLogs": [],
+      "link": "https://basescan.org/tx/0x3fc261fc4fea12946d97471c51292e944e57d07f9983a358a5c495ff571ec079"
+    },
+    {
+      "project": "polymer",
+      "address": "0x66c40946b0dffd04be467e18309857307ecd37cb",
+      "block": 67234294,
+      "timestamp": 1796637234,
+      "hash": "0x3976519067edd655a784dea842b25e647238a0a0a8887af028df9190f5a80d7c",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0x91d27ed7ff2f7a8079d013ae03429235b95e886e",
+          "to": "0xa748045c50761b54e653b61952714bed8eaff6a9",
+          "units": 100000000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x3976519067edd655a784dea842b25e647238a0a0a8887af028df9190f5a80d7c"
+    },
+    {
+      "project": "fluxa",
+      "address": "0x7f72a02c682e908d46a5677fe937cdb612d94a3b",
+      "block": 66199223,
+      "timestamp": 1796430220,
+      "hash": "0x889b408c4c31c3288254cbcb97190ed01a2d2013a3142fe4f61cfed54cabcf88",
+      "to": "0x6d27486790ce5918f1bc68be3fccc25304d09d31",
+      "selector": "0xcf092995",
+      "status": "0x1",
+      "usdcTransfers": 2,
+      "usdcLogs": [
+        {
+          "from": "0x38298880a592d45f27f678b89ab52d816c0ca62a",
+          "to": "0x9c955c40dc98fce89a133f402ffbf94070e6e299",
+          "units": 1000
+        },
+        {
+          "from": "0x9c955c40dc98fce89a133f402ffbf94070e6e299",
+          "to": "0xfe802b35182f49778eec14db3153fcb8b92a47ee",
+          "units": 1000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x889b408c4c31c3288254cbcb97190ed01a2d2013a3142fe4f61cfed54cabcf88"
+    },
+    {
+      "project": "brave",
+      "address": "0x82732c476121d9bd71b638dc0153397ad822e5a1",
+      "block": 66198736,
+      "timestamp": 1796430122,
+      "hash": "0x3e74de072acb8ebe844c81460df60c01897a30855e02666325ba6fb0892f73da",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0x6103a32553c51da333142b8c2935229e7d72d822",
+          "to": "0xffa76529d7e733c7671190b374819d8eda2b9d04",
+          "units": 5000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x3e74de072acb8ebe844c81460df60c01897a30855e02666325ba6fb0892f73da"
+    },
+    {
+      "project": "fluxa",
+      "address": "0xaa0df01e4d11decf2ad2c459c81d3a495e4f1925",
+      "block": 66206021,
+      "timestamp": 1796431579,
+      "hash": "0x059ddb3b361384a7a668c58467c47be94e4f6b205aca798681ad0b198f687a61",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0xb9956087bdf4fd4d9c1ebc3aa32b06f2496d4d5b",
+          "to": "0xbc6f9ce0d1a02385ad844f5143b224ae66c0d028",
+          "units": 1328390
+        }
+      ],
+      "link": "https://basescan.org/tx/0x059ddb3b361384a7a668c58467c47be94e4f6b205aca798681ad0b198f687a61"
+    },
+    {
+      "project": "payai",
+      "address": "0xb2bd29925cbbcea7628279c91945ca5b98bf371b",
+      "block": 66193074,
+      "timestamp": 1796428990,
+      "hash": "0xc21bef246d7a4f5a19e2b393f365977d4f225534bbc43d01ecd7cbd217231cf4",
+      "to": "0xca11bde05977b3631167028862be2a173976ca11",
+      "selector": "0x82ad56cb",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0xec2abd3eda89bed90124736e317e847d5fb6d034",
+          "to": "0xcb24a0f918066ce9a94a24e91e849bb34f834f4a",
+          "units": 10000
+        }
+      ],
+      "link": "https://basescan.org/tx/0xc21bef246d7a4f5a19e2b393f365977d4f225534bbc43d01ecd7cbd217231cf4"
+    },
+    {
+      "project": "daydreams",
+      "address": "0x1363c7ff51ccce10258a7f7bddd63baab6aaf678",
+      "block": 69188915,
+      "timestamp": 1797028158,
+      "hash": "0x1ac65aed11869f1cef730373cdae3887b4308bcbb3a9d4c87494c33100bcc531",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0x3f6bc60c4f325c2c11e2293921bef7cc271c7fad",
+          "to": "0x3c0820e2dabd5feae1fd03b78079dee15c7f83d8",
+          "units": 1000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x1ac65aed11869f1cef730373cdae3887b4308bcbb3a9d4c87494c33100bcc531"
+    },
+    {
+      "project": "fluxa",
+      "address": "0x24d4f332d8e886fc005bb4a103bad21d9ebc2b7f",
+      "block": 69186856,
+      "timestamp": 1797027746,
+      "hash": "0x986d83e85ac3103c7314b543777ca1eb6c97fb83fd57e02d314a2ef50849a588",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0x1c43208ecb12932eb2dc91cb0043a2bc2b1ab102",
+          "to": "0x4ba493f689a228615ef3750edaed7b99cc9b6244",
+          "units": 10000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x986d83e85ac3103c7314b543777ca1eb6c97fb83fd57e02d314a2ef50849a588"
+    },
+    {
+      "project": "meridian",
+      "address": "0x3210d7b21bfe1083c9dddbe17e8f947c9029a584",
+      "block": 69213467,
+      "timestamp": 1797033069,
+      "hash": "0xaeb6f57e7f779b21f9aa5719317a8fe29ef86c5ebe2e3e699f0c4a6973fd8640",
+      "to": "0x8e7769d440b3460b92159dd9c6d17302b036e2d6",
+      "selector": "0x10f70a77",
+      "status": "0x1",
+      "usdcTransfers": 2,
+      "usdcLogs": [
+        {
+          "from": "0x1cec447da1915f018bd74006ff6d695468b68dd4",
+          "to": "0x8e7769d440b3460b92159dd9c6d17302b036e2d6",
+          "units": 17606751
+        },
+        {
+          "from": "0x8e7769d440b3460b92159dd9c6d17302b036e2d6",
+          "to": "0x475436ef0a97286081d0fc2a762ad6296949327b",
+          "units": 17430684
+        }
+      ],
+      "link": "https://basescan.org/tx/0xaeb6f57e7f779b21f9aa5719317a8fe29ef86c5ebe2e3e699f0c4a6973fd8640"
+    },
+    {
+      "project": "dexter",
+      "address": "0x402feee072d655b85e08f1751af9ddbcd249521f",
+      "block": 68810727,
+      "timestamp": 1796952521,
+      "hash": "0xd272beedea53dc587c2080194c6aba7ff450308642b5d353b227ee6864143573",
+      "to": "0x6ba27d5e27951691e0a759cd66bb97d29789998b",
+      "selector": "0x",
+      "status": "0x1",
+      "usdcTransfers": 0,
+      "usdcLogs": [],
+      "link": "https://basescan.org/tx/0xd272beedea53dc587c2080194c6aba7ff450308642b5d353b227ee6864143573"
+    },
+    {
+      "project": "polymer",
+      "address": "0x66c40946b0dffd04be467e18309857307ecd37cb",
+      "block": 68878705,
+      "timestamp": 1796966116,
+      "hash": "0xaf045bb56c2af76378505e690b6b52ea1c718c994175d8d01db5c95e07429606",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0x74200a1b7654a79e4106e8b41385804ef3ef42e6",
+          "to": "0xa748045c50761b54e653b61952714bed8eaff6a9",
+          "units": 100000000
+        }
+      ],
+      "link": "https://basescan.org/tx/0xaf045bb56c2af76378505e690b6b52ea1c718c994175d8d01db5c95e07429606"
+    },
+    {
+      "project": "fluxa",
+      "address": "0x7f72a02c682e908d46a5677fe937cdb612d94a3b",
+      "block": 69216003,
+      "timestamp": 1797033576,
+      "hash": "0x16083d72f65f9856e64238f069a7dcc2d0cfd5aa3dd0cdaeebb6f9c5fd2c8b1d",
+      "to": "0x6d27486790ce5918f1bc68be3fccc25304d09d31",
+      "selector": "0xcf092995",
+      "status": "0x1",
+      "usdcTransfers": 2,
+      "usdcLogs": [
+        {
+          "from": "0x75a0a0cba90a365b11991f26062c3f00bf0a5da0",
+          "to": "0x9c955c40dc98fce89a133f402ffbf94070e6e299",
+          "units": 1000
+        },
+        {
+          "from": "0x9c955c40dc98fce89a133f402ffbf94070e6e299",
+          "to": "0xfe802b35182f49778eec14db3153fcb8b92a47ee",
+          "units": 1000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x16083d72f65f9856e64238f069a7dcc2d0cfd5aa3dd0cdaeebb6f9c5fd2c8b1d"
+    },
+    {
+      "project": "brave",
+      "address": "0x82732c476121d9bd71b638dc0153397ad822e5a1",
+      "block": 69149369,
+      "timestamp": 1797020249,
+      "hash": "0x63665fcf117881dc9dbc41d413f0ff65fe94e969fe25e16c26df2240f5b99541",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0x6103a32553c51da333142b8c2935229e7d72d822",
+          "to": "0xffa76529d7e733c7671190b374819d8eda2b9d04",
+          "units": 5000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x63665fcf117881dc9dbc41d413f0ff65fe94e969fe25e16c26df2240f5b99541"
+    },
+    {
+      "project": "fluxa",
+      "address": "0xaa0df01e4d11decf2ad2c459c81d3a495e4f1925",
+      "block": 69212514,
+      "timestamp": 1797032878,
+      "hash": "0x2c3ed284065da609a67cfd4e5b35afdda89ff557a89ef39bd64d0c726fcbde23",
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0xe3ee160e",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0xf66d1d809719bfc5bfcf67395177f2c638e24ba3",
+          "to": "0x44bb032f27a872668f48a6b6af651c60f01fed7e",
+          "units": 100000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x2c3ed284065da609a67cfd4e5b35afdda89ff557a89ef39bd64d0c726fcbde23"
+    },
+    {
+      "project": "payai",
+      "address": "0xb2bd29925cbbcea7628279c91945ca5b98bf371b",
+      "block": 69208152,
+      "timestamp": 1797032006,
+      "hash": "0x440a2e434aa2fea96fc7e8d1abad07994b1afb7d59c7d4925f767f0192a204d1",
+      "to": "0xca11bde05977b3631167028862be2a173976ca11",
+      "selector": "0x82ad56cb",
+      "status": "0x1",
+      "usdcTransfers": 1,
+      "usdcLogs": [
+        {
+          "from": "0xda4e9628315e1e3662f9496dc98a57746f8b4910",
+          "to": "0xebafcd94180a67d4a25a46aa1774864c9000895d",
+          "units": 10000
+        }
+      ],
+      "link": "https://basescan.org/tx/0x440a2e434aa2fea96fc7e8d1abad07994b1afb7d59c7d4925f767f0192a204d1"
+    }
+  ],
+  "solana": [
+    {
+      "project": "coinbase",
+      "address": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP",
+      "sig": "2ytMupKfjgEG8m2JED8fyyHVNutFphE14T2Kr6NKpbBSiPdLHiV6Y8gxyX4FBavdwFnPa8pwTokMxzJv2PddAKng",
+      "blockTime": 1797075106,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/2ytMupKfjgEG8m2JED8fyyHVNutFphE14T2Kr6NKpbBSiPdLHiV6Y8gxyX4FBavdwFnPa8pwTokMxzJv2PddAKng"
+    },
+    {
+      "project": "coinbase",
+      "address": "BFK9TLC3edb13K6v4YyH3DwPb5DSUpkWvb7XnqCL9b4F",
+      "sig": "25PsPT1LrCqbSC1iK6mKNwBBcCQX95BEvKks6jP3GLXCDP4Ku79mh2p7ZvfRQJ6QMSYJYMB84gQVgomQmfhRJerQ",
+      "blockTime": 1797039393,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/25PsPT1LrCqbSC1iK6mKNwBBcCQX95BEvKks6jP3GLXCDP4Ku79mh2p7ZvfRQJ6QMSYJYMB84gQVgomQmfhRJerQ"
+    },
+    {
+      "project": "coinbase",
+      "address": "D6ZhtNQ5nT9ZnTHUbqXZsTx5MH2rPFiBBggX4hY1WePM",
+      "sig": "CzzGu7wnHEcgS3SokTwVWeuY4TiWS8NSwCxcVSTj1HHAGpRiyyso7rBTydEFSTrHN9DwKnHYKCGRUEoWymc9ZEY",
+      "blockTime": 1797074679,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/CzzGu7wnHEcgS3SokTwVWeuY4TiWS8NSwCxcVSTj1HHAGpRiyyso7rBTydEFSTrHN9DwKnHYKCGRUEoWymc9ZEY"
+    },
+    {
+      "project": "coinbase",
+      "address": "GVJJ7rdGiXr5xaYbRwRbjfaJL7fmwRygFi1H6aGqDveb",
+      "sig": "2RhLusH3EedocZ9uK73C9tF1WFQZ47umKBvwzyzY1e7NMmbDBgfYqhMBd2FM2zcGRENmud6BEwTK65yVCPWV8hZh",
+      "blockTime": 1797074924,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/2RhLusH3EedocZ9uK73C9tF1WFQZ47umKBvwzyzY1e7NMmbDBgfYqhMBd2FM2zcGRENmud6BEwTK65yVCPWV8hZh"
+    },
+    {
+      "project": "coinbase",
+      "address": "Hc3sdEAsCGQcpgfivywog9uwtk8gUBUZgsxdME1EJy88",
+      "sig": "3xpe7cVPQNGM92y7RWPH4oeyEuv9xjNmKVSqgTfGc5ZhuyWTSTYQVCy9bTxNxb9Fy4aBPrbLZwRATSoHNV8K4LuQ",
+      "blockTime": 1797042059,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/3xpe7cVPQNGM92y7RWPH4oeyEuv9xjNmKVSqgTfGc5ZhuyWTSTYQVCy9bTxNxb9Fy4aBPrbLZwRATSoHNV8K4LuQ"
+    },
+    {
+      "project": "openfacilitator",
+      "address": "Hbe1vdFs4EQVVAzcV12muHhr6DEKwrT9roMXGPLxLBLP",
+      "sig": "5NdVoDQN7mRBf8e9wEHDpF5iA3wQ9vZ7wtEZqu7e6JSHPmtXcq3f9iVK8zazfK9zjrFCunkq2WKmxRUahCwdzLS6",
+      "blockTime": 1796997051,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/5NdVoDQN7mRBf8e9wEHDpF5iA3wQ9vZ7wtEZqu7e6JSHPmtXcq3f9iVK8zazfK9zjrFCunkq2WKmxRUahCwdzLS6"
+    },
+    {
+      "project": "coinbase",
+      "address": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP",
+      "sig": "GwRnYeDT3wBcy9rgAtYdVohAYqusvZrJBE3Tj6uj5f9wnvnCVo5mQGsnMPLqbxiauDtUQtZCroVENMMAExt34mC",
+      "blockTime": 1797074856,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+      ],
+      "link": "https://solscan.io/tx/GwRnYeDT3wBcy9rgAtYdVohAYqusvZrJBE3Tj6uj5f9wnvnCVo5mQGsnMPLqbxiauDtUQtZCroVENMMAExt34mC"
+    },
+    {
+      "project": "coinbase",
+      "address": "BFK9TLC3edb13K6v4YyH3DwPb5DSUpkWvb7XnqCL9b4F",
+      "sig": "4oW2eZLeSd3vbA9286ggeRKUFrNBGEj3AvU94HuMnD5icdFQvJSFpxrC952vdLoy7Qr3QnHjKbTa9PuFCzRy3Up5",
+      "blockTime": 1796996109,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/4oW2eZLeSd3vbA9286ggeRKUFrNBGEj3AvU94HuMnD5icdFQvJSFpxrC952vdLoy7Qr3QnHjKbTa9PuFCzRy3Up5"
+    },
+    {
+      "project": "coinbase",
+      "address": "D6ZhtNQ5nT9ZnTHUbqXZsTx5MH2rPFiBBggX4hY1WePM",
+      "sig": "2MLkXdHiPs1qpHrvj8JZ1N2j2M1NcU1XiRR4KdxPwgKyYKiWK7iTALE3mt9755BZuUMPuLuhQXVEw35DRLzdGS3P",
+      "blockTime": 1797053087,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/2MLkXdHiPs1qpHrvj8JZ1N2j2M1NcU1XiRR4KdxPwgKyYKiWK7iTALE3mt9755BZuUMPuLuhQXVEw35DRLzdGS3P"
+    },
+    {
+      "project": "coinbase",
+      "address": "GVJJ7rdGiXr5xaYbRwRbjfaJL7fmwRygFi1H6aGqDveb",
+      "sig": "vHAnZ7aJ4ygmsug7mvsJWnd2YYHwiEcfoVwtew4yhna1yEovHBKsEGF5Lik3BcHWLw9eW3umMy3kCN4SvBZwXLP",
+      "blockTime": 1797073711,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/vHAnZ7aJ4ygmsug7mvsJWnd2YYHwiEcfoVwtew4yhna1yEovHBKsEGF5Lik3BcHWLw9eW3umMy3kCN4SvBZwXLP"
+    },
+    {
+      "project": "coinbase",
+      "address": "Hc3sdEAsCGQcpgfivywog9uwtk8gUBUZgsxdME1EJy88",
+      "sig": "3CGje8VSaustQiWbGqAspsSfn73VepnwuhETDyKhYGgHA1e6znYV6vZrEakwyE8mJDzZVWabX6KzNeoaZLxr9hgU",
+      "blockTime": 1797039212,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/3CGje8VSaustQiWbGqAspsSfn73VepnwuhETDyKhYGgHA1e6znYV6vZrEakwyE8mJDzZVWabX6KzNeoaZLxr9hgU"
+    },
+    {
+      "project": "openfacilitator",
+      "address": "Hbe1vdFs4EQVVAzcV12muHhr6DEKwrT9roMXGPLxLBLP",
+      "sig": "2WtRnpTZEmg1Nq6sx5GsB9VCshwwFA6DDbAXYkpnXHeyKYvzES3JZRbiB4Pe2qtfuaUbb63BPFPvjRqNqxEYyPnq",
+      "blockTime": 1796867237,
+      "signer": true,
+      "feePayer": true,
+      "mints": [
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      ],
+      "link": "https://solscan.io/tx/2WtRnpTZEmg1Nq6sx5GsB9VCshwwFA6DDbAXYkpnXHeyKYvzES3JZRbiB4Pe2qtfuaUbb63BPFPvjRqNqxEYyPnq"
+    }
+  ],
+  "support": [
+    {
+      "project": "daydreams",
+      "url": "https://facilitator.daydreams.systems/supported",
+      "http": 200,
+      "matched": [
+        [
+          "0x1363c7ff51ccce10258a7f7bddd63baab6aaf678",
+          [
+            "eip155:*"
+          ]
+        ]
+      ],
+      "advertisedNetworks": [
+        "eip155:*",
+        "solana:*"
+      ]
+    },
+    {
+      "project": "dexter",
+      "url": "https://facilitator.dexter.cash/supported",
+      "error": "unverified"
+    },
+    {
+      "project": "fluxa",
+      "url": "https://facilitator.fluxapay.xyz/supported",
+      "http": 200,
+      "matched": [],
+      "advertisedNetworks": [
+        "eip155:8453"
+      ]
+    },
+    {
+      "project": "meridian",
+      "url": "https://api.mrdn.finance/supported",
+      "error": "unverified"
+    },
+    {
+      "project": "payai",
+      "url": "https://facilitator.payai.network/supported",
+      "http": 200,
+      "matched": [
+        [
+          "0xb2bd29925cbbcea7628279c91945ca5b98bf371b",
+          [
+            "eip155:*"
+          ]
+        ],
+        [
+          "0xb8f41cb13b1f213da1e94e1b742ec1323235c48f",
+          [
+            "eip155:*"
+          ]
+        ]
+      ],
+      "advertisedNetworks": [
+        "eip155:*",
+        "solana:*"
+      ]
+    },
+    {
+      "project": "polymer",
+      "url": "https://api.polymer.zone/x402/v1/supported",
+      "error": "unverified"
+    },
+    {
+      "project": "openfacilitator",
+      "url": "https://pay.openfacilitator.io/supported",
+      "http": 200,
+      "matched": [
+        [
+          "Hbe1vdFs4EQVVAzcV12muHhr6DEKwrT9roMXGPLxLBLP",
+          [
+            "solana:*"
+          ]
+        ]
+      ],
+      "advertisedNetworks": [
+        "eip155:*",
+        "solana:*"
+      ]
+    },
+    {
+      "project": "brave",
+      "url": "https://brave.com/search/api/supported",
+      "error": "unverified"
+    }
+  ],
+  "fluxaAdvertised": {
+    "eip155:8453": [
+      "0x3be45f576696a2fD5a93C1330cD19F1607ab311D"
+    ]
+  },
+  "labelConflict": {
+    "source": "https://facilitator.fluxapay.xyz/supported",
+    "address": "0x3be45f576696a2fd5a93c1330cd19f1607ab311d",
+    "baseBoundaries": [
+      [
+        66192121,
+        1796428799
+      ],
+      [
+        69216121,
+        1797033599
+      ]
+    ],
+    "nonces": [
+      12234,
+      12234
+    ],
+    "delta": 0,
+    "registryLabel": "xEcho"
+  }
+}

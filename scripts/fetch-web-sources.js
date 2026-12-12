@@ -183,6 +183,7 @@ async function fetchAgentSupply(prev) {
   const smithery = await getJsonRetry(SMITHERY)
   const smitheryCount = num(smithery?.pagination?.totalCount)
 
+  const startedAt = new Date().toISOString()
   const walk = await walkMcp(async cursor => {
     if (cursor) await sleep(100)
     const url = new URL(MCP_REGISTRY)
@@ -196,7 +197,7 @@ async function fetchAgentSupply(prev) {
   if (smitheryCount <= 0) throw new Error('Smithery returned no totalCount')
   return {
     asOf: new Date().toISOString(),
-    officialMcpServers: officialCount, walk,
+    officialMcpServers: officialCount, walk: {...walk, startedAt, method:'sequential-cursor'},
     smitheryMcpServers: smitheryCount,
     note: 'Official MCP Registry counted by full cursor walk (version=latest, includes all listing statuses). Smithery shown as corroboration — registries differ in inclusion criteria.',
   }

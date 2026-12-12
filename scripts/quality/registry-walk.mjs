@@ -1,3 +1,9 @@
+import {createHash} from 'node:crypto'
+
+export function namesDigest(names) {
+  return createHash('sha256').update(JSON.stringify([...names].sort())).digest('hex')
+}
+
 // latest is one listing per name. A moving or truncated view cannot certify a count.
 export async function walkMcp(fetchPage, limit = 2000) {
   const cursors = new Set(), names = new Set()
@@ -13,7 +19,7 @@ export async function walkMcp(fetchPage, limit = 2000) {
       names.add(name)
     }
     cursor = meta.nextCursor
-    if (cursor == null || cursor === '') return {count:names.size, pages:page, exhausted:true}
+    if (cursor == null || cursor === '') return {count:names.size, pages:page, exhausted:true, sha256:namesDigest(names)}
     if (!rows.length || typeof cursor !== 'string' || cursors.has(cursor)) throw Error('MCP stalled cursor')
     cursors.add(cursor)
   }

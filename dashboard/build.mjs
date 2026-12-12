@@ -33,7 +33,7 @@ const dates=new Map([
 ])
 const closed = rows => complete(rows,dates.get(rows),todayUTC)
 const infDays=complete(w.inferenceDemand.days,w.inferenceDemand.asOf,todayUTC,'date').slice(-30)
-const mcpText=mcp?compact(w.agentSupply.officialMcpServers):'—'
+const mcpText=mcp?fmt(w.agentSupply.officialMcpServers):'—'
 const pageDate={'x402':d.x402.asOf,'erc-8004':d.erc8004Registry.asOf,'virtuals-acp':acp?.to||d.virtualsAcp.asOf,
  'base-agentic':d.baseAgentic.asOf,'olas':d.olas.asOf,'tempo-mpp':tempo?.updatedAt,'masumi':w.masumi.asOf,
  market:w.agentTokens.asOf,'standards-adoption':w.standardsAdoption.asOf,'agent-supply':w.agentSupply.asOf,
@@ -122,7 +122,7 @@ const IDX = [
 ]
 const OFFCHAIN = [
   { href: '/market', l: 'Agent token basket', v: '$' + compact(w.agentTokens.basketMcap), s: 'Combined market cap of FET, KITE, VIRTUAL and OLAS.', cta: 'Market →' },
-  { href: '/agent-supply', l: 'MCP servers listed', v: mcpText, s: mcp?'Latest listings across all statuses.':'Registry count pending pagination check.', cta: 'Agent supply →' },
+  { href: '/agent-supply', l: 'MCP servers listed', v: mcpText, s: mcp?'Unique registry names across all statuses.':'Registry count pending pagination check.', cta: 'Agent supply →' },
   { href: '/standards-adoption', l: 'Domains shipping UCP', v: w.standardsAdoption.rows.some(r=>r.check==='ucp' && Number.isFinite(r.value))?compact(w.standardsAdoption.rows.find(r=>r.check==='ucp').value):'—', s: `Cloudflare Radar upper bound · week of ${w.standardsAdoption.meta.date.slice(5)}.`, cta: 'Standards →' },
   { href: '/demand-developers', l: `Inference · ${infDays.length} days`, v: compact(infDays.reduce((s2, r) => s2 + r.tokens, 0)) + ' tokens', s: 'Tokens processed by models on OpenRouter.', cta: 'Demand & devs →' },
 ]
@@ -142,19 +142,20 @@ ${prevNext(slug)}`
 protoPage('x402', {
   kpiItems: [
     { l: 'Cumulative transactions', v: `<span class="cnt" data-v="${(d.x402.totalTxs / 1e6).toFixed(1)}" data-dec="1">${(d.x402.totalTxs / 1e6).toFixed(1)}</span>M`, f: fmt(d.x402.totalTxs) },
-    { l: 'Transfer volume', v: '$' + compact(d.x402.totalVolume), f: '$' + fmt(d.x402.totalVolume) },
+    { l: 'Gross transfer volume', v: '$' + compact(d.x402.totalVolume), f: '$' + fmt(d.x402.totalVolume) },
     { l: 'USDC share · 30d Base', v: Number.isFinite(xTokenSplit?.usdcSharePct)?esc(xTokenSplit.usdcSharePct)+'%':'—', f: 'volume-weighted' },
     { l: 'Facilitators', v: esc(d.x402.facilitatorsTracked), f: 'community registry' },
-    { l: 'Chains', v: esc(d.x402.chainsTracked), f: 'EVM + Solana' },
+    { l: 'Chains shown', v: d.x402.chains.length, f: 'Top tracked networks' },
   ],
   charts: [
     { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers · complete UTC days', xDaily.slice(-90).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) },
     { kick: 'Monthly', h2: 'The monthly picture — count and dollars.', html: chartBox('x402 by month', 'Monthly totals · current month in progress', d.x402.monthly.map(m => ({ l: m.month, v: m.txs, v2: m.vol })), { fields: [{ label: 'Transactions', field: 'v' }, { label: 'Volume ($)', field: 'v2' }], ranges: ['6M', 'ALL'], def: '6M', unit: 'compact', unit2: 'usd' }) },
   ],
-  split: { kick: 'Distribution', h2: 'Facilitators and chains', html: `${shares.length?`<div class="chart-sub">Facilitator share · ${esc(lastDay.day)} UTC</div>${hbars(shares,v=>v<0.01?'&lt;0.01%':v+'%')}`:'<p>Daily breakdown unavailable</p>'}<div class="chart-sub" style="margin:18px 0 6px">Share of transfer transactions · cumulative · separate scope</div>${hbars(d.x402.protocols.map(p => ({ label: p.name, value: p.share })), v => v + '%')}<div class="chart-sub" style="margin:18px 0 6px">${d.x402.chainsAsOf && !String(d.x402.chainsSource || '').includes('snapshot') ? `Chain split · ${String(d.x402.chainsSource || '').includes('agenteconomy') ? 'Agent Economy / Dune' : 'public Dune query (@thechriscen)'} · as of ${new Date(d.x402.chainsAsOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : 'Chain split — snapshot · June 2026 · not yet live'}</div>${hbars(d.x402.chains.map(c => ({ label: c.name, value: c.txs })), compact)}<p class="chart-sub">Top 12 chains by observed activity of tracked facilitator addresses. Chain membership alone does not verify an x402 payment; this split has a different counting scope from the headline total.</p>` },
+  split: { kick: 'Distribution', h2: 'Facilitators and chains', html: `${shares.length?`<div class="chart-sub">Share of tracked activity · ${esc(lastDay.day)} UTC</div>${hbars(shares,v=>v<0.01?'&lt;0.01%':v+'%')}`:'<p>Daily breakdown unavailable</p>'}<div class="chart-sub" style="margin:18px 0 6px">Share of transfer transactions · cumulative · separate scope</div>${hbars(d.x402.protocols.map(p => ({ label: p.name, value: p.share })), v => v + '%')}<div class="chart-sub" style="margin:18px 0 6px">${d.x402.chainsAsOf && !String(d.x402.chainsSource || '').includes('snapshot') ? `Chain split · ${String(d.x402.chainsSource || '').includes('agenteconomy') ? 'Agent Economy / Dune' : 'public Dune query (@thechriscen)'} · as of ${new Date(d.x402.chainsAsOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : 'Chain split — snapshot · June 2026 · not yet live'}</div>${hbars(d.x402.chains.map(c => ({ label: c.name, value: c.txs })), compact)}<p class="chart-sub">Top 12 chains by observed activity of tracked facilitator addresses. Chain membership alone does not verify an x402 payment; this split has a different counting scope from the headline total.</p>` },
   noteList: [
+    ...(d.x402.coverage?.registryVersion==='2026-10-22-coinbase-base-v2' ? ['Coverage review · Dec 12, 2026. Some active Base and Solana addresses are absent from this registry. Shares apply only to the tracked set.'] : []),
     'Daily activity counts successful EVM transactions from tracked addresses and individual Solana transfers signed by tracked facilitators. It can include tests and infrastructure activity.',
-    'Cumulative counts use separate address lists and count distinct transfer transaction hashes per day and facilitator. USD volume sums priced transfers. Daily and cumulative shares have different denominators.',
+    'Cumulative counts use separate address lists and count distinct transfer transaction hashes per day and facilitator. USD volume sums priced transfer legs. One payment routed through an intermediary can appear more than once. Daily and cumulative shares have different denominators.',
     'The daily series cannot establish market-wide share or verified purchases.',
     `USDC share is a trailing-30-day, Base-only, volume-weighted figure (${fmt(xTokenSplit?.totalPayments ?? 0)} transfer transactions in window).`,
     'Source: Agent Economy-maintained Dune queries over tracked facilitator addresses (EVM + Solana), refreshed daily. Daily charts show complete UTC days.',
@@ -255,7 +256,7 @@ ${fnotes([`Curated basket (FET/KITE/VIRTUAL/OLAS) — deliberately NOT CoinGecko
 const catalogShare = w.x402Services.top2ListingSharePct ?? w.x402Services.top2SharePct
 mkPage('agent-supply', 'Agent supply', `
 ${kpis([
-  { l: 'Official MCP servers', v: mcpText, f: mcp?'all listing statuses':'pagination unverified' },
+  { l: 'Official MCP servers', v: mcpText, f: mcp?'unique names · '+w.agentSupply.asOf.slice(0,10):'pagination unverified' },
   { l: 'Smithery servers', v: compact(w.agentSupply.smitheryMcpServers), f: 'overlaps official' },
   { l: 'Virtuals launched', v: compact(w.virtuals.launchedAgents), f: 'platform total' },
   { l: 'x402 providers', v: fmt(w.x402Services.uniqueProviders), f: 'unique domains' },

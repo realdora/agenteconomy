@@ -50,10 +50,10 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,ac
   const mix = parts.map(([label,n],i)=>`<div><i style="background:${colors[i]}"></i>${label}<b>${share(n)<0.1?'&lt;0.1':share(n).toFixed(1)}%</b><span>${compact(n)}</span></div>`).join('')
   const month = d.x402.monthly.at(-1)
   const highlights = [
-    ['/x402','Transfer volume','$'+compact(d.x402.totalVolume),'$'+compact(month.vol)+' · '+month.month],
+    ['/x402','Gross transfer volume','$'+compact(d.x402.totalVolume),'$'+compact(month.vol)+' · '+month.month],
     ['/erc-8004','Registered agents',(d.erc8004Registry.totalAgents/1e6).toFixed(2)+'M','ERC-8004 registry'],
     ['#protocols','Protocol families',IDX.length,'Including Base activity'],
-    ['/x402#distribution','Chains tracked',d.x402.chainsTracked,'x402 coverage']
+    ['/x402#distribution','Chains shown',d.x402.chains.length,'Ranked by activity']
   ]
   const readings = [
     ['x402','Tracked activity',fmt(lastDay.txs),date(lastDay.day),metrics.x402.delta+' · 7D'],
@@ -77,7 +77,7 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,ac
   <div class="highlights">${highlights.map(([url,label,value,note])=>`<a href="${url}"><div>${label}</div><b>${value}</b><small>${note}</small></a>`).join('')}</div></section>
   <section class="readings"><h2>Latest readings</h2>
   <div class="dispatch">${readings.map(([slug,label,n,day,note])=>`<a href="/${slug}"><div>${protocolMark(slug)}${PROTO_NAMES[slug]}</div><strong>${n}</strong><span>${label}</span><small>${day} · ${note}</small></a>`).join('')}</div>
-  ${shares.length?`<p><a href="/x402#distribution">${esc(shares[0].label)} · ${shares[0].value}% of daily x402 activity on ${date(lastDay.day)} · ${fmt(shares[0].count)} of ${fmt(lastDay.txs)} records. ↗</a></p>`:''}</section>
+  ${shares.length?`<p><a href="/x402#distribution">${esc(shares[0].label)} · ${shares[0].value}% of tracked x402 activity on ${date(lastDay.day)} · ${fmt(shares[0].count)} of ${fmt(lastDay.txs)} records. ↗</a></p>`:''}</section>
   <div class="daily">${daily}</div>
   <section class="sec" id="protocols"><div class="section-title"><h2>Protocol index</h2><span>On-chain · ${IDX.length} families</span></div>
   <div class="ledger card"><div class="ledger-row headings"><button data-sort="name">Protocol ${icon('sort',13)}</button><button data-sort="total">All time ${icon('sort',13)}</button><span>Latest</span><span>Change</span><span>Trend</span></div>

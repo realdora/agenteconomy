@@ -63,10 +63,19 @@
     "note": "Coinbase x402 Bazaar discovery, full enumeration. Headline = unique provider domains; raw listing count is concentration-skewed (a few hosts bulk-list thousands of endpoints) and churns daily."
   },
   "agentSupply": {
-    "asOf": "2026-12-11T08:59:32.802Z",
-    "officialMcpServers": 40000,
+    "asOf": "2026-12-12T11:56:58.000Z",
+    "officialMcpServers": 90117,
+    "walk": {
+      "count": 90117,
+      "pages": 936,
+      "exhausted": true,
+      "method": "overlapping-cursor-ranges",
+      "ranges": 62,
+      "sha256": "67f0c652756e7cc40b7409fdfc914f14a7395c23f460b21c834ca52ca3983bb3",
+      "startedAt": "2026-12-12T11:27:53.262Z"
+    },
     "smitheryMcpServers": 20729,
-    "note": "Official MCP Registry counted by full cursor walk (version=latest, includes all listing statuses). Smithery shown as corroboration — registries differ in inclusion criteria."
+    "note": "Latest MCP Registry listings by exact server name, all statuses. Observed during a paginated scan. Smithery is a separate, overlapping directory."
   },
   "virtuals": {
     "asOf": "2026-12-10T13:34:41.459Z",

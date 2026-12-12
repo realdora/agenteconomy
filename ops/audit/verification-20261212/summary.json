@@ -1,14 +1,21 @@
 {
   "mcp": {
     "source": "https://registry.modelcontextprotocol.io/v0/servers?limit=100&version=latest",
-    "complete": false,
-    "pages": 544,
-    "rows": 54359,
-    "distinct": 53421,
-    "sortedNamesHash": "0e8a29071ad70ad1a8a48d8d66cb13126a6d632d1d67d719150eca3e998a1320",
+    "complete": true,
+    "pages": 936,
+    "rows": 93559,
+    "distinct": 90117,
+    "sortedNamesHash": "67f0c652756e7cc40b7409fdfc914f14a7395c23f460b21c834ca52ca3983bb3",
     "firstCapped": "2026-10-06T22:28:47.489Z",
     "distinctCappedObservations": 65,
-    "latest": "2026-12-12T05:24:14.904Z"
+    "latest": "2026-12-12T05:24:14.904Z",
+    "initialAttempt": {
+      "rows": 54359,
+      "distinct": 53421,
+      "pages": 544,
+      "sortedNamesHash": "0e8a29071ad70ad1a8a48d8d66cb13126a6d632d1d67d719150eca3e998a1320"
+    },
+    "verified": "2026-12-12T11:56:58.000Z"
   },
   "r2": {
     "dates": [

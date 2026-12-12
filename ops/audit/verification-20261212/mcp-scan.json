@@ -1,0 +1,572 @@
+{
+  "source": "https://registry.modelcontextprotocol.io/v0/servers?limit=100&version=latest",
+  "method": "Partitioned latest-name cursor scan with overlapping pages. First cursor empty. Last cursor exhausted. Each boundary checked against next prefix.",
+  "count": 90117,
+  "unique": 90117,
+  "caseInsensitive": 90108,
+  "pages": 936,
+  "terminalRows": 59,
+  "sha256": "67f0c652756e7cc40b7409fdfc914f14a7395c23f460b21c834ca52ca3983bb3",
+  "ranges": [
+    {
+      "lo": "",
+      "hi": "ai.m/a",
+      "count": 1988,
+      "pages": 20,
+      "overlap": 12,
+      "sha256": "3ea008bb5597c19b3d4d74a2dedde8f3b0a5f9f082a4d8df2613b16494d313b6",
+      "responseRoot": "66478d9066040f0ba4bd0d67b2fedc0c481b3751739aacd036b5a7b59680ad2a"
+    },
+    {
+      "lo": "ai.m/a",
+      "hi": "app/a",
+      "count": 4347,
+      "pages": 44,
+      "overlap": 53,
+      "sha256": "d1d30804e7b6ff08cc9501f9f6264e6bd434adde4f08e5c30bb754ec1569f527",
+      "responseRoot": "84c0ba3532221627ced0985dd0fe04aae65f7175304363aeb97312dc53001825"
+    },
+    {
+      "lo": "app/a",
+      "hi": "cloud/a",
+      "count": 1246,
+      "pages": 13,
+      "overlap": 54,
+      "sha256": "93ceff9135107ef050f4d88ff37d379d195f0b53c7e711ef0a67c521baec631f",
+      "responseRoot": "7eecf9917d6eb7354fb28e06e02e2527649167d18a7dd9c3a9bffc81d3ee56b9"
+    },
+    {
+      "lo": "cloud/a",
+      "hi": "com.a/a",
+      "count": 883,
+      "pages": 9,
+      "overlap": 17,
+      "sha256": "8e026631bd3079148f1973891e5e0aad7b25773c3f11c5bbb52489e009dbfa3e",
+      "responseRoot": "7b49a689686f07324ede814e23f20bdd45dfa95e9247e5f9fe8d622feb3bc38d"
+    },
+    {
+      "lo": "com.a/a",
+      "hi": "com.a2awire/benchmark-m",
+      "count": 124,
+      "pages": 2,
+      "overlap": 76,
+      "sha256": "8588e0f3801462d8077f790e0bf523fa50636dc96466058e309e22053866b6e5",
+      "responseRoot": "14bc621eb7e666edd8d982877527f07fb2affd78187d0d42d064b5cb6c3b1aab"
+    },
+    {
+      "lo": "com.a2awire/benchmark-m",
+      "hi": "com.b/a",
+      "count": 1653,
+      "pages": 17,
+      "overlap": 47,
+      "sha256": "677f194c4d46e22358df232e3d0f435f5c3f64063812d2d43cc0246f7845fc82",
+      "responseRoot": "2f46090dbbb7ff46a46f25210e1325fb40db02842055ab35971fe4ed60f73416"
+    },
+    {
+      "lo": "com.b/a",
+      "hi": "com.d/a",
+      "count": 2205,
+      "pages": 23,
+      "overlap": 95,
+      "sha256": "a8ae1819cedd17e5823f4955bf0ff2103ecff1f91b2087e3006fdec5800752a5",
+      "responseRoot": "e358ceb4eaa1892cde97d5499e7041e5befc3f87503fde0494458dd142b26932"
+    },
+    {
+      "lo": "com.d/a",
+      "hi": "com.f/a",
+      "count": 1484,
+      "pages": 15,
+      "overlap": 16,
+      "sha256": "8a3504d581f88bd5e85ad4791c3bc5e96b33d0073cc7f1c3f858e8fb870ef8ab",
+      "responseRoot": "180ff48b3bb04b9a59dec7b127334bfd93b172936e314a245d840c3b9135c028"
+    },
+    {
+      "lo": "com.f/a",
+      "hi": "com.h/a",
+      "count": 1725,
+      "pages": 18,
+      "overlap": 75,
+      "sha256": "dc88942f395bf4883167f2c5c016611f8853fde93a2d4b948082848ba0b37b97",
+      "responseRoot": "c6b6667db24a3baafdd49610f4ee1ceacf31c0d97b1822a3f9b6a16d767458bf"
+    },
+    {
+      "lo": "com.h/a",
+      "hi": "com.k/a",
+      "count": 1218,
+      "pages": 13,
+      "overlap": 82,
+      "sha256": "326c5aae60d038efc4de3b03776948c9b58ec1f067a2b7ca5bdc069893c08a19",
+      "responseRoot": "3518fb759d41504efdcf6a2fb201129f49b2ff788458d049b4d0d234ca98fe7b"
+    },
+    {
+      "lo": "com.k/a",
+      "hi": "com.m/a",
+      "count": 1001,
+      "pages": 11,
+      "overlap": 99,
+      "sha256": "6e0c9cc9fc1b5ec04a790961fefebd63e7542c10764493cfd777283992ed79f4",
+      "responseRoot": "bcea14c15c78af6d92f2887ac3454d4d8ed79f0e963b0127de9440d6d84da32d"
+    },
+    {
+      "lo": "com.m/a",
+      "hi": "com.o/a",
+      "count": 1926,
+      "pages": 20,
+      "overlap": 74,
+      "sha256": "dd57d615295d4575559a5d7daf736f754499bf77beee3653a7893e298c9cbb21",
+      "responseRoot": "9737be3ac8ff46dff71c4a1086ec34f166d9d183511ce449d05c3795d07585a5"
+    },
+    {
+      "lo": "com.o/a",
+      "hi": "com.s/a",
+      "count": 2718,
+      "pages": 28,
+      "overlap": 82,
+      "sha256": "da1a35ca298389e84c18cc5e8c1e6db267314febf042cc77f452bb88b9897334",
+      "responseRoot": "cde4ed0634c1383f69d3798f06029fb9e7647c6ce60eab1e71d97bfab993f6be"
+    },
+    {
+      "lo": "com.s/a",
+      "hi": "com.u/a",
+      "count": 3400,
+      "pages": 35,
+      "overlap": 100,
+      "sha256": "c37eacbf38f0f54da95fdb1ea67543e996f4c4a16df8e6862c0fd4d8187931c1",
+      "responseRoot": "b14fceec0be68d2cdbc4300aad1809da5108120c9339339b81158cd79890c672"
+    },
+    {
+      "lo": "com.u/a",
+      "hi": "com.x/a",
+      "count": 1246,
+      "pages": 13,
+      "overlap": 54,
+      "sha256": "17b8bcb91db456ed20a84a34e358f529d99dce1a126ccab29306c62a1ff98f10",
+      "responseRoot": "b6a7184dedd33bc9dd131c9f61d9d9eb93c79d0b800b000b66ce704df8793bb4"
+    },
+    {
+      "lo": "com.x/a",
+      "hi": "dev/a",
+      "count": 3460,
+      "pages": 35,
+      "overlap": 40,
+      "sha256": "46001cf99ca51777541cf826c33e4dc31e2db84a9c329f65df503fc97ec0b2dd",
+      "responseRoot": "ef1c460ff93c4477c675936d50e62ca1d5aa9518da4cbef2a943afdbe2de7304"
+    },
+    {
+      "lo": "dev/a",
+      "hi": "fr/a",
+      "count": 953,
+      "pages": 10,
+      "overlap": 47,
+      "sha256": "335f85af33fce9738a51c5fec51a72c3e8315bd4ad4a182cbd7b7c3cbe48654d",
+      "responseRoot": "199a92b76578977a6173c679810bf45e7384daf403494e5c1146a0603eb93a22"
+    },
+    {
+      "lo": "fr/a",
+      "hi": "io.github.C/a",
+      "count": 3435,
+      "pages": 35,
+      "overlap": 65,
+      "sha256": "b3b04a55309ce71ee14022571a5e13706a7142f2a47fe2f65e2dbe36e402a8a3",
+      "responseRoot": "90795190027db360c3f587d5cc1354cf301750b7faee3227c4d48df27d5170ca"
+    },
+    {
+      "lo": "io.github.C/a",
+      "hi": "io.github.E/a",
+      "count": 2474,
+      "pages": 25,
+      "overlap": 26,
+      "sha256": "d73866c17031cbec6ceb873faea7fdf6c663105b255e9268b8430b61c696dbaa",
+      "responseRoot": "d2b9e133655548ad3d4cbd48e480486186961d8b74114e7b82e86ac7ff152a99"
+    },
+    {
+      "lo": "io.github.E/a",
+      "hi": "io.github.G/a",
+      "count": 827,
+      "pages": 9,
+      "overlap": 73,
+      "sha256": "cb07dd265589451ca3ceced65fec9a2e29e38d223129909773f299786f5396e1",
+      "responseRoot": "66a10ccb29ee52cb8369a58acd00233dad9ff22ba9f82354257ca664cfa98596"
+    },
+    {
+      "lo": "io.github.G/a",
+      "hi": "io.github.I/a",
+      "count": 668,
+      "pages": 7,
+      "overlap": 32,
+      "sha256": "a825d912fac18e7e77808361fa70aba0ad10ea3cb56b9d7756acbe1778ef4ff7",
+      "responseRoot": "1d36043a66e89445ca766e7205d6bdefb90246f99fda6a87d769fec0e9e6e8f2"
+    },
+    {
+      "lo": "io.github.I/a",
+      "hi": "io.github.K/a",
+      "count": 809,
+      "pages": 9,
+      "overlap": 91,
+      "sha256": "c19b22444e52f756d31e25b3e1b66d99550634f0164f3063583aa0df7be2d0e5",
+      "responseRoot": "d36dab71afab367b327f4276a8d97d8d16e305aa8e72f32a03ec0d6f955e0386"
+    },
+    {
+      "lo": "io.github.K/a",
+      "hi": "io.github.M/a",
+      "count": 623,
+      "pages": 7,
+      "overlap": 77,
+      "sha256": "018a669f254a39ec2a166a924faecaaa1c7d71e424aa268cc8f2d1fc79da61fd",
+      "responseRoot": "347e0737b44efd1c6341d5b01747a450f9cfd4a8c0d58ab0c67c7cb3f572420e"
+    },
+    {
+      "lo": "io.github.M/a",
+      "hi": "io.github.O/a",
+      "count": 1108,
+      "pages": 12,
+      "overlap": 92,
+      "sha256": "da18706a885a785a7e243927f857b0bcb2868f3aace0911ee773e3382f34a83f",
+      "responseRoot": "a221ec414385b63e317cd86340e7acec0dea5eccf2bd80ab75505dbc691ee6e6"
+    },
+    {
+      "lo": "io.github.O/a",
+      "hi": "io.github.Q/a",
+      "count": 604,
+      "pages": 7,
+      "overlap": 96,
+      "sha256": "ba70b30841f4bca063e2648afdeb49cd00e40bc21b6d3960f2660efbe352404c",
+      "responseRoot": "b3f6fca5090820f1a6b3123769b60381cd89b4ddc4ecb8912c1444a8577b3230"
+    },
+    {
+      "lo": "io.github.Q/a",
+      "hi": "io.github.S/a",
+      "count": 471,
+      "pages": 5,
+      "overlap": 29,
+      "sha256": "a7ee57c9583b751fdfb7174f0031e4ade551e810ed1810344742534726aa810f",
+      "responseRoot": "b28fc34bd896ba54f60d3f29908f781f2d8956d85207fe5980fb26152ecc5c84"
+    },
+    {
+      "lo": "io.github.S/a",
+      "hi": "io.github.U/a",
+      "count": 1372,
+      "pages": 14,
+      "overlap": 28,
+      "sha256": "c1aab06d9acd33b904b249998951f52a16ff4b0fba93d8ba0f57866d5d244c1d",
+      "responseRoot": "4a16c8733a235cc354f0181deb7e70b314bce0515199130c63ec1f54566f18ed"
+    },
+    {
+      "lo": "io.github.U/a",
+      "hi": "io.github.W/a",
+      "count": 295,
+      "pages": 3,
+      "overlap": 5,
+      "sha256": "644314329a825f2d77d901902cb4262d5036c0bdc76ebcbe44309b97e4a0d45a",
+      "responseRoot": "8c76930bd6257567456f5b8ad485f223b82ab99dc6e52d526c4695e7f11c1a01"
+    },
+    {
+      "lo": "io.github.W/a",
+      "hi": "io.github.Y/a",
+      "count": 260,
+      "pages": 3,
+      "overlap": 40,
+      "sha256": "27548435090df0e710f295cd5d5095f8e5dbb9f756f2dea607521fdf8c16454c",
+      "responseRoot": "29560e19662b64cc0a30d0ef092db30e897b2bd54ac72fd2b209ab01227a289b"
+    },
+    {
+      "lo": "io.github.Y/a",
+      "hi": "io.github.a/a",
+      "count": 203,
+      "pages": 3,
+      "overlap": 97,
+      "sha256": "c7370a784d174d08387bae8ca55cf745d3ae48027f1c6d4495ae69a5f29c9e4c",
+      "responseRoot": "9fde56b20dad2eb0e31f13645bf792e05d4f6c2b64260ea44eb07ab9b5490d0a"
+    },
+    {
+      "lo": "io.github.a/a",
+      "hi": "io.github.b/a",
+      "count": 2237,
+      "pages": 23,
+      "overlap": 63,
+      "sha256": "c23ab8ef3d9eee56390000035c29ec59fe8cd7f54cbf740e30c2cad039e96b21",
+      "responseRoot": "810f78d084dfff6131b6cb76dd58caea6d69ef97cae2763a69ee50b8f11fc37d"
+    },
+    {
+      "lo": "io.github.b/a",
+      "hi": "io.github.c/a",
+      "count": 1001,
+      "pages": 11,
+      "overlap": 99,
+      "sha256": "1de7fe58d72f4dd716593725f3b9f5fd8f7950049a309101a57b030b9512d7f1",
+      "responseRoot": "9b0f7b9ca4530273e1d8fde150e0da4bdbae39b5b03fe63e6bc0b34577396134"
+    },
+    {
+      "lo": "io.github.c/a",
+      "hi": "io.github.e/a",
+      "count": 3035,
+      "pages": 31,
+      "overlap": 65,
+      "sha256": "4cd07fc6cb9982594f0278548b0bfdcb2f4a64e147f2b05d93b73edd3aab5a45",
+      "responseRoot": "5937d82be78c9ccc1c67394ca28c99f0b05d3d23d9a961059c3e708dbce067f8"
+    },
+    {
+      "lo": "io.github.e/a",
+      "hi": "io.github.g/a",
+      "count": 1413,
+      "pages": 15,
+      "overlap": 87,
+      "sha256": "56d12ede60fa031a9bb02068ca6cbd40d8ec39aabca6a3d5580e86d49ad8d137",
+      "responseRoot": "53ea40fcf0e396e64aa264069f75ddb508a36b48ba3ef20f8eb505e9dcaf2726"
+    },
+    {
+      "lo": "io.github.g/a",
+      "hi": "io.github.i/a",
+      "count": 1474,
+      "pages": 15,
+      "overlap": 26,
+      "sha256": "12ac7f65665ac8fdb4bf52df6eba2ba0b2b2504148e6bd1064a4408a1174a974",
+      "responseRoot": "a3a1efd8eed75700c0ca0398f4d31c6a1b7675981b467a760c9e2a902cf16db3"
+    },
+    {
+      "lo": "io.github.i/a",
+      "hi": "io.github.k/a",
+      "count": 1863,
+      "pages": 19,
+      "overlap": 37,
+      "sha256": "b86bdc7de58279c424e7a064eab5c15e97fdbc295cf221e31369f93f62dcdab5",
+      "responseRoot": "d9c21dc6a92b35d38ce6ebc173a23023fe8ebf4ea8044676c93be22c2cb005b4"
+    },
+    {
+      "lo": "io.github.k/a",
+      "hi": "io.github.m/a",
+      "count": 1623,
+      "pages": 17,
+      "overlap": 77,
+      "sha256": "e1c5ebb658e824ac58024c5967760c011c10df75f2b53b4d7ec54b601dd60a7c",
+      "responseRoot": "616d0c3e50d0a710a9ee3c51cc18cb292bc3993afab47ce4cfcb9523659b28ff"
+    },
+    {
+      "lo": "io.github.m/a",
+      "hi": "io.github.mrfentmen/j",
+      "count": 4683,
+      "pages": 47,
+      "overlap": 17,
+      "sha256": "40866a4e1d2d8ecd40e5e33d5559b7dd85578e3bf0c56b2ff55e2392f0323866",
+      "responseRoot": "4546320e3f809524de2c79be27cd89ff67c53cce649315337c3ba25d4a9d4a69"
+    },
+    {
+      "lo": "io.github.mrfentmen/j",
+      "hi": "io.github.mrfentmen/n",
+      "count": 630,
+      "pages": 7,
+      "overlap": 70,
+      "sha256": "94bf2d6ac8970c9b2858ddb0e9a88def6eab62c20ed89d8372d1137ab1a571be",
+      "responseRoot": "cb6a74a9bbd18d98b51101307549f2dfb58911674141aae55cddf72a9047b765"
+    },
+    {
+      "lo": "io.github.mrfentmen/n",
+      "hi": "io.github.mrfentmen/r",
+      "count": 703,
+      "pages": 8,
+      "overlap": 97,
+      "sha256": "a78c6c8c9f2aa8da5a93a44213d61a846d1ec72829d3ed4c2b6b49a0f74663b0",
+      "responseRoot": "f78a52be29ae003c11ef8031da1725a70000ee3665ad273fcaf4168432cf10d1"
+    },
+    {
+      "lo": "io.github.mrfentmen/r",
+      "hi": "io.github.mrfentmen/v",
+      "count": 933,
+      "pages": 10,
+      "overlap": 67,
+      "sha256": "cb4f6762f935478e694a81f7f3cfae2ac786599e834425ab0e0dc29e76fcf73b",
+      "responseRoot": "cff60078a0b3224616a5194f6854ee24badb5210642f87292dea8ff2c409fb5d"
+    },
+    {
+      "lo": "io.github.mrfentmen/v",
+      "hi": "io.github.ms/a",
+      "count": 376,
+      "pages": 4,
+      "overlap": 24,
+      "sha256": "3e17b81a25ca71b3dddaaad136d7b41ace54ac3fad1c4321838fe63b8975a02a",
+      "responseRoot": "96f02d4493d891bb73fbbba4bcd978c448e448ff625a8f84780f13e57084f032"
+    },
+    {
+      "lo": "io.github.ms/a",
+      "hi": "io.github.n/a",
+      "count": 199,
+      "pages": 2,
+      "overlap": 1,
+      "sha256": "9e30ffcaa573c5343eace867e834ecdb2de12743e915aa6e85132c8c591d9a25",
+      "responseRoot": "613041f20b9f18028f69d939f11304f43c19c05e2a970a8f89a8fefedaab70e2"
+    },
+    {
+      "lo": "io.github.n/a",
+      "hi": "io.github.o/a",
+      "count": 783,
+      "pages": 8,
+      "overlap": 17,
+      "sha256": "8928f7eb69280314b7a3b5ce0f54808bacbb1d948748b9aa04c0e4ca4d7e6992",
+      "responseRoot": "4306ff81a0d76e5310f1ca43df4bbdc2938c15de1f2e67b1046f3843fefecc88"
+    },
+    {
+      "lo": "io.github.o/a",
+      "hi": "io.github.q/a",
+      "count": 3944,
+      "pages": 40,
+      "overlap": 56,
+      "sha256": "c37eea6f69c001feb8f4bb6d9e13683dc0bbb6b065d6a41a89add74931c933c7",
+      "responseRoot": "e4d9f5b78f5483d2a5d5364bb0830656359d44fb4f49a81abb3700f770e49d32"
+    },
+    {
+      "lo": "io.github.q/a",
+      "hi": "io.github.r/a",
+      "count": 170,
+      "pages": 2,
+      "overlap": 30,
+      "sha256": "dc5c85bafca46ae4e5e1f09bbc5a132a7bdc4c0a73a0a250ef6004fa4a205740",
+      "responseRoot": "671036637ca09784d1c3fc86c42acfede5962502201d3283d1379d982bc5b204"
+    },
+    {
+      "lo": "io.github.r/a",
+      "hi": "io.github.sj/a",
+      "count": 4704,
+      "pages": 48,
+      "overlap": 96,
+      "sha256": "a47da31d12eaf776164e9a86ace31e0e42078c0379547a09ab9ea791bdadd05e",
+      "responseRoot": "1c7b0fb88a9a67a6b4472f259cddf82d5847dab25f0a7dcf3e26c2a511977c4a"
+    },
+    {
+      "lo": "io.github.sj/a",
+      "hi": "io.github.t/a",
+      "count": 1062,
+      "pages": 11,
+      "overlap": 38,
+      "sha256": "1565983a37b4107c6f21202ae8e4e6e3c0d643e5633034e1ee63a921d58796c9",
+      "responseRoot": "f207cc7ff39f40e4d2c1b2bf2668daa4ce7e16bde53ab8d33b4d3878796908fb"
+    },
+    {
+      "lo": "io.github.t/a",
+      "hi": "io.github.u/a",
+      "count": 2065,
+      "pages": 21,
+      "overlap": 35,
+      "sha256": "240844880e65edc6c7c296d86c0047348de4976e4d9fa2ad5f5b17b16f15eb14",
+      "responseRoot": "b535610f6d51de8eb4ef6a50556580fe87b83ab2db68841728764d55019f4c46"
+    },
+    {
+      "lo": "io.github.u/a",
+      "hi": "io.github.v/a",
+      "count": 213,
+      "pages": 3,
+      "overlap": 87,
+      "sha256": "7039fca5d8ecdbd3e258d17193bb50706194414bb96e084c6f14d49a11ce844b",
+      "responseRoot": "e8f48f48a4bb060034ed35e178b30fbb43f9ff2a28e99cf7959b158fc4f93955"
+    },
+    {
+      "lo": "io.github.v/a",
+      "hi": "io.github.w/a",
+      "count": 531,
+      "pages": 6,
+      "overlap": 69,
+      "sha256": "c345b6b3d13f983f5eb26c49b4316315e67a06552a78f5dd5c85145a6e6d49c5",
+      "responseRoot": "beb8d237dbd2427312eb34c14fbc3e8ab320bfd789bad7571e4fc1e44f7f8acc"
+    },
+    {
+      "lo": "io.github.w/a",
+      "hi": "io.h/a",
+      "count": 1488,
+      "pages": 15,
+      "overlap": 12,
+      "sha256": "a611e1b0cbfd09056311979bfd06fd353e51a464feec6682bbdac496b159aeda",
+      "responseRoot": "4c7c1eb811812a8b406a551e7a6588a6b3322efdf892a3ef83f80fcbb574d62f"
+    },
+    {
+      "lo": "io.h/a",
+      "hi": "io.s/a",
+      "count": 672,
+      "pages": 7,
+      "overlap": 28,
+      "sha256": "b4c9892fdc2f36ea349e05db166e11bac56c2c337badecf3dfbbe69f81e9bff6",
+      "responseRoot": "86866357891e0e59192a10c1fbbd86ea1d887ba9362f653d47e237ba9824239a"
+    },
+    {
+      "lo": "io.s/a",
+      "hi": "io.usefulapi/t",
+      "count": 2223,
+      "pages": 23,
+      "overlap": 77,
+      "sha256": "fe457d6a78c0367a6d8570f4794cc4f675740439c0a15aff5ec7802a74416f27",
+      "responseRoot": "97f28b9de0441a577d3159fad54c17a111e5faa6489190066a2b8973b09d4b1b"
+    },
+    {
+      "lo": "io.usefulapi/t",
+      "hi": "io.v/a",
+      "count": 308,
+      "pages": 4,
+      "overlap": 92,
+      "sha256": "7c48fdf96cdf62394585528d97b7895217a749ef700bf1b7f2bcbf24259790d2",
+      "responseRoot": "2f5854f62a94ffbd36ff86c32bbfe21f4dd1654cee795eacc1304d7d3b305fb5"
+    },
+    {
+      "lo": "io.v/a",
+      "hi": "io/a",
+      "count": 136,
+      "pages": 2,
+      "overlap": 64,
+      "sha256": "decf56194eaa1082c900b253eebd14842098cf2c73fbc450a80a297ddd123da3",
+      "responseRoot": "d9a1ad2ec1453e9bcd66b3c0e777a68a7e77e47e982db592aca2742dc9922a64"
+    },
+    {
+      "lo": "io/a",
+      "hi": "jp/a",
+      "count": 216,
+      "pages": 3,
+      "overlap": 84,
+      "sha256": "e2f357f1bd442bbabd55032f101ddbad19071552b1c53668c15455970ac0d00b",
+      "responseRoot": "5a75df8e9e8ebf171ad691b23a55ecc2447ace9793ba9a2106df35e8556a077b"
+    },
+    {
+      "lo": "jp/a",
+      "hi": "net/a",
+      "count": 1478,
+      "pages": 15,
+      "overlap": 22,
+      "sha256": "1d80bc893e4e4f2701e0a259e5ddb08dcb61e8b5eb54f5ebb0e1653247511867",
+      "responseRoot": "e5d34ea5f25cba3c6639d5258c994d4c98c7a902448586270a2d29c0463f88ef"
+    },
+    {
+      "lo": "net/a",
+      "hi": "org/a",
+      "count": 1381,
+      "pages": 14,
+      "overlap": 19,
+      "sha256": "be36591316d44f7b5052f8e5dbffa484846c787af4b0b7fb8efaf58abbc39a93",
+      "responseRoot": "fd21c3ebee46148369e1f73f6700c9e78b28762a55439ac026b89525561db39a"
+    },
+    {
+      "lo": "org/a",
+      "hi": "sh/a",
+      "count": 984,
+      "pages": 10,
+      "overlap": 16,
+      "sha256": "69361d189ec370d107d9a8320019afc81f7fd60e84cd68bae451c07cff08faed",
+      "responseRoot": "761f2ed9197b9e1c39eb837959a4da200facbde418c80cf1133b6cc2b74653c9"
+    },
+    {
+      "lo": "sh/a",
+      "hi": "uk/a",
+      "count": 2104,
+      "pages": 22,
+      "overlap": 96,
+      "sha256": "835f185ec6c969ae961f8f82aa7866421a05da2c821e3aa5df0d2bc07ada290e",
+      "responseRoot": "3e65fc87d53c917ba679b4310c2768213c9415f04c2ff0e4c6f5a91004f1696d"
+    },
+    {
+      "lo": "uk/a",
+      "count": 759,
+      "pages": 8,
+      "overlap": 0,
+      "sha256": "f30a985cebab74013e5e4b8b0a6c9d242ef7007fd86d9f7a220498f38bd61711",
+      "responseRoot": "8eb80ef708357508c5e295f0353da45dd50af738eb348ac33250e903471eb64e"
+    }
+  ],
+  "started": "2026-12-12T11:27:53.262Z",
+  "verified": "2026-12-12T11:56:58.000Z",
+  "sequentialPagesChecked": 99
+}

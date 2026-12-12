@@ -40,7 +40,9 @@ export function inspect(d,w,e,tempo,today) {
     else if(date===last.day) shares=rows.map(r=>({label:r.project,count:r.txs,value:+(100*r.txs/total).toFixed(2)})).sort((a,b)=>b.value-a.value)
   }
   const walk=w.agentSupply.walk
-  const mcp=walk?.exhausted===true && walk.count===w.agentSupply.officialMcpServers && walk.pages>0
+  const mcp=walk?.exhausted===true && walk.count===w.agentSupply.officialMcpServers &&
+    counts([walk.pages,walk.count]) && walk.pages>0 && walk.count>0 && walk.count<=walk.pages*100 &&
+    /^[a-f0-9]{64}$/.test(walk.sha256)
   if(!mcp) issues.push('MCP cursor exhaustion unverified')
   for(const k of w.staleSections||[]) issues.push(k+' failed on last refresh')
   const reg=complete(d.erc8004Registry.daily,d.erc8004Registry.asOf,today)
