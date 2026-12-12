@@ -235,3 +235,14 @@ PayAI 的 29,797 笔中，29,777 笔在转账表中有记录。29,415 笔只有�
 | 展开全部批内指令 | 3,135 | 3,124 | 2,168,905 |
 
 **诊断更新。** 第 14 节的独立诊断现按签名核对 USDC 行数、原始金额、自转和零额。原生 SOL 行数与 lamports 分开核对，未知资产或不匹配的原生转账进入 nativeReview。不会把创建账户的资金混入原生 transfer。SQLite 方言适配回放中，展开组逐项相符，移除批内指令后准确定位五个签名。离线运行 node ops/audit/verification-20261212/verify.mjs 和 node --test ops/audit/verification-20261212/payai-solana.test.mjs ops/monitor/*.test.mjs。为了避免提交私有归档，复核文件只保留响应字段、哈希、归档定义存在性与抽样结果。全量重查需要原始历史文件。没有执行诊断 SQL、修改统计或更新覆盖审查日期。
+
+## 16　合并当日数据与发布前复核
+
+本地分支已合入 GitHub main 的 9b81d62。public/data.json、public/tempo-data.json、scripts/dune/baselines.json 与该提交逐字节一致。web-sources.json 保留当天其他来源，只更正两处。
+
+- MCP 采用 11:56 UTC 完成的 90,117 个去重名称及分页摘要。原 40,000 个来自截断结果。
+- Web 副本对应 12 月 11 日 12:43 UTC 的 01M9JJ1301STZTB54V2WG6G0MK。时间、执行 ID 和总笔数核对后保留原始分子、分母与笔数。12 月 12 日 12:54 UTC 的 01M9N52ADAAGZQ5WZXA7926N13 只有舍入值和 7,974,798 笔记录，仪表盘显示约 100%。不跨执行借用金额。生成 Web 副本时遇到缺失或不一致的结果，保留已有快照并标记过期。
+
+[监控 v4](../../monitor/README.md) 已于 16:54 UTC 部署，线上版本对应 9c2a46c。只读预检命中一个 PayAI Solana 主网覆盖缺口。部署后健康检查通过，未手动发信。后续本地提交中的占比校验尚未包含在本次部署中。原 Mini 日包仍缺扩展文件，更正包的独立恢复不覆盖本机原包。覆盖复核、Polygon 与 pieverse 活动告警均保留。
+
+日表仍使用 8748139。v3.1、PayAI 逐签名诊断与 [P1 研究回放](../../../scripts/research/p1/README.md) 均未接入生产计数。切换前需重新核验当时的冻结边界、增量证据及执行授权。分支推送与变更生产查询分开处理。
