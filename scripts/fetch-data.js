@@ -30,10 +30,13 @@ import { chainWindowTotals, foldChainWindow, selectUsagePeriod } from './dune/x4
 import { queryCreditCap } from './dune/credit-policy.mjs'
 import { calendarRefreshDue } from './dune/refresh-policy.mjs'
 import { makeReceiptClient, digest } from './dune/execution-receipts.mjs'
-import { assertX402Contract, tokenShare } from './dune/x402-contract.mjs'
+import { prepareDaily, checkDailyRows, checkDailyResult, dailyVersion } from './dune/daily-revision.mjs'
+import { assertX402Contract, tokenShare, displayTokenShare } from './dune/x402-contract.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const OWNED_DEFINITIONS = JSON.parse(readFileSync(join(__dirname, 'dune/owned/manifest.json'), 'utf8'))
+const dailyDefinition = OWNED_DEFINITIONS.queries.x402Daily
+const revisedDaily = dailyDefinition.registryVersion === dailyVersion
 const OUT_DIR = process.env.DATA_OUT_DIR || join(__dirname, '..', 'public')
 const API_KEY = process.env.DUNE_API_KEY
 const RECEIPTS_REQUIRED = process.env.DUNE_RECEIPTS_REQUIRED === '1'
@@ -716,6 +719,9 @@ const REUSERS = {
   erc8004Registry: d => d?.erc8004Registry || null,
   olas: d => d?.olas || null,
   x402TokenSplit: d => (d?.x402?.tokenSplit ? {
+    usdcVol: d.x402.tokenSplit.usdcVol,
+    totalVol: d.x402.tokenSplit.totalVol,
+    usdcTxs: d.x402.tokenSplit.usdcTxs,
     usdcSharePct: d.x402.tokenSplit.usdcSharePct,
     totalPayments: d.x402.tokenSplit.totalPayments,
   } : null),
@@ -931,7 +937,16 @@ async function main() {
   if (baselines?.x402?.cutoff) {
     console.log(`frozen baseline: x402 through < ${baselines.x402.cutoff}${baselines.erc8004Registry?.cutoff ? `, registry through < ${baselines.erc8004Registry.cutoff}` : ''}${baselines.x402.protocolsApprox ? ' (protocols approx — run build-baseline.mjs for exact)' : ''}`)
   }
+  const dailyBase = prepareDaily(baselines?.x402Daily, existing?.x402, revisedDaily)
+  const migrating = dailyBase !== baselines?.x402Daily
+  if (revisedDaily) {
+    if (dailyDefinition.queryId !== QUERIES.find(q => q.key === 'x402Daily').id ||
+        digest(readFileSync(join(__dirname, 'dune/owned', dailyDefinition.generated), 'utf8')) !== dailyDefinition.sqlSha256)
+      throw Error('Unverified daily query definition')
+    baselines.x402Daily = dailyBase
+  }
   const bootstrapData = legacyBootstrapData(existing)
+  if (bootstrapData && migrating) throw Error('Cannot migrate daily coverage from legacy bootstrap')
   if (bootstrapData) {
     if (process.env.DUNE_ENFORCE_X402_CONTRACT === '1') assertX402Contract(bootstrapData, { expectedVersion: OWNED_DEFINITIONS.version })
     const serialized = JSON.stringify(bootstrapData, null, 2)
@@ -1081,6 +1096,7 @@ async function main() {
   for (const state of states) {
     const { query } = state
     const prev = prevMeta[query.key]
+    let result = null
     let rows = null
     let source = null
     let executionId = null
@@ -1089,6 +1105,7 @@ async function main() {
     try {
       if (state.execResult) {
         if (query.key === 'x402Chains' && !query.readOnly) assertCompleteChainResult(state.execResult)
+        result = state.execResult
         const allowEmpty = emptyWindowAllowed(query, baselines, state.execResult)
         rows = resultRows(state.execResult, `${query.label} fresh execution`, { allowEmpty })
         if (rows.length === 0) {
@@ -1140,6 +1157,7 @@ async function main() {
       if (!rows && state.probe) {
         const full = await duneRequest(`/query/${query.id}/results?limit=${query.limit}&allow_partial_results=true`)
         if (query.key === 'x402Chains' && !query.readOnly) assertCompleteChainResult(full)
+        result = full
         rows = resultRows(full, `${query.label} latest result`)
         source = 'latest'
         executionId = full.execution_id || state.latestId
@@ -1150,6 +1168,10 @@ async function main() {
         if (rows.length >= query.limit) {
           warnings.push(`${query.label}: returned exactly limit=${query.limit} rows — possible truncation, verify upstream ordering`)
           console.warn(warnings[warnings.length - 1])
+        }
+        if (query.key === 'x402Daily') {
+          checkDailyResult(result, query.limit, revisedDaily, executionId, executedAt)
+          checkDailyRows(rows, dailyBase, executedAt)
         }
         fragments[query.key] = PARSERS[query.key](rows, baselines)
         // A cost record describes ONE execution. When the ingested execution id
@@ -1249,6 +1271,8 @@ async function main() {
     erc8004Registry: { baselineKey: 'erc8004Registry', fold: foldRegistryWindow },
     olas: { baselineKey: 'olas', fold: foldOlasWindow },
   }
+  if (migrating && !['execution','latest'].includes(fragmentSources.x402Daily))
+    throw Error('Daily revision requires matching query rows. Old cached feed cannot be relabelled.')
   let foldedCount = 0
   if (SELF_FOLD) {
     const todayUtc = new Date().toISOString().slice(0, 10)
@@ -1277,10 +1301,6 @@ async function main() {
         warnings.push(`${state.query.label}: self-fold failed (${error.message}); window stays open until a later run can fold it`)
         console.warn(warnings[warnings.length - 1])
       }
-    }
-    if (foldedCount > 0) {
-      baselines.generatedAt = new Date().toISOString()
-      // Keep the fold in memory until the final output passes every gate.
     }
   }
 
@@ -1350,6 +1370,7 @@ async function main() {
       daily: f.x402Daily.daily,
       recentFacilitators: f.x402Daily.recentFacilitators || [],
       coverage: baselines?.x402?.coverage || existing?.x402?.coverage || null,
+      ...(dailyBase?.dailyCoverage ? { dailyCoverage: dailyBase.dailyCoverage } : {}),
       protocols: f.x402Cumulative.protocols,
       // Own bounded chain query + frozen history; preserve the previous split
       // and its true coverage date if a refresh fails.
@@ -1381,6 +1402,9 @@ async function main() {
         tokenSplit: {
           asOf: asOf('x402TokenSplit'),
           windowDays: 30,
+          usdcVol: f.x402TokenSplit.usdcVol,
+          totalVol: f.x402TokenSplit.totalVol,
+          usdcTxs: f.x402TokenSplit.usdcTxs,
           usdcSharePct: f.x402TokenSplit.usdcSharePct,
           totalPayments: f.x402TokenSplit.totalPayments,
           note: 'trailing 30d, Base, tracked facilitators, share of priced gross transfer volume',
@@ -1412,7 +1436,7 @@ async function main() {
   if (sanityIssues.length > 0) {
     throw new Error(`Output sanity failed (refusing to write data.json):\n  - ${sanityIssues.join('\n  - ')}`)
   }
-  if (process.env.DUNE_ENFORCE_X402_CONTRACT === '1') {
+  if (revisedDaily || process.env.DUNE_ENFORCE_X402_CONTRACT === '1') {
     assertX402Contract(data, { expectedVersion: OWNED_DEFINITIONS.version })
   }
 
@@ -1425,7 +1449,8 @@ async function main() {
   const serialized = JSON.stringify(data, null, 2)
   const previousSerialized = existing ? JSON.stringify(existing, null, 2) : null
   const changed = serialized !== previousSerialized
-  if (foldedCount > 0) {
+  if (foldedCount > 0 || migrating) {
+    baselines.generatedAt = new Date().toISOString()
     writeFileSync(BASELINES_PATH, JSON.stringify(baselines, null, 2) + '\n')
     console.log(`✓ baselines.json updated (${foldedCount} sources folded, output quality gates passed)`)
   }
@@ -1443,13 +1468,13 @@ async function main() {
   console.log(`  ERC-8004 Reg: ${data.erc8004Registry.totalAgents.toLocaleString()} agents across ${data.erc8004Registry.chainsTracked} chains`)
   console.log(`  Olas:         ${data.olas.totalTxs.toLocaleString()} txs, ${data.olas.chains.length} chains`)
   if (data.x402.tokenSplit) {
-    console.log(`  x402 split:   ${data.x402.tokenSplit.usdcSharePct}% USDC by vol (trailing ${data.x402.tokenSplit.windowDays}d, ${data.x402.tokenSplit.totalPayments.toLocaleString()} transfer transactions)`)
+    console.log(`  x402 split:   ${displayTokenShare(data.x402.tokenSplit)} USDC by vol (trailing ${data.x402.tokenSplit.windowDays}d, ${data.x402.tokenSplit.totalPayments.toLocaleString()} transfer transactions)`)
   }
   console.log(`  executions:   ${executionsUsed}; execution credits: ${budget.runCredits.toFixed(2)}; downloads skipped/reused: ${Object.values(fragmentSources).filter(v => v === 'unchanged' || v === 'previous-build' || v === 'bootstrap').length}/${QUERIES.length}`)
   warnings.forEach(w => console.log(`::warning::${w}`))
 
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\nsla_breach=${slaBreaches.length > 0}\nbudget_hold=${Boolean(budget.holdReason)}\nbaselines_changed=${foldedCount > 0}\nreceipt_hold=${receiptHold}\nquery_hold=${queryHold}\n`)
+    appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\nsla_breach=${slaBreaches.length > 0}\nbudget_hold=${Boolean(budget.holdReason)}\nbaselines_changed=${foldedCount > 0 || migrating}\nreceipt_hold=${receiptHold}\nquery_hold=${queryHold}\n`)
   }
   if (slaBreaches.length > 0) {
     console.error(`::error::Freshness SLA breached (data published, but needs attention):\n- ${slaBreaches.join('\n- ')}`)

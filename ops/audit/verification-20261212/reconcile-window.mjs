@@ -46,3 +46,10 @@ const baseline=sum(days,'published'),delta=sum(days,'delta')
 const result={scope:'Counterfactual daily activity only. No cumulative adjustments or purchase estimates.',baseline,delta,scenario:baseline+delta,changePct:100*delta/baseline,days,byProject}
 if(process.argv[2]==='--print')console.log(JSON.stringify(result,null,2))
 else assert.deepEqual(result,load('daily-scenario'))
+
+// The Mini archives scripts/ but not this audit directory. Bind the small,
+// independently replayable migration input to the original evidence here.
+const repair=load('../../../scripts/dune/owned/repairs/2026-12-12')
+assert.equal(repair.executionId,run.executionId)
+assert.deepEqual(repair.days,days)
+assert.deepEqual(repair.addresses,wallets)

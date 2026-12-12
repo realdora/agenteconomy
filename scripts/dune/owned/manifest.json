@@ -124,5 +124,26 @@
   },
   "extensions": [
     "extensions/coinbase-base-20261022.json"
-  ]
+  ],
+  "dailyAlternative": {
+    "registryVersion": "2026-12-12-daily-v3",
+    "template": "templates/x402DailyV3.sql",
+    "generated": "generated/x402DailyV3.sql",
+    "registries": [
+      "6054244",
+      "6084776"
+    ],
+    "sourceQueryId": 7881006,
+    "sourceVersion": 2,
+    "sourceOwner": "realdoraa",
+    "queryId": 8748139,
+    "sqlSha256": "288c3bc9c55d92cb26297e230659a5bbf1609864814b87444e0a9577a8b88ed5",
+    "parameters": [
+      {
+        "key": "window_start",
+        "value": "2026-12-05",
+        "type": "text"
+      }
+    ]
+  }
 }

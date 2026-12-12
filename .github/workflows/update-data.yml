@@ -30,7 +30,10 @@ jobs:
           node-version: '24'
 
       - name: Offline data quality and alert regressions
-        run: node --test ops/monitor/coverage.test.mjs ops/monitor/core.test.mjs ops/monitor/worker.test.mjs
+        run: |
+          node scripts/dune/owned/build.mjs --check
+          node ops/audit/verification-20261212/verify.mjs
+          node --test scripts/quality/daily-revision.test.mjs ops/monitor/coverage.test.mjs ops/monitor/core.test.mjs ops/monitor/worker.test.mjs
 
       - name: Fetch Dune data
         id: fetch-data

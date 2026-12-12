@@ -8,7 +8,7 @@ const manifest = JSON.parse(fs.readFileSync(file))
 const normalize = sql => sql.replace(/--[^\n]*/g, '').trim().replace(/;+\s*$/, '')
 const sha = value => crypto.createHash('sha256').update(value).digest('hex')
 const additions = (manifest.extensions || []).flatMap(file => JSON.parse(fs.readFileSync(path.join(root, file))).addresses)
-for (const [key, query] of Object.entries(manifest.queries)) {
+for (const [key, query] of Object.entries({...manifest.queries, dailyAlternative:manifest.dailyAlternative})) {
   const template = normalize(fs.readFileSync(path.join(root, query.template), 'utf8'))
   let sql = template
   for (const id of query.registries) {
@@ -25,7 +25,22 @@ for (const [key, query] of Object.entries(manifest.queries)) {
   for (const id of query.registries) reversed = reversed.replaceAll(`(${extendRegistry(normalize(fs.readFileSync(path.join(root, manifest.registries[id].file), 'utf8')), id, additions)})`, `query_${id}`)
   if (reversed !== template) throw Error(`Unexpected semantic edit: ${key}`)
   const attribution = query.registries.length ? `Based on source ${query.sourceQueryId} v${query.sourceVersion} by ${query.sourceOwner}; reviewed additions in manifest.` : `Preserves source ${query.sourceQueryId} v${query.sourceVersion} by ${query.sourceOwner}.`
-  const output = `-- Agent Economy owned production SQL; registry version ${query.registryVersion || manifest.version}.\n-- ${attribution}\n${sql}\n`
+  const revised = query.template === 'templates/x402DailyV3.sql'
+  if (revised) {
+    const legacy = fs.readFileSync(path.join(root, 'generated/x402Daily.sql'), 'utf8')
+    const repair = JSON.parse(fs.readFileSync(path.join(root,'repairs/2026-12-12.json')))
+    if (repair.registryVersion !== query.registryVersion || !sql.includes(`'${repair.registryVersion}' AS daily_version`))
+      throw Error('Daily version mismatch')
+    const senders = Object.values(repair.addresses)
+    for (const address of senders) {
+      const canon = s => address.startsWith('0x') ? s.toLowerCase() : s
+      if (canon(legacy).includes(address) || canon(sql).split(address).length !== 2)
+        throw Error('Missing or repeated daily sender: ' + address)
+    }
+    sql = sql.split('\n').map(line => line.trimEnd()).filter(Boolean).join('\n')
+  }
+  const output = `-- Agent Economy owned ${revised ? 'daily revision' : 'production'} SQL; registry version ${query.registryVersion || manifest.version}.\n-- ${attribution}\n${sql}\n`
+  if (process.argv.includes('--check') && query.sqlSha256 !== sha(output)) throw Error('Manifest SQL hash differs: ' + key)
   query.sqlSha256 = sha(output)
   if (process.argv.includes('--check')) {
     if (fs.readFileSync(path.join(root, query.generated), 'utf8') !== output) throw Error(`Generated SQL differs: ${key}`)

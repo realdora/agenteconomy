@@ -114,6 +114,15 @@ export function inspect(d,w,e,tempo,today) {
     ['inferenceDemand','OpenRouter','Model tokens','Includes non-agent traffic','Daily sum']
   ]) add(src==='Smithery'?'smithery':id,src,metric,limit,check,w[id]?.asOf,ttl)
   add('virtualsAggregates','Virtuals ACP API','Sum of per-agent jobs','May count both parties','Page count',w.virtuals.aggregates?.asOf,72)
+  const dailySource=sources.find(s=>s.id==='x402Daily')
+  dailySource.registryVersion=d.x402.dailyCoverage?.registryVersion || d.x402.coverage?.registryVersion
+  if(d.x402.dailyCoverage) {
+    dailySource.coverage=d.x402.dailyCoverage
+    dailySource.limitation+=' · additional Base and Solana senders from '+d.x402.dailyCoverage.expandedCoverageFrom
+  }
+  const split=d.x402.tokenSplit
+  if(split && [0,100].includes(split.usdcSharePct) && split.totalVol==null)
+    issues.push('Legacy USDC share rounded at source, exact share unverified')
   if(!(Number.isFinite(d.x402.tokenSplit?.usdcSharePct) && d.x402.tokenSplit?.usdcSharePct>=0 && d.x402.tokenSplit?.usdcSharePct<=100)) issues.push('Token share unavailable')
   if(sum(w.inferenceDemand.days,'tokens')!==w.inferenceDemand.totalTokens) errors.push('Inference sum mismatch')
   if(sum(w.solanaAgents?.registries||[],'accounts')!==w.solanaAgents?.totalAccounts) issues.push('Solana registry mismatch')

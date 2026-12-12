@@ -1,4 +1,4 @@
-import { displayShare } from '../scripts/dune/x402-contract.mjs'
+import { displayTokenShare } from '../scripts/dune/x402-contract.mjs'
 // Agent Economy dashboard · static multi-page build
 import {inspect, complete} from '../scripts/quality/sources.mjs'
 import { page, icon } from './ui.mjs'
@@ -155,22 +155,23 @@ protoPage('x402', {
   kpiItems: [
     { l: 'Cumulative transactions', v: `<span class="cnt" data-v="${(d.x402.totalTxs / 1e6).toFixed(1)}" data-dec="1">${(d.x402.totalTxs / 1e6).toFixed(1)}</span>M`, f: fmt(d.x402.totalTxs) },
     { l: 'Gross transfer volume', v: '$' + compact(d.x402.totalVolume), f: '$' + fmt(d.x402.totalVolume) },
-    { l: 'USDC share · 30d Base', v: esc(displayShare(xTokenSplit?.usdcSharePct)), f: 'of priced transfer volume' },
+    { l: 'USDC share · 30d Base', v: esc(displayTokenShare(xTokenSplit)), f: displayTokenShare(xTokenSplit).startsWith('≈') ? 'rounded in source snapshot' : 'of priced transfer volume' },
     { l: 'Facilitators', v: esc(d.x402.facilitatorsTracked), f: 'community registry' },
     { l: 'Chains shown', v: d.x402.chains.length, f: 'Top tracked networks' },
   ],
   charts: [
-    { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers · complete UTC days', xDaily.slice(-90).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) },
+    { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers · complete UTC days', xDaily.slice(-60).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D'], def: '60D' }) },
     { html: flowAudit },
     { kick: 'Monthly', h2: 'Monthly transactions and gross transfer volume.', html: chartBox('x402 by month', 'Monthly totals · current month in progress', d.x402.monthly.map(m => ({ l: m.month, v: m.txs, v2: m.vol })), { fields: [{ label: 'Transactions', field: 'v' }, { label: 'Gross volume ($)', field: 'v2' }], ranges: ['6M', 'ALL'], def: '6M', unit: 'compact', unit2: 'usd' }) },
   ],
   split: { kick: 'Distribution', h2: 'Facilitators and chains', html: `${shares.length?`<div class="chart-sub">Share of tracked activity · ${esc(lastDay.day)} UTC</div>${hbars(shares,v=>v<0.01?'&lt;0.01%':v+'%')}`:'<p>Daily breakdown unavailable</p>'}<div class="chart-sub" style="margin:18px 0 6px">Share of transfer transactions · cumulative · separate scope</div>${hbars(d.x402.protocols.map(p => ({ label: p.name, value: p.share })), v => v + '%')}<div class="chart-sub" style="margin:18px 0 6px">${d.x402.chainsAsOf && !String(d.x402.chainsSource || '').includes('snapshot') ? `Chain split · ${String(d.x402.chainsSource || '').includes('agenteconomy') ? 'Agent Economy / Dune' : 'public Dune query (@thechriscen)'} · as of ${new Date(d.x402.chainsAsOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : 'Chain split — snapshot · June 2026 · not yet live'}</div>${hbars(d.x402.chains.map(c => ({ label: c.name, value: c.txs })), compact)}<p class="chart-sub">Top 12 chains by observed activity of tracked facilitator addresses. Chain membership alone does not verify an x402 payment; this split has a different counting scope from the headline total.</p>` },
   noteList: [
-    ...(d.x402.coverage?.registryVersion==='2026-10-22-coinbase-base-v2' ? ['Coverage review · Dec 12, 2026. Some active Base and Solana addresses are absent from this registry. Shares apply only to the tracked set.'] : []),
+    ...(d.x402.dailyCoverage ? ['From Dec 5, 2026, daily activity includes two additional Base senders (PayAI and Daydreams) and one Solana signer (OpenFacilitator). Earlier days retain their original scope. Cumulative totals and chain counts are unchanged.'] :
+      d.x402.coverage?.registryVersion==='2026-10-22-coinbase-base-v2' ? ['Coverage review · Dec 12, 2026. Some active Base and Solana addresses are absent from this registry. Shares apply only to the tracked set.'] : []),
     'Daily activity counts successful EVM transactions from tracked addresses and individual Solana transfers signed by tracked facilitators. It can include tests and infrastructure activity.',
     'Cumulative counts use separate address lists and count distinct transfer transaction hashes per day and facilitator. USD volume sums priced transfer legs. Unpriced assets are excluded. Native transfers, including gas where indexed, can be included. One payment routed through an intermediary can appear more than once. Daily and cumulative shares have different denominators.',
     'The daily series cannot establish market-wide share or verified purchases.',
-    `USDC share is a trailing-30-day, Base-only, volume-weighted figure (${fmt(xTokenSplit?.totalPayments ?? 0)} transfer transactions in window).`,
+    xTokenSplit ? `USDC share uses priced Base transfers over 30 days. The window contains ${fmt(xTokenSplit.totalPayments)} transfer transactions.` : 'USDC transfer share unavailable.',
     'Source: Agent Economy-maintained Dune queries over tracked facilitator addresses (EVM + Solana), refreshed daily. Daily charts show complete UTC days.',
     ...(d.x402.coverage?.note ? [d.x402.coverage.note] : []),
   ],

@@ -135,3 +135,13 @@ Coinbase Base 的 20 个参考地址全部命中。40 个未命中组合中，�
 [七天对账](daily-scenario.json)覆盖 12 月 5–11 日三个特定地址。现有日表 2,135,874 条，沿用相同统计规则增加 PayAI 29,797 笔成功交易、Daydreams 69 笔成功交易和 OpenFacilitator 2 条 Solana 转账后合计 2,165,742，增加 1.3984%。这三个地址不代表全部市场，原始归档和线上基线均未修改。
 
 PayAI 的 29,797 笔中，29,777 笔在转账表中有记录。29,415 笔只有一条正额、非自转、非零地址 USDC 转账，合计 1,901.816077 USDC。110 笔含多条 USDC 日志，不能据此认定重复支付。其余 252 笔有转账记录但不满足上述两类，20 笔无转账记录。PayAI 仅需考虑补日表，不能再加到累计表。Daydreams 在累计口径下有 68 笔转账交易，OpenFacilitator 有 2 笔。历史全市场净支付额仍未验证。
+
+## 10　日表 v3 本地验收，尚未切换
+
+新增 [v3 SQL](../../../scripts/dune/owned/generated/x402DailyV3.sql) 和[日表回填输入](../../../scripts/dune/owned/repairs/2026-12-12.json)。只从 2026-12-05 UTC 开始，依据是三个地址共同核实的七个完整日，不能据此推断地址启用日。PayAI、DayDreams 按 Base 成功交易，OpenFacilitator 按 Solana 转账行。新增字段 added_txs 是 txs 的子集。三个地址均不调整累计、金额、分链或币种查询。此前的活动量对账与 v2 SQL 保持可重放。整体地址清单复核仍逾期。
+
+从 GitHub 固定提交 9b81d62 只读取得 data.json 和 baselines.json。主数据 SHA-256 匹配 publication.json，基线 SHA-256 为 14ad18a57535d283d501b69b9a8f0d3c65921dfa47bfdc21505b4ced23ecefb1。使用真实发布日明细与诊断增量构造模拟返回，在独立目录运行两次采集器。冻结分界 12 月 8 日，分界前补 24,026 条，分界起 5,842 条由查询窗口覆盖。七天 2,165,742 条，12 月 11 日 269,945 条。重复运行后基线与主数据分别逐字节相同。累计及分链结果保持不变。另将 SQL 的日期、二进制和表别名语法适配到本机 SQLite，用诊断计数展开模拟行，核对过滤、合并及边界。以上均未在 Dune 运行新版 SQL。
+
+在仓库根执行 node scripts/dune/owned/build.mjs --check、node ops/audit/verification-20261212/verify.mjs 和 node --test scripts/quality/daily-revision.test.mjs。覆盖七天区间内含两端的八个冻结分界。历史校正以当天原始总数相同为前提。混合版本、缺日、重复、截断或归属不一致会停止发布。来源清单及主数据以 dailyCoverage 单独标记版本。周比跨越口径变化时暂不展示。旧快照舍入的 USDC 极值标为近似，今后保留分子、分母和交易数。
+
+**切换条件**　当前 manifest.queries.x402Daily 指向 v2，dailyAlternative 保留 v3。只有获准在生产更换 8748139 的定义并核对保存后的 SQL 和参数时，才协调交换这两项、复建校验并使用完整的新版结果。不要将模拟结果发布到 public。若首次迁移时旧表 cutoff 晚于 2026-12-12，需补充此后至分界前的逐日证据，代码会在 API 调用前拦截。若要回滚，旧 SQL、清单、主数据和基线须来自一致的版本，保留新版副本。未执行生产切换、远程安装、推送或部署。

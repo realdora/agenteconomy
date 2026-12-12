@@ -9,6 +9,8 @@ const files = readdirSync(local('dist/')).filter(name=>name.endsWith('.html'))
 assert.equal(files.length,14)
 const pages = new Map(files.map(f=>[f==='index.html'?'/':'/'+f.slice(0,-5),read('dist/'+f)]))
 for (const [url,html] of pages) {
+  assert.ok(html.includes('name="robots" content="noindex,follow"'),url)
+  assert.ok(html.includes('rel="canonical" href="https://dashboard.agenteconomy.to'+url+'"'),url)
   const content = html.split('<body>')[1].split('<script>')[0]
   assert.doesNotMatch(content,/\b(NaN|undefined|Invalid Date)\b/,url)
   assert.equal((content.match(/aria-current="page"/g)||[]).length,1,url)
@@ -53,3 +55,14 @@ console.log('Verified source registry, daily cutoffs, MCP and extension publicat
 const auditPanel=pages.get('/x402').split('id="counting">')[1]?.split('</details>')[0]
 assert(auditPanel?.includes('69 successful transactions') && auditPanel.includes('other 67 transactions'))
 assert.equal(auditPanel.match(/https:\/\/basescan.org\/tx\/0x[a-f0-9]{64}/g)?.length,2)
+
+assert.equal(audit.sources.find(s=>s.id==='x402Daily').registryVersion,
+  feed.x402.dailyCoverage?.registryVersion || feed.x402.coverage.registryVersion)
+if (feed.x402.dailyCoverage) {
+  assert.ok(pages.get('/x402').includes('additional Base senders'))
+  const from=feed.x402.dailyCoverage.expandedCoverageFrom
+  if(feed.x402.daily.slice(-14)[0].day<from && feed.x402.daily.at(-1).day>=from)
+    assert.ok(overview.includes('Coverage changed'))
+}
+if (feed.x402.tokenSplit?.usdcSharePct===100 && feed.x402.tokenSplit.totalVol==null)
+  assert.ok(pages.get('/x402').includes('≈100%'))

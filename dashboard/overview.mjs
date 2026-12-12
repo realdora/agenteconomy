@@ -42,6 +42,9 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,ac
     'base-agentic':series(closed(d.baseAgentic.daily),'total'),
     masumi:series(masumiW,'txs',true)
   }
+  const expanded = d.x402.dailyCoverage?.expandedCoverageFrom
+  const changedScope = expanded && xDaily.slice(-14)[0].day < expanded && lastDay.day >= expanded
+  if (changedScope) metrics.x402.delta = '—'
   const sorted = [...IDX].sort((a,b)=>b.ev-a.ev)
   const parts = sorted.slice(0,5).map(r=>[PROTO_NAMES[r.slug],r.ev])
   const tail = sorted.slice(5)
@@ -56,12 +59,12 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,ac
     ['/x402#distribution','Chains shown',d.x402.chains.length,'Ranked by activity']
   ]
   const readings = [
-    ['x402','Tracked activity',fmt(lastDay.txs),date(lastDay.day),metrics.x402.delta+' · 7D'],
+    ['x402','Tracked activity',fmt(lastDay.txs),date(lastDay.day),changedScope?'Coverage changed':metrics.x402.delta+' · 7D'],
     ['erc-8004','New registrations',fmt(regC.at(-1).agents),date(regC.at(-1).day),metrics['erc-8004'].delta+' · 7D'],
     ['virtuals-acp','Completed jobs · 7D',acp?fmt(acp.completed):'—',acp?date(acp.to):'Pending','ACP V2 · EVM'],
     ['tempo-mpp','Channel events',metrics['tempo-mpp'].last ? fmt(metrics['tempo-mpp'].last.value) : '—',metrics['tempo-mpp'].last?date(metrics['tempo-mpp'].last.date):'—','Last observation']
   ]
-  const daily = chartBox('Daily x402 activity','Complete UTC days',xDaily.slice(-90).map(r=>({l:r.day,v:r.txs})),{ranges:['7D','30D','60D','90D'],def:'60D'})
+  const daily = chartBox('Daily x402 activity','Complete UTC days',xDaily.slice(-60).map(r=>({l:r.day,v:r.txs})),{ranges:['7D','30D','60D'],def:'60D'})
   return `<section class="summary card" aria-label="Index summary">
   <div class="mast">
     <div class="index-counter">

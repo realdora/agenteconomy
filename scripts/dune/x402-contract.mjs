@@ -15,6 +15,14 @@ export function x402ContractIssues(data, { expectedVersion } = {}) {
   } else if (expectedVersion && c.registryVersion !== expectedVersion) {
     add('contract.x402Version', `x402 覆盖版本 ${c.registryVersion} 与已审核版本 ${expectedVersion} 不一致。`)
   }
+  const split = x?.tokenSplit
+  if (split && ['usdcVol','totalVol','usdcTxs'].some(key => split[key] !== undefined)) {
+    try {
+      const row = tokenShare([{usdc_vol:split.usdcVol, total_vol:split.totalVol,
+        usdc_txs:split.usdcTxs, total_txs:split.totalPayments}])
+      if (row.usdcSharePct !== split.usdcSharePct) throw Error('Share mismatch')
+    } catch { add('contract.x402TokenSplit', 'USDC 原始汇总缺失、越界或与发布占比不一致。') }
+  }
   const stamp = Date.parse(data?.meta?.queries?.x402Daily?.executedAt)
   if (!Number.isFinite(stamp)) add('contract.x402Execution', 'x402 日频执行时间缺失，不能判断完整 UTC 日。')
   const cutoff = Number.isFinite(stamp) ? new Date(stamp).toISOString().slice(0,10) : null
@@ -62,4 +70,11 @@ export function displayShare(n) {
   if (n > 99.99 && n < 100) return '>99.99%'
   if (n > 0 && n < 0.01) return '<0.01%'
   return Number(n.toFixed(2)) + '%'
+}
+
+// Older snapshots rounded to two decimals and discarded both inputs.
+export function displayTokenShare(split) {
+  const n = split?.usdcSharePct
+  if ((n === 100 || n === 0) && split.totalVol == null) return '≈' + n + '%'
+  return displayShare(n)
 }
