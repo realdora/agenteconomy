@@ -1,3 +1,4 @@
+import { protocolMark } from './marks.mjs'
 // Shared visual language and application shell
 import { readFileSync } from 'node:fs'
 const asset = path => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -39,13 +40,13 @@ export function page(slug, title, content, nav, analytics, date, subtitle) {
 <a class="skip" href="#main">Skip to data</a><div class="scrim"></div>
 <aside class="side" id="sidebar"><div class="brand">${logo}<button class="close" aria-label="Close navigation">${icon('close')}</button></div>
 <nav class="nav" aria-label="Dashboard">
-${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l]) => `<a href="${s === 'index' ? '/' : '/' + s}"${s === slug ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('')).join('')}
+${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l]) => `<a href="${s === 'index' ? '/' : '/' + s}"${s === slug ? ' class="on" aria-current="page"' : ''}>${protocolMark(s)}${l}</a>`).join('')).join('')}
 </nav>
 <section class="press" aria-label="Media coverage"><div class="h">Featured in</div>
 <a class="press-link" href="https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402" target="_blank" rel="noopener noreferrer" aria-label="Read the coverage in The Defiant (opens in a new tab)"><img src="/assets/the-defiant.png" width="576" height="163" alt="The Defiant"></a></section></aside>
 <div class="topbar"><button class="burger" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">${icon('menu',21)}</button>${logo}</div>
 <main id="main" class="main">
-<header class="pagebar"><div>${group.group?`<a class="crumb" href="/">Overview ${icon('next',12)} ${group.group}</a>`:''}<h1>${overview?'Overview':title}</h1></div>
+<header class="pagebar"><div>${group.group?`<a class="crumb" href="/">Overview ${icon('next',12)} ${group.group}</a>`:''}<h1>${protocolMark(slug)}${overview?'Overview':title}</h1></div>
 <div class="tools"><span class="stamp"><span class="dot"></span>Updated ${date}</span>
 <details class="export"><summary>${icon('download',16)} Export<span> data</span>${icon('down',13)}</summary>
 <div class="menu"><a href="/data.json" download>On-chain JSON ${icon('download')}</a><a href="/web-sources.json" download>Web sources JSON ${icon('download')}</a><a href="/monthly-reports.json" download>Monthly reports JSON ${icon('download')}</a><a href="/data-api">Data API ${icon('arrow')}</a></div></details></div></header>

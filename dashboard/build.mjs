@@ -114,7 +114,7 @@ const OFFCHAIN = [
   { href: '/standards-adoption', l: 'Domains shipping UCP', v: compact((w.standardsAdoption.rows.find(r => r.check === 'ucp') || {}).value || 0), s: `Cloudflare Radar upper bound · week of ${w.standardsAdoption.meta.date.slice(5)}.`, cta: 'Standards →' },
   { href: '/demand-developers', l: 'Inference · 30d', v: compact(w.inferenceDemand.days.reduce((s2, r) => s2 + r.tokens, 0)) + ' tokens', s: 'Tokens processed by models on OpenRouter.', cta: 'Demand & devs →' },
 ]
-const overview = overviewPage({ d,w,totalEvents,perSec,lastDay,regC,acpC,xDaily,IDX,OFFCHAIN,PROTO_NAMES,esc,compact,fmt,chartBox })
+const overview = overviewPage({ d,w,totalEvents,perSec,lastDay,regC,acpC,xDaily,masumiW,closed,IDX,OFFCHAIN,PROTO_NAMES,esc,compact,fmt,chartBox })
 writeFileSync(join(DIST, 'index.html'), shell('index', 'Agent economy overview', overview))
 
 // ── protocol pages ───────────────────────────────────────────────────────────
@@ -148,14 +148,15 @@ protoPage('x402', {
   ],
 })
 const olasW = d.olas.weekly
+const partialWeek = Date.parse(olasW.at(-1).week) + 7 * 86400000 > Date.parse(d.olas.asOf)
 protoPage('olas', {
   kpiItems: [
     { l: 'Cumulative transactions', v: compact(d.olas.totalTxs), f: fmt(d.olas.totalTxs) },
     { l: 'Chains', v: d.olas.chains.length, f: 'Gnosis-led' },
     { l: 'Largest chain', v: esc(d.olas.chains[0].name), f: `${((d.olas.chains[0].txs / d.olas.totalTxs) * 100).toFixed(1)}% of total` },
-    { l: `Weekly · week of ${olasW.at(-1).week.slice(5)}`, v: compact(olasW.at(-1).txs), f: fmt(olasW.at(-1).txs) },
+    { l: `Weekly · week of ${olasW.at(-1).week.slice(5)}`, v: compact(olasW.at(-1).txs), f: fmt(olasW.at(-1).txs) + (partialWeek ? ' · partial week' : '') },
   ],
-  charts: [{ kick: 'Weekly', h2: 'Weekly transactions.', html: chartBox('Olas transactions per week', 'Weekly totals · week starting Monday', olasW.slice(-52).map(r => ({ l: r.week, v: r.txs })), { ranges: ['8W', '26W'], def: '26W' }) }],
+  charts: [{ kick: 'Weekly', h2: 'Weekly transactions.', html: chartBox('Olas transactions per week', partialWeek ? 'Weeks start Monday · latest week incomplete' : 'Weeks start Monday', olasW.slice(-52).map(r => ({ l: r.week, v: r.txs })), { ranges: ['8W', '26W'], def: '26W' }) }],
   split: { kick: 'Chains', h2: 'Chain distribution.', html: hbars(d.olas.chains.map(c => ({ label: c.name, value: c.txs })), compact) },
   noteList: ['Olas services run continuously — the tracked unit is autonomous-agent transaction activity, not payments.', 'Gnosis dominance is a property of the measured source; read the aggregate curve as mostly Gnosis.'],
 })

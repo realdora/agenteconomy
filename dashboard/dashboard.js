@@ -27,13 +27,6 @@
       else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus() }
     }
   })
-  const lookButtons = $$('[data-look]')
-  for (const button of lookButtons) {
-    button.onclick = () => {
-      document.documentElement.dataset.look = button.dataset.look
-      for (const choice of lookButtons) choice.setAttribute('aria-pressed',String(choice===button))
-    }
-  }
   const number=$('#bignum')
   if(number) {
     const start = performance.now()
@@ -70,6 +63,7 @@
   for(const box of $$('.chartv')){
     const card=box.closest('.chart'), data=JSON.parse(box.dataset.series)
     if(!data.length){box.textContent='No observations available'; continue}
+    const summary = card.closest('.daily') ? $('.readout',card) : null
     const mode={field:'v',range:box.dataset.default,style:box.dataset.style}
     function draw() {
       // The feeds can omit inactive dates. Filter on the UTC window, without inventing zeroes.
@@ -81,14 +75,25 @@
       const prefix=(mode.field==='v'?box.dataset.unit:box.dataset.unit2)==='usd'?'$':''
       const fmt=v=>prefix+v.toLocaleString('en-US')
       const last=vals[n-1],prev=vals[n-2]
-      const readout=$('.readout',card),change=$('span',readout)
-      $('strong',readout).textContent=last>=1e10?prefix+short.format(last):fmt(last)
-      const delta=prev?(last/prev-1)*100:null
-      change.hidden=delta===null
-      change.textContent=delta===null?'':(delta>0?'+':'')+delta.toFixed(1)+'%'
-      change.className=delta<0?'negative':'positive'
-      change.title=n>1?'Compared with '+date(series[n-2].l):''
-      $('small',readout).textContent=date(series[n-1].l)+(n>1?' vs '+date(series[n-2].l):'')
+      if (summary) {
+        const peak = series.reduce((a,b)=>a.v>=b.v?a:b)
+        const lastWeek = data.slice(-7)
+        const avg = lastWeek.reduce((sum,row)=>sum+row.v,0)/lastWeek.length
+        const stat = (label,value,note) => '<div><small>'+label+'</small><strong>'+value+'</strong><small>'+note+'</small></div>'
+        summary.innerHTML =
+          stat('7-day average',fmt(Math.round(avg)),'Through '+date(lastWeek.at(-1).l)) +
+          stat(n+'-day total',fmt(vals.reduce((a,b)=>a+b,0)),date(series[0].l)+' – '+date(series.at(-1).l)) +
+          stat('Peak day',fmt(peak.v),date(peak.l))
+      } else {
+        const readout=$('.readout',card),change=$('span',readout)
+        $('strong',readout).textContent=last>=1e10?prefix+short.format(last):fmt(last)
+        const delta=prev?(last/prev-1)*100:null
+        change.hidden=delta===null
+        change.textContent=delta===null?'':(delta>0?'+':'')+delta.toFixed(1)+'%'
+        change.className=delta<0?'negative':'positive'
+        change.title=n>1?'Compared with '+date(series[n-2].l):''
+        $('small',readout).textContent=date(series[n-1].l)+(n>1?' vs '+date(series[n-2].l):'')
+      }
       const W=Math.max(160,box.clientWidth),H=box.clientHeight||200,baseline=H-28,top=15
       const max=Math.max(...vals,1), magnitude=10**Math.floor(Math.log10(max/4))
       const interval=Math.max(1,[1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*magnitude>=max/4)*magnitude)
