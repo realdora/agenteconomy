@@ -62,8 +62,8 @@ for(const [project,index,full] of [['DayDreams',1,true],['PayAI',7,false]]){
 }
 for(const t of sol.transactions)weekly.push({date:iso(t.time),project:'OpenFacilitator',scope:'finalized',checked:1,success:1,usdcTx:1,multi:0,microUSDC:Number(t.logs[0].info.tokenAmount.amount)})
 console.table(weekly)
-if(process.argv[2]){
-  const raw=JSON.parse(readFileSync(process.argv[2]))
+{
+  const raw=process.argv[2]?JSON.parse(readFileSync(process.argv[2])):load('diagnostic.json')
   const data=Array.isArray(raw)?raw:raw.result.rows
   const keys=new Set()
   for(const r of data){

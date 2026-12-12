@@ -2,7 +2,8 @@ name: Update Dune Data
 
 on:
   schedule:
-    - cron: '0 0 * * *'
+    # Off the hourly boundary. Keep a single daily run and the existing credit caps.
+    - cron: '17 0 * * *'
   workflow_dispatch:
     inputs:
       recovery_20261004:

@@ -84,3 +84,4 @@ console.log('Verified 56 split executions, 7 UTC intervals, 21 tracked transacti
 await import('./payai-check.mjs')
 await import('./window.mjs')
 await import('./flows.mjs')
+await import('./reconcile-window.mjs')

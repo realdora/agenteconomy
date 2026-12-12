@@ -9,8 +9,8 @@ name: Update Coverage Extensions
 
 on:
   schedule:
-    # After the main pipeline (00:00 UTC) has published the day's data.json,
-    # which the ERC-8004 series is reconciled against.
+    # The main pipeline targets 00:17 UTC. Scheduled order does not guarantee
+    # that the ERC-8004 reference snapshot has already advanced.
     - cron: '30 2 * * *'
   workflow_dispatch:
     inputs:

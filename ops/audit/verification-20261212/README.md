@@ -1,6 +1,6 @@
 # AgentEconomy · 2026 年 12 月 12 日在线复核
 
-**复核结论**　MCP 本地更新为 90,117 个注册名称。x402 现有口径继续标注覆盖范围，候选不并入成交额。未改生产、未执行付费 Dune 查询、未更新地址审查日期。
+**复核结论**　MCP 本地更新为 90,117 个注册名称。x402 现有口径继续标注覆盖范围，候选不并入成交额。未改生产查询或地址审查日期。经授权执行一次独立的 Dune 七天诊断，最新对账见第 9 节。
 
 ## 1　MCP Registry
 
@@ -66,7 +66,7 @@ Coinbase Base 的 20 个参考地址全部命中。40 个未命中组合中，�
 
 [归档分币种结果](split.json)按 execution_id 去重得到 56 次执行。12 月 10、11 日两次占比不足 100% 却舍入到 100%。11 日 30 天窗口 USDC 定价金额 1,389,805.5849484194 美元，总定价金额 1,389,806.8886023625 美元，差约 1.30 美元。两个本地 feed 均按各自原始执行时间重算，未改历史包。依据 [Dune EVM 数据定义](https://docs.dune.com/data-catalog/curated/token-transfers/evm/token-transfers)，未定价资产不进入美元分母，原生资产和部分链的 gas 记录可能在范围内。不能归因这 1.30 美元的具体来源。
 
-[七天诊断查询](review-window.sql)为未在 Dune 执行的只读草案。按交易哈希先聚合后关联，避免一笔多行使 EVM 日交易数膨胀。Solana 仍按生产定义统计转账表行，同时列唯一签名数。多条 USDC 日志只作为复查信号。查询未计算净支付额，不能直接并入历史基线。执行前复核地址版本和查询费用。
+[七天诊断查询](review-window.sql)已在 Dune 单独执行一次。按交易哈希先聚合后关联，避免一笔多行使 EVM 日交易数膨胀。Solana 仍按生产定义统计转账表行，同时列唯一签名数。多条 USDC 日志只作为复查信号。查询未计算净支付额，不能直接并入历史基线。执行前复核地址版本和查询费用。
 
 ## 5　12 月 5–11 日 UTC 链上回算
 
@@ -88,7 +88,7 @@ Coinbase Base 的 20 个参考地址全部命中。40 个未命中组合中，�
 
 **OpenFacilitator Solana**　从公开 RPC 返回的最近 1,000 条 finalized 签名中筛选七天窗口，最早签名已越过窗口起点。[两笔交易](openfac.json)均由目标账户支付手续费，12 月 10 日 0.020 USDC，11 日 0.002 USDC，均为单条 transferChecked。与前一轮两笔样本重合，不重复计数。仅根据链上日志无法证明实际售卖了哪项服务。
 
-**复核方式**　在此目录运行 node payai-check.mjs 和 node window.mjs。后者也可传入 review-window.sql 的 Dune JSON 结果，校验日期、重复方法分组、每日成功与失败之和、单笔正额 USDC 转账以及抽样下限。此检查不会改动生产表，未执行 Dune 查询。两个 SQL 字段 single_positive_usdc_txs 和 single_positive_micro_usdc 限于成功、恰有一条 USDC 转账、金额为正、非自转且不涉及零地址的 EVM 交易，仍可能包含测试和非商业用途。Solana 对应字段留空。
+**复核方式**　在此目录运行 node payai-check.mjs 和 node window.mjs。后者也可传入 review-window.sql 的 Dune JSON 结果，校验日期、重复方法分组、每日成功与失败之和、单笔正额 USDC 转账以及抽样下限。离线检查不会改动生产表或再次执行 Dune 查询。两个 SQL 字段 single_positive_usdc_txs 和 single_positive_micro_usdc 限于成功、恰有一条 USDC 转账、金额为正、非自转且不涉及零地址的 EVM 交易，仍可能包含测试和非商业用途。Solana 对应字段留空。
 
 **现有 PayAI Solana 地址**　[33 页签名索引](pay-sol.json)按 finalized 分页查询，每页 1,000 条，在 33,000 条中检查签名唯一、slot 非递增，截取七个 UTC 日共 31,379 条成功签名。每页保存首尾签名与有序签名以换行连接后的 SHA-256。该查询会返回提及该账户的交易，不能据此认定该账户是所有交易的签名人或手续费支付人。该地址已在日表和累计范围内，未加总到任何新交易中。
 
@@ -125,3 +125,13 @@ Coinbase Base 的 20 个参考地址全部命中。40 个未命中组合中，�
 [07:17 UTC 巡检回放](freshness-replay.json)按固定 Git 历史的提交时间近似当时可见版本，单独复核主数据和 x402 新鲜度。9 月 23 日检查正常。9 月 24 日至 10 月 3 日十个检查点全部触发完整日覆盖告警。9 月 24 日检查时，9 月 23 日 02:21 UTC 执行的最后一行只含部分日，不能当作完整日。单看 54 小时时间阈值，要到 9 月 26 日巡检才会触发。10 月 4 日 07:17 仍触发，10 月 5 日恢复，10 月 6 日再次缺少完整日。此回测不代表当时真实发送过告警。
 
 12 月 12 日约 12:36 UTC 检查官网及 GitHub main 的 data.json，两者均更新于 12 月 11 日 12:44 UTC，x402 最后完整日为 12 月 10 日。查到的最近一次 Update Dune Data 成功记录同为 12 月 11 日。尚未确认之后的任务状态或延迟原因。Worker 和 Mac mini 的代码均未部署。
+
+## 9　12 月 12 日生产更新与一次性 Dune 核验
+
+[生产任务](https://github.com/realdora/agenteconomy/actions/runs/48976503152)由原定时器自动触发，12:52:40 UTC 创建，12:52:44 开始执行步骤，12:57:29 成功。[Dashboard](https://github.com/realdora/agenteconomy/actions/runs/48976950056)随后自动更新。按固定提交 9b81d62 核对，官网及 Dashboard 的 data.json 均与该提交 SHA-256 相同，完整日为 12 月 11 日，268,990 条。[采样记录](publication.json)中最近 30 次定时运行有 10 次在 07:17 UTC 之后创建。今日延迟主要发生在创建之前，无法据此确定 GitHub 内部原因。依照 [GitHub schedule 文档](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)，本地将主任务从零点整移到 00:17 UTC，不新增执行次数，仍需上线后观察。原有 06:00 覆盖要求不变。
+
+独立查询 01M9N595MNS558NDRV5RASKEJH 使用 [限定 SQL](review-window.sql) 执行一次，Dune 返回的执行成本为 2.974264706 credits，结果导出可能另计。[25 行结果](diagnostic.json)与 Base 每日 nonce、Daydreams 回执及 OpenFacilitator 的两条 SPL 转账吻合。线上日表和累计 SQL 与本地生成版本分别比对一致。运行 node verify.mjs 可离线复核，无需再提交 SQL。
+
+[七天对账](daily-scenario.json)覆盖 12 月 5–11 日三个特定地址。现有日表 2,135,874 条，沿用相同统计规则增加 PayAI 29,797 笔成功交易、Daydreams 69 笔成功交易和 OpenFacilitator 2 条 Solana 转账后合计 2,165,742，增加 1.3984%。这三个地址不代表全部市场，原始归档和线上基线均未修改。
+
+PayAI 的 29,797 笔中，29,777 笔在转账表中有记录。29,415 笔只有一条正额、非自转、非零地址 USDC 转账，合计 1,901.816077 USDC。110 笔含多条 USDC 日志，不能据此认定重复支付。其余 252 笔有转账记录但不满足上述两类，20 笔无转账记录。PayAI 仅需考虑补日表，不能再加到累计表。Daydreams 在累计口径下有 68 笔转账交易，OpenFacilitator 有 2 笔。历史全市场净支付额仍未验证。

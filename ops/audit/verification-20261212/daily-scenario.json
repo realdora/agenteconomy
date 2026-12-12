@@ -1,0 +1,99 @@
+{
+  "scope": "Counterfactual daily activity only. No cumulative adjustments or purchase estimates.",
+  "baseline": 2135874,
+  "delta": 29868,
+  "scenario": 2165742,
+  "changePct": 1.398397096457937,
+  "days": [
+    {
+      "day": "2026-12-05",
+      "published": 518610,
+      "PayAI": 9701,
+      "DayDreams": 5,
+      "OpenFacilitator": 0,
+      "delta": 9706,
+      "scenario": 528316
+    },
+    {
+      "day": "2026-12-06",
+      "published": 445980,
+      "PayAI": 11295,
+      "DayDreams": 3,
+      "OpenFacilitator": 0,
+      "delta": 11298,
+      "scenario": 457278
+    },
+    {
+      "day": "2026-12-07",
+      "published": 330696,
+      "PayAI": 3016,
+      "DayDreams": 6,
+      "OpenFacilitator": 0,
+      "delta": 3022,
+      "scenario": 333718
+    },
+    {
+      "day": "2026-12-08",
+      "published": 157245,
+      "PayAI": 961,
+      "DayDreams": 15,
+      "OpenFacilitator": 0,
+      "delta": 976,
+      "scenario": 158221
+    },
+    {
+      "day": "2026-12-09",
+      "published": 236226,
+      "PayAI": 1869,
+      "DayDreams": 7,
+      "OpenFacilitator": 0,
+      "delta": 1876,
+      "scenario": 238102
+    },
+    {
+      "day": "2026-12-10",
+      "published": 178127,
+      "PayAI": 2020,
+      "DayDreams": 14,
+      "OpenFacilitator": 1,
+      "delta": 2035,
+      "scenario": 180162
+    },
+    {
+      "day": "2026-12-11",
+      "published": 268990,
+      "PayAI": 935,
+      "DayDreams": 19,
+      "OpenFacilitator": 1,
+      "delta": 955,
+      "scenario": 269945
+    }
+  ],
+  "byProject": [
+    {
+      "project": "DayDreams",
+      "daily": 69,
+      "transferTx": 68,
+      "multipleUSDC": 0,
+      "grossUSD": 65.39875599944901,
+      "positiveSingle": 67,
+      "microUSDC": "65371005"
+    },
+    {
+      "project": "PayAI",
+      "daily": 29797,
+      "transferTx": 29777,
+      "multipleUSDC": 110,
+      "grossUSD": 1909.7898670914337,
+      "positiveSingle": 29415,
+      "microUSDC": "1901816077"
+    },
+    {
+      "project": "OpenFacilitator",
+      "daily": 2,
+      "transferTx": 2,
+      "multipleUSDC": 0,
+      "grossUSD": 0.022010428000000005
+    }
+  ]
+}
