@@ -90,3 +90,60 @@ test('uptime unavailable is accepted only as a failed network sample',()=>{
  Object.assign(r.payload.network,{status:'healthy',ephemeralPorts:1,capacity:100})
  assert.throws(()=>validateMini(r.payload,now))
 })
+
+test('archive contents distinguish repeated executions, late publication and missing extensions',()=>{
+ const r=record(),p=r.payload
+ p.sentAt=r.receivedAt=new Date(now).toISOString()
+ const c=p.archive.contents={updated:'2026-09-18',through:'2026-09-17',repeated:true,extensions:false}
+ const ids=()=>inspectMini(r,now).map(i=>i.id)
+ validateMini(p,now)
+ assert.deepEqual(ids(),['mini.archiveRepeat','mini.archiveExtensions'])
+ c.extensions=true;c.repeated=false
+ assert.deepEqual(ids(),[])
+ c.through='2026-09-16'
+ assert.deepEqual(ids(),['mini.archiveLag'])
+ for(const bad of [{through:c.updated},{updated:'2026-09-20'},{repeated:'true'},{extensions:null},{raw:'sensitive'}]){
+   p.archive.contents={...c,...bad}
+   assert.throws(()=>validateMini(p,now))
+ }
+ p.archive.contents=null
+ assert.doesNotThrow(()=>validateMini(p,now))
+ assert.deepEqual(ids(),['mini.archiveContents'])
+ delete p.archive.contents
+ assert.deepEqual(ids(),[])
+})
+
+test('local snapshot checks digests, excludes partial days and reports no raw data',async t=>{
+ const {createHash}=await import('node:crypto')
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'ae-contents-'))
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+ const prod=path.join(root,'production')
+ for(const sub of ['days','objects'])fs.mkdirSync(path.join(prod,sub),{recursive:true})
+ const put=(name,data)=>{
+   const bytes=Buffer.from(JSON.stringify(data))
+   const sha256=createHash('sha256').update(bytes).digest('hex')
+   fs.writeFileSync(path.join(prod,'objects',sha256+'.blob'),bytes)
+   return {file:'source/public/'+name+'.json',bytes:bytes.length,sha256}
+ }
+ const report=()=>buildMiniReport(root,new Date(now)).archive.contents
+ const day='2026-12-11',executionId='test-private-id'
+ const queries={x402Daily:{executionId,executedAt:'2026-12-10T12:00:00Z'}}
+ const data=put('data',{updatedAt:'2026-12-10T13:00:00Z',meta:{queries},x402:{daily:[
+   {day:'2026-12-09',txs:236226},{day:'2026-12-10',txs:1}]}})
+ const write=(date,files)=>fs.writeFileSync(path.join(prod,'days',date+'.json'),JSON.stringify({date,version:1,complete:true,queries,files}))
+ fs.writeFileSync(path.join(prod,'health.json'),JSON.stringify({lastSuccessDate:day}))
+ write(day,[data])
+ const expected={updated:'2026-12-10',through:'2026-12-09',repeated:null,extensions:false}
+ assert.deepEqual(report(),expected)
+ write('2026-12-10',[data])
+ assert.deepEqual(report(),{...expected,repeated:true})
+ const ext=put('coverage-extensions',{updatedAt:'2026-12-10',runs:{},acpV2:{},erc8004Sources:{}})
+ write(day,[data,ext])
+ assert.deepEqual(report(),{...expected,repeated:true,extensions:true})
+ fs.writeFileSync(path.join(prod,'objects',ext.sha256+'.blob'),'{}')
+ assert.equal(report(),null)
+ write(day,[data,data])
+ assert.equal(report(),null)
+ write(day,[{...data,sha256:'../../secret'}])
+ assert.equal(report(),null)
+})

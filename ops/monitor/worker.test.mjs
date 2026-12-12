@@ -16,10 +16,17 @@ test('Mini key can only submit reports; ingest is quiet, replay cannot freshen h
  const payload={version:1,sentAt:new Date().toISOString(),diskFreeGiB:90,tempo:{status:'missing',lastSuccessAt:null,through:null},archive:{status:'missing',lastSuccessDate:null},backup:{status:'missing',lastUploadDate:null,archiveThrough:null,lastRestoredAt:null}}
  assert.equal((await worker.fetch(req('/mini','admin-key',payload),env)).status,401)
  assert.equal((await worker.fetch(req('/mini','mini-key',{...payload,secret:'forbidden'}),env)).status,400)
+ const day=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10)
+ payload.archive={status:'healthy',lastSuccessDate:day(2),contents:{updated:day(3),through:day(4),repeated:true,extensions:false}}
+ const unsafe=structuredClone(payload)
+ unsafe.archive.contents.executionId='must stay on Mini'
+ assert.equal((await worker.fetch(req('/mini','mini-key',unsafe),env)).status,400)
  const accepted=await(await worker.fetch(req('/mini','mini-key',payload),env)).json();assert.equal(accepted.accepted,true)
  const snapshot=structuredClone(memory.get('state'))
  const replay=await(await worker.fetch(req('/mini','mini-key',payload),env)).json();assert.equal(replay.skipped,'duplicate/older report');assert.deepEqual(memory.get('state'),snapshot)
  const preview=await(await worker.fetch(req('/mini-check','admin-key'),env)).json();assert(preview.issues.some(i=>i.id==='mini.archive'));assert.deepEqual(memory.get('state'),snapshot)
+ assert(preview.issues.some(i=>i.id==='mini.archiveRepeat'))
+ assert(preview.issues.some(i=>i.id==='mini.archiveExtensions'))
  assert.equal(network,0);assert(!memory.get('state').lastMail)
 })
 

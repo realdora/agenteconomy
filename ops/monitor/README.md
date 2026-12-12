@@ -137,3 +137,9 @@ launch agent now starts the Python collector directly. Empty or failed collectio
 still records an error; it never becomes a false healthy/zero-port sample.
 
 PayAI public address observation was restored on 2026-11-10 without a trial expiry. The existing six-hour LaunchAgent checks once per UTC day, retaining bounded requests and original observations. Mini heartbeats include only observation status and timestamp; the existing daily monitor flags missing, failed, or older-than-36-hour observations. No registry changes or paid queries are automated.
+
+## Archive content checks · December 12, 2026
+
+Roll out the Worker first. It accepts both the original v1 heartbeat and the optional archive.contents field. Then install the separately reviewed Mini coverage patch and the matching ops/mini-reporter.mjs. A v2 Worker rejects the new field. Do not send a test heartbeat to production. After the next normal upload, inspect the stored heartbeat and read-only GET /mini-check. Confirm the extension file independently in the next restored R2 snapshot. To roll back, restore the original reporter before reverting the Worker.
+
+The reporter reads the local daily manifest, verifies the length and SHA-256 of archived data.json and coverage-extensions.json when present, and compares the x402 execution with the preceding calendar day's manifest. It transmits only two UTC dates and two flags. A missing predecessor makes the comparison unavailable. A missing extension, unreadable content, repeated execution, or last complete x402 date more than two days behind the archive date triggers an issue. A current archive can precede the daily publisher. A repeat is a reason to compare schedules, not proof that the upstream query failed. Local integrity checks do not verify remote object availability. The reporter never submits queries, uploads business data or changes backup success.

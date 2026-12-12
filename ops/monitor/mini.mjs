@@ -12,13 +12,21 @@ export function validateMini(payload, now = Date.now()) {
   if (payload.diskFreeGiB !== null && (!Number.isFinite(payload.diskFreeGiB) || payload.diskFreeGiB < 0 || payload.diskFreeGiB > 1000000)) throw Error('Invalid disk value')
   const schema = { tempo: ['status', 'lastSuccessAt', 'through'], archive: ['status', 'lastSuccessDate'], backup: ['status', 'lastUploadDate', 'archiveThrough', 'lastRestoredAt'] }
   for (const [name, fields] of Object.entries(schema)) {
-    shape(payload[name], fields)
+    shape(payload[name], name==='archive' ? [...fields,'contents'] : fields)
     if (!statuses.includes(payload[name].status)) throw Error('Invalid Mini status')
     for (const field of fields.filter(f => f !== 'status')) {
       const value = payload[name][field]
       if (value === null) continue
       if (field.endsWith('At') ? !validStamp(value) || Date.parse(value) > now + 60000 : !validDate(value) || value > date(now)) throw Error('Invalid Mini coverage')
     }
+  }
+  // The old reporter omits contents. A new reporter sends null on read failure.
+  const c=payload.archive.contents
+  if (c!=null) {
+    shape(c,['updated','through','repeated','extensions'])
+    if (!validDate(payload.archive.lastSuccessDate) || !validDate(c.updated) || !validDate(c.through) ||
+        c.updated>payload.archive.lastSuccessDate || c.through>=c.updated ||
+        ![null,true,false].includes(c.repeated) || typeof c.extensions!=='boolean') throw Error('Invalid Mini archive contents')
   }
   if (payload.observation !== undefined) {
     const o=payload.observation;shape(o,['status','checkedAt']);
@@ -57,6 +65,15 @@ export function inspectMini(record, now = Date.now()) {
       if (p[name].status !== 'healthy') add('status.' + name, `${label}最近状态为 ${p[name].status}，请检查 Mini 上对应任务记录。`)
     }
     if (!p.archive.lastSuccessDate || p.archive.lastSuccessDate < due) add('archive', `Mini生产归档应至少完成 ${due}；最近成功日期：${p.archive.lastSuccessDate || '缺失'}。`)
+    const c=p.archive.contents, archived=p.archive.lastSuccessDate
+    if (c===null && archived) add('archiveContents', '无法校验 Mini '+archived+' 日包的主数据或扩展文件，请检查本机归档。')
+    if (c) {
+      // The archive may run before today's publisher. Permit a one-cycle lag,
+      // but flag reuse of the previous day's execution independently.
+      if (c.repeated) add('archiveRepeat', 'Mini '+archived+' 与前一日日包使用相同的 x402 执行结果，完整日仅至 '+c.through+'。请核对归档和发布先后顺序。')
+      if (c.through<date(Date.parse(archived)-2*DAY)) add('archiveLag', 'Mini '+archived+' 日包的 x402 完整日仅至 '+c.through+'，请核实数据更新。')
+      if (!c.extensions) add('archiveExtensions', 'Mini '+archived+' 日包缺少 coverage-extensions.json。请核对扩展文件采集与备份。')
+    }
     if (!p.backup.lastUploadDate || p.backup.lastUploadDate < due) add('backup', `R2备份应至少完成 ${due}；最近成功上传日期：${p.backup.lastUploadDate || '缺失'}。`)
     if (!p.backup.archiveThrough || p.backup.archiveThrough < due) add('backupCoverage', `R2已封存备份应包含至少 ${due} 的生产归档；实际仅至 ${p.backup.archiveThrough || '缺失'}。上传成功不代表最新归档已包含。`)
     if (!validStamp(p.backup.lastRestoredAt) || now-Date.parse(p.backup.lastRestoredAt)>35*DAY) add('restoreCheck', `超过35天未完成实际恢复验证（最近：${p.backup.lastRestoredAt || '缺失'}）。请用独立只读凭证下载备份并验证校验值及八项生产结果。`)
