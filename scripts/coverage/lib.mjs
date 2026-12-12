@@ -35,7 +35,7 @@ export function mergeByDay(stored, fresh, { start, end }) {
 
 const int = value => {
   const n = Number(value)
-  if (!Number.isFinite(n) || n < 0) throw new Error(`non-numeric count: ${value}`)
+  if (!/^\d+$/.test(String(value)) || !Number.isSafeInteger(n)) throw new Error(`non-numeric count: ${value}`)
   return Math.round(n)
 }
 
@@ -110,15 +110,23 @@ export function summarizeSources(rollup, days = 7) {
 // data.json for the same complete days. Days where the published value is
 // lower are tolerated only for the published series' final day (it is written
 // mid-day and therefore partial).
-export function reconcileWithRegistry(rollup, publishedDaily) {
+export function reconcileWithRegistry(rollup, publishedDaily, asOf) {
   const published = new Map((publishedDaily || []).map(d => [d.day, d.agents]))
   const lastPublished = [...published.keys()].sort().pop()
   const mismatches = []
   let compared = 0
   for (const d of rollup) {
-    if (!published.has(d.day) || d.day === lastPublished) continue
+    if (!published.has(d.day) || (asOf ? d.day >= dayOf(asOf) : d.day === lastPublished)) continue
     compared++
     if (published.get(d.day) !== d.total) mismatches.push({ day: d.day, published: published.get(d.day), sources: d.total })
   }
   return { compared, mismatches }
+}
+
+// Use all named rows before the presentation top-five cut. Small groups
+// anonymised as long tail in SQL remain unattributable.
+export function hostWeek(rows, registry, end) {
+  const start = addDays(end, -6)
+  const days = rollupSources(rows.filter(r => r.day >= start && r.day <= end), { registry, top: Infinity })
+  return days.length === 7 ? summarizeSources(days) : null
 }

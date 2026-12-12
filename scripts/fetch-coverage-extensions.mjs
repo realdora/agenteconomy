@@ -20,7 +20,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chooseWindow, mergeByDay, parseAcpRows, parseSourceRows, rollupSources, summarizeSources, reconcileWithRegistry } from './coverage/lib.mjs'
+import { chooseWindow, mergeByDay, parseAcpRows, parseSourceRows, rollupSources, hostWeek, reconcileWithRegistry } from './coverage/lib.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(ROOT, 'public/coverage-extensions.json')
@@ -150,7 +150,8 @@ async function main() {
       } else {
         const fresh = parseSourceRows(rows, TESTNETS)
         const freshRollup = rollupSources(fresh, { registry: REGISTRY })
-        const check = reconcileWithRegistry(freshRollup, readJson(DATA, {})?.erc8004Registry?.daily)
+        const main = readJson(DATA, {})?.erc8004Registry
+        const check = reconcileWithRegistry(freshRollup, main?.daily, main?.asOf)
         // A mismatch is stored, not hidden: the scan is still a direct chain
         // read, but readers of this file must be able to see the disagreement.
         if (check.mismatches.length) {
@@ -165,7 +166,7 @@ async function main() {
           registry: REGISTRY,
           method: 'Registered events on every Dune-indexed EVM chain, grouped by the host of the agent-card URI; testnets excluded',
           since: daily[0]?.day || window.start,
-          last7: summarizeSources(daily, 7),
+          last7: hostWeek(recentRows, REGISTRY, window.end),
           reconcile: { comparedDays: check.compared, mismatches: check.mismatches },
           daily,
           recentRows,

@@ -36,7 +36,11 @@ jobs:
           cp public/tempo-data.json dashboard/data/ 2>/dev/null || true
           cp public/coverage-extensions.json dashboard/data/ 2>/dev/null || true
       - name: Build
-        run: node dashboard/build.mjs
+        run: |
+          node scripts/dune/owned/build.mjs --check
+          node --test scripts/quality/*.test.mjs scripts/coverage/*.test.mjs
+          node dashboard/build.mjs
+          node dashboard/verify.mjs
       - name: Deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

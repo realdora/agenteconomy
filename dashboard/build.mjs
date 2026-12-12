@@ -1,4 +1,5 @@
 // Agent Economy dashboard · static multi-page build
+import {inspect, complete} from '../scripts/quality/sources.mjs'
 import { page, icon } from './ui.mjs'
 import { overviewPage } from './overview.mjs'
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from 'fs'
@@ -19,13 +20,24 @@ const compact = n => n >= 1e12 ? (n / 1e12).toFixed(2) + 'T' : n >= 1e9 ? (n / 1
 // names, registry labels) and this static builder has no framework auto-escaping —
 // every feed-derived string must pass through esc() before landing in HTML.
 const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-// A day is COMPLETE only if the feed itself has moved past it — guarding both
-// against partial today-rows AND against a stale snapshot presenting its own
-// partial last day as complete. Cutoff = min(build day, feed's updatedAt day).
-const feedDay = String(d.updatedAt).slice(0, 10)
-const completeCutoff = feedDay < todayUTC ? feedDay : todayUTC
-const closed = (rows, key = 'day') => rows.filter(r => String(r[key]).slice(0, 10) < completeCutoff)
-
+const optional = file => existsSync(join(DATA,file)) ? JSON.parse(readFileSync(join(DATA,file),'utf8')) : null
+const tempo=optional('tempo-data.json')
+const quality=inspect(d,w,optional('coverage-extensions.json'),tempo,todayUTC)
+if (quality.errors.length) throw Error(quality.errors.join('; '))
+for(const issue of quality.issues) console.warn('::warning::'+issue)
+const {acp,host,shares,mcp}=quality
+writeFileSync(join(DIST,'source-registry.json'), JSON.stringify({auditDay:todayUTC,...quality},null,2))
+const dates=new Map([
+  [d.erc8004Registry.daily,d.erc8004Registry.asOf],[d.baseAgentic.daily,d.baseAgentic.asOf],
+  [d.virtualsAcp.daily,d.virtualsAcp.asOf],[d.tempoMpp.daily,tempo?.updatedAt || d.updatedAt]
+])
+const closed = rows => complete(rows,dates.get(rows),todayUTC)
+const infDays=complete(w.inferenceDemand.days,w.inferenceDemand.asOf,todayUTC,'date').slice(-30)
+const mcpText=mcp?compact(w.agentSupply.officialMcpServers):'—'
+const pageDate={'x402':d.x402.asOf,'erc-8004':d.erc8004Registry.asOf,'virtuals-acp':acp?.to||d.virtualsAcp.asOf,
+ 'base-agentic':d.baseAgentic.asOf,'olas':d.olas.asOf,'tempo-mpp':tempo?.updatedAt,'masumi':w.masumi.asOf,
+ market:w.agentTokens.asOf,'standards-adoption':w.standardsAdoption.asOf,'agent-supply':w.agentSupply.asOf,
+ 'demand-developers':w.inferenceDemand.asOf}
 
 // ── nav ──────────────────────────────────────────────────────────────────────
 const NAV = [
@@ -50,7 +62,7 @@ const GOOGLE_ANALYTICS = `<script>(function(){try{if(localStorage.getItem('ae.an
 
 const stamp = date => new Date(date).toLocaleString('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
 const shell = (slug, title, content) => page(slug,title,content,NAV,GOOGLE_ANALYTICS+VERCEL_ANALYTICS,
-  stamp(NAV[2].items.some(([id])=>id===slug)?w.updatedAt:slug==='masumi'?w.masumi.asOf:d.updatedAt),
+  stamp(pageDate[slug]||d.updatedAt),
   IDX.find(item=>item.slug===slug)?.role)
 // ── builders ─────────────────────────────────────────────────────────────────
 let chartSeq = 0
@@ -100,21 +112,21 @@ const regC = closed(d.erc8004Registry.daily); const acpC = closed(d.virtualsAcp.
 const masumiAsOfDay = String(w.masumi.asOf).slice(0, 10)
 const masumiW = (w.masumi.weekly || []).filter(r => new Date(Date.parse(r.week) + 7 * 86400000).toISOString().slice(0, 10) <= masumiAsOfDay)
 const IDX = [
-  { slug: 'x402', role: 'How agents pay per request over the web — the busiest payment rail we track', ev: d.x402.totalTxs, unit: 'settlements', extra: ` · $${compact(d.x402.totalVolume)} settled`, grain: '28 days', s: xDaily.slice(-28).map(r => r.txs) },
+  { slug: 'x402', role: 'How agents pay per request over the web — the busiest payment rail we track', ev: d.x402.totalTxs, unit: 'transfer transactions', extra: ` · $${compact(d.x402.totalVolume)} in transfers`, grain: '28 days', s: xDaily.slice(-28).map(r => r.txs) },
   { slug: 'olas', role: 'Agents that trade and predict on their own — this is their on-chain transaction trail', ev: d.olas.totalTxs, unit: 'agent transactions', grain: '28 weeks', s: d.olas.weekly.slice(-28).map(r => r.txs) },
-  { slug: 'virtuals-acp', role: 'Agents hiring and paying other agents — each memo is one step of a deal', ev: d.virtualsAcp.totalMemos, unit: 'commerce memos', grain: '28 days', s: acpC.slice(-28).map(r => r.memos) },
+  { slug: 'virtuals-acp', role: 'Agents hiring and paying other agents — each memo is one step of a deal', ev: d.virtualsAcp.totalMemos, unit: 'legacy memos', grain: '28 days', s: acpC.slice(-28).map(r => r.memos) },
   { slug: 'erc-8004', role: 'Where agents claim an on-chain identity — we count sign-ups, not activity', ev: d.erc8004Registry.totalAgents, unit: 'registered agents', grain: '28 days', s: regC.slice(-28).map(r => r.agents) },
   { slug: 'tempo-mpp', role: 'Machine-to-machine payment channels on Tempo, the Stripe-backed chain', ev: d.tempoMpp.totalEvents, unit: 'channel events', grain: '28 days', s: closed(d.tempoMpp.daily).slice(-28).map(r => r.events) },
-  { slug: 'base-agentic', role: 'All agent-driven activity on Base beyond the named protocols — how big the wider scene is', ev: d.baseAgentic.totalTxs, unit: 'ecosystem transactions', grain: '28 days', s: closed(d.baseAgentic.daily).slice(-28).map(r => r.total) },
+  { slug: 'base-agentic', role: 'Curated Base ecosystem activity, potentially overlapping other series', ev: d.baseAgentic.totalTxs, unit: 'ecosystem transactions', grain: '28 days', s: closed(d.baseAgentic.daily).slice(-28).map(r => r.total) },
   { slug: 'masumi', role: 'Agent payments on Cardano, held in escrow until the work is done', ev: w.masumi.totalTxs, unit: 'escrow transactions', grain: masumiW.length ? '28 weeks' : 'totals', s: masumiW.length ? masumiW.slice(-28).map(r => r.txs) : null },
 ]
 const OFFCHAIN = [
   { href: '/market', l: 'Agent token basket', v: '$' + compact(w.agentTokens.basketMcap), s: 'Combined market cap of FET, KITE, VIRTUAL and OLAS.', cta: 'Market →' },
-  { href: '/agent-supply', l: 'MCP servers listed', v: compact(w.agentSupply.officialMcpServers), s: 'Services listed in the official MCP registry.', cta: 'Agent supply →' },
-  { href: '/standards-adoption', l: 'Domains shipping UCP', v: compact((w.standardsAdoption.rows.find(r => r.check === 'ucp') || {}).value || 0), s: `Cloudflare Radar upper bound · week of ${w.standardsAdoption.meta.date.slice(5)}.`, cta: 'Standards →' },
-  { href: '/demand-developers', l: 'Inference · 30d', v: compact(w.inferenceDemand.days.reduce((s2, r) => s2 + r.tokens, 0)) + ' tokens', s: 'Tokens processed by models on OpenRouter.', cta: 'Demand & devs →' },
+  { href: '/agent-supply', l: 'MCP servers listed', v: mcpText, s: mcp?'Latest listings across all statuses.':'Registry count pending pagination check.', cta: 'Agent supply →' },
+  { href: '/standards-adoption', l: 'Domains shipping UCP', v: w.standardsAdoption.rows.some(r=>r.check==='ucp' && Number.isFinite(r.value))?compact(w.standardsAdoption.rows.find(r=>r.check==='ucp').value):'—', s: `Cloudflare Radar upper bound · week of ${w.standardsAdoption.meta.date.slice(5)}.`, cta: 'Standards →' },
+  { href: '/demand-developers', l: `Inference · ${infDays.length} days`, v: compact(infDays.reduce((s2, r) => s2 + r.tokens, 0)) + ' tokens', s: 'Tokens processed by models on OpenRouter.', cta: 'Demand & devs →' },
 ]
-const overview = overviewPage({ d,w,totalEvents,perSec,lastDay,regC,acpC,xDaily,masumiW,closed,IDX,OFFCHAIN,PROTO_NAMES,esc,compact,fmt,chartBox })
+const overview = overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,acpC,xDaily,masumiW,closed,IDX,OFFCHAIN,PROTO_NAMES,esc,compact,fmt,chartBox })
 writeFileSync(join(DIST, 'index.html'), shell('index', 'Agent economy overview', overview))
 
 // ── protocol pages ───────────────────────────────────────────────────────────
@@ -130,18 +142,20 @@ ${prevNext(slug)}`
 protoPage('x402', {
   kpiItems: [
     { l: 'Cumulative transactions', v: `<span class="cnt" data-v="${(d.x402.totalTxs / 1e6).toFixed(1)}" data-dec="1">${(d.x402.totalTxs / 1e6).toFixed(1)}</span>M`, f: fmt(d.x402.totalTxs) },
-    { l: 'USD settled', v: '$' + compact(d.x402.totalVolume), f: '$' + fmt(d.x402.totalVolume) },
-    { l: 'USDC share · 30d Base', v: esc(xTokenSplit?.usdcSharePct ?? '—') + '%', f: 'volume-weighted' },
+    { l: 'Transfer volume', v: '$' + compact(d.x402.totalVolume), f: '$' + fmt(d.x402.totalVolume) },
+    { l: 'USDC share · 30d Base', v: Number.isFinite(xTokenSplit?.usdcSharePct)?esc(xTokenSplit.usdcSharePct)+'%':'—', f: 'volume-weighted' },
     { l: 'Facilitators', v: esc(d.x402.facilitatorsTracked), f: 'community registry' },
     { l: 'Chains', v: esc(d.x402.chainsTracked), f: 'EVM + Solana' },
   ],
   charts: [
-    { kick: 'Daily', h2: 'Daily settlements.', html: chartBox('x402 transactions per day', 'Daily settlements · complete UTC days', xDaily.slice(-90).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) },
+    { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers · complete UTC days', xDaily.slice(-90).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) },
     { kick: 'Monthly', h2: 'The monthly picture — count and dollars.', html: chartBox('x402 by month', 'Monthly totals · current month in progress', d.x402.monthly.map(m => ({ l: m.month, v: m.txs, v2: m.vol })), { fields: [{ label: 'Transactions', field: 'v' }, { label: 'Volume ($)', field: 'v2' }], ranges: ['6M', 'ALL'], def: '6M', unit: 'compact', unit2: 'usd' }) },
   ],
-  split: { kick: 'Distribution', h2: 'Facilitators and chains', html: `<div class="chart-sub" style="margin-bottom:6px">Facilitator share of settlements</div>${hbars(d.x402.protocols.map(p => ({ label: p.name, value: p.share })), v => v + '%')}<div class="chart-sub" style="margin:18px 0 6px">${d.x402.chainsAsOf && !String(d.x402.chainsSource || '').includes('snapshot') ? `Chain split · ${String(d.x402.chainsSource || '').includes('agenteconomy') ? 'Agent Economy / Dune' : 'public Dune query (@thechriscen)'} · as of ${new Date(d.x402.chainsAsOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : 'Chain split — snapshot · June 2026 · not yet live'}</div>${hbars(d.x402.chains.map(c => ({ label: c.name, value: c.txs })), compact)}<p class="chart-sub">Top 12 chains by observed activity of tracked facilitator addresses. Chain membership alone does not verify an x402 payment; this split has a different counting scope from the headline total.</p>` },
+  split: { kick: 'Distribution', h2: 'Facilitators and chains', html: `${shares.length?`<div class="chart-sub">Facilitator share · ${esc(lastDay.day)} UTC</div>${hbars(shares,v=>v<0.01?'&lt;0.01%':v+'%')}`:'<p>Daily breakdown unavailable</p>'}<div class="chart-sub" style="margin:18px 0 6px">Share of transfer transactions · cumulative · separate scope</div>${hbars(d.x402.protocols.map(p => ({ label: p.name, value: p.share })), v => v + '%')}<div class="chart-sub" style="margin:18px 0 6px">${d.x402.chainsAsOf && !String(d.x402.chainsSource || '').includes('snapshot') ? `Chain split · ${String(d.x402.chainsSource || '').includes('agenteconomy') ? 'Agent Economy / Dune' : 'public Dune query (@thechriscen)'} · as of ${new Date(d.x402.chainsAsOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : 'Chain split — snapshot · June 2026 · not yet live'}</div>${hbars(d.x402.chains.map(c => ({ label: c.name, value: c.txs })), compact)}<p class="chart-sub">Top 12 chains by observed activity of tracked facilitator addresses. Chain membership alone does not verify an x402 payment; this split has a different counting scope from the headline total.</p>` },
   noteList: [
-    'Settlement counts include tests, infrastructure traffic and repeated service calls — real protocol activity, not verified end-user commerce.',
+    'Daily activity counts successful EVM transactions from tracked addresses and individual Solana transfers signed by tracked facilitators. It can include tests and infrastructure activity.',
+    'Cumulative counts use separate address lists and count distinct transfer transaction hashes per day and facilitator. USD volume sums priced transfers. Daily and cumulative shares have different denominators.',
+    'The daily series cannot establish market-wide share or verified purchases.',
     `USDC share is a trailing-30-day, Base-only, volume-weighted figure (${fmt(xTokenSplit?.totalPayments ?? 0)} transfer transactions in window).`,
     'Source: Agent Economy-maintained Dune queries over tracked facilitator addresses (EVM + Solana), refreshed daily. Daily charts show complete UTC days.',
     ...(d.x402.coverage?.note ? [d.x402.coverage.note] : []),
@@ -162,13 +176,14 @@ protoPage('olas', {
 })
 protoPage('virtuals-acp', {
   kpiItems: [
-    { l: 'Cumulative memos', v: compact(d.virtualsAcp.totalMemos), f: fmt(d.virtualsAcp.totalMemos) },
-    { l: `Daily memos · ${acpC.at(-1).day.slice(5)}`, v: fmt(acpC.at(-1).memos), f: 'latest complete day' },
+    { l: 'Completed jobs · 7D', v: acp?fmt(acp.completed):'—', f: acp?'EVM · through '+acp.to:'Window unverified' },
+    { l: 'Legacy memos', v: compact(d.virtualsAcp.totalMemos), f: fmt(d.virtualsAcp.totalMemos) },
+    { l: `Daily memos · ${acpC.at(-1).day.slice(5)}`, v: fmt(acpC.at(-1).memos), f: 'last legacy observation' },
     { l: 'Unique senders · same day', v: fmt(acpC.at(-1).senders), f: 'addresses, not people' },
-    { l: 'Gross agentic value', v: '$' + compact(w.virtuals.aggregates.grossAgenticUsd), f: 'summed from per-agent records' },
-    { l: 'Total jobs', v: compact(w.virtuals.aggregates.totalJobs), f: 'summed from per-agent records' },
+    { l: 'Gross agentic value', v: '$' + compact(w.virtuals.aggregates.grossAgenticUsd), f: 'API sum · '+w.virtuals.aggregates.asOf.slice(0,10) },
+    { l: 'Total jobs', v: compact(w.virtuals.aggregates.totalJobs), f: 'API sum · '+w.virtuals.aggregates.asOf.slice(0,10) },
   ],
-  charts: [{ kick: 'Daily', h2: 'Daily commerce memos.', html: chartBox('ACP memos per day', 'Decoded from Base logs · days with recorded activity', acpC.slice(-90).map(r => ({ l: r.day, v: r.memos })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
+  charts: [...(acp?[{html:sec('EVM · '+acp.from+' – '+acp.to,'ACP V2 job events',`<div class="card pad">${hbars(['created','funded','submitted','completed','rejected'].map(k=>({label:k,value:acp[k]})))}<p class="chart-sub">Base, Robinhood Chain and Arc. Counts track events during the window. Jobs can span windows. Solana is excluded.</p></div>`)}]:[]),{ kick: 'Daily', h2: 'Daily commerce memos.', html: chartBox('Legacy ACP memos per day', 'Decoded from Base logs · days with recorded activity', acpC.slice(-90).map(r => ({ l: r.day, v: r.memos })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
   split: null,
   noteList: ['A memo is a lifecycle step (request → negotiation → transaction → evaluation), not a completed sale — memo counts overstate completed commerce.', 'Memo counts are decoded from on-chain NewMemo events; gross value and jobs are summed across every registered agent\'s public record — both independently computed, neither taken from the platform\'s own stats page.'],
 })
@@ -180,7 +195,7 @@ protoPage('erc-8004', {
     { l: `Daily · ${regC.at(-1).day.slice(5)}`, v: fmt(regC.at(-1).agents), f: 'latest complete day' },
   ],
   charts: [{ kick: 'Daily', h2: 'Daily registrations.', html: chartBox('New ERC-8004 agents per day', 'Registered events, testnets excluded', regC.slice(-90).map(r => ({ l: r.day, v: r.agents })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
-  split: { kick: 'Chains', h2: 'Registrations by chain.', html: hbars(d.erc8004Registry.chains.slice(0, 10).map(c => ({ label: c.name, value: c.agents })), compact) },
+  split: { kick: 'Chains', h2: 'Registrations by chain.', html: (host?`<p class="chart-sub">${esc(host.from)} – ${esc(host.to)} · ${esc(host.largestSource)} hosted at least ${fmt(host.largestRegistered)} of ${fmt(host.total)} registration URIs (${(host.largestShare*100).toFixed(1)}%). Small groups are pooled. A shared host does not establish common ownership.</p>`:'') + hbars(d.erc8004Registry.chains.slice(0, 10).map(c => ({ label: c.name, value: c.agents })), compact) },
   noteList: ['An identity count, not an activity count: registering is one transaction; a registered agent may be active, dormant, or abandoned.', 'Registration is cheap — one campaign on one chain can move the total quickly; watch the per-chain split.'],
 })
 const tD = closed(d.tempoMpp.daily)
@@ -189,11 +204,11 @@ protoPage('tempo-mpp', {
     { l: 'Total events', v: fmt(d.tempoMpp.totalEvents), f: 'since mainnet debut' },
     { l: 'Unique payers', v: fmt(d.tempoMpp.uniquePayers), f: 'addresses' },
     { l: 'Unique payees', v: fmt(d.tempoMpp.uniquePayees), f: 'addresses' },
-    { l: `Daily · ${tD.at(-1).day.slice(5)}`, v: fmt(tD.at(-1).events), f: 'latest complete day' },
+    { l: `Daily · ${tD.at(-1).day.slice(5)}`, v: fmt(tD.at(-1).events), f: 'last observed day' },
   ],
   charts: [{ kick: 'Daily', h2: 'Daily channel events.', html: chartBox('Tempo MPP events per day', 'Measured on Tempo · days with recorded activity', tD.slice(-90).map(r => ({ l: r.day, v: r.events })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
   split: { kick: 'Types', h2: 'Event type breakdown.', html: hbars(Object.entries(d.tempoMpp.byType || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })), fmt) },
-  noteList: ['Early-adoption numbers, measured first-hand since mainnet debut — narrow but nobody else has the full history.', 'Address counts are not customer counts; channel events are not payments one-to-one.'],
+  noteList: ['Tempo RPC logs from the tracked channel contract.', 'Address counts are not customer counts; channel events are not payments one-to-one.'],
 })
 const bD = closed(d.baseAgentic.daily)
 protoPage('base-agentic', {
@@ -205,7 +220,7 @@ protoPage('base-agentic', {
   ],
   charts: [{ kick: 'Daily', h2: 'Daily ecosystem activity.', html: chartBox('Base agentic transactions per day', 'Curated agent-related contracts', bD.slice(-90).map(r => ({ l: r.day, v: r.total })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
   split: { kick: 'Categories', h2: 'Consumer vs infrastructure.', html: hbars([{ label: 'Consumer', value: bD.at(-1).consumer }, { label: 'Infrastructure', value: bD.at(-1).infrastructure }], fmt) },
-  noteList: ['The loosest unit in the dataset: contract categorization is curated upstream and evolves — ecosystem context, never folded into protocol headlines.'],
+  noteList: ['The index includes this curated contract set. Activity may overlap other series and does not establish that an agent initiated the transaction.'],
 })
 protoPage('masumi', {
   kpiItems: [
@@ -231,7 +246,7 @@ mkPage('market', 'Market', `
 ${kpis([
   { l: 'Agent token basket mcap', v: '$' + compact(w.agentTokens.basketMcap), f: '4 curated tokens' },
   { l: 'Basket 24h volume', v: '$' + compact(w.agentTokens.basketVol24h), f: 'trading volume' },
-  { l: 'As of', v: new Date(w.updatedAt).toISOString().slice(5, 10), f: 'refreshed 6-hourly' },
+  { l: 'As of', v: new Date(w.agentTokens.asOf).toISOString().slice(5, 10), f: 'refreshed 6-hourly' },
 ])}
 ${sec('Token basket', 'Market cap and daily change', `<div class="card" style="padding:6px 18px"><table><thead><tr><th>Token</th><th>Role</th><th style="text-align:right">Market cap</th><th style="text-align:right">24h</th></tr></thead><tbody>
 ${w.agentTokens.basket.map(t => `<tr><td class="p">${esc(t.label)} <span class="role" style="display:inline">· ${esc(t.symbol)}</span></td><td class="role">${esc(t.note)}</td><td class="num">$${compact(t.mcap)}</td><td class="num" style="color:${t.change24h >= 0 ? 'var(--live)' : 'var(--down)'}">${t.change24h >= 0 ? '+' : ''}${Number(t.change24h).toFixed(2)}%</td></tr>`).join('')}
@@ -240,14 +255,14 @@ ${fnotes([`Curated basket (FET/KITE/VIRTUAL/OLAS) — deliberately NOT CoinGecko
 const catalogShare = w.x402Services.top2ListingSharePct ?? w.x402Services.top2SharePct
 mkPage('agent-supply', 'Agent supply', `
 ${kpis([
-  { l: 'Official MCP servers', v: compact(w.agentSupply.officialMcpServers), f: 'complete registry count' },
+  { l: 'Official MCP servers', v: mcpText, f: mcp?'all listing statuses':'pagination unverified' },
   { l: 'Smithery servers', v: compact(w.agentSupply.smitheryMcpServers), f: 'overlaps official' },
   { l: 'Virtuals launched', v: compact(w.virtuals.launchedAgents), f: 'platform total' },
   { l: 'x402 providers', v: fmt(w.x402Services.uniqueProviders), f: 'unique domains' },
-  { l: 'Solana agent accounts', v: fmt(w.solanaAgents?.totalAccounts ?? 0), f: 'upper bound' },
+  { l: 'Solana agent accounts', v: w.solanaAgents?fmt(w.solanaAgents.totalAccounts):'—', f: 'upper bound' },
 ])}
 ${sec('Supply by source', 'Where agents and services register.', `<div class="card pad">${hbars([
-  { label: 'Official MCP registry', value: w.agentSupply.officialMcpServers },
+  ...(mcp?[{ label: 'Official MCP registry', value: w.agentSupply.officialMcpServers }]:[]),
   { label: 'Smithery directory', value: w.agentSupply.smitheryMcpServers },
   { label: 'Virtuals launched agents', value: w.virtuals.launchedAgents },
   { label: 'Virtuals ACP agents', value: w.virtuals.acpRegisteredAgents },
@@ -262,40 +277,37 @@ mkPage('standards-adoption', 'Standards adoption', `
 ${kpis([
   { l: 'Domains scanned', v: compact(sa.meta.successfulDomains), f: `of ${compact(sa.meta.totalDomains)} attempted` },
   { l: 'Scan week', v: `week of ${esc(sa.meta.date.slice(5))}`, f: 'Cloudflare Radar · weekly' },
-  { l: 'Standards tracked', v: AGENT_CHECKS.length, f: 'agent-facing checks' },
+  { l: 'Standards tracked', v: AGENT_CHECKS.filter(([key])=>Number.isFinite(saMap[key])).length, f: 'agent-facing checks' },
 ])}
-${sec('Agent standards on the open web', 'Domains by standard', `<div class="card pad"><div class="chart-sub" style="margin-bottom:6px">Domains exposing each standard · week of ${esc(sa.meta.date)}</div>${hbars(AGENT_CHECKS.map(([k, l]) => ({ label: l, value: saMap[k] ?? 0 })), fmt)}</div>`)}
-${sec('Web-infra context', 'Common web standards', `<div class="card pad">${hbars([['robotsTxt', 'robots.txt'], ['robotsTxtAiRules', 'robots.txt AI rules'], ['sitemap', 'sitemap'], ['oauthDiscovery', 'OAuth discovery'], ['contentSignals', 'content signals']].map(([k, l]) => ({ label: l, value: saMap[k] ?? 0 })), fmt)}</div>`)}
+${sec('Agent standards on the open web', 'Domains by standard', `<div class="card pad"><div class="chart-sub" style="margin-bottom:6px">Domains exposing each standard · week of ${esc(sa.meta.date)}</div>${hbars(AGENT_CHECKS.map(([k, l]) => ({ label: l, value: saMap[k] })).filter(r=>Number.isFinite(r.value)), fmt)}</div>`)}
+${sec('Web-infra context', 'Common web standards', `<div class="card pad">${hbars([['robotsTxt', 'robots.txt'], ['robotsTxtAiRules', 'robots.txt AI rules'], ['sitemap', 'sitemap'], ['oauthDiscovery', 'OAuth discovery'], ['contentSignals', 'content signals']].map(([k, l]) => ({ label: l, value: saMap[k] })).filter(r=>Number.isFinite(r.value)), fmt)}</div>`)}
 ${fnotes([`Weekly scan of ${fmt(sa.meta.successfulDomains)} popular domains by Cloudflare Radar — figures describe the scan week, not a single day.`, 'Denominators differ per check (x402 only meaningful for paid-content sites) — never compare shares across standards without this footnote.', 'UCP figure is suspected over-detection upstream; treat as ceiling.'])}`)
-const infDays = w.inferenceDemand.days
+
 mkPage('demand-developers', 'Demand & developers', `
 ${kpis([
-  { l: 'Inference · 30d tokens', v: compact(infDays.reduce((s2, r) => s2 + r.tokens, 0)), f: 'OpenRouter, tokenizer-specific' },
+  { l: `Inference · ${infDays.length} days`, v: compact(infDays.reduce((s2, r) => s2 + r.tokens, 0)), f: 'OpenRouter, tokenizer-specific' },
   { l: `Daily tokens · ${infDays.at(-1).date.slice(5)}`, v: compact(infDays.at(-1).tokens), f: 'latest full day' },
-  { l: 'SDK downloads / week', v: compact(w.devAdoption.totalWeeklyAvg4w), f: '9-package basket, 4-week avg' },
+  { l: 'SDK downloads / week', v: compact(w.devAdoption.totalWeeklyAvg4w), f: `${w.devAdoption.components.length}-package basket, weekly avg` },
 ])}
 ${sec('Demand side', 'Inference volume, day by day.', chartBox('OpenRouter tokens per day', 'Daily demand · OpenRouter', infDays.map(r => ({ l: r.date, v: r.tokens })), { ranges: ['7D', '30D'], def: '30D' }))}
-${sec('Supply side · developers', 'Payment-SDK adoption.', `<div class="card" style="padding:6px 18px"><table><thead><tr><th>Package</th><th>Registry</th><th style="text-align:right">Weekly avg (4w)</th></tr></thead><tbody>
+${sec('Supply side · developers', 'Payment-SDK adoption.', `<div class="card" style="padding:6px 18px"><table><thead><tr><th>Package</th><th>Registry</th><th style="text-align:right">Weekly avg</th></tr></thead><tbody>
 ${w.devAdoption.components.map(c => `<tr><td class="p">${esc(c.pkg)}</td><td class="role">${esc(c.registry)}</td><td class="num">${fmt(c.weeklyAvg4w)}</td></tr>`).join('')}
 </tbody></table></div>`)}
-${fnotes(['Recomputing? Do not sum @x402/core with its dependent packages — that double-counts.', 'Token counts are tokenizer-specific; use the trend, not cross-provider comparisons.'])}`)
+${fnotes(['The basket sums downloads across packages, including dependencies and CI. npm uses 28 days and PyPI scales monthly downloads to a week.', 'Token counts are tokenizer-specific; use the trend, not cross-provider comparisons.'])}`)
 mkPage('methodology', 'Methodology', `
 ${sec('Pipeline', 'From public chains to one file.', `<div class="card pad prose">
-<p><b>1 · Pull.</b> Public chain data, read directly from the chains and from open Dune queries. No private feeds, no platform self-reporting.</p>
-<p><b>2 · Decode.</b> Events are decoded and normalized per protocol family: settlements, registrations, memos, channel events — deliberately not blended into one unit.</p>
-<p><b>3 · Aggregate.</b> Daily and weekly series, each carrying its own freshness stamp; cumulative totals grow monotonically and never restate history silently.</p>
+<p><b>1 · Pull.</b> We combine RPC logs, Dune query results, protocol APIs and third-party datasets.</p>
+<p><b>2 · Decode.</b> Events are decoded and normalized per protocol family: transfer transactions, registrations, memos, channel events — deliberately not blended into one unit.</p>
+<p><b>3 · Aggregate.</b> We use each source’s observation time for daily cutoffs. Cumulative snapshots may include a partial day. Corrections can revise historical values.</p>
 <p><b>4 · Publish.</b> One open file per axis: <code>data.json</code> (measured on-chain) and <code>web-sources.json</code> (sourced off-chain). Free, open, no key required.</p></div>`)}
 ${sec('Reading the numbers', 'How to cite these figures', `<div class="card pad" style="font-size:13px;color:var(--muted);line-height:1.7"><ul style="margin-left:18px">
-<li>Daily figures use the latest FULLY COMPLETE UTC day — if our number differs from a live tracker, that is usually why.</li>
-<li>Units are deliberately not blended: settlement activity is not audited commerce, and identity counts are not active agents. Each section states what its number actually measures.</li>
-<li>Anything the pipeline cannot fully measure is omitted and flagged — never estimated.</li></ul></div>`)}
-${sec('Sources & attribution', 'Data sources', `<div class="card" style="padding:6px 18px"><table><thead><tr><th>Source</th><th>Author</th><th style="text-align:right">Reference</th></tr></thead><tbody>
-${d.sources.map(sr => `<tr><td class="p">${esc(sr.name)}</td><td class="role">${esc(sr.author)}</td><td class="num">Dune query ${esc(sr.queryId)}</td></tr>`).join('')}
-<tr><td class="p">Tempo MPP indexer</td><td class="role">agenteconomy (first-hand)</td><td class="num">Tempo RPC</td></tr>
-<tr><td class="p">Masumi escrow count</td><td class="role">Koios public API</td><td class="num">Cardano</td></tr>
-<tr><td class="p">Standards scan</td><td class="role">Cloudflare Radar</td><td class="num">weekly</td></tr>
-<tr><td class="p">Inference tokens</td><td class="role">OpenRouter</td><td class="num">public datasets</td></tr>
-<tr><td class="p">Token market</td><td class="role">CoinGecko</td><td class="num">public API</td></tr>
+<li>Daily figures use the last observed complete UTC day — if our number differs from a live tracker, that is usually why.</li>
+<li>Treat transfer activity and registered identities as separate measures. Neither establishes active commercial use. Each section states what its number actually measures.</li>
+<li>The animated total sums different event types that may overlap. Only its moving increment is estimated, using the last full x402 day. ACP V2 jobs are shown separately.</li></ul></div>`)}
+${sec('Sources & attribution', 'Data sources', `<div class="card pad"><a href="/source-registry.json">Source registry · JSON ↗</a>
+${quality.issues.map(issue=>`<p class="chart-sub">${esc(issue)}</p>`).join('')}
+<table><thead><tr><th>Source</th><th>Measure and scope</th><th>Observed UTC</th></tr></thead><tbody>
+${quality.sources.map(r=>`<tr><td class="p">${r.reference.startsWith('https://')?`<a href="${esc(r.reference)}">${esc(r.source)} ↗</a>`:esc(r.source)}</td><td>${esc(r.metric)}<br><small>${esc(r.limitation)}</small></td><td>${esc(r.asOf?.slice(0,10)||'—')}</td></tr>`).join('')}
 </tbody></table></div>`)}`)
 mkPage('data-api', 'Data API', `
 ${sec('Feeds', 'Everything the dashboard shows, as JSON.', `<div class="card" style="padding:8px 24px">

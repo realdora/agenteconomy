@@ -10,13 +10,14 @@
 // Deliberately independent of the Dune pipeline (writes its own web-sources.json)
 // so it keeps working while the Dune side is blocked.
 //
-// Heavy enumerations (MCP cursor walk ~117 pages, ACP agent walk ~422 pages,
+// Heavy enumerations (MCP cursor walk, ACP agent walk ~422 pages,
 // download stats) refresh at most once per ~20h: each section keeps its own
 // asOf and is reused from the previous JSON when still fresh, so the 6-hourly
 // cron stays light on third-party APIs.
 //
 // Run: node scripts/fetch-web-sources.js   (no API key needed)
 
+import { walkMcp } from './quality/registry-walk.mjs'
 import { writeFileSync, readFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
@@ -108,7 +109,7 @@ async function fetchAgentTokens() {
     return c ? { name: c.name, mcap: Math.round(num(c.market_cap)), vol24h: Math.round(num(c.volume_24h)), updatedAt: c.updated_at } : null
   }).filter(Boolean)
 
-  if (basket.length < 3) throw new Error(`agent-token basket only resolved ${basket.length} coins (<3)`)
+  if (basket.length !== BASKET.length) throw new Error(`agent-token basket only resolved ${basket.length} of ${BASKET.length} coins`)
   return {
     asOf: new Date().toISOString(),
     basket, basketMcap, basketVol24h: Math.round(basketVol),
@@ -133,10 +134,12 @@ async function fetchX402Services() {
   const hosts = new Map()
   let listings = 0
   const tally = items => {
-    for (const it of items || []) {
+    if (!Array.isArray(items) || items.length !== Math.min(PAGE, total - listings)) throw Error('Bazaar incomplete page')
+    for (const it of items) {
       listings += 1
       let host
-      try { host = new URL(it.resource || it.resourceUrl || it.url || '').host } catch { host = '(unparsed)' }
+      try { host = new URL(it.resource || it.resourceUrl || it.url || '').host } catch { throw Error('Bazaar missing provider URL') }
+      if (!host) throw Error('Bazaar missing host')
       hosts.set(host, (hosts.get(host) || 0) + 1)
     }
   }
@@ -176,25 +179,24 @@ async function getJsonRetry(url, opts = {}, attempts = 3) {
 // 3. Agent supply registries — official MCP Registry total (cursor walk; the
 // API exposes no total field) + Smithery's totalCount as corroboration.
 async function fetchAgentSupply(prev) {
-  if (isFresh(prev)) { console.log('  agentSupply: fresh (<20h), reusing'); return prev }
+  if (prev?.walk?.exhausted && isFresh(prev)) { console.log('  agentSupply: fresh (<20h), reusing'); return prev }
   const smithery = await getJsonRetry(SMITHERY)
   const smitheryCount = num(smithery?.pagination?.totalCount)
 
-  let officialCount = 0
-  let cursor = null
-  for (let page = 0; page < 400; page++) {
-    const url = `${MCP_REGISTRY}?limit=100&version=latest${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`
-    const data = await getJsonRetry(url)
-    officialCount += (data?.servers || []).length
-    cursor = data?.metadata?.nextCursor
-    if (!cursor) break
-    await sleep(100)
-  }
+  const walk = await walkMcp(async cursor => {
+    if (cursor) await sleep(100)
+    const url = new URL(MCP_REGISTRY)
+    url.searchParams.set('limit', '100')
+    url.searchParams.set('version', 'latest')
+    if (cursor) url.searchParams.set('cursor', cursor)
+    return getJsonRetry(url.toString())
+  })
+  const officialCount = walk.count
   if (officialCount < 1000) throw new Error(`MCP registry walk returned implausibly few servers (${officialCount})`)
   if (smitheryCount <= 0) throw new Error('Smithery returned no totalCount')
   return {
     asOf: new Date().toISOString(),
-    officialMcpServers: officialCount,
+    officialMcpServers: officialCount, walk,
     smitheryMcpServers: smitheryCount,
     note: 'Official MCP Registry counted by full cursor walk (version=latest, includes all listing statuses). Smithery shown as corroboration — registries differ in inclusion criteria.',
   }
@@ -243,7 +245,7 @@ async function fetchVirtualsEcosystem(prev) {
       }
       await sleep(120)
     }
-    if (scanned < acpRegisteredAgents * 0.95) throw new Error(`ACP walk incomplete: scanned ${scanned}/${acpRegisteredAgents}`)
+    if (scanned !== acpRegisteredAgents) throw new Error(`ACP walk incomplete: scanned ${scanned}/${acpRegisteredAgents}`)
     aggregates = {
       asOf: new Date().toISOString(),
       grossAgenticUsd: Math.round(gross),
@@ -268,7 +270,8 @@ async function fetchDevAdoption(prev) {
   const components = []
   for (const pkg of NPM_BASKET) {
     const data = await getJsonRetry(`https://api.npmjs.org/downloads/range/${day(start)}:${day(end)}/${encodeURIComponent(pkg)}`)
-    const total = (data?.downloads || []).reduce((s, d) => s + num(d.downloads), 0)
+    if (data?.downloads?.length!==28 || data.downloads.some((r,i)=>r.day!==day(new Date(start.getTime()+i*864e5)) || !Number.isSafeInteger(r.downloads) || r.downloads<0)) throw Error('Incomplete npm window for '+pkg)
+    const total = data.downloads.reduce((s, d) => s + num(d.downloads), 0)
     components.push({ registry: 'npm', pkg, weeklyAvg4w: Math.round(total / 4) })
     await sleep(300)
   }
@@ -281,6 +284,7 @@ async function fetchDevAdoption(prev) {
       catch (e) { lastErr = e; await sleep(75000) }
     }
     if (!data) throw new Error(`pypistats failed for ${pkg}: ${lastErr?.message}`)
+    if (!Number.isSafeInteger(data?.data?.last_month) || data.data.last_month<0) throw Error('Invalid PyPI count for '+pkg)
     // last_month ≈ 30 days → weekly average
     components.push({ registry: 'pypi', pkg, weeklyAvg4w: Math.round(num(data?.data?.last_month) * 7 / 30) })
     await sleep(45000)
@@ -414,7 +418,11 @@ async function fetchStandardsAdoption(prev) {
   const parse = data => {
     const s = data?.result?.summary_0
     if (!s || typeof s !== 'object') throw new Error('Radar response missing result.summary_0')
-    const rows = Object.entries(s).map(([check, v]) => ({ check, value: num(String(v).replace('%', '')) }))
+    const rows = Object.entries(s).map(([check, v]) => {
+      if (!/^\d+$/.test(String(v)) || !Number.isSafeInteger(Number(v))) throw Error('Expected domain count for '+check)
+      return {check,value:Number(v)}
+    })
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.result.meta?.date) || !(data.result.meta.successfulDomains>0)) throw Error('Missing Radar scan metadata')
     if (rows.length < 5) throw new Error(`Radar returned only ${rows.length} checks (<5)`)
     return { rows, meta: data?.result?.meta ?? null }
   }
@@ -443,10 +451,13 @@ async function fetchInferenceDemand(prev) {
   const perDay = new Map()
   for (const r of rows) {
     const day = String(r.date ?? r.day ?? '').slice(0, 10)
-    const tok = num(r.total_tokens ?? r.tokens ?? r.token_count)
+    const raw = r.total_tokens ?? r.tokens ?? r.token_count
+    if (!/^\d+$/.test(String(raw)) || !Number.isSafeInteger(Number(raw)) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) throw Error('Invalid OpenRouter row')
+    const tok = Number(raw)
     if (day) perDay.set(day, (perDay.get(day) || 0) + tok)
   }
   const days = [...perDay.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, tokens]) => ({ date, tokens }))
+  if (days.some((r,i)=>i && Date.parse(r.date)-Date.parse(days[i-1].date)!==864e5)) throw Error('Incomplete OpenRouter series')
   const totalTokens = days.reduce((s, d) => s + d.tokens, 0)
   if (totalTokens <= 0) throw new Error('OpenRouter token totals parsed to 0 — response shape changed?')
   return {
@@ -536,12 +547,16 @@ async function main() {
     ['x402TokenSplit', () => readX402TokenSplit(prev.x402TokenSplit)],
   ]
   const results = await Promise.allSettled(sections.map(([, fn]) => fn()))
+  out.staleSections = []
   let fulfilled = 0
   sections.forEach(([key], i) => {
     if (results[i].status === 'fulfilled') { out[key] = results[i].value; fulfilled += 1 }
     else {
-      console.warn(`${key} failed:`, results[i].reason?.message)
-      if (prev[key]) { out[key] = prev[key]; console.warn(`${key}: reusing previous values`) }
+      console.warn(`::warning::${key} failed:`, results[i].reason?.message)
+      out.staleSections.push(key)
+      if (key==='agentSupply' && prev[key] && !prev[key].walk?.exhausted) {
+        out[key]={...prev[key],note:'Historical count only. Pagination completion was not verified.'}
+      } else if (prev[key]) { out[key] = prev[key]; console.warn(`${key}: reusing previous values`) }
     }
   })
 

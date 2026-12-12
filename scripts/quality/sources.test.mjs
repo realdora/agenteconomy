@@ -1,0 +1,50 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {walkMcp} from './registry-walk.mjs'
+import {complete,inspect} from './sources.mjs'
+import {hostWeek,reconcileWithRegistry,parseAcpRows,addDays} from '../coverage/lib.mjs'
+import {readFileSync} from 'node:fs'
+
+const page=(name,nextCursor)=>({metadata:{count:1,nextCursor},servers:[{server:{name}}]})
+test('MCP can go beyond old page 400 and requires a terminal page',async()=>{
+  let n=0
+  const p=()=>page('server'+(++n),n<401?String(n):null)
+  assert.deepEqual(await walkMcp(p),{count:401,pages:401,exhausted:true})
+  n=0
+  await assert.rejects(walkMcp(p,400),/limit/)
+})
+test('MCP rejects loops, partial pages and duplicate listings',async()=>{
+  await assert.rejects(walkMcp(c=>page(c||'one','next')),/stalled/)
+  await assert.rejects(walkMcp(c=>page('one',c?null:'next')),/duplicate/)
+  await assert.rejects(walkMcp(()=>({servers:[]})),/metadata/)
+})
+test('registry uses its own cutoff and compares the last row when complete',()=>{
+  const rows=[{day:'2026-12-09',agents:1280},{day:'2026-12-10',agents:616}]
+  const day='2026-12-10T12:00:23Z'
+  assert.deepEqual(complete(rows,day,'2026-12-12'),[rows[0]])
+  const ext=[{day:'2026-12-10',total:1268}]
+  assert.equal(reconcileWithRegistry(ext,rows,day).compared,0)
+  assert.equal(reconcileWithRegistry(ext,rows,'2026-12-11').mismatches.length,1)
+})
+test('a repeated sixth-place host can lead the week, missing days suppress summary',()=>{
+  const rows=Array.from({length:7},(_,i)=>Array.from({length:6},(_,j)=>({
+    day:addDays('2026-11-01',i),source:j===5?'common':i+'-'+j,registered:10-j
+  }))).flat()
+  assert.equal(hostWeek(rows,'','2026-11-07').largestRegistered,35)
+  assert.equal(hostWeek(rows.slice(6),'','2026-11-07'),null)
+  assert.throws(()=>parseAcpRows([{jobs_created:null}]))
+})
+const read=k=>JSON.parse(readFileSync(new URL('../../public/'+k+'.json',import.meta.url)))
+test('inconsistent cross-feed summaries cannot appear as confirmed',()=>{
+  const d=read('data'), w=read('web-sources'), e=read('coverage-extensions'), t=read('tempo-data')
+  const today=addDays(e.acpV2.asOf,1)
+  e.acpV2.daily.push(e.acpV2.daily.at(-1))
+  e.erc8004Sources.reconcile.mismatches=[{day:'invalid'}]
+  d.x402.recentFacilitators.find(r=>r.day===d.x402.daily.at(-1).day).txs++
+  const q=inspect(d,w,e,t,today)
+  assert.equal(q.acp,null)
+  assert.equal(q.host,null)
+  assert.equal(q.shares.length,0)
+  assert.ok(q.errors.includes('contract.x402Reconcile'))
+  assert.equal(new Set(q.sources.map(r=>r.id)).size,q.sources.length)
+})

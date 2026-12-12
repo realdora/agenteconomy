@@ -1,0 +1,11 @@
+--- a/production/daily.mjs
++++ b/production/daily.mjs
+@@ -27,7 +27,7 @@
+   const commit = git([...args, 'rev-parse', ref+'^{commit}']).trim();
+   if (!/^[a-f0-9]{40}$/.test(commit)) throw Error('Invalid source commit');
+   const list = git([...args, 'ls-tree', '-r', '--name-only', commit]).trim().split('\n').filter(f =>
+-    /^public\/(data|tempo-data|web-sources|monthly-reports)\.json$/.test(f) || /^package(-lock)?\.json$/.test(f) ||
++    /^public\/(data|tempo-data|web-sources|monthly-reports|coverage-extensions)\.json$/.test(f) || /^package(-lock)?\.json$/.test(f) ||
+     /^scripts\/(?:[a-zA-Z0-9_./-]+)\.(js|mjs|sql|json|md|sh)$/.test(f) ||
+     /^\.github\/(workflows\/update-[a-z-]+\.yml|actions\/commit-push\/action\.yml)$/.test(f));
+   if (list.length > 200) throw Error('Source file count bound');

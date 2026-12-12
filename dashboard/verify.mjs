@@ -32,3 +32,21 @@ for(const key of ['data','web-sources','monthly-reports','tempo-data','coverage-
   if(existsSync(local('data/'+key+'.json'))) assert.equal(read('dist/'+key+'.json'),read('data/'+key+'.json'), key)
 }
 console.log('Verified '+pages.size+' pages, internal links, assets, scripts, protocol totals and feed copies.')
+const audit=JSON.parse(read('dist/source-registry.json'))
+const feed=JSON.parse(read('data/data.json'))
+const web=JSON.parse(read('data/web-sources.json'))
+assert.deepEqual(audit.errors,[])
+for (const q of Object.values(feed.meta.queries)) {
+  assert.ok(audit.sources.some(s=>s.executionId===q.executionId && s.source==='Dune '+q.queryId))
+}
+if (!audit.mcp) {
+  assert.ok(pages.get('/agent-supply').includes('pagination unverified'))
+  assert.ok(overview.includes('Registry count pending pagination check'))
+}
+if(audit.acp) assert.ok(overview.includes('>'+audit.acp.completed.toLocaleString('en-US')+'</strong><span>Completed jobs · 7D'))
+for (const row of feed.erc8004Registry.daily.filter(r=>r.day>=feed.erc8004Registry.asOf.slice(0,10))) {
+  assert.ok(!pages.get('/erc-8004').includes('&quot;l&quot;:&quot;'+row.day+'&quot;'))
+}
+if(audit.host) assert.ok(pages.get('/erc-8004').includes(audit.host.largestRegistered.toLocaleString('en-US')+' of '+audit.host.total.toLocaleString('en-US')))
+assert.equal(audit.sources.find(s=>s.id==='agentTokens').asOf,web.agentTokens.asOf)
+console.log('Verified source registry, daily cutoffs, MCP and extension publication states.')
