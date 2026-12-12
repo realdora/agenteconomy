@@ -10,6 +10,7 @@ const urls = {
   tempo: 'https://raw.githubusercontent.com/realdora/agenteconomy/main/public/tempo-data.json',
   extensions: 'https://raw.githubusercontent.com/realdora/agenteconomy/main/public/coverage-extensions.json',
   web: 'https://agenteconomy.to/web-sources.json',
+  payaiSupported: 'https://facilitator.payai.network/supported',
   coinbaseRegistry: 'https://raw.githubusercontent.com/Merit-Systems/x402scan/main/packages/external/facilitators/src/facilitators/coinbase.ts',
   x402Page: 'https://agenteconomy.to/stats/x402-daily-transactions',
 }
@@ -71,7 +72,7 @@ export class MonitorState extends DurableObject {
         }
         issues = [...new Map(issues.map(i => [i.id, i])).values()]
         state.lastCheckedAt = iso
-        state.monitorVersion = '2026-12-12-quality-v3'
+        state.monitorVersion = '2026-12-12-quality-v4'
         if (path === '/daily') state.lastDailyAt = iso
         state.issues = issues; state.observations = observations
       }

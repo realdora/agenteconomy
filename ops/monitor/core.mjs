@@ -1,5 +1,5 @@
 import { validDay } from '../../scripts/dune/x402-contract.mjs'
-import { completeX402Days, inspectX402Coverage, inspectX402Page } from './coverage.mjs'
+import { completeX402Days, inspectX402Coverage, inspectX402Page, inspectPayaiSolana } from './coverage.mjs'
 export const WORKFLOWS = ['Update Dune Data', 'Update Tempo Data', 'Update Web Sources', 'Update Dashboard']
 const HOUR = 3600000
 const age = (date, now) => (now - Date.parse(date)) / HOUR
@@ -37,7 +37,9 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
   if (data && !data.error) {
     freshness('source.main',data.updatedAt,54)
     const coverageCheck = inspectX402Coverage(data, feeds.coinbaseRegistry, previous, now)
-    issues.push(...coverageCheck.issues)
+    const payai = inspectPayaiSolana(data, feeds.payaiSupported, previous['registry.payaiSolana'])
+    issues.push(...coverageCheck.issues, ...payai.issues)
+    if (payai.payers) observations['registry.payaiSolana'] = payai.payers
     issues.push(...inspectX402Page(data, feeds.x402Page, now))
     Object.assign(observations, coverageCheck.observations)
     for (const [key, hours] of Object.entries(queryHours)) {

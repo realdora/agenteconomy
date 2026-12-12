@@ -73,7 +73,7 @@ test('diagnostic comparison rejects truncated results and detects same-total att
   const run={sqlSHA256:createHash('sha256').update(file('payai-solana-review.sql')).digest('hex'),
     executionId:'0'.repeat(26),executedAt:'2026-12-12T10:00:00Z',state:'QUERY_STATE_COMPLETED',rowCount:2,
     result:{metadata:{total_row_count:2},rows:rows.map(r=>({day:r.day,tx_id:r.signature,transfer_rows:r.legs,
-      usdc_rows:r.legs,missing_usdc_amounts:0,usdc_units:r.instructionMicroUSDC}))}}
+      usdc_rows:r.legs,missing_amounts:0,native_rows:0,lamports:'0',self_rows:0,zero_rows:0,usdc_units:r.instructionMicroUSDC}))}}
   assert.deepEqual(compare(run,rows).differences,[])
   const mixed=structuredClone(run)
   mixed.result.rows[0].transfer_rows++
@@ -82,10 +82,20 @@ test('diagnostic comparison rejects truncated results and detects same-total att
   assert.equal(check.days[0].transfer_rows,4)
   assert.equal(check.days[0].transfer_signatures,2)
   assert.equal(check.days[0].usdc_rows,3)
+  const nativeRows=[{...a,systemTransfers:1,accountsCreated:1,transferLamports:'1950720'},rows[1]]
+  const native=mixed.result.rows[0]
+  native.native_rows=1
+  native.lamports='1950720'
+  assert.deepEqual(compare(mixed,nativeRows).nativeReview,[])
+  native.lamports='1488440'
+  assert.equal(compare(mixed,nativeRows).nativeReview.length,1)
+  native.self_rows=1
+  native.zero_rows=1
+  assert.equal(compare(mixed,nativeRows).differences.length,1)
   for(const change of [
     r=>r.rowCount=1,r=>r.result.metadata.total_row_count=3,r=>r.next_offset=2,
     r=>r.result.rows[1].tx_id=a.signature,r=>r.result.rows[1].day='2026-12-06',
-    r=>r.result.rows[1].usdc_units=1,r=>r.result.rows[1].missing_usdc_amounts=1,
+    r=>r.result.rows[1].usdc_units=1,r=>r.result.rows[1].missing_amounts=1,
     r=>r.sqlSHA256='unknown',r=>r.is_partial=true
   ]){
     const data=structuredClone(run)

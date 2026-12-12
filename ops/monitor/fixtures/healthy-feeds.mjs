@@ -10,7 +10,7 @@ export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
     x402:{totalTxs:90000,totalVolume:10000,daily,
       chains:[{chain:'base',txs:90000}],chainsAsOf:daily.at(-1).day+'T23:59:59.999Z',
       recentFacilitators:daily.map(row=>({...row,project:'Coinbase'})),
-      coverage:{registryVersion:'test-v1',reviewedAt:iso.slice(0,10),expandedCoverageFrom:daily[0].day,coinbaseBaseAddresses:[address]}},
+      coverage:{registryVersion:'2026-10-22-coinbase-base-v2',reviewedAt:iso.slice(0,10),expandedCoverageFrom:daily[0].day,coinbaseBaseAddresses:[address]}},
     baseAgentic:{totalTxs:10000},virtualsAcp:{totalMemos:10000},erc8004Registry:{totalAgents:10000},olas:{totalTxs:10000}
   }
   const web=Object.fromEntries(['agentTokens','x402Services','agentSupply','virtuals','devAdoption','masumi','solanaAgents','standardsAdoption','inferenceDemand','x402TokenSplit'].map(key=>[key,{asOf:iso}]))
@@ -23,6 +23,7 @@ export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
     extensions.runs[key]={ok:true,collectedDay:iso.slice(0,10),window:{start:end,end}}
   }
   return {extensions,canonical,apex:structuredClone(canonical),dashboard:structuredClone(canonical),web,tempo:{updatedAt:iso},
+    payaiSupported:{kinds:[{network:'solana',extra:{feePayer:'2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4'}}]},
     coinbaseRegistry:{source:`[Network.BASE]: [{ address: '${address}', tokens: [] }], [Network.SOLANA]: []`},
     x402Page:{source:`<p>recorded 10000 transactions on ${daily.at(-1).day}, the latest complete UTC day</p>`}}
 }

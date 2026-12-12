@@ -16,7 +16,7 @@ export function completeX402Days(data, now) {
 }
 export function inspectX402Coverage(data, reference, previous = {}, now = Date.now()) {
   const issues = x402ContractIssues(data), observations = {}, coverage = data?.x402?.coverage
-  if (validDay(coverage?.reviewedAt) && now-Date.parse(coverage.reviewedAt)>30*DAY) issues.push({id:'registry.reviewDue',detail:'x402 覆盖名单超过30天未复核。自动地址对照目前只覆盖 Coinbase Base；请复核其他 facilitator、链与官方入口，不能把任务成功当成市场覆盖完整。'})
+  if (validDay(coverage?.reviewedAt) && now-Date.parse(coverage.reviewedAt)>30*DAY) issues.push({id:'registry.reviewDue',detail:'x402 覆盖名单超过30天未复核。自动对照限于 Coinbase Base 和 PayAI Solana 主网手续费地址。其余服务商和链仍需复核。'})
   try {
     if (reference?.error || !reference?.source) throw Error(reference?.error || 'Reference unavailable')
     const known = new Set((Array.isArray(coverage?.coinbaseBaseAddresses) ? coverage.coinbaseBaseAddresses : []).filter(a=>typeof a==='string').map(a=>a.toLowerCase()))
@@ -67,4 +67,46 @@ export function inspectX402Page(data, page, now=Date.now()) {
   if(!match) return [{id:'page.x402',detail:'x402 页面完整日摘要无法识别；请检查展示或页面结构，不能默认为正常。'}]
   if(match[2]!==latest.day || Number(match[1].replaceAll(',',''))!==latest.txs) return [{id:'page.x402',detail:`x402 页面显示 ${match[2]} 的 ${match[1]} 笔，应为 ${latest.day} 的 ${latest.txs} 笔；已超过两小时缓存宽限。`}]
   return []
+}
+
+// These are the reviewed Solana fee payers in each pinned daily SQL version.
+// A regression test compares membership against the actual generated joins.
+const payaiDaily = new Map([
+  ['2026-10-22-coinbase-base-v2',['2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4']],
+  ['2026-12-12-daily-v3.1',['2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4']]
+])
+const solanaMainnet = new Set(['solana','solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'])
+const keyAlphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+function solanaKey(value) {
+  if (typeof value !== 'string' || value.length < 32 || value.length > 44) return false
+  let n = 0n
+  for (const c of value) {
+    const digit = keyAlphabet.indexOf(c)
+    if (digit < 0) return false
+    n = n * 58n + BigInt(digit)
+  }
+  return value.match(/^1*/)[0].length + (n ? Math.ceil(n.toString(2).length / 8) : 0) === 32
+}
+export function mainnetPayaiPayers(reference) {
+  if (reference?.error || !Array.isArray(reference?.kinds)) return null
+  const mainnet = reference.kinds.filter(k=>solanaMainnet.has(k?.network))
+  const keys = mainnet.map(k=>k.extra?.feePayer)
+  if (!keys.length || !keys.every(solanaKey)) return null
+  return [...new Set(keys)].sort()
+}
+export function inspectPayaiSolana(data, reference, previous) {
+  const issues = []
+  const payers = mainnetPayaiPayers(reference)
+  const version = data?.x402?.dailyCoverage?.registryVersion ?? data?.x402?.coverage?.registryVersion
+  const known = payaiDaily.get(version)
+  if (!payers) issues.push({id:'registry.payaiReference',detail:'无法读取 PayAI 的 Solana 主网手续费地址。请检查官方入口和返回字段。'})
+  if (!known) issues.push({id:'registry.payaiVersion',detail:'当前日表版本未绑定 PayAI Solana 地址清单，请复核 SQL。'})
+  // A transient reference outage must not clear an open coverage gap.
+  const check = payers ?? (Array.isArray(previous) ? previous.filter(solanaKey) : [])
+  const missing = known && check.filter(key=>!known.includes(key))
+  if (missing?.length) {
+    const labels = missing.slice(0,3).map(k=>k.slice(0,5)+'…'+k.slice(-5)).join('、')
+    issues.push({id:'registry.payaiSolana',detail:`PayAI ${payers?'当前':'上次有效'}清单有 ${missing.length} 个 Solana 主网手续费地址未纳入日表（${labels}）。请核对签名、转账行与历史覆盖。`})
+  }
+  return {issues,payers}
 }

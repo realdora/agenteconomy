@@ -23,30 +23,39 @@ export function compare(run,rows){
   const index=new Map(rows.map(r=>[r.signature,r]))
   const byId=new Map()
   for(const item of result.rows){
-    const {day,tx_id:id,transfer_rows:n,usdc_rows:u,missing_usdc_amounts:missing,usdc_units:units}=item
+    const {day,tx_id:id,transfer_rows:n,usdc_rows:u,missing_amounts:missing,usdc_units:units}=item
     assert.ok(!byId.has(id),'Duplicate signature')
     assert.ok(index.has(id)&&index.get(id).day===day,'Unknown or misdated signature')
     assert.ok(count(n)&&n>0&&count(u)&&u<=n&&missing===0)
+    const {self_rows:self,zero_rows:zero,native_rows:native,lamports}=item
+    assert.ok(count(self)&&self<=u&&count(zero)&&zero<=u&&count(native)&&native<=n-u)
+    assert.match(lamports,/^(0|[1-9][0-9]*)$/)
+    assert.ok(native>0||lamports==='0')
     assert.match(units,/^(0|[1-9][0-9]*)$/)
     assert.ok(u>0||units==='0')
     byId.set(id,item)
   }
   const differences=[],nativeReview=[],days=new Map()
   for(const r of rows){
-    const {transfer_rows:n=0,usdc_rows:u=0,usdc_units:units='0'}=byId.get(r.signature)??{}
-    if(!days.has(r.day))days.set(r.day,{day:r.day,transfer_rows:0,transfer_signatures:0,usdc_rows:0,multi_leg_signatures:0})
+    const {transfer_rows:n=0,usdc_rows:u=0,usdc_units:units='0',self_rows:self=0,zero_rows:zero=0,
+      native_rows:native=0,lamports='0'}=byId.get(r.signature)??{}
+    if(!days.has(r.day))days.set(r.day,{day:r.day,transfer_rows:0,transfer_signatures:0,usdc_rows:0,native_rows:0,self_rows:0,zero_rows:0,multi_leg_signatures:0})
     const d=days.get(r.day)
     d.transfer_rows+=n
     d.transfer_signatures+=Number(n>0)
     d.usdc_rows+=u
+    d.native_rows+=native
+    d.self_rows+=self
+    d.zero_rows+=zero
     d.multi_leg_signatures+=Number(n>1)
-    if(r.systemTransfers||r.accountsCreated||n!==u){
+    // Account-creation deposits and fee refunds are not System transfer instructions.
+    if(native!==r.systemTransfers||lamports!==r.transferLamports||n!==u+native){
       nativeReview.push({day:r.day,signature:r.signature,systemTransfers:r.systemTransfers,
-        accountsCreated:r.accountsCreated,lamports:r.transferLamports,nonUsdcRows:n-u})
+        accountsCreated:r.accountsCreated,rpcLamports:r.transferLamports,nativeRows:native,lamports,otherRows:n-u-native})
     }
-    if(u!==r.legs||units!==r.instructionMicroUSDC){
+    if(u!==r.legs||units!==r.instructionMicroUSDC||self!==r.self||zero!==r.zero){
       differences.push({day:r.day,signature:r.signature,rpcLegs:r.legs,rpcUnits:r.instructionMicroUSDC,
-        batch:r.batch,self:r.self,transferRows:n,usdcRows:u,usdcUnits:units})
+        batch:r.batch,self:r.self,selfRows:self,zero:r.zero,zeroRows:zero,transferRows:n,usdcRows:u,usdcUnits:units})
     }
   }
   return {days:[...days.values()].sort((a,b)=>a.day.localeCompare(b.day)),differences,nativeReview}

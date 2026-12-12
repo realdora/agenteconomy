@@ -220,3 +220,18 @@ PayAI 的 29,797 笔中，29,777 笔在转账表中有记录。29,415 笔只有�
 **离线复核**　在仓库根执行 `node ops/audit/verification-20261212/payai-solana-check.mjs` 和 `node --test ops/audit/verification-20261212/payai-solana.test.mjs`。[压缩记录](payai-solana.json.gz)保存四页索引和窗口内的交易投影，原始地址以交易内的账户序号和持有人序号表示，保留费用支付人和签名，不保留备注正文。重放会核验压缩包 SHA-256、原签名页摘要、指令与余额以及[逐日结果](payai-solana-summary.json)。另用独立解析和 SQLite 方言适配进行本地模拟，确认按签名分组，6 笔涉及原生转账的交易均进入单独复核。
 
 [待执行诊断](payai-solana-review.sql)已改为一次按日和签名输出，以免汇总差异抵消。仅在获准执行后，将完整归档 JSON 路径作为 check 脚本的附加参数。需要 sqlSHA256、executionId、executedAt、state、rowCount、result.rows 和 result.metadata.total_row_count。缺页、重复、日期错误或未识别签名会报错。USDC 行数或金额不同列入 differences，涉及原生指令或非 USDC 行的列入 nativeReview。任一清单非空均需复核，不自动迁移。
+
+## 15　PayAI 主网角色、历史范围与日表诊断
+
+**两个地址都要保留证据。** [归档复核](payai-coverage.json)覆盖 9 月 15 日至 12 月 12 日间保存的 59 份 PayAI 观察记录。其中 39 份成功响应均通过原始字节数和 SHA-256 校验。[PayAI 官方入口](https://facilitator.payai.network/supported)在这些响应中明确指定 CjNFT…eKww 为 Solana 主网手续费地址、2wKup…g4 为开发网手续费地址。其余 20 次采集失败，其中包括 12 月 5–10 日。未据此推断地址启用日或整个期间的连续归属。
+
+旧地址在主网也有活动。用原 33 页摘要复核的 31,379 条七天索引与新地址的 3,131 条签名没有交集。旧地址逐日首尾样本 14 笔均在主网签名并支付手续费，13 笔检出 USDC 转账。未将 31,379 条索引都视为付款。59 个生产日包的日表、累计表和分链表共 177 份归档定义逐一验哈希，均包含旧地址且未包含新地址。历史归档没有新地址的逐笔 Dune 返回。新版监控只核对日表覆盖，明确区分主网、开发网与通配签名。39 份成功响应均触发缺口，失败时保留上次有效清单并单独报告入口不可用。这是本地回放，未部署或发送通知。
+
+**两个解码情景。** 在公开 Spellbook 提交 [3a85d4b](https://github.com/duneanalytics/spellbook/tree/3a85d4bc4932b9ab3f38bbe5c9911a6d3368d08b/dbt_subprojects/solana/macros/_sector/transfers)核对四个宏的 Git blob 哈希。普通 SPL 宏接受已解码的 transferChecked，原生 SOL 宏读取 System Transfer。仅凭这些宏无法证明生产采用的解码版本、批内指令覆盖或关联结果。下表均假设自转与零额照计、6 条原生 transfer 各计一行，创建账户不另计，并且不发生额外关联重复。只改变 12 月 5 日的五笔批处理是否展开，不构成上下界。
+
+| 12 月 5–11 日 UTC | 模拟新增行 | 关联不同签名 | v3.1 加模拟增量 |
+| --- | ---: | ---: | ---: |
+| 不采集批内指令 | 3,125 | 3,119 | 2,168,895 |
+| 展开全部批内指令 | 3,135 | 3,124 | 2,168,905 |
+
+**诊断更新。** 第 14 节的独立诊断现按签名核对 USDC 行数、原始金额、自转和零额。原生 SOL 行数与 lamports 分开核对，未知资产或不匹配的原生转账进入 nativeReview。不会把创建账户的资金混入原生 transfer。SQLite 方言适配回放中，展开组逐项相符，移除批内指令后准确定位五个签名。离线运行 node ops/audit/verification-20261212/verify.mjs 和 node --test ops/audit/verification-20261212/payai-solana.test.mjs ops/monitor/*.test.mjs。为了避免提交私有归档，复核文件只保留响应字段、哈希、归档定义存在性与抽样结果。全量重查需要原始历史文件。没有执行诊断 SQL、修改统计或更新覆盖审查日期。

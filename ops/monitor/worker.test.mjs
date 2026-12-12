@@ -46,6 +46,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  let broken=true;const sent=[]
  globalThis.fetch=async(url,options)=>{
   if(String(url)==='https://api.resend.com/emails'){sent.push(JSON.parse(options.body));return Response.json({id:'test-mail-'+sent.length})}
+  if(String(url)==='https://facilitator.payai.network/supported')return Response.json(fixture.payaiSupported)
   if(String(url).includes('coinbase.ts'))return new Response(registry)
   if(String(url).includes('/stats/'))return new Response(`<p>recorded ${latest.txs} transactions on ${latest.day}, the latest complete UTC day</p>`)
   if(String(url).includes('coverage-extensions'))return Response.json(fixture.extensions)
@@ -77,5 +78,5 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  delete data.meta.queries.x402Chains.refreshHold
  const restored=await(await daily()).json()
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,3);assert.match(sent[2].subject,/恢复/)
- assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v3')
+ assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
 })
