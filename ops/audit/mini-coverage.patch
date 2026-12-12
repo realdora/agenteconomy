@@ -9,3 +9,34 @@
      /^scripts\/(?:[a-zA-Z0-9_./-]+)\.(js|mjs|sql|json|md|sh)$/.test(f) ||
      /^\.github\/(workflows\/update-[a-z-]+\.yml|actions\/commit-push\/action\.yml)$/.test(f));
    if (list.length > 200) throw Error('Source file count bound');
+--- a/production/collect.mjs
++++ b/production/collect.mjs
+@@ -40,8 +40,14 @@
+   const manifest = JSON.parse(sourceFiles['scripts/dune/owned/manifest.json']);
+   if (Object.keys(data.meta?.queries || {}).length !== 8) throw Error('Expected eight production queries');
+   // Validate every pinned path/hash before the first billable Dune GET.
++  const coverage = sourceFiles['public/coverage-extensions.json'];
++  if (!coverage && sourceFiles['.github/workflows/update-coverage-extensions.yml']) throw Error('Missing coverage extension feed');
++  if (coverage) {
++    const feed = JSON.parse(coverage);
++    if (!Number.isFinite(Date.parse(feed.updatedAt)) || !feed.runs || !feed.acpV2 || !feed.erc8004Sources) throw Error('Invalid coverage extension snapshot');
++  }
+   const ownedSources = validateOwnedSources(sourceFiles, manifest);
+-  const report = {version:1, date, commit, capturedAt:now.toISOString(), queries:{}, warnings:[], sqlExecutionsStarted:0,
++  const report = {version:1, coverageSha256:coverage ? hash(coverage) : null, date, commit, capturedAt:now.toISOString(), queries:{}, warnings:[], sqlExecutionsStarted:0,
+     scope:'Exact published execution results and same-commit source snapshots. Dune definitions are observed at archive time; the API does not return historical execution SQL or parameters.',
+     costs:'Execution credits below belong to referenced executions, potentially reused across days. They are not archive download fees or daily spend.'};
+   for (const [name, queryId] of Object.entries(QUERIES)) {
+--- a/production/store.mjs
++++ b/production/store.mjs
+@@ -51,6 +51,10 @@
+   const byName = Object.fromEntries(day.files.map(f => [f.file, f]));
+   const readJSON = f => { if (!byName[f]) throw Error('Missing archived execution file'); return JSON.parse(get(root, byName[f])); };
+   const data = readJSON('source/public/data.json'), report = readJSON('report.json');
++  if (report.coverageSha256 != null) {
++    const coverage = byName['source/public/coverage-extensions.json'];
++    if (!coverage || coverage.sha256 !== report.coverageSha256) throw Error('Coverage extension snapshot missing or mismatched');
++  }
+   if (Object.keys(data.meta?.queries || {}).length !== 8 || Object.keys(report.queries || {}).length !== 8 || report.commit !== day.commit || report.date !== day.date) throw Error('Invalid production provenance report');
+   for (const [name, id] of Object.entries(QUERIES)) {
+     const meta = data.meta.queries[name];

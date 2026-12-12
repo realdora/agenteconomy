@@ -1,0 +1,507 @@
+{
+  "summary": {
+    "stale": [
+      "2026-09-24",
+      "2026-09-25",
+      "2026-09-26",
+      "2026-09-27",
+      "2026-09-28",
+      "2026-09-29",
+      "2026-09-30",
+      "2026-10-01",
+      "2026-10-02",
+      "2026-10-03",
+      "2026-12-03"
+    ],
+    "publicationDays": 29,
+    "files": 122,
+    "extensions": 17,
+    "refs": 232,
+    "matchedRefs": 93,
+    "distinctMatched": 19,
+    "distinctMissing": 112,
+    "allResultsMatched": [
+      "2026-09-24",
+      "2026-09-25",
+      "2026-09-26",
+      "2026-09-27",
+      "2026-09-28",
+      "2026-09-29",
+      "2026-09-30",
+      "2026-10-01",
+      "2026-10-02",
+      "2026-10-03",
+      "2026-10-06"
+    ]
+  },
+  "missingByQuery": {
+    "x402Cumulative": 17,
+    "x402Daily": 17,
+    "baseAgentic": 17,
+    "virtualsAcp": 17,
+    "x402TokenSplit": 17,
+    "x402Chains": 17,
+    "erc8004Registry": 8,
+    "olas": 2
+  },
+  "overlappingDates": 17,
+  "unavailable": [],
+  "publishedMismatches": [],
+  "conflictingDates": [],
+  "overlap": [
+    {
+      "date": "2026-09-24",
+      "commit": "ed9e00e816681b73eec51543acdd10114828a833",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 196768,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 196768
+        }
+      ]
+    },
+    {
+      "date": "2026-09-25",
+      "commit": "280fdfa176559afd04ff97bbddf72b080a32d1e4",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 195302,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 195302
+        }
+      ]
+    },
+    {
+      "date": "2026-09-26",
+      "commit": "58b0cb36636dc5f6a9b2e9df720f505991c70e3b",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 193267,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 193267
+        }
+      ]
+    },
+    {
+      "date": "2026-09-27",
+      "commit": "2c7d5fb8fab816baebf06b839b227c00871096f6",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 196288,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 196288
+        }
+      ]
+    },
+    {
+      "date": "2026-09-28",
+      "commit": "5d4f294d6ed46b6075cf9f8c10759ca93d46fda4",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 191215,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 191215
+        }
+      ]
+    },
+    {
+      "date": "2026-09-29",
+      "commit": "48b839a81d1f049a99ee40877e25cde34e4710f7",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 192445,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 192445
+        }
+      ]
+    },
+    {
+      "date": "2026-09-30",
+      "commit": "575801ca290fce17167d7610f84116bc0c2b2155",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 190811,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 190811
+        },
+        {
+          "archive": "2026-10-05",
+          "count": 190811
+        }
+      ]
+    },
+    {
+      "date": "2026-10-01",
+      "commit": "59061bf393e532296a6f9b0f9c4171caeacd3528",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 192815,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 192815
+        },
+        {
+          "archive": "2026-10-05",
+          "count": 192815
+        },
+        {
+          "archive": "2026-10-07",
+          "count": 192815
+        }
+      ]
+    },
+    {
+      "date": "2026-10-02",
+      "commit": "eb856bb58a1c6137847da824359a548fa504e007",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 194182,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 194182
+        },
+        {
+          "archive": "2026-10-05",
+          "count": 194182
+        },
+        {
+          "archive": "2026-10-07",
+          "count": 194182
+        }
+      ]
+    },
+    {
+      "date": "2026-10-03",
+      "commit": "b9ae0bdc977818656f010075dfc14c390ca970bb",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 196282,
+      "observations": [
+        {
+          "archive": "2026-10-04",
+          "count": 196282
+        },
+        {
+          "archive": "2026-10-05",
+          "count": 196282
+        },
+        {
+          "archive": "2026-10-07",
+          "count": 196282
+        },
+        {
+          "archive": "2026-10-08",
+          "count": 196282
+        }
+      ]
+    },
+    {
+      "date": "2026-10-06",
+      "commit": "074efdd7c40de5a640cc01a24f48f011a1aef4a2",
+      "updatedAt": "2026-10-06T03:44:01.654469Z",
+      "matched": 8,
+      "seriesCommit": "5a52f7fbef3816579d897064cb3dbf3df5df5ec3",
+      "published": 204850,
+      "observations": [
+        {
+          "archive": "2026-10-07",
+          "count": 204850
+        },
+        {
+          "archive": "2026-10-08",
+          "count": 204850
+        },
+        {
+          "archive": "2026-10-09",
+          "count": 204850
+        },
+        {
+          "archive": "2026-10-10",
+          "count": 204850
+        },
+        {
+          "archive": "2026-10-11",
+          "count": 204850
+        }
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "commit": "ffd7a9963e10f878519e32ce07e4572f66f02805",
+      "updatedAt": "2026-10-22T08:38:49.494113Z",
+      "matched": 2,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 96665,
+      "observations": [
+        {
+          "archive": "2026-10-23",
+          "count": 96665
+        },
+        {
+          "archive": "2026-10-24",
+          "count": 96665
+        },
+        {
+          "archive": "2026-10-25",
+          "count": 96665
+        },
+        {
+          "archive": "2026-10-26",
+          "count": 96665
+        },
+        {
+          "archive": "2026-10-27",
+          "count": 96665
+        },
+        {
+          "archive": "2026-10-28",
+          "count": 96665
+        },
+        {
+          "archive": "2026-10-29",
+          "count": 96665
+        }
+      ]
+    },
+    {
+      "date": "2026-11-23",
+      "commit": "8dda0c8f0735a2b38a07577871c3a15ff88d0189",
+      "updatedAt": "2026-11-23T04:43:45.457497Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 667273,
+      "observations": []
+    },
+    {
+      "date": "2026-11-24",
+      "commit": "5d93ce9be63b9b4f3a466ddc4d5caf72f9bfa058",
+      "updatedAt": "2026-11-24T07:33:21.478126Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 468362,
+      "observations": []
+    },
+    {
+      "date": "2026-11-25",
+      "commit": "901c08ee6f6a5b2cb84e6fc63e8905a573690dbf",
+      "updatedAt": "2026-11-25T06:08:01.369278Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 545054,
+      "observations": []
+    },
+    {
+      "date": "2026-11-26",
+      "commit": "0d56b2e7acba2240c9e64e84eba988e99d468f1b",
+      "updatedAt": "2026-11-26T05:53:57.784259Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 547722,
+      "observations": []
+    },
+    {
+      "date": "2026-11-27",
+      "commit": "132e3ce447a60e890793f44d497ebe81b9d542e2",
+      "updatedAt": "2026-11-27T05:47:46.4491Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 519448,
+      "observations": []
+    },
+    {
+      "date": "2026-11-28",
+      "commit": "9d58afa20c3b5c4701ea5f9cf227568620d5e269",
+      "updatedAt": "2026-11-28T05:26:34.764766Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 504476,
+      "observations": []
+    },
+    {
+      "date": "2026-11-29",
+      "commit": "5e9e8a16e13f3ad1c24f0f465fb085da275277e2",
+      "updatedAt": "2026-11-29T04:32:10.473177Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 478571,
+      "observations": []
+    },
+    {
+      "date": "2026-11-30",
+      "commit": "98806c41a214535608a3cde1faac4925c455885a",
+      "updatedAt": "2026-11-30T05:01:14.28757Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 481199,
+      "observations": []
+    },
+    {
+      "date": "2026-12-01",
+      "commit": "b6ff67e84ab7edf21c9a724ca44f895853e3fa30",
+      "updatedAt": "2026-12-01T12:56:53.490506Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 439557,
+      "observations": []
+    },
+    {
+      "date": "2026-12-02",
+      "commit": "c693228671e5197610dd6b5af1a12d2311d4f8f3",
+      "updatedAt": "2026-12-02T19:04:37.387889Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 584898,
+      "observations": []
+    },
+    {
+      "date": "2026-12-03",
+      "commit": "5978e4aecdcbf85013a4e15c5ef16e61bdef7543",
+      "updatedAt": "2026-12-02T19:04:37.387889Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 448855,
+      "observations": []
+    },
+    {
+      "date": "2026-12-04",
+      "commit": "e573018dad66b6c3c985ded61edd8e6a3444ed57",
+      "updatedAt": "2026-12-04T06:50:16.526166Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 459891,
+      "observations": []
+    },
+    {
+      "date": "2026-12-05",
+      "commit": "89b48350235c55619a02f7937f55f7441a53a9fb",
+      "updatedAt": "2026-12-05T05:07:55.472274Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 518610,
+      "observations": [
+        {
+          "archive": "2026-12-10",
+          "count": 518610
+        },
+        {
+          "archive": "2026-12-11",
+          "count": 518610
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "commit": "facb12832260820339490c14b9eb61b571984c12",
+      "updatedAt": "2026-12-06T04:46:58.3637Z",
+      "matched": 0,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 445980,
+      "observations": [
+        {
+          "archive": "2026-12-10",
+          "count": 445980
+        },
+        {
+          "archive": "2026-12-11",
+          "count": 445980
+        },
+        {
+          "archive": "2026-12-12",
+          "count": 445980
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "commit": "464467c23770a8e2f7cdbc24020b0c96ad7befa5",
+      "updatedAt": "2026-12-07T05:07:14.191369Z",
+      "matched": 1,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 330696,
+      "observations": [
+        {
+          "archive": "2026-12-10",
+          "count": 330696
+        },
+        {
+          "archive": "2026-12-11",
+          "count": 330696
+        },
+        {
+          "archive": "2026-12-12",
+          "count": 330696
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "commit": "0d9b50045fbbdacbe58efd05afa465719b53bc01",
+      "updatedAt": "2026-12-08T09:29:59.213911Z",
+      "matched": 1,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 157245,
+      "observations": [
+        {
+          "archive": "2026-12-10",
+          "count": 157245
+        },
+        {
+          "archive": "2026-12-11",
+          "count": 157245
+        },
+        {
+          "archive": "2026-12-12",
+          "count": 157245
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "commit": "3aa8f44c2a23fc3073918650a2e126409f5d3e16",
+      "updatedAt": "2026-12-09T08:31:25.821447Z",
+      "matched": 1,
+      "seriesCommit": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+      "published": 236226,
+      "observations": [
+        {
+          "archive": "2026-12-10",
+          "count": 236226
+        },
+        {
+          "archive": "2026-12-11",
+          "count": 236226
+        },
+        {
+          "archive": "2026-12-12",
+          "count": 236226
+        }
+      ]
+    }
+  ]
+}

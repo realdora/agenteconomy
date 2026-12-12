@@ -1,0 +1,23 @@
+{
+  "fixture": "Offline replay in temporary copy only",
+  "ref": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+  "priorDays": 59,
+  "sourceFiles": 87,
+  "invalidFeedRejectedBeforeRequests": true,
+  "localResponses": 24,
+  "queries": 8,
+  "coverage": {
+    "file": "source/public/coverage-extensions.json",
+    "sha256": "cbb83dce040763e367e52c99b759c7b61c22962150c24e996e8b1b9534719543",
+    "bytes": 383088
+  },
+  "productionBytesBefore": 20909237,
+  "productionBytesAfter": 21322985,
+  "productionLimit": 50331648,
+  "bundleFiles": 3165,
+  "bundleBytes": 41589801,
+  "verified": true,
+  "missingRejected": true,
+  "corruptionRejected": true,
+  "overwriteRejected": true
+}
