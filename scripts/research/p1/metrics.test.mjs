@@ -22,10 +22,27 @@ test('repeat pairs require separate dates, exact median and receiver concentrati
   assert.deepEqual(metrics({end,asOf,payments}).revenueConcentration,{topMicroUSDC:'65',totalMicroUSDC:'66'})
 })
 test('a shared receiver is not assigned to a service, protocol overlap is by host',()=>{
-  const hosts=series([listing('a.test','x402',0),listing('b.test','x402',0),listing('a.test','x402',1),listing('a.test','mpp',1)])
+  const hosts={x402:series([listing('a.test','x402',0),listing('b.test','x402',0),listing('a.test','x402',1)]),
+    mpp:series([listing('a.test','mpp',1)])}
   const m=metrics({end,asOf,hosts,payments:sample()})
   assert.deepEqual(m.paidServiceHosts,{confirmed:1,ambiguous:2,unmatched:1})
   assert.equal(m.crossProtocolAdoption.pct,50)
+})
+test('protocol gaps are unknown, an observed empty directory is distinct',()=>{
+  const x402=series([listing('a.test','x402',0)])
+  const run=hosts=>metrics({end,asOf,hosts,payments:sample()})
+  const gap={...series([]),days:days.slice(1)}
+  for(const mpp of [undefined,gap]){
+    const result=run({x402,mpp})
+    assert.equal(result.crossProtocolAdoption,null)
+    assert.equal(result.paidServiceHosts.confirmed,1)
+  }
+  assert.equal(run({x402:gap,mpp:series([])}).paidServiceHosts,null)
+  assert.equal(run({x402:gap,mpp:series([])}).crossProtocolAdoption,null)
+  assert.deepEqual(run({x402,mpp:series([])}).crossProtocolAdoption,{numerator:0,denominator:1,pct:0})
+  assert.equal(run({x402:series([]),mpp:series([])}).crossProtocolAdoption,null)
+  assert.throws(()=>run({x402,mpp:x402}))
+  assert.throws(()=>run({x402,mpp:{...series([]),evidence:''}}))
 })
 test('incomplete windows withhold results and confirmed empty days differ from gaps',()=>{
   const jobs=series([{day:end,chain:'base',completed:4}])

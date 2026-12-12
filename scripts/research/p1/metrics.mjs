@@ -78,9 +78,14 @@ export function metrics({end,asOf,payments,hosts,registrations,inference,jobs}){
     paidServiceHosts:null,medianPaymentMicroUSDC:null,completedAgentJobs:null,
     revenueConcentration:null,agentActivationRate:null,agentApplicationInferenceTokens:null,
     crossProtocolAdoption:null}
-  const settlement=read(payments),catalog=read(hosts),logs=read(jobs),apps=read(inference)
-  const index=catalog&&hostIndex(catalog)
-  if(index) out.crossProtocolAdoption=index.cross
+  const settlement=read(payments),logs=read(jobs),apps=read(inference)
+  // One directory's observation days cannot certify the other. A complete
+  // x402 directory alone still supports same-day Base receiver matching.
+  const x402=read(hosts?.x402),mpp=read(hosts?.mpp)
+  if(x402) assert(x402.every(r=>r.protocol==='x402'))
+  if(mpp) assert(mpp.every(r=>r.protocol==='mpp'))
+  const index=x402 && hostIndex([...x402,...(mpp||[])])
+  if(index && mpp) out.crossProtocolAdoption=index.cross
   if(settlement){
     for(const r of settlement){
       evidence(r)
