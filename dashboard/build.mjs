@@ -140,6 +140,17 @@ ${fnotes(noteList)}
 ${prevNext(slug)}`
   writeFileSync(join(DIST, `${slug}.html`), shell(slug, PROTO_NAMES[slug], body))
 }
+// The historical examples stay separate from the rolling feeds.
+const {example}=await import('../ops/audit/verification-20261212/flows.mjs')
+const flowAudit = `<details class="flow-audit" id="counting">
+  <summary>How we count x402 activity <span>Base audit · Dec 5–11, 2026</span></summary>
+  <div>
+    <p><b>Network activity</b>One Daydreams address sent ${example.activity} successful transactions in seven days, including one contract deployment and one zero-value self-transfer.</p>
+    <p><b>USDC transfers</b>The other ${example.transfers} transactions each moved USDC between distinct addresses. A transfer alone cannot confirm a purchase.</p>
+    <p><b>Gross volume</b>In a separate <a href="https://basescan.org/tx/${example.route.hash}">two-step transfer ↗</a>, 0.001 USDC entered an intermediary and 0.001 left. Summing both legs gives 0.002 USDC.</p>
+  </div>
+  <p>This historical sample is separate from the live charts. We do not report a market-wide net payment amount. <a href="https://basescan.org/tx/${example.mixed.hash}">See a mixed-token transaction ↗</a></p>
+</details>`
 protoPage('x402', {
   kpiItems: [
     { l: 'Cumulative transactions', v: `<span class="cnt" data-v="${(d.x402.totalTxs / 1e6).toFixed(1)}" data-dec="1">${(d.x402.totalTxs / 1e6).toFixed(1)}</span>M`, f: fmt(d.x402.totalTxs) },
@@ -150,7 +161,8 @@ protoPage('x402', {
   ],
   charts: [
     { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers · complete UTC days', xDaily.slice(-90).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) },
-    { kick: 'Monthly', h2: 'The monthly picture — count and dollars.', html: chartBox('x402 by month', 'Monthly totals · current month in progress', d.x402.monthly.map(m => ({ l: m.month, v: m.txs, v2: m.vol })), { fields: [{ label: 'Transactions', field: 'v' }, { label: 'Volume ($)', field: 'v2' }], ranges: ['6M', 'ALL'], def: '6M', unit: 'compact', unit2: 'usd' }) },
+    { html: flowAudit },
+    { kick: 'Monthly', h2: 'Monthly transactions and gross transfer volume.', html: chartBox('x402 by month', 'Monthly totals · current month in progress', d.x402.monthly.map(m => ({ l: m.month, v: m.txs, v2: m.vol })), { fields: [{ label: 'Transactions', field: 'v' }, { label: 'Gross volume ($)', field: 'v2' }], ranges: ['6M', 'ALL'], def: '6M', unit: 'compact', unit2: 'usd' }) },
   ],
   split: { kick: 'Distribution', h2: 'Facilitators and chains', html: `${shares.length?`<div class="chart-sub">Share of tracked activity · ${esc(lastDay.day)} UTC</div>${hbars(shares,v=>v<0.01?'&lt;0.01%':v+'%')}`:'<p>Daily breakdown unavailable</p>'}<div class="chart-sub" style="margin:18px 0 6px">Share of transfer transactions · cumulative · separate scope</div>${hbars(d.x402.protocols.map(p => ({ label: p.name, value: p.share })), v => v + '%')}<div class="chart-sub" style="margin:18px 0 6px">${d.x402.chainsAsOf && !String(d.x402.chainsSource || '').includes('snapshot') ? `Chain split · ${String(d.x402.chainsSource || '').includes('agenteconomy') ? 'Agent Economy / Dune' : 'public Dune query (@thechriscen)'} · as of ${new Date(d.x402.chainsAsOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : 'Chain split — snapshot · June 2026 · not yet live'}</div>${hbars(d.x402.chains.map(c => ({ label: c.name, value: c.txs })), compact)}<p class="chart-sub">Top 12 chains by observed activity of tracked facilitator addresses. Chain membership alone does not verify an x402 payment; this split has a different counting scope from the headline total.</p>` },
   noteList: [

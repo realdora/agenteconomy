@@ -50,3 +50,6 @@ for (const row of feed.erc8004Registry.daily.filter(r=>r.day>=feed.erc8004Regist
 if(audit.host) assert.ok(pages.get('/erc-8004').includes(audit.host.largestRegistered.toLocaleString('en-US')+' of '+audit.host.total.toLocaleString('en-US')))
 assert.equal(audit.sources.find(s=>s.id==='agentTokens').asOf,web.agentTokens.asOf)
 console.log('Verified source registry, daily cutoffs, MCP and extension publication states.')
+const auditPanel=pages.get('/x402').split('id="counting">')[1]?.split('</details>')[0]
+assert(auditPanel?.includes('69 successful transactions') && auditPanel.includes('other 67 transactions'))
+assert.equal(auditPanel.match(/https:\/\/basescan.org\/tx\/0x[a-f0-9]{64}/g)?.length,2)

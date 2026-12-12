@@ -261,3 +261,16 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
   .headings button{gap:1px}
   .context a:nth-child(odd){border-left:1px solid var(--line)}
 }
+
+.flow-audit{margin-top:16px;border-block:1px solid var(--line);font-size:13px}
+.flow-audit summary{padding:14px 0;font-weight:600}
+.flow-audit summary span{float:right;color:var(--muted);font:11px/1.8 var(--mono)}
+.flow-audit>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);padding:4px 0 16px}
+.flow-audit b{display:block;color:var(--ink);margin-bottom:5px}
+.flow-audit p{color:var(--muted)}
+.flow-audit a{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.flow-audit>p{padding-bottom:16px;font-size:12px}
+@media(max-width:680px){
+  .flow-audit>div{grid-template-columns:1fr}
+  .flow-audit summary span{float:none;display:block;margin-top:3px}
+}
