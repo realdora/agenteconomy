@@ -164,3 +164,28 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
 @media(max-width:390px){.art{width:29%;top:9px}.context{grid-template-columns:1fr}.ledger-row{padding:11px 8px}.highlights a{padding:11px}.rate span svg{display:none}.headings button{gap:1px}.highlights a div{font-size:10.5px}.chartv text{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){.chartv svg{animation:appear .24s ease-out}@keyframes appear{from{opacity:.5}to{opacity:1}}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.summary {background:var(--paper);border:0;border-radius:0;box-shadow:none}
+.index-counter {padding:24px 0 25px;border-top:1px solid var(--line)}
+.counter-title {font-size:14px;font-weight:550}
+.index-counter #bignum {line-height:1.13;overflow:hidden;font-size:clamp(39px,5.6vw,84px);margin:7px 0 10px}
+.index-counter .digit {display:inline-block;color:var(--ink)}
+.index-counter .digit.accent {color:#009e66}
+.index-counter p {font-size:12px;color:var(--muted)}
+.index-counter p b {font-weight:550;color:var(--brand);margin-right:7px}
+.highlights {border-block:1px solid var(--line)}
+.readings {align-self:start;padding:16px 0 0;border-top:2px solid var(--ink)}
+.readings h2 {margin-bottom:13px}
+.readings table {table-layout:auto;font-variant-numeric:tabular-nums}
+.readings th,.readings td {padding:10px 4px;line-height:1.35}
+.readings thead th {font:11px var(--mono);color:var(--muted)}
+.readings tbody th {font-size:14px;color:var(--ink);font-weight:560}
+.readings th:first-child {padding-left:0}
+.readings small {display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}
+.readings td:nth-child(2) {white-space:nowrap;color:var(--muted);font-size:12px}
+.readings :is(td,th):last-child {text-align:right;padding-right:0}
+.readings td:last-child {font:500 15px var(--mono)}
+.readings a:hover {color:var(--brand);text-decoration:underline}
+@media(min-width:1101px){.readings {margin-left:8px}}
+@media(max-width:1100px){.readings {margin-top:24px}}
+@media(prefers-reduced-motion:no-preference){.digit.roll {animation:digit-in .20s ease-out}@keyframes digit-in {from {transform:translateY(.32em);opacity:.45} to {transform:translateY(0);opacity:1}}}

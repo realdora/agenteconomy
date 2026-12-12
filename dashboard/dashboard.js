@@ -29,22 +29,24 @@
   })
   const number=$('#bignum')
   if(number) {
-    const start=performance.now(), toggle=$('.toggle')
-    let paused=reduced.matches
+    const start = performance.now()
+    const base = Number(number.dataset.v)
+    const rate = Number(number.dataset.rate)
+    let previous = ''
     function paint() {
-      const current=Math.floor(Number(number.dataset.v)+(performance.now()-start)/1000*Number(number.dataset.rate))
-      number.innerHTML=current.toLocaleString('en-US').replace(/(\d{3})$/,'<span>$1</span>')
+      if (document.hidden) return
+      const elapsed = (performance.now() - start) / 1000
+      const digits = Math.floor(base + elapsed * rate).toLocaleString('en-US')
+      if (digits === previous) return
+      number.innerHTML = Array.from(digits, (digit, i) => {
+        const accent = i >= digits.length - 3 ? ' accent' : ''
+        const roll = previous && previous[i] !== digit ? ' roll' : ''
+        return '<span class="digit' + accent + roll + '">' + digit + '</span>'
+      }).join('')
+      previous = digits
     }
-    function sync(){
-      toggle.classList.toggle('paused',paused)
-      toggle.title=paused?'Resume estimate':'Pause estimate'
-      toggle.setAttribute('aria-label',toggle.title)
-      if (!paused) paint()
-    }
-    toggle.onclick=()=>{paused=!paused;sync()}
-    reduced.addEventListener('change',()=>{paused=reduced.matches;sync()})
-    paint(); sync()
-    setInterval(()=>{if(!paused&&!document.hidden)paint()},1000)
+    paint()
+    setInterval(paint, Math.max(100, Math.min(1000, 1000 / rate)))
   }
   for(const button of $$('[data-sort]')){
     button.onclick=()=>{

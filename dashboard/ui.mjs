@@ -30,22 +30,6 @@ const paths = {
 export const icon = (id, size=17) => `<svg class="icon" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
 
 const logo = '<a class="logo" href="/" aria-label="Agent Economy home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/transfer-light-static.svg"><img src="/assets/transfer-light.svg" alt="agenteconomy.to" width="1000" height="156"></picture></a>'
-const dark = asset('assets/transfer-dark-static.svg')
-const face = (side, x) => `<g transform="translate(${x} 104) scale(.098 -.098) translate(-275 -262)">${dark.match(new RegExp('<path class="ae-'+side+'"[^>]+>'))[0]}</g>`
-// Twin agent glyphs from the Transfer wordmark. Curves are illustrative, outside the data plot.
-export const artwork = `<svg class="art" viewBox="0 0 500 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-<defs>
-<pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#97d1ba" opacity=".28"/></pattern>
-<linearGradient id="wire"><stop stop-color="#51e4b0" stop-opacity="0"/><stop offset=".45" stop-color="#51e4b0" stop-opacity=".85"/><stop offset="1" stop-color="#51e4b0" stop-opacity=".35"/></linearGradient>
-<radialGradient id="halo"><stop stop-color="#029065" stop-opacity=".32"/><stop offset="1" stop-color="#029065" stop-opacity="0"/></radialGradient>
-</defs>
-<ellipse cx="288" cy="93" rx="245" ry="180" fill="url(#halo)"/><rect width="500" height="190" fill="url(#grid)"/>
-<g fill="none" stroke="url(#wire)" stroke-width=".8">${Array.from({length:24},(_,i)=>`<path d="M0 ${66+i*6} C100 ${-34+i*10} 90 ${104-i*2.7} 190 104 S290 ${234-i*4} 370 104 S465 ${32+i*7.2} 520 ${-35+i*6}"/>`).join('')}</g>
-<path d="M190 104 Q280 -40 370 104" stroke="#51e4b0" fill="none" stroke-dasharray="3 5" stroke-width="1.5"/>
-${[190,370].map(x=>`<circle cx="${x}" cy="104" r="36" fill="#152621" stroke="#51e4b0" stroke-opacity=".45"/><circle cx="${x}" cy="104" r="41" fill="none" stroke="#51e4b0" stroke-opacity=".25"/>`).join('')}
-${face('left',190)}${face('right',370)}
-<circle cx="280" cy="32" r="13" fill="#51e4b0" opacity=".17"/><circle cx="280" cy="32" r="7" fill="#51e4b0"/></svg>`
-
 export function page(slug, title, content, nav, analytics, date, subtitle) {
   const overview=slug==='index'
   const group=nav.find(g=>g.items.some(([s])=>s===slug))
@@ -55,7 +39,7 @@ export function page(slug, title, content, nav, analytics, date, subtitle) {
 <a class="skip" href="#main">Skip to data</a><div class="scrim"></div>
 <aside class="side" id="sidebar"><div class="brand">${logo}<button class="close" aria-label="Close navigation">${icon('close')}</button></div>
 <nav class="nav" aria-label="Dashboard">
-${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l]) => `<a href="${s === 'index' ? '/' : '/' + s}"${s === slug ? ' class="on" aria-current="page"' : ''}>${icon(s)}${l}</a>`).join('')).join('')}
+${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l]) => `<a href="${s === 'index' ? '/' : '/' + s}"${s === slug ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('')).join('')}
 </nav>
 <section class="press" aria-label="Media coverage"><div class="h">Featured in</div>
 <a class="press-link" href="https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402" target="_blank" rel="noopener noreferrer" aria-label="Read the coverage in The Defiant (opens in a new tab)"><img src="/assets/the-defiant.png" width="576" height="163" alt="The Defiant"></a></section></aside>
