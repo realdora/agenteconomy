@@ -34,7 +34,7 @@
     const rate = Number(number.dataset.rate)
     const [leading, trailing] = number.children
     // Sample the estimate at a reading pace. Never replay missed ticks.
-    const refreshMs = 2000
+    const refreshMs = 1000
     let timer
     function paint() {
       const elapsed = (performance.now() - start) / 1000
