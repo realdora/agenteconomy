@@ -6,14 +6,19 @@ import {foldX402DailySeries} from '../dune/baseline-lib.mjs'
 import {displayTokenShare, x402ContractIssues} from '../dune/x402-contract.mjs'
 
 const read = file => JSON.parse(readFileSync(new URL('../../'+file,import.meta.url)))
-const {days} = read('ops/audit/verification-20261212/daily-scenario.json')
+const {days:original} = read('ops/audit/verification-20261212/daily-scenario.json')
+// Expected increments are independent of the migration input.
+const days = original.map((r,i)=>{
+  const pieverse=[21,4,0,0,0,0,0][i], Dexter=i===6?3:0
+  return {...r,pieverse,Dexter,scenario:r.scenario+pieverse+Dexter}
+})
 const coverage = {registryVersion:'2026-10-22-coinbase-base-v2'}
 const previous = {coverage}
 const end = '2026-12-12'
 function frozen(cutoff) {
   return {coverage,cutoff,source:'test',daily:days.filter(d=>d.day<cutoff).map(d=>({day:d.day,txs:d.published}))}
 }
-const rows = days.flatMap(d => ['Legacy','PayAI','DayDreams','OpenFacilitator'].map(project => ({
+const rows = days.flatMap(d => ['Legacy','PayAI','DayDreams','OpenFacilitator','pieverse','Dexter'].map(project => ({
   period:d.day, project, daily_version:dailyVersion,
   txs:project==='Legacy'?d.published:d[project], added_txs:d[project]??0
 })).filter(r=>r.txs))
@@ -27,7 +32,7 @@ test('all eight cutoff positions give the same seven daily totals after folding'
     if(window.length) checkDailyRows(window,base,end)
     const folded=window.length?foldX402DailySeries(base,window,end):base
     assert.deepEqual(folded.daily,days.map(d=>({day:d.day,txs:d.scenario})))
-    assert.equal(folded.daily.reduce((a,b)=>a+b.txs,0),2165742)
+    assert.equal(folded.daily.reduce((a,b)=>a+b.txs,0),2165770)
     assert.equal(prepareDaily(folded,folded,true),folded)
     assert.throws(()=>prepareDaily(folded,previous,true))
     assert.throws(()=>prepareDaily(folded,folded,false))
@@ -75,4 +80,20 @@ test('partial, capped or incomplete daily responses cannot advance the baseline'
   const base=prepareDaily(frozen(end),previous,true)
   base.daily[0].txs++
   assert.throws(()=>prepareDaily(base,base,true),/frozen total/)
+})
+
+test('keep RPC and diagnostic evidence separate, even at the same total',()=>{
+  const base=prepareDaily(frozen(days[0].day),previous,true)
+  const {provenance}=base.dailyCoverage
+  assert.deepEqual(provenance.rpcProjects,['pieverse','Dexter'])
+  assert.deepEqual(provenance.diagnosticProjects,['PayAI','DayDreams','OpenFacilitator'])
+  const invalid=structuredClone(base)
+  invalid.dailyCoverage.provenance.rpcEvidenceSha256='stale'
+  assert.throws(()=>prepareDaily(invalid,invalid,true),/mismatch/)
+  assert.throws(()=>checkDailyRows(rows.map(r=>({...r,daily_version:'2026-12-12-daily-v3'})),base,end))
+  const shifted=rows.map(r=>r.project==='pieverse'?{...r,project:'Dexter'}:r)
+  assert.throws(()=>checkDailyRows(shifted,base,end),/verified window/)
+  const mixed=rows.map(r=>r.period!==days[0].day ? r :
+    r.project==='Legacy'?{...r,txs:r.txs-4}:r.project==='pieverse'?{...r,txs:r.txs+4}:r)
+  checkDailyRows(mixed,base,end)
 })

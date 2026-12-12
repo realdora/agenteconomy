@@ -5,7 +5,9 @@ WITH x402f_evm AS (
   UNION ALL
   SELECT * FROM (VALUES
     (0xb2bd29925cbbcea7628279c91945ca5b98bf371b, 'PayAI', 'base', true),
-    (0x1363c7ff51ccce10258a7f7bddd63baab6aaf678, 'DayDreams', 'base', true)
+    (0x1363c7ff51ccce10258a7f7bddd63baab6aaf678, 'DayDreams', 'base', true),
+    (0x12343e649e6b2b2b77649dfab88f103c02f3c78b, 'pieverse', 'base', true),
+    (0x402feee072d655b85e08f1751af9ddbcd249521f, 'Dexter', 'base', true)
   ) AS additions(address, project, blockchain, added)
 ),
 x402f_solana AS (
@@ -36,7 +38,7 @@ raw_stats AS (
   GROUP BY 1, 2
 )
 SELECT period, project, sum(txs) AS txs, sum(added_txs) AS added_txs,
-       '2026-12-12-daily-v3' AS daily_version
+       '2026-12-12-daily-v3.1' AS daily_version
 FROM raw_stats
 GROUP BY 1, 2
 ORDER BY 1 DESC, 3 DESC

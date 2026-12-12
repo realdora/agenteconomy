@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { extendRegistry } from './registry-lib.mjs'
+import { extendRegistry, dailyMembership } from './registry-lib.mjs'
 const root = path.dirname(new URL(import.meta.url).pathname)
 const file = path.join(root, 'manifest.json')
 const manifest = JSON.parse(fs.readFileSync(file))
@@ -29,13 +29,26 @@ for (const [key, query] of Object.entries({...manifest.queries, dailyAlternative
   if (revised) {
     const legacy = fs.readFileSync(path.join(root, 'generated/x402Daily.sql'), 'utf8')
     const repair = JSON.parse(fs.readFileSync(path.join(root,'repairs/2026-12-12.json')))
-    if (repair.registryVersion !== query.registryVersion || !sql.includes(`'${repair.registryVersion}' AS daily_version`))
+    const rpc = JSON.parse(fs.readFileSync(path.join(root,'repairs/2026-12-12-base.json')))
+    if (rpc.extendsVersion !== repair.registryVersion || rpc.registryVersion !== query.registryVersion ||
+        !sql.includes(`'${rpc.registryVersion}' AS daily_version`))
       throw Error('Daily version mismatch')
-    const senders = Object.values(repair.addresses)
-    for (const address of senders) {
-      const canon = s => address.startsWith('0x') ? s.toLowerCase() : s
-      if (canon(legacy).includes(address) || canon(sql).split(address).length !== 2)
-        throw Error('Missing or repeated daily sender: ' + address)
+    // An EVM sender can already be present on a different chain (Pieverse on BNB).
+    const planned = [
+      ...Object.entries(repair.addresses).map(([project,address])=>({project,address,chain:address.startsWith('0x')?'base':'solana'})),
+      ...Object.entries(rpc.senders).map(([project,{address,chain}])=>({project,address,chain}))
+    ]
+    const prior = dailyMembership(legacy), current = dailyMembership(sql)
+    if (JSON.stringify(current.filter(r=>!r.added)) !== JSON.stringify(prior))
+      throw Error('Legacy daily membership changed')
+    if (current.filter(r=>r.added).length !== planned.length ||
+        new Set(planned.map(r=>r.chain+':'+r.address)).size !== planned.length)
+      throw Error('Unexpected or duplicate daily additions')
+    for (const {address,project,chain} of planned) {
+      const match = r => r.address===address && r.chain===chain
+      const found = current.filter(match)
+      if (prior.some(match) || found.length!==1 || !found[0].added || found[0].project!==project)
+        throw Error('Invalid daily addition: ' + chain + ':' + address)
     }
     sql = sql.split('\n').map(line => line.trimEnd()).filter(Boolean).join('\n')
   }

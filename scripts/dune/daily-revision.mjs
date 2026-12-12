@@ -7,9 +7,31 @@ import { validCount, validDay } from './x402-contract.mjs'
 const raw = readFileSync(new URL('./owned/repairs/2026-12-12.json', import.meta.url))
 if (createHash('sha256').update(raw).digest('hex') !== '3def572d8b0185a10ea3583769c41aef239f970b999529aa0e2f00ad77a7653a')
   throw Error('Daily evidence changed. Reconcile against the fixed diagnostic before use.')
-const {days,addresses,executionId,previousVersion,registryVersion} = JSON.parse(raw)
-const projects = Object.keys(addresses)
-export const dailyVersion = registryVersion
+const diagnostic = JSON.parse(raw)
+const {executionId,previousVersion} = diagnostic
+const extra = readFileSync(new URL('./owned/repairs/2026-12-12-base.json', import.meta.url))
+const rpcEvidenceSha256 = '7d91bf85c38a047970a9f7cf1d11ce523f5bb97ab50302b0dc45bad85f1a2254'
+if (createHash('sha256').update(extra).digest('hex') !== rpcEvidenceSha256)
+  throw Error('Base receipt evidence changed. Reconcile against the fixed RPC observations.')
+const rpc = JSON.parse(extra)
+export const dailyVersion = rpc.registryVersion
+const diagnosticProjects = Object.keys(diagnostic.addresses)
+const rpcProjects = Object.keys(rpc.senders)
+const projects = [...diagnosticProjects,...rpcProjects]
+if (rpc.extendsVersion !== diagnostic.registryVersion || new Set(projects).size !== projects.length ||
+    !isDeepStrictEqual(rpc.days,diagnostic.days.map(r=>r.day)) ||
+    Object.values(rpc.senders).some(r=>r.chain !== 'base' || r.counts.length !== rpc.days.length || !r.counts.every(validCount)))
+  throw Error('Incompatible daily evidence')
+const days = diagnostic.days.map((row,i)=>{
+  const out = {...row}
+  for (const project of rpcProjects) {
+    out[project] = rpc.senders[project].counts[i]
+    out.delta += out[project]
+    out.scenario += out[project]
+  }
+  return out
+})
+const provenance = {diagnosticProjects,rpcProjects,rpcEvidenceSha256}
 const start = days[0].day
 const next = day => new Date(Date.parse(day) + 86400000).toISOString().slice(0,10)
 
@@ -21,7 +43,7 @@ export function prepareDaily(base, previous, active) {
     const cutoff = prior?.migrationCutoff
     if (!active || !validDay(base?.cutoff) || !validDay(cutoff) || cutoff > next(days.at(-1).day) ||
         cutoff > base.cutoff || prior.registryVersion !== dailyVersion || prior.expandedCoverageFrom !== start ||
-        prior.diagnosticExecutionId !== executionId || !isDeepStrictEqual(prior.projects,projects) ||
+        prior.diagnosticExecutionId !== executionId || !isDeepStrictEqual(prior.provenance,provenance) || !isDeepStrictEqual(prior.projects,projects) ||
         prior.frozenDelta !== days.filter(d => d.day < cutoff).reduce((sum,d) => sum + d.delta,0) ||
         !isDeepStrictEqual(base.dailyCoverage,prior))
       throw Error('Daily coverage mismatch. Restore a matching baseline and feed together.')
@@ -50,7 +72,7 @@ export function prepareDaily(base, previous, active) {
   }
   out.dailyCoverage = {
     registryVersion:dailyVersion, expandedCoverageFrom:start, projects,
-    diagnosticExecutionId:executionId, migrationCutoff:out.cutoff, frozenDelta
+    diagnosticExecutionId:executionId, provenance:structuredClone(provenance), migrationCutoff:out.cutoff, frozenDelta
   }
   out.source += ' + ' + dailyVersion + ' daily activity only from ' + start
   return out

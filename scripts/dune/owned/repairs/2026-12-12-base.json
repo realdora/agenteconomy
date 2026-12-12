@@ -1,0 +1,43 @@
+{
+  "registryVersion": "2026-12-12-daily-v3.1",
+  "extendsVersion": "2026-12-12-daily-v3",
+  "days": [
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11"
+  ],
+  "senders": {
+    "pieverse": {
+      "address": "0x12343e649e6b2b2b77649dfab88f103c02f3c78b",
+      "chain": "base",
+      "receiptSha256": "aebdad1a994a34c1db5515d185a362960dc87b0530c7d3e966ad238aa4e5ffd9",
+      "counts": [
+        21,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "Dexter": {
+      "address": "0x402feee072d655b85e08f1751af9ddbcd249521f",
+      "chain": "base",
+      "receiptSha256": "ceee37d0d89a34ef057e252e3f06595d69d6e84b06bd416561c27a1d917ec12e",
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    }
+  }
+}
