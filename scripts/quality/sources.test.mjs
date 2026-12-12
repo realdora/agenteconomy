@@ -37,10 +37,15 @@ test('a repeated sixth-place host can lead the week, missing days suppress summa
 const read=k=>JSON.parse(readFileSync(new URL('../../public/'+k+'.json',import.meta.url)))
 test('inconsistent cross-feed summaries cannot appear as confirmed',()=>{
   const d=read('data'), w=read('web-sources'), e=read('coverage-extensions'), t=read('tempo-data')
-  const today=addDays(e.acpV2.asOf,1)
+  // The extension may lag x402. Corrupt the same complete day the view uses.
+  const today=d.meta.queries.x402Daily.executedAt.slice(0,10)
+  const latest=d.x402.daily.at(-1)
+  const before=inspect(d,w,e,t,today)
+  assert.ok(before.shares.length>0)
+  assert.equal(before.shares.reduce((n,r)=>n+r.count,0),latest.txs)
   e.acpV2.daily.push(e.acpV2.daily.at(-1))
   e.erc8004Sources.reconcile.mismatches=[{day:'invalid'}]
-  d.x402.recentFacilitators.find(r=>r.day===d.x402.daily.at(-1).day).txs++
+  d.x402.recentFacilitators.find(r=>r.day===latest.day).txs++
   const q=inspect(d,w,e,t,today)
   assert.equal(q.acp,null)
   assert.equal(q.host,null)

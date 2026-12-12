@@ -16,12 +16,9 @@ export function x402ContractIssues(data, { expectedVersion } = {}) {
     add('contract.x402Version', `x402 覆盖版本 ${c.registryVersion} 与已审核版本 ${expectedVersion} 不一致。`)
   }
   const split = x?.tokenSplit
-  if (split && ['usdcVol','totalVol','usdcTxs'].some(key => split[key] !== undefined)) {
-    try {
-      const row = tokenShare([{usdc_vol:split.usdcVol, total_vol:split.totalVol,
-        usdc_txs:split.usdcTxs, total_txs:split.totalPayments}])
-      if (row.usdcSharePct !== split.usdcSharePct) throw Error('Share mismatch')
-    } catch { add('contract.x402TokenSplit', 'USDC 原始汇总缺失、越界或与发布占比不一致。') }
+  if (split != null) {
+    try { checkedTokenSplit(split) }
+    catch { add('contract.x402TokenSplit', 'USDC 占比或原始汇总缺失、越界或与发布占比不一致。') }
   }
   const stamp = Date.parse(data?.meta?.queries?.x402Daily?.executedAt)
   if (!Number.isFinite(stamp)) add('contract.x402Execution', 'x402 日频执行时间缺失，不能判断完整 UTC 日。')
@@ -63,6 +60,21 @@ export function tokenShare(rows) {
       !validCount(usdcTxs) || !validCount(totalPayments) || !totalPayments || usdcTxs > totalPayments ||
       (usdcVol > 0 && !usdcTxs)) throw Error('Invalid x402TokenSplit totals')
   return {usdcVol,totalVol,usdcTxs,totalPayments,usdcSharePct:usdcVol / totalVol * 100}
+}
+
+// Legacy feeds have only a rounded percentage. A partial set of raw inputs
+// must never make that rounded value look independently verified.
+export function checkedTokenSplit(split) {
+  const {usdcSharePct, usdcVol, totalVol, usdcTxs, totalPayments} = split
+  if (!Number.isFinite(usdcSharePct) || usdcSharePct < 0 || usdcSharePct > 100 ||
+      (totalPayments !== undefined && (!validCount(totalPayments) || !totalPayments))) {
+    throw Error('Invalid x402 token split')
+  }
+  if ([usdcVol,totalVol,usdcTxs].some(v => v !== undefined)) {
+    const row = tokenShare([{usdc_vol:usdcVol, total_vol:totalVol, usdc_txs:usdcTxs, total_txs:totalPayments}])
+    if (row.usdcSharePct !== usdcSharePct) throw Error('Share mismatch')
+  }
+  return split
 }
 
 export function displayShare(n) {

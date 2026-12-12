@@ -17,6 +17,7 @@
 //
 // Run: node scripts/fetch-web-sources.js   (no API key needed)
 
+import { checkedTokenSplit, displayTokenShare } from './dune/x402-contract.mjs'
 import { walkMcp } from './quality/registry-walk.mjs'
 import { writeFileSync, readFileSync } from 'fs'
 import { join, dirname } from 'path'
@@ -507,24 +508,11 @@ async function fetchSolanaAgents(prev) {
 // in the Dune pipeline's data.json (x402.tokenSplit); lift it verbatim into a
 // top-level web-sources key so the apex usdc-share page can read it from this
 // feed too. Reads data.json from the same output dir the pipeline writes to
-// (public/ in prod, DATA_OUT_DIR when overridden). If data.json has no split
-// yet, pass the previous value through so the key never flaps.
-function readX402TokenSplit(prev) {
-  try {
-    const data = JSON.parse(readFileSync(join(OUT_DIR, 'data.json'), 'utf8'))
-    const ts = data?.x402?.tokenSplit
-    if (ts && Number.isFinite(Number(ts.usdcSharePct))) {
-      return {
-        asOf: ts.asOf || data.updatedAt || new Date().toISOString(),
-        windowDays: num(ts.windowDays) || 30,
-        usdcSharePct: Number(ts.usdcSharePct),
-        ...(ts.totalPayments != null ? { totalPayments: num(ts.totalPayments) } : {}),
-        ...(ts.note ? { note: ts.note } : {}),
-      }
-    }
-  } catch { /* data.json missing/unreadable — fall through to prev */ }
-  if (prev) return prev
-  throw new Error('data.json has no x402.tokenSplit and no previous value to reuse')
+// (public/ in prod, DATA_OUT_DIR when overridden). Missing or bad inputs
+// use the same stale-section fallback as the other feeds.
+function readX402TokenSplit() {
+  const data = JSON.parse(readFileSync(join(OUT_DIR, 'data.json'), 'utf8'))
+  return checkedTokenSplit(data.x402?.tokenSplit)
 }
 
 async function main() {
@@ -545,9 +533,9 @@ async function main() {
     ['solanaAgents', () => fetchSolanaAgents(prev.solanaAgents)],
     ['standardsAdoption', () => fetchStandardsAdoption(prev.standardsAdoption)],
     ['inferenceDemand', () => fetchInferenceDemand(prev.inferenceDemand)],
-    ['x402TokenSplit', () => readX402TokenSplit(prev.x402TokenSplit)],
+    ['x402TokenSplit', readX402TokenSplit],
   ]
-  const results = await Promise.allSettled(sections.map(([, fn]) => fn()))
+  const results = await Promise.allSettled(sections.map(async ([, fn]) => fn()))
   out.staleSections = []
   let fulfilled = 0
   sections.forEach(([key], i) => {
@@ -596,7 +584,7 @@ async function main() {
     console.log(`  inference demand: ${(out.inferenceDemand.totalTokens / 1e12).toFixed(2)}T tokens / ${out.inferenceDemand.windowDays}d (OpenRouter)`)
   }
   if (out.x402TokenSplit) {
-    console.log(`  x402 token split: ${out.x402TokenSplit.usdcSharePct}% USDC by vol (trailing ${out.x402TokenSplit.windowDays}d${out.x402TokenSplit.totalPayments != null ? `, ${out.x402TokenSplit.totalPayments.toLocaleString()} payments` : ''})`)
+    console.log(`  x402 token split: ${displayTokenShare(out.x402TokenSplit)} USDC by vol (trailing ${out.x402TokenSplit.windowDays}d${out.x402TokenSplit.totalPayments != null ? `, ${out.x402TokenSplit.totalPayments.toLocaleString()} payments` : ''})`)
   }
 }
 
