@@ -51,3 +51,19 @@ Coinbase Base 的 20 个参考地址全部命中。40 个未命中组合中，�
 
 - [mcp-scan.json](mcp-scan.json) 和 [mcp-names.json.gz](mcp-names.json.gz) 保留分段统计和排序后的注册名称，可用 node ops/audit/verification-20261212/verify.mjs 离线验证。
 - [receipts.json](receipts.json) 保存 30 笔链上交易的核验字段和区块浏览器链接，包含支持列表的比对结果。
+
+## 4　x402 二次复核与回算边界
+
+[七天边界](dailycheck.json)记录 Base 的 9 个活跃候选在每天 UTC 零点前后对应的区块和截至前一区块的 nonce。12 月 5–11 日 PayAI 每日增量依次为 9,701、11,295、3,016、961、1,869、2,020、935，合计 29,797。Daydreams 分别为 5、3、6、15、7、14、19，合计 69。任何一天都不能用 nonce 直接补日表。
+
+| 地址 | 生产日表 | 累计地址范围 | 下一步 |
+|---|---|---|---|
+| PayAI Base 0xb2bd…371b | 无 | 已含 | 仅核对日表缺口，禁止重复加累计量和金额 |
+| Daydreams Base 0x1363…f678 | 无 | 无 | 分别核对成功交易、转账交易及定价金额 |
+| OpenFacilitator Solana Hbe1…LBLP | 无 | 无 | 分开统计转账行和唯一签名 |
+
+[累计范围样本](tracked.json)取上一轮 18 个候选交易所在的 18 个 Base 区块，按累计表适用于 Base 的发送地址筛选，包含 Coinbase 扩展。共 21 笔成功交易，19 笔 Coinbase、2 笔 PayAI。后两笔和第一轮重复，两轮共 49 笔不同交易。21 笔各有一个 USDC Transfer 日志。样本按候选区块选取，不能推断总体重复率，也不能排除其他代币或原生资产转账。
+
+[归档分币种结果](split.json)按 execution_id 去重得到 56 次执行。12 月 10、11 日两次占比不足 100% 却舍入到 100%。11 日 30 天窗口 USDC 定价金额 1,389,805.5849484194 美元，总定价金额 1,389,806.8886023625 美元，差约 1.30 美元。两个本地 feed 均按各自原始执行时间重算，未改历史包。依据 [Dune EVM 数据定义](https://docs.dune.com/data-catalog/curated/token-transfers/evm/token-transfers)，未定价资产不进入美元分母，原生资产和部分链的 gas 记录可能在范围内。不能归因这 1.30 美元的具体来源。
+
+[七天诊断查询](review-window.sql)为未在 Dune 执行的只读草案。按交易哈希先聚合后关联，避免一笔多行使 EVM 日交易数膨胀。Solana 仍按生产定义统计转账表行，同时列唯一签名数。多条 USDC 日志只作为复查信号。查询未计算净支付额，不能直接并入历史基线。执行前复核地址版本和查询费用。

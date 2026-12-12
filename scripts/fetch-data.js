@@ -30,7 +30,7 @@ import { chainWindowTotals, foldChainWindow, selectUsagePeriod } from './dune/x4
 import { queryCreditCap } from './dune/credit-policy.mjs'
 import { calendarRefreshDue } from './dune/refresh-policy.mjs'
 import { makeReceiptClient, digest } from './dune/execution-receipts.mjs'
-import { assertX402Contract } from './dune/x402-contract.mjs'
+import { assertX402Contract, tokenShare } from './dune/x402-contract.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const OWNED_DEFINITIONS = JSON.parse(readFileSync(join(__dirname, 'dune/owned/manifest.json'), 'utf8'))
@@ -601,23 +601,7 @@ const PARSERS = {
     // One aggregated row: usdc_vol, total_vol, usdc_txs, total_txs. The apex
     // page wants a volume-weighted share, so usdcSharePct = usdc_vol/total_vol.
     assertRowShape(rows, ['usdc_vol', 'total_vol', 'usdc_txs', 'total_txs'], 'Q x402TokenSplit')
-    const r = rows[0] || {}
-    const usdcVol = safeNum(r.usdc_vol)
-    const totalVol = safeNum(r.total_vol)
-    const totalTxs = safeNum(r.total_txs)
-    const usdcTxs = safeNum(r.usdc_txs)
-    // A zero total means the registry scope resolved to nothing (the exact
-    // stale-address failure mode that once produced a false 0% USDC) — refuse
-    // to publish rather than emit a misleading 0% share.
-    if (totalVol <= 0) throw new Error('x402TokenSplit: total_vol is 0 — registry scope likely broken; refusing to publish a false 0% split')
-    const usdcSharePct = parseFloat(((usdcVol / totalVol) * 100).toFixed(2))
-    return {
-      usdcSharePct,
-      totalPayments: Math.round(totalTxs),
-      usdcTxs: Math.round(usdcTxs),
-      usdcVol: Math.round(usdcVol),
-      totalVol: Math.round(totalVol),
-    }
+    return tokenShare(rows)
   },
 
   x402Chains(rows, baselines) {
@@ -1399,7 +1383,7 @@ async function main() {
           windowDays: 30,
           usdcSharePct: f.x402TokenSplit.usdcSharePct,
           totalPayments: f.x402TokenSplit.totalPayments,
-          note: 'trailing 30d, Base, live facilitator registry scope; volume-weighted share',
+          note: 'trailing 30d, Base, tracked facilitators, share of priced gross transfer volume',
         },
       } : (existing?.x402?.tokenSplit ? { tokenSplit: existing.x402.tokenSplit } : {})),
     },
@@ -1459,7 +1443,7 @@ async function main() {
   console.log(`  ERC-8004 Reg: ${data.erc8004Registry.totalAgents.toLocaleString()} agents across ${data.erc8004Registry.chainsTracked} chains`)
   console.log(`  Olas:         ${data.olas.totalTxs.toLocaleString()} txs, ${data.olas.chains.length} chains`)
   if (data.x402.tokenSplit) {
-    console.log(`  x402 split:   ${data.x402.tokenSplit.usdcSharePct}% USDC by vol (trailing ${data.x402.tokenSplit.windowDays}d, ${data.x402.tokenSplit.totalPayments.toLocaleString()} payments)`)
+    console.log(`  x402 split:   ${data.x402.tokenSplit.usdcSharePct}% USDC by vol (trailing ${data.x402.tokenSplit.windowDays}d, ${data.x402.tokenSplit.totalPayments.toLocaleString()} transfer transactions)`)
   }
   console.log(`  executions:   ${executionsUsed}; execution credits: ${budget.runCredits.toFixed(2)}; downloads skipped/reused: ${Object.values(fragmentSources).filter(v => v === 'unchanged' || v === 'previous-build' || v === 'bootstrap').length}/${QUERIES.length}`)
   warnings.forEach(w => console.log(`::warning::${w}`))

@@ -46,3 +46,38 @@ for(const s of evidence.solana){
   assert(s.signer && s.feePayer)
 }
 console.log('Verified',scan.count,'names,',scan.ranges.length,'ranges,',replay.pages,'replay pages and',evidence.base.length+evidence.solana.length,'transaction samples.')
+
+import {tokenShare,displayShare} from '../../../scripts/dune/x402-contract.mjs'
+const split=JSON.parse(read('split.json'))
+assert.equal(new Set(split.map(x=>x.id)).size,56)
+const rounded=split.filter(r=>{
+  const n=tokenShare([r]).usdcSharePct
+  return n<100 && n.toFixed(2)==='100.00'
+})
+assert.deepEqual(rounded.map(r=>r.asOf.slice(0,10)),['2026-12-10','2026-12-11'])
+for(const row of rounded) assert.equal(displayShare(tokenShare([row]).usdcSharePct),'>99.99%')
+const {addresses,rows}=JSON.parse(read('dailycheck.json'))
+assert.equal(rows.length,8)
+assert.deepEqual(addresses,candidates.filter(x=>x.delta>0).map(x=>x.address))
+for(const [i,{blocks,nonces}] of rows.entries()){
+  const time=1796428800+i*86400
+  assert(blocks[0][1]<time && blocks[1][1]>=time && blocks[0][0]+1===blocks[1][0])
+  assert.equal(nonces.length,addresses.length)
+  nonces.forEach((v,j)=>{
+    assert(Number.isSafeInteger(v) && (!i||v>=rows[i-1].nonces[j]))
+    const c=candidates.find(x=>x.address===addresses[j])
+    if(!i) assert.equal(v,c.startNonce)
+    if(i===7) assert.equal(v,c.endNonce)
+  })
+}
+const blocks=JSON.parse(read('tracked.json'))
+assert.deepEqual(blocks.map(b=>b.block),evidence.base.map(x=>x.block).sort((a,b)=>a-b))
+const txs=blocks.flatMap(b=>b.txs)
+assert.equal(txs.length,21)
+assert.equal(new Set(txs.map(x=>x.hash)).size,21)
+assert(txs.every(x=>x.success && x.logs.length===1 && x.logs[0].usdc>0))
+const overlap=txs.filter(t=>evidence.base.some(x=>x.hash===t.hash))
+assert.equal(overlap.length,2)
+assert(overlap.every(t=>t.label==='payai' && !t.daily))
+assert(txs.filter(t=>t.daily==='Coinbase').length===19)
+console.log('Verified 56 split executions, 7 UTC intervals, 21 tracked transactions including two overlapping PayAI samples.')

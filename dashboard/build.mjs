@@ -1,3 +1,4 @@
+import { displayShare } from '../scripts/dune/x402-contract.mjs'
 // Agent Economy dashboard · static multi-page build
 import {inspect, complete} from '../scripts/quality/sources.mjs'
 import { page, icon } from './ui.mjs'
@@ -143,7 +144,7 @@ protoPage('x402', {
   kpiItems: [
     { l: 'Cumulative transactions', v: `<span class="cnt" data-v="${(d.x402.totalTxs / 1e6).toFixed(1)}" data-dec="1">${(d.x402.totalTxs / 1e6).toFixed(1)}</span>M`, f: fmt(d.x402.totalTxs) },
     { l: 'Gross transfer volume', v: '$' + compact(d.x402.totalVolume), f: '$' + fmt(d.x402.totalVolume) },
-    { l: 'USDC share · 30d Base', v: Number.isFinite(xTokenSplit?.usdcSharePct)?esc(xTokenSplit.usdcSharePct)+'%':'—', f: 'volume-weighted' },
+    { l: 'USDC share · 30d Base', v: esc(displayShare(xTokenSplit?.usdcSharePct)), f: 'of priced transfer volume' },
     { l: 'Facilitators', v: esc(d.x402.facilitatorsTracked), f: 'community registry' },
     { l: 'Chains shown', v: d.x402.chains.length, f: 'Top tracked networks' },
   ],
@@ -155,7 +156,7 @@ protoPage('x402', {
   noteList: [
     ...(d.x402.coverage?.registryVersion==='2026-10-22-coinbase-base-v2' ? ['Coverage review · Dec 12, 2026. Some active Base and Solana addresses are absent from this registry. Shares apply only to the tracked set.'] : []),
     'Daily activity counts successful EVM transactions from tracked addresses and individual Solana transfers signed by tracked facilitators. It can include tests and infrastructure activity.',
-    'Cumulative counts use separate address lists and count distinct transfer transaction hashes per day and facilitator. USD volume sums priced transfer legs. One payment routed through an intermediary can appear more than once. Daily and cumulative shares have different denominators.',
+    'Cumulative counts use separate address lists and count distinct transfer transaction hashes per day and facilitator. USD volume sums priced transfer legs. Unpriced assets are excluded. Native transfers, including gas where indexed, can be included. One payment routed through an intermediary can appear more than once. Daily and cumulative shares have different denominators.',
     'The daily series cannot establish market-wide share or verified purchases.',
     `USDC share is a trailing-30-day, Base-only, volume-weighted figure (${fmt(xTokenSplit?.totalPayments ?? 0)} transfer transactions in window).`,
     'Source: Agent Economy-maintained Dune queries over tracked facilitator addresses (EVM + Solana), refreshed daily. Daily charts show complete UTC days.',

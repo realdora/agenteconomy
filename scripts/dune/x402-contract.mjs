@@ -44,3 +44,22 @@ export function assertX402Contract(data, options) {
   const issues = x402ContractIssues(data, options)
   if (issues.length) throw Error(`x402 quality gate: refusing to publish\n${issues.map(i=>`${i.id}: ${i.detail}`).join('\n')}`)
 }
+
+// Keep the unrounded volume share in the API. Only round for display.
+export function tokenShare(rows) {
+  if (rows.length !== 1) throw Error('x402TokenSplit requires one aggregate')
+  const values = ['usdc_vol','total_vol','usdc_txs','total_txs'].map(k => rows[0][k])
+  if (values.some(v => typeof v !== 'number' && !(typeof v === 'string' && v.trim()))) throw Error('Missing token split field')
+  const [usdcVol,totalVol,usdcTxs,totalPayments] = values.map(Number)
+  if (![usdcVol,totalVol].every(Number.isFinite) || totalVol <= 0 || usdcVol < 0 || usdcVol > totalVol ||
+      !validCount(usdcTxs) || !validCount(totalPayments) || !totalPayments || usdcTxs > totalPayments ||
+      (usdcVol > 0 && !usdcTxs)) throw Error('Invalid x402TokenSplit totals')
+  return {usdcVol,totalVol,usdcTxs,totalPayments,usdcSharePct:usdcVol / totalVol * 100}
+}
+
+export function displayShare(n) {
+  if (!Number.isFinite(n) || n < 0 || n > 100) return '—'
+  if (n > 99.99 && n < 100) return '>99.99%'
+  if (n > 0 && n < 0.01) return '<0.01%'
+  return Number(n.toFixed(2)) + '%'
+}
