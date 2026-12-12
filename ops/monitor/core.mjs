@@ -1,4 +1,5 @@
-import { inspectX402Coverage, inspectX402Page } from './coverage.mjs'
+import { validDay } from '../../scripts/dune/x402-contract.mjs'
+import { completeX402Days, inspectX402Coverage, inspectX402Page } from './coverage.mjs'
 export const WORKFLOWS = ['Update Dune Data', 'Update Tempo Data', 'Update Web Sources', 'Update Dashboard']
 const HOUR = 3600000
 const age = (date, now) => (now - Date.parse(date)) / HOUR
@@ -21,11 +22,20 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     const h = age(stamp, now)
     if (!Number.isFinite(h) || h < -1 || h > hours) add(id, `最后有效时间 ${stamp || '缺失'}；允许延迟 ${hours} 小时。`)
   }
-  for (const name of ['canonical', 'apex', 'dashboard', 'tempo', 'web']) {
+  const utc = ms => new Date(ms).toISOString().slice(0,10)
+  const today = utc(now)
+  function through(key, day, minimum) {
+    const id = 'through.'+key
+    if (!validDay(day) || day>=today || day<minimum || (previous[id] && day<previous[id])) {
+      add('coverage.'+key, key+' 最新完整日 '+(day||'未知')+'，要求至少覆盖至 '+minimum+'，上次有效日期 '+(previous[id]||'无')+'。')
+    } else observations[id]=day
+  }
+  for (const name of ['canonical', 'apex', 'dashboard', 'tempo', 'web','extensions']) {
     if (!feeds[name] || feeds[name].error) add(`fetch.${name}`, `无法检查 ${name}：${feeds[name]?.error || '响应缺失'}`)
   }
   const data = feeds.canonical
   if (data && !data.error) {
+    freshness('source.main',data.updatedAt,54)
     const coverageCheck = inspectX402Coverage(data, feeds.coinbaseRegistry, previous, now)
     issues.push(...coverageCheck.issues)
     issues.push(...inspectX402Page(data, feeds.x402Page, now))
@@ -39,12 +49,9 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     // Midnight callbacks precede the scheduled Dune job (usually 02–04 UTC).
     // Require yesterday only after 06 UTC; daily watchdog runs at 07:17.
     const yesterday = new Date(now - 6 * HOUR - 86400000).toISOString().slice(0, 10)
-    for (const [key, stamp] of [
-      ['x402Chains', data.x402?.chainsAsOf],
-      ['x402Daily', (Array.isArray(data.x402?.daily) ? data.x402.daily : []).map(r => r?.day).filter(Boolean).sort().at(-1)],
-    ]) {
-      if (!stamp || String(stamp).slice(0, 10) < yesterday) add(`coverage.${key}`, `${key === 'x402Chains' ? 'x402 分链' : 'x402 日频'}应覆盖至 ${yesterday}；当前仅覆盖至 ${stamp || '未知'}。请检查是否漏跑或上游未推进。`)
-    }
+    const completed = completeX402Days(data,now)
+    through('x402Daily',completed.at(-1)?.day,yesterday)
+    through('x402Chains',String(data.x402?.chainsAsOf||'').slice(0,10),yesterday)
     for (const field of ['x402.totalTxs', 'x402.totalVolume', 'baseAgentic.totalTxs', 'virtualsAcp.totalMemos', 'erc8004Registry.totalAgents', 'olas.totalTxs']) {
       const value = get(data, field)
       if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) add(`value.${field}`, `${field} 缺失或不是有效非负数。`)
@@ -55,13 +62,14 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
       }
     }
     const daily = Array.isArray(data.x402?.daily) ? data.x402.daily : [], seen = new Set()
+    const completeDates=new Set(completed.map(r=>r.day))
     for (const row of daily) {
-      if (!row || !/^\d{4}-\d{2}-\d{2}$/.test(row.day) || seen.has(row.day) || !Number.isSafeInteger(row.txs) || row.txs < 0) add('shape.x402Daily', '日频出现无效日期、重复日期或无效计数。')
+      if (!row || !validDay(row.day) || seen.has(row.day) || !Number.isSafeInteger(row.txs) || row.txs < 0) add('shape.x402Daily', '日频出现无效日期、重复日期或无效计数。')
       if(row) seen.add(row.day)
     }
     for (let n = 1; n <= 7; n++) {
       const day = new Date(Date.parse(yesterday) - (n - 1) * 86400000).toISOString().slice(0, 10)
-      if (!seen.has(day)) add('gap.x402Daily', `最近 7 个完整日中缺少 ${day}；不自动当成零交易。`)
+      if (!completeDates.has(day)) add('gap.x402Daily', `最近 7 个完整日中缺少 ${day}；不自动当成零交易。`)
     }
     if (!Array.isArray(data.x402?.chains) || !data.x402.chains.length || data.x402.chains.some(c => !c || !Number.isSafeInteger(c.txs) || c.txs < 0)) add('shape.x402Chains', '分链数据缺失或计数无效。')
     // Compare only settled versions; allow one hour for a new deployment/cache.
@@ -74,8 +82,28 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
       if (age(data.meta?.queries?.x402Chains?.executedAt, now) > 1 && JSON.stringify(data.x402?.chains) !== JSON.stringify(feeds[name].x402?.chains)) add(`publish.${name}.chainValues`, `${name} 分链数值与仓库已发布快照不一致。`)
     }
   }
+  const ext = feeds.extensions
+  if (ext && !ext.error) {
+    freshness('source.extensions',ext.updatedAt,54)
+    for (const key of ['acpV2','erc8004Sources']) {
+      const run=ext.runs?.[key], cutoff=ext[key]?.asOf
+      // Sparse activity can legitimately have no events on the final day.
+      if(run?.ok!==true || !validDay(run.collectedDay) || run.collectedDay>today ||
+         run.window?.end!==cutoff || !validDay(cutoff) || cutoff>=run.collectedDay ||
+         !validDay(run.window?.start) || run.window.start>cutoff || !Array.isArray(ext[key]?.daily) ||
+         ext[key].daily.some(r=>!validDay(r?.day) || r.day>cutoff)) {
+        add('window.'+key,key+' 的采集状态、查询窗口或数据日期不一致。')
+      } else through(key,cutoff,utc(now-72*HOUR))
+    }
+  }
   if (feeds.tempo && !feeds.tempo.error) freshness('source.tempo', feeds.tempo.updatedAt, 30)
   if (feeds.web && !feeds.web.error) {
+    freshness('web.virtualsAggregates',feeds.web.virtuals?.aggregates?.asOf,72)
+    const days=feeds.web.inferenceDemand?.days
+    const inferenceEnd=Array.isArray(days)?days.filter(r=>validDay(r?.date)&&r.date<today).at(-1)?.date:null
+    through('inferenceDemand',inferenceEnd,utc(now-72*HOUR))
+    if(Array.isArray(feeds.web.staleSections)) for(const key of feeds.web.staleSections)
+      add('fallback.'+key,key+' 本轮采集失败，仍在使用旧快照。')
     for (const key of ['agentTokens', 'x402Services', 'agentSupply', 'virtuals', 'devAdoption', 'masumi', 'solanaAgents', 'standardsAdoption', 'inferenceDemand', 'x402TokenSplit']) freshness(`web.${key}`, feeds.web[key]?.asOf, key === 'standardsAdoption' ? 192 : 54)
   }
   return { issues: [...new Map(issues.map(i => [i.id, i])).values()], observations: { ...previous, ...observations } }

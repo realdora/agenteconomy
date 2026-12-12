@@ -23,15 +23,16 @@ export function summarizeSockets(raw, first=49152, last=65535) {
 export function sample(root,now=new Date(),snapshot) {
   const file=path.join(root,'network-health.json'),history=path.join(root,'network-history.jsonl');
   let previous={};try{previous=JSON.parse(fs.readFileSync(file,'utf8'))}catch{}
-  let result;
+  let result,uptimeSeconds=null;
   try {
+    uptimeSeconds=Math.floor(os.uptime());
     if(!snapshot||snapshot.error)throw Error('Collector unavailable');
     const {first,last,tcp,osVersion}=snapshot;
     if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last>65535||first>=last)throw Error('Invalid port range');
     if(typeof tcp!=='string'||typeof osVersion!=='string'||!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(osVersion))throw Error('Invalid collector output');
-    result={...summarizeSockets(tcp,first,last),sampledAt:now.toISOString(),osVersion,uptimeSeconds:Math.floor(os.uptime())};
+    result={...summarizeSockets(tcp,first,last),sampledAt:now.toISOString(),osVersion,uptimeSeconds};
     result.lastPressureAt=result.status==='healthy'?previous.lastPressureAt||null:result.sampledAt;
-  }catch{result={status:'error',sampledAt:now.toISOString(),ephemeralPorts:null,capacity:null,lastPressureAt:previous.lastPressureAt||null,osVersion:null,uptimeSeconds:Math.floor(os.uptime())};}
+  }catch{result={status:'error',sampledAt:now.toISOString(),ephemeralPorts:null,capacity:null,lastPressureAt:previous.lastPressureAt||null,osVersion:null,uptimeSeconds};}
   fs.writeFileSync(file+'.tmp',JSON.stringify(result,null,2)+'\n',{mode:0o600});fs.renameSync(file+'.tmp',file);
   // Retain ~24 hours of per-minute evidence; bounded even after a long outage.
   let rows=[];try{rows=fs.readFileSync(history,'utf8').trim().split('\n').slice(-1439)}catch{}

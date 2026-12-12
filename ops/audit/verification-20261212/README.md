@@ -119,3 +119,9 @@ Coinbase Base 的 20 个参考地址全部命中。40 个未命中组合中，�
 - 运行 node ops/audit/recover-publications.mjs RESTORED/production NEW_PRIVATE_DIRECTORY 重建发布副本及可匹配的执行文件。再运行 node ops/audit/check-gaps.mjs RESTORED/production NEW_PRIVATE_DIRECTORY 复核。要求本地保留上述 Git 历史并使用可信恢复目录。私有原始结果不提交到 Git。
 
 **[Mac mini 补丁演练](mini-roundtrip.json)**　在可信恢复副本的独立临时拷贝中应用 mini-coverage.patch，固定 9c3e554，使用当天归档的 24 份本地响应模拟 8 个查询，未访问 Dune。生成的测试日仅在临时目录中存在。3,165 个备份文件经校验、恢复和解包，扩展 JSON 的 383,088 字节与固定提交逐字节相同。源文件缺失或结构损坏时在发出请求前拦截，恢复时拒绝丢失的扩展对象、校验和错误及覆盖原目录。旧版日包保持兼容。运行 node ops/audit/mini-roundtrip.mjs RESTORED 复测。未远程安装，未写入 R2。
+
+## 8　历史停更回测
+
+[07:17 UTC 巡检回放](freshness-replay.json)按固定 Git 历史的提交时间近似当时可见版本，单独复核主数据和 x402 新鲜度。9 月 23 日检查正常。9 月 24 日至 10 月 3 日十个检查点全部触发完整日覆盖告警。9 月 24 日检查时，9 月 23 日 02:21 UTC 执行的最后一行只含部分日，不能当作完整日。单看 54 小时时间阈值，要到 9 月 26 日巡检才会触发。10 月 4 日 07:17 仍触发，10 月 5 日恢复，10 月 6 日再次缺少完整日。此回测不代表当时真实发送过告警。
+
+12 月 12 日约 12:36 UTC 检查官网及 GitHub main 的 data.json，两者均更新于 12 月 11 日 12:44 UTC，x402 最后完整日为 12 月 10 日。查到的最近一次 Update Dune Data 成功记录同为 12 月 11 日。尚未确认之后的任务状态或延迟原因。Worker 和 Mac mini 的代码均未部署。

@@ -29,7 +29,7 @@ export function validateMini(payload, now = Date.now()) {
     shape(n,['status','sampledAt','ephemeralPorts','capacity','lastPressureAt','osVersion','uptimeSeconds']);
     if(!['healthy','warning','critical','error'].includes(n.status)||!validStamp(n.sampledAt)||Date.parse(n.sampledAt)>now+60000)throw Error('Invalid network sample');
     if(n.lastPressureAt!==null&&(!validStamp(n.lastPressureAt)||Date.parse(n.lastPressureAt)>now+60000))throw Error('Invalid network pressure timestamp');
-    if((n.osVersion!==null&&(typeof n.osVersion!=='string'||!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(n.osVersion)))||!Number.isInteger(n.uptimeSeconds)||n.uptimeSeconds<0||n.uptimeSeconds>10*365*86400)throw Error('Invalid network system info');
+    if((n.osVersion!==null&&(typeof n.osVersion!=='string'||!/^\d{1,2}\.\d{1,2}(?:\.\d{1,2})?$/.test(n.osVersion)))||(!(n.status==='error'&&n.uptimeSeconds===null)&&(!Number.isInteger(n.uptimeSeconds)||n.uptimeSeconds<0||n.uptimeSeconds>10*365*86400)))throw Error('Invalid network system info');
     if(n.status==='error') {if(n.ephemeralPorts!==null||n.capacity!==null)throw Error('Invalid network error');}
     else if(!Number.isInteger(n.ephemeralPorts)||!Number.isInteger(n.capacity)||n.ephemeralPorts<0||n.capacity<1||n.capacity>65535||n.ephemeralPorts>n.capacity)throw Error('Invalid network counts');
   }

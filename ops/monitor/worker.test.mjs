@@ -41,6 +41,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
   if(String(url)==='https://api.resend.com/emails'){sent.push(JSON.parse(options.body));return Response.json({id:'test-mail-'+sent.length})}
   if(String(url).includes('coinbase.ts'))return new Response(registry)
   if(String(url).includes('/stats/'))return new Response(`<p>recorded ${latest.txs} transactions on ${latest.day}, the latest complete UTC day</p>`)
+  if(String(url).includes('coverage-extensions'))return Response.json(fixture.extensions)
   if(String(url).includes('web-sources'))return Response.json(web)
   if(String(url).includes('tempo-data'))return Response.json({updatedAt:iso})
   const current=structuredClone(data);if(broken)delete current.x402.coverage
@@ -69,5 +70,5 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  delete data.meta.queries.x402Chains.refreshHold
  const restored=await(await daily()).json()
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,3);assert.match(sent[2].subject,/恢复/)
- assert.equal(memory.get('state').monitorVersion,'2026-10-22-quality-v2')
+ assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v3')
 })

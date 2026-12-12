@@ -70,7 +70,7 @@ test('a persistent query hold alerts before freshness SLA expires and clears on 
 })
 
 test('midnight callback allows scheduled daily update window; missing coverage alerts at 06 UTC',()=>{
-  const f=feeds(), midnight=Date.parse('2026-10-10T00:47:00Z')
+  const f=healthyFeeds('2026-10-09T03:00:00Z'), midnight=Date.parse('2026-10-10T00:47:00Z')
   f.canonical.x402.chainsAsOf='2026-10-08T23:59:59.999Z'
   f.canonical.x402.daily=Array.from({length:8},(_,i)=>({day:new Date(Date.parse('2026-10-08')-i*864e5).toISOString().slice(0,10),txs:100}))
   const coverage = time => inspectFeeds(f,{},time).issues.filter(i=>i.id.startsWith('coverage.') || i.id==='gap.x402Daily')
@@ -78,4 +78,46 @@ test('midnight callback allows scheduled daily update window; missing coverage a
   assert.deepEqual(coverage(Date.parse('2026-10-10T05:59:59Z')),[])
   assert.ok(coverage(Date.parse('2026-10-10T06:00:00Z')).some(i=>i.id==='coverage.x402Chains'))
   assert.ok(coverage(Date.parse('2026-10-10T07:17:00Z')).some(i=>i.id==='gap.x402Daily'))
+})
+
+test('partial execution day cannot pass the next morning coverage check',()=>{
+  const f=healthyFeeds('2026-09-23T02:21:44Z')
+  f.canonical.x402.daily.push({day:'2026-09-23',txs:18316})
+  f.canonical.updatedAt='2026-09-24T06:00:00Z'
+  const ids=inspectFeeds(f,{},Date.parse('2026-09-24T07:17:00Z')).issues.map(i=>i.id)
+  assert(ids.includes('coverage.x402Daily') && ids.includes('gap.x402Daily'))
+  assert(!ids.includes('source.main') && !ids.includes('source.x402Daily'))
+})
+test('new extension fetch cannot hide an old, failed or mismatched window',()=>{
+  const f=feeds(), ext=f.extensions
+  ext.acpV2.asOf=ext.runs.acpV2.window.end=ext.runs.acpV2.window.start='2026-09-11'
+  ext.acpV2.daily=[]
+  ext.runs.erc8004Sources.ok=false
+  const ids=()=>inspectFeeds(f,{},now).issues.map(i=>i.id)
+  assert(ids().includes('coverage.acpV2') && ids().includes('window.erc8004Sources'))
+  ext.runs.erc8004Sources.ok=true
+  ext.runs.erc8004Sources.window.end='2026-09-13'
+  assert(ids().includes('window.erc8004Sources'))
+  delete f.extensions
+  assert(ids().includes('fetch.extensions'))
+})
+test('sparse activity and rollback have different meanings',()=>{
+  const f=feeds()
+  f.extensions.acpV2.daily=[]
+  assert.deepEqual(inspectFeeds(f,{},now).issues,[])
+  const key='through.acpV2'
+  const prior=inspectFeeds(f,{},now).observations
+  f.extensions.acpV2.asOf=f.extensions.runs.acpV2.window.start=f.extensions.runs.acpV2.window.end='2026-09-13'
+  const result=inspectFeeds(f,prior,now)
+  assert(result.issues.some(i=>i.id==='coverage.acpV2'))
+  assert.equal(result.observations[key],'2026-09-14')
+  assert.deepEqual(inspectFeeds(feeds(),result.observations,now).issues,[])
+})
+test('web fallback, inner aggregate age and inference dates are independent',()=>{
+  const f=feeds()
+  f.web.virtuals.aggregates.asOf='2026-09-10T00:00:00Z'
+  f.web.inferenceDemand.days=[{date:'2026-09-10'}]
+  f.web.staleSections=['agentSupply']
+  const ids=inspectFeeds(f,{},now).issues.map(i=>i.id)
+  for(const key of ['web.virtualsAggregates','coverage.inferenceDemand','fallback.agentSupply'])assert(ids.includes(key))
 })

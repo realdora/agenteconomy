@@ -82,3 +82,11 @@ test('PayAI observation detects stopped, missing and failed observer independent
  r.payload.observation.token='secret';assert.throws(()=>validateMini(r.payload,now));
  delete r.payload.observation;assert(inspectMini(r,now).some(x=>x.id==='mini.payaiObservation'));
 })
+test('uptime unavailable is accepted only as a failed network sample',()=>{
+ const r=record();r.payload.sentAt=r.receivedAt=new Date(now).toISOString()
+ r.payload.network={status:'error',sampledAt:r.payload.sentAt,ephemeralPorts:null,capacity:null,lastPressureAt:null,osVersion:null,uptimeSeconds:null}
+ assert.doesNotThrow(()=>validateMini(r.payload,now))
+ assert(inspectMini(r,now).some(i=>i.id==='mini.networkSample'))
+ Object.assign(r.payload.network,{status:'healthy',ephemeralPorts:1,capacity:100})
+ assert.throws(()=>validateMini(r.payload,now))
+})

@@ -14,7 +14,15 @@ export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
     baseAgentic:{totalTxs:10000},virtualsAcp:{totalMemos:10000},erc8004Registry:{totalAgents:10000},olas:{totalTxs:10000}
   }
   const web=Object.fromEntries(['agentTokens','x402Services','agentSupply','virtuals','devAdoption','masumi','solanaAgents','standardsAdoption','inferenceDemand','x402TokenSplit'].map(key=>[key,{asOf:iso}]))
-  return {canonical,apex:structuredClone(canonical),dashboard:structuredClone(canonical),web,tempo:{updatedAt:iso},
+  web.virtuals.aggregates={asOf:iso}
+  const end=daily.at(-1).day
+  web.inferenceDemand.days=[{date:end}]
+  const extensions={updatedAt:iso,runs:{}}
+  for(const key of ['acpV2','erc8004Sources']){
+    extensions[key]={asOf:end,daily:[{day:end}]}
+    extensions.runs[key]={ok:true,collectedDay:iso.slice(0,10),window:{start:end,end}}
+  }
+  return {extensions,canonical,apex:structuredClone(canonical),dashboard:structuredClone(canonical),web,tempo:{updatedAt:iso},
     coinbaseRegistry:{source:`[Network.BASE]: [{ address: '${address}', tokens: [] }], [Network.SOLANA]: []`},
     x402Page:{source:`<p>recorded 10000 transactions on ${daily.at(-1).day}, the latest complete UTC day</p>`}}
 }

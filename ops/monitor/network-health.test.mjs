@@ -9,12 +9,15 @@ test('counts unique ephemeral ports per source address, includes closing sockets
 });
 test('collector snapshots record healthy data, preserve errors and bound evidence history',t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ae-network-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const clock=t.mock.method(os,'uptime',()=>3600);
  const input={first:49152,last:65535,tcp:row('a',50000),osVersion:'27.2'};
  const now=new Date('2026-11-10T02:00:00Z');
  const healthy=sample(root,now,input);assert.equal(healthy.status,'healthy');assert.equal(healthy.ephemeralPorts,1);assert.equal(healthy.osVersion,'27.2');
  assert.equal(sample(root,now,{...input,tcp:''}).status,'error');
  assert.equal(sample(root,now,{error:'collector-failed'}).status,'error');
  assert.equal(sample(root,now,{...input,first:0}).status,'error');
+ clock.mock.mockImplementationOnce(()=>{throw Error('uptime unavailable')});
+ const unavailable=sample(root,now,input);assert.equal(unavailable.status,'error');assert.equal(unavailable.uptimeSeconds,null);
  fs.writeFileSync(path.join(root,'network-history.jsonl'),Array(1500).fill(JSON.stringify(healthy)).join('\n')+'\n');
  sample(root,now,input);assert.equal(fs.readFileSync(path.join(root,'network-history.jsonl'),'utf8').trim().split('\n').length,1440);
 });

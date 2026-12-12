@@ -1,5 +1,11 @@
 # Daily data monitor (pilot)
 
+## December 12 · Freshness checks prepared for deployment
+
+The daily check uses the last complete UTC day before both execution and inspection. The existing 06:00 UTC grace period remains in effect. The latest stored date cannot regress silently. A new fetch timestamp alone cannot clear stale ACP v2, ERC-8004 source, Virtuals aggregate or OpenRouter coverage. The extension feed is read from the canonical branch and its declared window is checked independently of event density. Monitor callbacks, delivery settings and spending controls are unchanged.
+
+Run `node ops/audit/replay-freshness.mjs` from the repository root with full Git history. This simulates the 07:17 UTC checks on the historical main branch. It does not send mail or prove delivery. The Worker must be deployed separately. Install the updated Worker before deploying the matching Mini network sampler, which can explicitly report an unavailable uptime value on errors.
+
 ## November 7: verified R2 credential rotation
 
 The bucket-scoped producer and independent read-only restore credentials were replaced with new account tokens expiring December 7, 2026, as confirmed in Cloudflare. The Mini verified a write/read with the new producer before installation. The MacBook downloaded the November 6 snapshot with the new read-only credential, verified all 2,061 files, and restored the eight-query November 6 production archive. The read-only credential remains off the Mini. Server-owned expiry dates now match the replacement credentials, with the existing seven-day warning beginning November 30. No schedule, recipient, spending control, or incident state was changed by this rotation.

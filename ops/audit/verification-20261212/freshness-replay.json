@@ -1,0 +1,172 @@
+{
+  "pin": "9c3e55403e12a9685892ef9d06ad9bc4ddc56ee4",
+  "scope": "Simulated UTC checks on Git versions. Only selected main and x402 freshness flags. No delivery evidence.",
+  "checks": [
+    {
+      "at": "2026-09-23T07:17:00.000Z",
+      "commit": "204b5c5c0a5c0f2cd2579385d299e1e5b2884251",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": []
+    },
+    {
+      "at": "2026-09-24T07:17:00.000Z",
+      "commit": "09e5d54af2c6317a8abc33e6cccbe316531ebdce",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-09-25T07:17:00.000Z",
+      "commit": "d7390b84c21a4e2feed70451de1e7618e30de2fa",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-09-26T07:17:00.000Z",
+      "commit": "135316111e7c6af8007caee4456a9d7c837ab326",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "source.main",
+        "source.x402Daily",
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-09-27T07:17:00.000Z",
+      "commit": "d5bf0574d02adfcd140660f0d6b02e1a732e0959",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "source.main",
+        "source.x402Daily",
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-09-28T07:17:00.000Z",
+      "commit": "79220d27336d1defd4235639b7b1e3b373a0e08e",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "source.main",
+        "source.x402Daily",
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-09-29T07:17:00.000Z",
+      "commit": "f679d95fa855c3fd5f76a05df95a64f677c647a8",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "source.main",
+        "source.x402Daily",
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-09-30T07:17:00.000Z",
+      "commit": "3b5dea8fc8088fd2c9dbbfb71cb2291054b2d40b",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "source.main",
+        "source.x402Daily",
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-10-01T07:17:00.000Z",
+      "commit": "8c6d9a859e29156ce1afeb14015dfb00a38df714",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "source.main",
+        "source.x402Daily",
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-10-02T07:17:00.000Z",
+      "commit": "cd919e1c2ddef8f3e8acadcbae9cc17d00d1ea51",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "source.main",
+        "source.x402Daily",
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-10-03T07:17:00.000Z",
+      "commit": "eb856bb58a1c6137847da824359a548fa504e007",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "source.main",
+        "source.x402Daily",
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-10-04T07:17:00.000Z",
+      "commit": "ab0e120edcf2498bd323d394232a998e73b431d5",
+      "updatedAt": "2026-09-23T02:21:57.139089Z",
+      "execution": "2026-09-23T02:21:44.383058Z",
+      "latestRow": "2026-09-23",
+      "flags": [
+        "source.main",
+        "source.x402Daily",
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    },
+    {
+      "at": "2026-10-05T07:17:00.000Z",
+      "commit": "2acb03867db06451c0767949f46e20964a01e04e",
+      "updatedAt": "2026-10-05T04:21:09.512607Z",
+      "execution": "2026-10-05T04:20:48.46751Z",
+      "latestRow": "2026-10-05",
+      "flags": []
+    },
+    {
+      "at": "2026-10-06T07:17:00.000Z",
+      "commit": "1b09f7a39be5eecd98d21efb6c076781888f6411",
+      "updatedAt": "2026-10-06T03:44:01.654469Z",
+      "execution": "2026-10-05T04:20:48.46751Z",
+      "latestRow": "2026-10-05",
+      "flags": [
+        "coverage.x402Daily",
+        "gap.x402Daily"
+      ]
+    }
+  ]
+}
