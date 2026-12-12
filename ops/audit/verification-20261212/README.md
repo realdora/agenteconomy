@@ -197,3 +197,26 @@ PayAI 的 29,797 笔中，29,777 笔在转账表中有记录。29,415 笔只有�
 | 五地址方案 v3.1 | 2,165,770 | 29,896 |
 
 固定生产快照 9b81d62 的分界为 12 月 8 日，冻结段补 24,051 条，窗口补 5,845 条。12 月 11 日合计 269,948 条。两次隔离回放的主数据和基线逐字节相同。SQLite 方言适配回放覆盖 20 个分组，包括同一地址 BNB 旧行、Base 新行和其他链排除。未在 Dune 执行。执行 node scripts/dune/owned/build.mjs --check、node ops/audit/verification-20261212/verify.mjs 和 node --test scripts/quality/daily-revision.test.mjs 可离线复核清单、回执摘要和八个分界。签名页只保留摘要、日计数和抽样，重验全量签名需要原始页。
+
+## 14　PayAI 第二个 Solana 地址的完整链上核验
+
+第 13 节的 4 页签名索引已逐笔复核。12 月 5–11 日 UTC 的 3,131 条成功记录全部取得 finalized 交易明细，包含版本 1。逐笔匹配首签名、slot、时间、执行状态、签名人和手续费支付人。12 月 11 日[一笔交易](https://explorer.solana.com/tx/5j5Nj4rshYJ5mqeGEuwZwBKSp6gpf9UCiXCN1XCj7QSzcwbe3HvVSKdZLBdvP8jtL1oBbQ1RafkJmGk651JdaSsc)中，目标地址只收到 1 lamport，未签名也未付费，排除该记录。其余 3,130 笔由目标地址签名并支付手续费。
+
+| UTC | 支付手续费的交易 | 含 USDC 的签名 | USDC 转账指令 | 同账户自转 | 正额跨持有人指令 | 跨持有人 USDC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2026-12-05 | 681 | 676 | 681 | 28 | 653 | 16.873238 |
+| 2026-12-06 | 500 | 500 | 500 | 66 | 434 | 36.046353 |
+| 2026-12-07 | 426 | 425 | 425 | 8 | 417 | 24.169003 |
+| 2026-12-08 | 364 | 364 | 364 | 14 | 350 | 11.055554 |
+| 2026-12-09 | 365 | 365 | 365 | 5 | 360 | 34.063151 |
+| 2026-12-10 | 323 | 323 | 323 | 1 | 322 | 6.565952 |
+| 2026-12-11 | 471 | 471 | 471 | 0 | 471 | 12.202156 |
+| 合计 | 3130 | 3124 | 3129 | 122 | 3007 | 140.975407 |
+
+3,130 笔中，6 笔没有 USDC 转账，3,119 笔有一条，5 笔各有两条。共 3,129 条指令，含 17 条内部调用转账，其中 10 条来自批处理。122 条自转中含 1 条零额指令，不能再次扣除。指令面额共 143.454407 USDC，扣除自转 2.479000 USDC 后，3,002 个不同签名包含 3,007 条正额跨持有人转账。按整数微单位核对代币账户余额，按交易汇总各持有人的正向净变动也得到 140.975407 USDC。该数不代表购买、收入或去除退款后的净额。另抽取 12 月 5 日 SQD finalized-stream 的 29 笔独立核对签名、账户、指令金额和余额，均相符。
+
+12 月 5 日还有 6 笔交易同时含原生 SOL transfer 和创建账户指令。单独核对 11,704,320 lamports 的原生转账，创建账户的资金、关户退款与网络费不计入 USDC。[Dune 表说明](https://docs.dune.com/data-catalog/curated/token-transfers/solana/solana-token-transfers)涵盖 SPL 和原生 SOL 等，链上指令与索引行的对应关系仍须验证，尤其是批处理、自转和原生转账。未将任何新数值写入 v3.1、生产日表或累计表。
+
+**离线复核**　在仓库根执行 `node ops/audit/verification-20261212/payai-solana-check.mjs` 和 `node --test ops/audit/verification-20261212/payai-solana.test.mjs`。[压缩记录](payai-solana.json.gz)保存四页索引和窗口内的交易投影，原始地址以交易内的账户序号和持有人序号表示，保留费用支付人和签名，不保留备注正文。重放会核验压缩包 SHA-256、原签名页摘要、指令与余额以及[逐日结果](payai-solana-summary.json)。另用独立解析和 SQLite 方言适配进行本地模拟，确认按签名分组，6 笔涉及原生转账的交易均进入单独复核。
+
+[待执行诊断](payai-solana-review.sql)已改为一次按日和签名输出，以免汇总差异抵消。仅在获准执行后，将完整归档 JSON 路径作为 check 脚本的附加参数。需要 sqlSHA256、executionId、executedAt、state、rowCount、result.rows 和 result.metadata.total_row_count。缺页、重复、日期错误或未识别签名会报错。USDC 行数或金额不同列入 differences，涉及原生指令或非 USDC 行的列入 nativeReview。任一清单非空均需复核，不自动迁移。
