@@ -1,0 +1,920 @@
+{
+  "observed": "2026-12-12",
+  "reference": "https://github.com/Merit-Systems/x402scan/tree/main/packages/external/facilitators/src/facilitators",
+  "gitBlobs": {
+    "402104.ts": "6d816c6413b088450b9e2d86710c17b6be798ffe",
+    "anyspend.ts": "95cb58c37803bbc12de03e4384d5d6d86435504c",
+    "aurracloud.ts": "e65c9f833c97c78ec50b02c1741fdfd3a4b81aa0",
+    "auto.ts": "d83fcad9ae85025de364cea2ede2b94299fe4700",
+    "bitrefill.ts": "72ef0816c80bec41820a7daabeb130b4ffb5b56e",
+    "brave.ts": "c072e5587cc72ce0386145f57d817f43cbd3b320",
+    "cascade.ts": "85f7fe57b5734e389fbf2e8b7ea180246ff26bb4",
+    "codenut.ts": "7663564cbb6434fdc548d9f93f5f25e3052ceeee",
+    "coinbase.ts": "918fb703732896e579a894ec07167ee4f628e916",
+    "corbits.ts": "b5d845ff45b5c853df8e4ec967afe47c7c7b2223",
+    "daydreams.ts": "8c4530ee9dcf70a18940feb698375d93da0b3839",
+    "dexter.ts": "3665e81b1753fb1d9ed93bf96aa8402e738973a4",
+    "figment.ts": "3413e7cea1e11608b597e813e22e0b6d2339dad6",
+    "fluxa.ts": "244647558d1e5adc5d4215daa4871fae7de27b2c",
+    "heurist.ts": "b41f351b1a90021549edddec1560d3ef76657578",
+    "index.ts": "ba20976e5cd7830e0eef0f4652edcba0206570be",
+    "meridian.ts": "da84a970d9c89b06313e23d3c40c063452eb1ba0",
+    "mogami.ts": "699e0d390a9dd2a4e2ed658201e0b87924cf2fa3",
+    "obol.ts": "137a4b3b5bb9db9c7ff206ea5280ce38324c2571",
+    "openfacilitator.ts": "ac92ebfc6f9a0dfc634577531a04a4352fdd4c1f",
+    "openmid.ts": "5716b59d56f21b231ee1b1e2cb5c37679916e88f",
+    "openx402.ts": "df1b2e6f7acd4abb49ccac1052e519bcd3b019a6",
+    "payai.ts": "a02be64d4b6207f04433d6b8cbdbe797126e525e",
+    "polymer.ts": "b684623ddeaaa1e579d886c488c777e267b727be",
+    "primer.ts": "48dc7737438a21af9bb1d1d64a68988d4bd5ed1b",
+    "questflow.ts": "4f9fbde4d7f0b534a09c28f6eb502b0ed5d5acc6",
+    "relai.ts": "36e1a232cdf310116c65f497767265d0f986c9c5",
+    "thirdweb.ts": "7b2b36f01f8189a5d9c4180834e2f7aa8c76a7f7",
+    "threews.ts": "babf4f11665e291bb572d73816fd2102de9e0007",
+    "treasure.ts": "1f9d574095e8bf29166ba23946d4522dde908852",
+    "ultravioletadao.ts": "71c8e958d36eebf29d08c53d2f78131485a8de37",
+    "virtuals.ts": "5403642e5a85fb9d7a6421ce1d4fea07fbdae3b8",
+    "x402jobs.ts": "5c059f4560bb589e61c7155b54dbef5997454067",
+    "x402rs.ts": "c2a3c1d3a4b277779c062e5f96573660cd340bc3",
+    "xecho.ts": "d07800922e9e21e69aef49e4ce81ab8a7195646e"
+  },
+  "sql": {
+    "daily": "e8370c64fa870323bf9467b815f751058a91236a6c92235a9bd3fcac854f0920",
+    "cumulative": "463506f547d00f27b107fefa64360545aed2fbeb4a202097029131032b67040b"
+  },
+  "counts": {
+    "count": 102,
+    "daily": 62,
+    "neither": 35
+  },
+  "base": {
+    "count": 82,
+    "daily": 58,
+    "neither": 21
+  },
+  "solana": {
+    "count": 20,
+    "daily": 4,
+    "neither": 14
+  },
+  "rpc": {
+    "base": "https://base.publicnode.com",
+    "solana": "https://api.mainnet-beta.solana.com"
+  },
+  "baseBoundaries": [
+    [
+      66192121,
+      1796428799
+    ],
+    [
+      69216121,
+      1797033599
+    ]
+  ],
+  "baseFollowing": [
+    [
+      66192122,
+      1796428800
+    ],
+    [
+      69216122,
+      1797033600
+    ]
+  ],
+  "candidates": [
+    {
+      "project": "anyspend",
+      "chain": "base",
+      "address": "0x179761d9eed0f0d1599330cc94b0926e68ae87f1",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 524597,
+      "endNonce": 524597,
+      "delta": 0
+    },
+    {
+      "project": "aurracloud",
+      "chain": "base",
+      "address": "0xd348e724e0ef36291a28dfeccf692399b0e179f8",
+      "daily": [],
+      "cumulative": [
+        "aurracloud"
+      ],
+      "deprecated": false,
+      "startNonce": 54050,
+      "endNonce": 54050,
+      "delta": 0
+    },
+    {
+      "project": "aurracloud",
+      "chain": "solana",
+      "address": "8x8CzkTHTYkW18frrTR7HdCV6fsjenvcykJAXWvoPQW",
+      "daily": [],
+      "cumulative": [
+        "aurracloud"
+      ],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "3xLduMCBPKaUsNSZsReizmdhA9CoAa6LFDb6FRaTreqKNZnZMrf9L8wng6k3iCs5XDBYHa44BjttKmequGtpfZzc",
+          "time": "2025-11-03T14:03:03.000Z",
+          "ok": true
+        },
+        {
+          "signature": "JYAiwc12DJqsvMxp34nnDLVVktuimuYmKEWFeoTwnFHpx6Egc9a2SUZfohes5WLU8moJSwWWp64dJBh4NoyxCkZ",
+          "time": "2025-11-03T13:45:39.000Z",
+          "ok": true
+        },
+        {
+          "signature": "9xLJCUtznAjewackSF9bAAcqAPQ5b62tdGEhDk6w4kjiXfoamSkoZ3nDBq4QMdx1LjH2idR9X7y4Sa9oHpYCGuN",
+          "time": "2025-11-03T13:37:43.000Z",
+          "ok": true
+        },
+        {
+          "signature": "SJxN2F9qR6LrZHKArCz8SqoEj3FUF8iWg4YQSvE3viDoMvL5uuRK1NqU3X9RCbWznEWVL1G9hghbfXD7v5iGPZ1",
+          "time": "2025-11-03T13:27:07.000Z",
+          "ok": true
+        },
+        {
+          "signature": "3wMcWtqvZ3zcAgS2jkSqU9PnYswMVBTd5nd4Pezz3gajoDxZhcWr6ZhX7g3WzDDhwAXoYj7nAbZBACbcubqUpEHB",
+          "time": "2025-11-03T12:55:41.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "bitrefill",
+      "chain": "base",
+      "address": "0x15e2e2da7539ef1f652aa3c1d6142a535aa3d7ea",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 107,
+      "endNonce": 107,
+      "delta": 0
+    },
+    {
+      "project": "brave",
+      "chain": "base",
+      "address": "0x82732c476121d9bd71b638dc0153397ad822e5a1",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 1113,
+      "endNonce": 1526,
+      "delta": 413
+    },
+    {
+      "project": "cascade",
+      "chain": "solana",
+      "address": "7NetKx8TuRMBpqYFKZCVetkNuvWCPTrgekmGrsJwTmfN",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "2bmqGnggDj8EPqcHR78BU9M18gwFeVVvak9x5asVTCwsFK3STYgQdBTUuDrbrY7vGJaCWc9Q6o7E1D4FQLS9hZuX",
+          "time": "2026-08-13T16:12:21.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5wNQTbKFUXj7VPyA3M2ZVxB7YDfD2DteD9FFN8aBKrrjgKanv1ktpzSby4GGY1ifXJCELodP1j4fsWTuWYBV1U5R",
+          "time": "2026-08-13T15:29:00.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5Duc5NXQ9WLX7CEEftR1uA4KgVgf1jegbdHeJbfzXn6TqJbBUS9b5P4oBpxQESx4aYM7jFDfSxxRX2LNC52cHRfv",
+          "time": "2026-08-13T15:28:27.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4LWX2hF6EczFpwsDqcrAPiKMeHoPmdkYbMBP7Fgs6VwkhwoAKwp7EzfqCUysL6Lb87ecDGoYJCCSauxxtnvPazRg",
+          "time": "2026-08-13T15:27:54.000Z",
+          "ok": true
+        },
+        {
+          "signature": "tGswjbRmU8P5p9cjstN7GN9T4hVvDtMzDSrxYyYyANr6seZaRDr3ADNRhSMRwFjmj4SzD6DREujYFAiMeAaCvc2",
+          "time": "2026-08-13T14:55:41.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "cascade",
+      "chain": "base",
+      "address": "0x2bb201f1bb056eb738718bd7a3ad1bef24b883bb",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 33566,
+      "endNonce": 33566,
+      "delta": 0
+    },
+    {
+      "project": "codenut",
+      "chain": "solana",
+      "address": "HsozMJWWHNADoZRmhDGKzua6XW6NNfNDdQ4CkE9i5wHt",
+      "daily": [],
+      "cumulative": [
+        "codenut"
+      ],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "5Lfn39mjDDMdqaeLW1F3Qe59tstS2afyQ2EMGeGXJ5F3FS2QzP4fjvUuLgT8QyKU3yxYvZtUcZYjvaNqZ2fXmGPo",
+          "time": "2026-06-25T22:18:21.000Z",
+          "ok": true
+        },
+        {
+          "signature": "XHhcRcL29P5eDipF9qwA1R4Wae6ito6v7f6vYhBgH7ut3ZbMHHjiX8q6NDjfyDgcbvnxGK9Faj32MhwwzyGzcqg",
+          "time": "2025-11-20T01:02:14.000Z",
+          "ok": true
+        },
+        {
+          "signature": "KXicmfWFVYwxuiWxP39hKCfL9RbdgB7Jp9kmSQYvMzJ494XgaBHGhNwxcCxpF9XcEpRDB6YUkcsAF1vLoCzU4c6",
+          "time": "2025-11-20T01:02:04.000Z",
+          "ok": true
+        },
+        {
+          "signature": "sMrV3MCFiBo8J9mS7ebBWuD2C8JCzGv8nc6YXFApW4mf1RHzb9rYsaJDZRRvt1nKmXCHesfggRFnXx2pCnQkjor",
+          "time": "2025-11-20T01:00:11.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5fRwS5maGzSPdArPbsvREkALwzH75nLyfg5U7KmyA7aToZkdt14RE8mWKNyMvE9zH6HRjKcprCSBxWco53gzmQ4",
+          "time": "2025-11-20T00:59:48.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "coinbase",
+      "chain": "solana",
+      "address": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "2ytMupKfjgEG8m2JED8fyyHVNutFphE14T2Kr6NKpbBSiPdLHiV6Y8gxyX4FBavdwFnPa8pwTokMxzJv2PddAKng",
+          "time": "2026-12-12T11:31:46.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4MQ56SPGAu2PsEPf5VEu73DufkB3t27r7kkUmsbe1wpQficgydgy91Kj7P5KGpwwYTekoL8ZwrfJkN69cdu6EteX",
+          "time": "2026-12-12T11:30:01.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4zG5x3VYR2Nfj2kYN6AMZpXsToa21zDn2WqenZ7a7XzxxDMYw54eHzNoM2TQUxYqzeNG8XcyytJg19KdSM5oxQUu",
+          "time": "2026-12-12T11:29:29.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4FajA5iu4rAfQspqJAcPa8kD1JcDXeCPyWhFBpnm57Z1DS1UH2RZYxfGj2gncXqbbU6TWa7yqAi6Bc1BGkHpvMM",
+          "time": "2026-12-12T11:28:35.000Z",
+          "ok": true
+        },
+        {
+          "signature": "GwRnYeDT3wBcy9rgAtYdVohAYqusvZrJBE3Tj6uj5f9wnvnCVo5mQGsnMPLqbxiauDtUQtZCroVENMMAExt34mC",
+          "time": "2026-12-12T11:27:36.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "coinbase",
+      "chain": "solana",
+      "address": "BFK9TLC3edb13K6v4YyH3DwPb5DSUpkWvb7XnqCL9b4F",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "25PsPT1LrCqbSC1iK6mKNwBBcCQX95BEvKks6jP3GLXCDP4Ku79mh2p7ZvfRQJ6QMSYJYMB84gQVgomQmfhRJerQ",
+          "time": "2026-12-12T01:36:33.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2DdxGeNX4Sou13qCXSeg4CFqEpu9jW4eVmR2dJ7pm6kCJJf7qzNxbzNVaV5TnEiwkDNGZKpme2izjxJkXYEM78E4",
+          "time": "2026-12-12T01:36:13.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2yYFHsixh28jnrpkAgSTET2THt8BzV8qvKs5xg5DrvoJAQEFCQ9j92ixH1koehof2A92NKkVTf6N2cd7Lysv2gnY",
+          "time": "2026-12-11T21:46:33.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5axVnzbebt3ZB1Npn551Mmp9Am2FHgWcMncnU1mNtTn2NdVAFJTrhKd4YUt7J22nZ3xa7oHd2BSELNqdNtLK9XBG",
+          "time": "2026-12-11T20:51:45.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4oW2eZLeSd3vbA9286ggeRKUFrNBGEj3AvU94HuMnD5icdFQvJSFpxrC952vdLoy7Qr3QnHjKbTa9PuFCzRy3Up5",
+          "time": "2026-12-11T13:35:09.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "coinbase",
+      "chain": "solana",
+      "address": "D6ZhtNQ5nT9ZnTHUbqXZsTx5MH2rPFiBBggX4hY1WePM",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "CzzGu7wnHEcgS3SokTwVWeuY4TiWS8NSwCxcVSTj1HHAGpRiyyso7rBTydEFSTrHN9DwKnHYKCGRUEoWymc9ZEY",
+          "time": "2026-12-12T11:24:39.000Z",
+          "ok": true
+        },
+        {
+          "signature": "35QHEDyxf1G38xBiZpt1oiY5SwWA42QqQ3czji6YRnBYwWFLpiRQnUiSZGwKFL55SXik2gub2gEmMneZ4i7PQzj8",
+          "time": "2026-12-12T11:23:05.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2HQrPt44W2APeDekSK17B4yuQWsh37McmHYvAhzU21ezHJGPgYFnUCC3pyFfcMnk7ecA4zWmWL7HtCvupbgCUkjp",
+          "time": "2026-12-12T08:24:44.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4Czu3FQgmgP6JCKXrdhWcV2VjMQrFAUQ7CPvcQ9sggho4mqCysc7ewpJVNut9NERKyHkGFV1utYZ7sVwiLVEbhef",
+          "time": "2026-12-12T08:24:38.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2MLkXdHiPs1qpHrvj8JZ1N2j2M1NcU1XiRR4KdxPwgKyYKiWK7iTALE3mt9755BZuUMPuLuhQXVEw35DRLzdGS3P",
+          "time": "2026-12-12T05:24:47.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "coinbase",
+      "chain": "solana",
+      "address": "GVJJ7rdGiXr5xaYbRwRbjfaJL7fmwRygFi1H6aGqDveb",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "2RhLusH3EedocZ9uK73C9tF1WFQZ47umKBvwzyzY1e7NMmbDBgfYqhMBd2FM2zcGRENmud6BEwTK65yVCPWV8hZh",
+          "time": "2026-12-12T11:28:44.000Z",
+          "ok": true
+        },
+        {
+          "signature": "3XocJDY8aDGhmQmFUzxbNoqN31rYk9fLSx2jCruUkR7R4KBbdCMsPzWkdBhJuLQ8egQCymSXAEXCnu7v5nVbHeVN",
+          "time": "2026-12-12T11:23:36.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4XP8GxiZk3dPGkoqmpCcxHEheC4NKHYH5b7xVYKU6hiUkBwPRvQerR9ixKLW6mTuvNoUYJ8vE2a9U9Eeh7cSiEDY",
+          "time": "2026-12-12T11:18:32.000Z",
+          "ok": true
+        },
+        {
+          "signature": "52M3qUyxFcyXaAvkS4SjzWao3yS6uwRjgVBJAqRtJRDN9mkep6h1YqMcfYiDhH2enMzxxzYnBFnA1PvmjPHBBM7o",
+          "time": "2026-12-12T11:13:42.000Z",
+          "ok": true
+        },
+        {
+          "signature": "vHAnZ7aJ4ygmsug7mvsJWnd2YYHwiEcfoVwtew4yhna1yEovHBKsEGF5Lik3BcHWLw9eW3umMy3kCN4SvBZwXLP",
+          "time": "2026-12-12T11:08:31.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "coinbase",
+      "chain": "solana",
+      "address": "Hc3sdEAsCGQcpgfivywog9uwtk8gUBUZgsxdME1EJy88",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "3xpe7cVPQNGM92y7RWPH4oeyEuv9xjNmKVSqgTfGc5ZhuyWTSTYQVCy9bTxNxb9Fy4aBPrbLZwRATSoHNV8K4LuQ",
+          "time": "2026-12-12T02:20:59.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5gkUmKAQnLH2k2H211q7Xew5eBasDaBSyH1A6e3nguyqnN3bGrMnRE1MWqQ7Bz3QGDmdrUtLJpHDzsgQvcuisnMH",
+          "time": "2026-12-12T01:36:59.000Z",
+          "ok": true
+        },
+        {
+          "signature": "cnV9apshXuutDHjDhojv64eVBSDHNefUfVa4Pb22tiWdwyQPA7c7XF15L9qXpaZzSG1jrQwm89jYAXhy1J7XCWt",
+          "time": "2026-12-12T01:33:53.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5Gs6YoWy6ZVmcaEiqtHfY95htwBb5A1EAsmDqNq79yuS4GjNiKKXmSyRgA4DW41eA46McY12CnHhF5VsHecZL8gS",
+          "time": "2026-12-12T01:33:45.000Z",
+          "ok": true
+        },
+        {
+          "signature": "3CGje8VSaustQiWbGqAspsSfn73VepnwuhETDyKhYGgHA1e6znYV6vZrEakwyE8mJDzZVWabX6KzNeoaZLxr9hgU",
+          "time": "2026-12-12T01:33:32.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "corbits",
+      "chain": "base",
+      "address": "0x06f0bfd2c8f36674df5cde852c1eed8025c268c9",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 19778,
+      "endNonce": 19778,
+      "delta": 0
+    },
+    {
+      "project": "daydreams",
+      "chain": "base",
+      "address": "0x1363c7ff51ccce10258a7f7bddd63baab6aaf678",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 15549,
+      "endNonce": 15618,
+      "delta": 69
+    },
+    {
+      "project": "dexter",
+      "chain": "solana",
+      "address": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "3fURSB6mnNoV9fmJNCsSNTQiMhJ1U8UfNy6MXVEZX6WG5Mcn5rwXidVnDixpKcpsYcSDg8WkxP2wRhUuZSbuViAS",
+          "time": "2026-11-09T12:24:52.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4FVWrdgAnpKMdUT1JJw7ZFSd4GTbMnRtYMtxiVnVmchvsfLnZy2ozLwKeVSH7ynq5cQZcgEXbxBUHggBrfQkH7W7",
+          "time": "2026-11-09T12:24:52.000Z",
+          "ok": true
+        },
+        {
+          "signature": "48ydxM3N1ybdCqUL7jZuSKaoMN8agUk3aA1rcnsBdvhUgGyLr9ZSiJoZJyidVuBQT3DQ5Abaybh6r2bBUm7j9jEL",
+          "time": "2026-11-09T12:24:52.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5Qbq1Nsq9K18DVPMWw3XfukNbybZFm7KBNQd1HdSVpFnPetEe23gzCRndKCXLbSQVBgAC6kTY3nxt8Lyqtg4qF6U",
+          "time": "2026-11-09T12:24:51.000Z",
+          "ok": true
+        },
+        {
+          "signature": "XC4whVvF1CxAvMEPK7JYrM48RcvJBAPBRiAY28rEZiauj16yUxA3iznJkJUeMBEbEbHWUVw1qd8AfYbcK3QeFad",
+          "time": "2026-11-09T12:24:51.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "dexter",
+      "chain": "base",
+      "address": "0x402feee072d655b85e08f1751af9ddbcd249521f",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 86057,
+      "endNonce": 86060,
+      "delta": 3
+    },
+    {
+      "project": "figment",
+      "chain": "solana",
+      "address": "93syNmtT1tTd5ZtPwHqzGf6CM7fKhMmArpv4AM4FtyNX",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "49HvUxF6aXkbs7Zp8yxSwDkN5uXaYeYoSKdKk2RDi8SuMUXX1f27eXTzFSHGZLHy7ycPoBnn337p3acyZh32s2ty",
+          "time": "2026-10-16T15:59:18.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5BXbzSBZRVdsHEk8qHbuR4KmdqCNFKca6hVajiVZ2pJbLNq3GAms3Ajiaf5CEFG4Wfd4Au8FNkuQdmFApTf6WjC7",
+          "time": "2026-10-16T15:59:12.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4mnX8SibFYhjAXoAk4YT5jvYRdomyvABHoJ8YUuhhgZrNgVz5DHHhK7hpLgB6281J4cYcBLPq8LbVchhjQGoQLtr",
+          "time": "2026-10-16T15:58:39.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2sezNfBY3tP82XyrB7CFxDoNQWsAjMrfeo5LfonPEUya5q5Vbg6FREXAgWcHLbZYAAsYvAWxrMisyw4rnguc6e5q",
+          "time": "2026-10-16T15:58:28.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4XcpboJBZxtLpefToBWk8sLjR8VbGrmbdKQxVZVtcaifVWjMCxkFZNopudBRmz7wBTL8zu8Q1kL8xmytqTtxSriV",
+          "time": "2026-10-16T15:58:27.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "fluxa",
+      "chain": "base",
+      "address": "0x7f72a02c682e908d46a5677fe937cdb612d94a3b",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 2850204,
+      "endNonce": 2879984,
+      "delta": 29780
+    },
+    {
+      "project": "fluxa",
+      "chain": "base",
+      "address": "0xc67b555b4a9d340ed7c5d87743163c31a75f2254",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 50724,
+      "endNonce": 50724,
+      "delta": 0
+    },
+    {
+      "project": "fluxa",
+      "chain": "base",
+      "address": "0xaa0df01e4d11decf2ad2c459c81d3a495e4f1925",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 43216,
+      "endNonce": 44405,
+      "delta": 1189
+    },
+    {
+      "project": "fluxa",
+      "chain": "base",
+      "address": "0xb5d25e1fa0718bf3e1bf698f96791d4e93632ec8",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 40574,
+      "endNonce": 40574,
+      "delta": 0
+    },
+    {
+      "project": "fluxa",
+      "chain": "base",
+      "address": "0x24d4f332d8e886fc005bb4a103bad21d9ebc2b7f",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 40572,
+      "endNonce": 40846,
+      "delta": 274
+    },
+    {
+      "project": "fluxa",
+      "chain": "base",
+      "address": "0xd2f74a14522d40e4a1d7fbb62aa97ce99fa1a7e5",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 49568,
+      "endNonce": 49568,
+      "delta": 0
+    },
+    {
+      "project": "meridian",
+      "chain": "base",
+      "address": "0x3210d7b21bfe1083c9dddbe17e8f947c9029a584",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 93291,
+      "endNonce": 94094,
+      "delta": 803
+    },
+    {
+      "project": "obol",
+      "chain": "base",
+      "address": "0xd744494e28b01073514ebc89987b305001ed257a",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 1213,
+      "endNonce": 1213,
+      "delta": 0
+    },
+    {
+      "project": "openfacilitator",
+      "chain": "solana",
+      "address": "Hbe1vdFs4EQVVAzcV12muHhr6DEKwrT9roMXGPLxLBLP",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "5NdVoDQN7mRBf8e9wEHDpF5iA3wQ9vZ7wtEZqu7e6JSHPmtXcq3f9iVK8zazfK9zjrFCunkq2WKmxRUahCwdzLS6",
+          "time": "2026-12-11T13:50:51.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2WtRnpTZEmg1Nq6sx5GsB9VCshwwFA6DDbAXYkpnXHeyKYvzES3JZRbiB4Pe2qtfuaUbb63BPFPvjRqNqxEYyPnq",
+          "time": "2026-12-10T01:47:17.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5cnwViiPqyQiuuCbQDYwDvioyAWN1eSAZCad3zmtS1zyctMBCTPABDSMuWQqKM1bnbGK7BKV6YrgEyFYm6xw5HhK",
+          "time": "2026-11-09T22:19:03.000Z",
+          "ok": true
+        },
+        {
+          "signature": "3u1jMLxSLXicrRkRumEihePUHV1GAghaQS9DR7znt7HMmCnL9J5kHug1L7dMnVEVHMXfQndsWJGLWU8ymb6XKQ4",
+          "time": "2026-11-09T22:18:58.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5dgPe2ynSG5UG13j8XfD59aH7t8xbdm5Wb51pnWncTeMaNGhZEtaNedBBvKYeE2byS48mjrQ73LctdXvVoErt8Qv",
+          "time": "2026-11-09T22:18:53.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "openfacilitator",
+      "chain": "base",
+      "address": "0x7c766f5fd9ab3dc09acad5ecfacc99c4781efe29",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 33426,
+      "endNonce": 33426,
+      "delta": 0
+    },
+    {
+      "project": "openmid",
+      "chain": "base",
+      "address": "0x16e47d275198ed65916a560bab4af6330c36ae09",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 267,
+      "endNonce": 267,
+      "delta": 0
+    },
+    {
+      "project": "openx402",
+      "chain": "solana",
+      "address": "5xvht4fYDs99yprfm4UeuHSLxMBRpotfBtUCQqM3oDNG",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "2ibxj7zpgLapArH4Dh4hg1D3LNHnDjyPLDgBMzwaWUgVuPh5ZtvsGtJcgZuWe3yGaYENQAhEAaBrJEGWRrAwgXGQ",
+          "time": "2026-11-23T19:14:03.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5cDLbLFUuZB67LbSa91SEA4mTaAR6ykfMm5nAAvb9EF6u12ZB4FXYVTkjd1bsGQBy3L2HyRrYSKtXnMd6SfFWfDF",
+          "time": "2026-11-23T19:08:58.000Z",
+          "ok": true
+        },
+        {
+          "signature": "7xJgdmhBxX8qPAd3zfzNgQapBHkHigsXGQ8jD4TmrDzGm4kNTAV1iUeJqXY9uQ5UMxzXnL2j4QfapuFZuZLQHqY",
+          "time": "2026-11-20T23:25:53.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5jJWdpq3TyAN3dnM2fkJxzKcyYwCQxXoJWswuTueH7iS7W3AZhkZRp52rGXvV2QUZVJvaWwjh2q8CdtLrrDsvHEp",
+          "time": "2026-11-20T21:54:27.000Z",
+          "ok": true
+        },
+        {
+          "signature": "3WDYQg8GfrJmtJoZw98J3WZHfMPH9rq5Dt2WzC37soePWr1HudPYqWKFXQGAnCtKxm777YNj6KywcRLqfNBCaTTf",
+          "time": "2026-11-20T21:53:37.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "payai",
+      "chain": "base",
+      "address": "0xb2bd29925cbbcea7628279c91945ca5b98bf371b",
+      "daily": [],
+      "cumulative": [
+        "payai"
+      ],
+      "deprecated": false,
+      "startNonce": 4069509,
+      "endNonce": 4099306,
+      "delta": 29797
+    },
+    {
+      "project": "payai",
+      "chain": "base",
+      "address": "0xb8f41cb13b1f213da1e94e1b742ec1323235c48f",
+      "daily": [],
+      "cumulative": [
+        "payai"
+      ],
+      "deprecated": false,
+      "startNonce": 2980836,
+      "endNonce": 2980836,
+      "delta": 0
+    },
+    {
+      "project": "polymer",
+      "chain": "base",
+      "address": "0x66c40946b0dffd04be467e18309857307ecd37cb",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 58196,
+      "endNonce": 58198,
+      "delta": 2
+    },
+    {
+      "project": "primer",
+      "chain": "base",
+      "address": "0x37dfb4033d5dd98fd335f24d0d42e8fe68d587d6",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 41852,
+      "endNonce": 41852,
+      "delta": 0
+    },
+    {
+      "project": "relai",
+      "chain": "solana",
+      "address": "4x4ZhcqiT1FnirM8Ne97iVupkN4NcQgc2YYbE2jDZbZn",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "5Pzpzuov2Fz6u2tnZNLzeaQnR2fpmJSuZYarZpzBqCRiVM6hwx8RUom8N7ed2c2qBrWBaj7pNwKgWuD5kVmuTeGT",
+          "time": "2026-07-13T18:32:00.000Z",
+          "ok": true
+        },
+        {
+          "signature": "3fwnRueGjhT1TzKzQLWx3E5m5AnA769NPsGkLfwDx8kzCGvD7piRM9U4MgQd56NbWL5nPtr58Wmf4SMAQaqzKuxb",
+          "time": "2026-07-08T19:05:57.000Z",
+          "ok": true
+        },
+        {
+          "signature": "KXL69JHj52Sd2gywX1a5vf6nVgD1WJyn8Tgp5mN6P1BTLNpbUBWiKnG9HMrcU8jdRVFz6qUmBrrB6ExyGfHoqRg",
+          "time": "2026-07-08T06:06:09.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4Y1ntFqMLycJvnm5AJBUyyf7HN44VX9L6Po2TDK9H9nJfhSawwwRXzJt2XtQi2qKiX45ztYg5JhuNoRW91FWExpD",
+          "time": "2026-07-08T05:50:20.000Z",
+          "ok": true
+        },
+        {
+          "signature": "3MeAhubYq5kqLQ17ZDSx7NJPcJESEYVogimKqh11PwDq8nPxnwYhTdk7TYirXFS4s5CovmMeN46zCXNkXRoX5nx2",
+          "time": "2026-07-06T23:18:02.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "relai",
+      "chain": "base",
+      "address": "0x1892f72fdb3a966b2ad8595aa5f7741ef72d6085",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 90444,
+      "endNonce": 90444,
+      "delta": 0
+    },
+    {
+      "project": "threews",
+      "chain": "solana",
+      "address": "WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "5BMqVAiKoS3ojF99x4CdhJwjfemT72hQPiyJkE2jWUi1a35RmnF1ZtzY8k55k4GKY7Wx3HA2oPJCcakxWHV6Wp7r",
+          "time": "2026-11-23T18:01:22.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4hSzbzzxKbJ7ZE3aWj54PtmmYjLFgvEzEMikythVsyzEWJJxsHC6CUKMRwtMD2d2q7bzzqJyueghyMWhJmT2DwWi",
+          "time": "2026-11-21T04:31:19.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5eb853KQC5gaZU1Bg2zxRmM71dPKxw6oAEx21YwLx9kruqz2Sz2gw6DT4jcdYD822uZsKfzLb6KoETVRDKy5sd2v",
+          "time": "2026-11-21T04:31:19.000Z",
+          "ok": true
+        },
+        {
+          "signature": "5s7jC28115WMRDY7Hn5gi2SqWrCDhocmPecqKTdZky69L5a8c2a6NBiW8Gtdw2dPBtWwsoyfSNoKJQ1FDcrLVeub",
+          "time": "2026-11-21T04:31:19.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2EXtY5mdZMyCj2cmHoywy3a6u6gJn7MDqxaxepjdh5hB3V2JttTriQnd6xPD316XRhfnpYUQLNhG1jbTEk1NZERs",
+          "time": "2026-11-21T04:31:19.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "threews",
+      "chain": "solana",
+      "address": "GGf9qBhJDCe1UUz4s4Vxq1uPPvcv7UW7sJTuj2Yo5XQj",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "5vtwSHP6ChRqduHE6RiBUDK4aEcPaxJP6WTRontTKxDTngAS8wTwzcrz33PrQr1p276A6EKgQqzLVFXtEh7pC5oc",
+          "time": "2026-07-15T18:12:14.000Z",
+          "ok": true
+        },
+        {
+          "signature": "AyanxZeYn8eJSPh9kNcYw9EY5PuSm2zCqWQUXNgwnJBoH8XMKr3ydY4rmC78CYLy9NhYkpztb7jviiRGiKDcX81",
+          "time": "2026-07-15T18:10:28.000Z",
+          "ok": false
+        },
+        {
+          "signature": "2N5PTvrRJcGCzAnQQq6VM9HDW7Wm17PNGYsQ1yzb9UjkfxXg7DtusbFmuG2t2FgUq1kisbvBSGiPFEpQrs2rw8Nk",
+          "time": "2026-07-15T18:08:19.000Z",
+          "ok": true
+        },
+        {
+          "signature": "3Ewn4WB5tqwRHuSjPyZiitpgFi9rQ7bzHKLygjnRK9evRoEdQN64VP5Yd97TzUZF1XdH58vBTtGTe2oNiRv7jxk5",
+          "time": "2026-07-15T18:06:27.000Z",
+          "ok": false
+        },
+        {
+          "signature": "HLBv6hv7wWYLumsYETQENWZSNgegAtFWRNHTWDc9Y9AHszD7aKUz485ocXgY7dZMfsJjiDRz5WHkKS2FXxd3SJu",
+          "time": "2026-07-15T18:04:23.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "x402jobs",
+      "chain": "solana",
+      "address": "561oabzy81vXYYbs1ZHR1bvpiEr6Nbfd6PGTxPshoz4p",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "signatures": [
+        {
+          "signature": "5UAWo7Xq8ACxwcWFZu7HzZ8vENMibSsELV1i8Ue8cAsbAhi26SWCt3ozQJHbrKqiqStezH674TPc1Vq8dkhy89M9",
+          "time": "2026-10-27T22:26:02.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2aYCu7LK87qZtvD91qCSLd1dsbTxf1ydwMZKokuHxV7aEU9kjBceX8f3ZDPKdYLeB7GCESiyStLpUSBecaHjRtWc",
+          "time": "2026-10-27T22:25:32.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2UmPdEiA33KvPhdkLC8hXjsFag8zeFEAoNfNmG9djgEiHzPFWm2QwnUYHjBxAN4AHp58JDnoRoyVCfYH35nt1Zhh",
+          "time": "2026-10-27T22:25:07.000Z",
+          "ok": true
+        },
+        {
+          "signature": "4Zkt8TPP6aa3pSkvhA7AetWWNxK4xVcePQmGRUFe3qjAvch96NYaHUFvaqFCR175WcoXJwHLhNNyCYqTR4ZnpA96",
+          "time": "2026-10-27T22:24:44.000Z",
+          "ok": true
+        },
+        {
+          "signature": "2GB6iSgdxUTbvz6e3RoByi9j5SgWXZRn8tmrPoX9dLKAR5FnsEwrUP9wsmLm8JdxHpE4gSDTEEfcvkM83HUiNYE3",
+          "time": "2026-10-27T22:24:22.000Z",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "project": "x402jobs",
+      "chain": "base",
+      "address": "0x51fec16843e49b99aaf9814e525aee1756e66a62",
+      "daily": [],
+      "cumulative": [],
+      "deprecated": false,
+      "startNonce": 7992,
+      "endNonce": 7992,
+      "delta": 0
+    }
+  ]
+}
