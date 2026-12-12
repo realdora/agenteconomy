@@ -1,3 +1,4 @@
+import { picker, protocolMark, counterArt } from './directions.mjs'
 import { icon } from './ui.mjs'
 
 const date = d => new Date(d).toLocaleDateString('en-US', {month:'short',day:'numeric', timeZone:'UTC'})
@@ -26,10 +27,10 @@ export function overviewPage({ d,w, totalEvents, perSec, lastDay, regC, acpC, xD
   rows.sort((a,b)=>b[2].localeCompare(a[2]))
   const daily=chartBox('x402 settlements','Daily transactions · UTC', xDaily.slice(-90).map(r=>({l:r.day,v:r.txs})), { ranges:['7D','30D','60D','90D'],def:'60D',line:true })
   const offSlugs=OFFCHAIN.map(o=>o.href.slice(1))
-  return `<section class="summary card" aria-label="Index summary">
+  return `${picker}<section class="summary card" aria-label="Index summary">
   <div class="index-counter">
-    <div class="counter-title">Total events indexed</div>
-    <div id="bignum" data-v="${totalEvents}" data-rate="${perSec}">${fmt(totalEvents)}</div>
+    ${counterArt(xDaily)}<div class="counter-title">Total events indexed</div>
+    <div id="bignum" data-v="${totalEvents}" data-rate="${perSec}">${fmt(totalEvents).slice(0,-3)}<span class="digit accent">${fmt(totalEvents).slice(-3)}</span></div>
     <p><b>+${perSec.toFixed(2)}/s</b> Estimated from x402 settlements on ${date(lastDay.day)}.</p>
   </div>
   <div class="highlights">${highlights.map(([id,label,value,caption],i)=>`<a href="${['/x402','/erc-8004','#protocols','/x402#distribution'][i]}"><div>${label}</div><b>${value}</b><small>${caption}</small></a>`).join('')}</div>
@@ -37,11 +38,11 @@ export function overviewPage({ d,w, totalEvents, perSec, lastDay, regC, acpC, xD
   <div class="pulse">${daily}
   <section class="readings"><h2>Latest readings</h2>
   <table><thead><tr><th scope="col">Protocol</th><th scope="col">UTC date</th><th scope="col">Value</th></tr></thead>
-  <tbody>${rows.map(([slug,label,day,n])=>`<tr><th scope="row"><a href="/${slug}">${PROTO_NAMES[slug]}</a><small>${esc(label)}</small></th><td><time datetime="${day}">${date(day)}</time></td><td>${esc(n)}</td></tr>`).join('')}</tbody></table>
+  <tbody>${rows.map(([slug,label,day,n])=>`<tr><th scope="row"><a class="reading-name" href="/${slug}">${protocolMark(slug)}<span>${PROTO_NAMES[slug]}<small>${esc(label)}</small></span></a></th><td><time datetime="${day}">${date(day)}</time></td><td>${esc(n)}</td></tr>`).join('')}</tbody></table>
   </section></div>
   <section class="sec" id="protocols"><div class="section-title"><h2>Protocol index</h2><span>On-chain · ${IDX.length} families</span></div>
   <div class="ledger card"><div class="ledger-row headings"><button data-sort="name">Protocol ${icon('sort',13)}</button><button data-sort="total">Total events ${icon('sort',13)}</button><span>Event type</span><span>Recent activity</span></div>
-  <div id="entries">${IDX.map(r=>`<a class="ledger-row" href="/${r.slug}" data-name="${PROTO_NAMES[r.slug]}" data-total="${r.ev}" title="${esc(r.role)}"><div>${PROTO_NAMES[r.slug]}</div><b>${fmt(r.ev)}</b><span>${r.unit}${r.extra?`<small>${r.extra.slice(3)}</small>`:''}</span><div class="trend">${trend(r.s)}<small>${r.s?r.s.length+' '+(r.grain.endsWith('weeks')?'weeks':'obs.'):''}</small></div>${icon('next',15)}</a>`).join('')}</div></div></section>
+  <div id="entries">${IDX.map(r=>`<a class="ledger-row" href="/${r.slug}" data-name="${PROTO_NAMES[r.slug]}" data-total="${r.ev}" title="${esc(r.role)}"><div>${protocolMark(r.slug)}${PROTO_NAMES[r.slug]}</div><b>${fmt(r.ev)}</b><span>${r.unit}${r.extra?`<small>${r.extra.slice(3)}</small>`:''}</span><div class="trend">${trend(r.s)}<small>${r.s?r.s.length+' '+(r.grain.endsWith('weeks')?'weeks':'obs.'):''}</small></div>${icon('next',15)}</a>`).join('')}</div></div></section>
   <section class="sec"><div class="section-title"><h2>Market & infrastructure</h2><span>Off-chain · ${date(w.updatedAt)}</span></div>
   <div class="context">${OFFCHAIN.map((o,i)=>`<a class="card" href="${o.href}"><div>${icon(offSlugs[i])}${esc(o.l)}${icon('open',14)}</div><b>${esc(o.v)}</b><p>${esc(o.s)}</p></a>`).join('')}</div></section>`
 }

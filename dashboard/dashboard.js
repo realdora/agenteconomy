@@ -27,6 +27,13 @@
       else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus() }
     }
   })
+  const lookButtons = $$('[data-look]')
+  for (const button of lookButtons) {
+    button.onclick = () => {
+      document.documentElement.dataset.look = button.dataset.look
+      for (const choice of lookButtons) choice.setAttribute('aria-pressed',String(choice===button))
+    }
+  }
   const number=$('#bignum')
   if(number) {
     const start = performance.now()

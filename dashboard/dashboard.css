@@ -189,3 +189,33 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
 @media(min-width:1101px){.readings {margin-left:8px}}
 @media(max-width:1100px){.readings {margin-top:24px}}
 @media(prefers-reduced-motion:no-preference){.digit.roll {animation:digit-in .20s ease-out}@keyframes digit-in {from {transform:translateY(.32em);opacity:.45} to {transform:translateY(0);opacity:1}}}
+.direction-picker{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 15px}
+.direction-picker button{border:1px solid #c9c7bc;color:#505047;padding:6px 12px;border-radius:20px;font:550 12px Geist,sans-serif}
+.direction-picker button[aria-pressed=true]{color:#fffefa;background:#211f1a;border-color:#211f1a}
+.index-counter{position:relative;padding:23px 0 25px;border-top:4px solid #1c1917}
+.counter-title{font:600 11px var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.index-counter #bignum{font-size:clamp(38px,6.1vw,94px);font-weight:620;letter-spacing:-.05em;position:relative;width:max-content;max-width:100%}
+.index-counter #bignum .digit{color:#1C1917}
+.index-counter #bignum .digit.accent{color:#009E66}
+.edition-art,.register-art,.trace-art{position:absolute;right:2%;top:50%;transform:translateY(-50%);width:23%}
+.edition-art{display:flex;align-items:center;justify-content:center;gap:8px;isolation:isolate}
+.edition-art img{width:26%;max-width:60px}.edition-art img:first-child{filter:grayscale(1) brightness(.28)}.edition-art img:last-child{transform:scaleX(-1)}
+.edition-art i{width:27%;border-top:2px dashed #7e8073;position:relative}.edition-art i:before{content:'';position:absolute;left:45%;top:-12px;height:7px;width:7px;border-radius:100%;background:#009e66}
+.register-art,.trace-art{display:none}
+.reading-name{display:inline-flex;align-items:center;gap:9px}
+.protocol-mark,.protocol-code{width:28px;height:28px;display:inline-grid;flex:none;place-items:center;object-fit:contain}
+.protocol-code{font:650 10px var(--mono);letter-spacing:-.05em;border:1px solid #aea99a;color:#38362e}
+.readings td:last-child,.ledger-row b{color:#25241f;font-weight:650}
+html[data-look=register] .index-counter{background:#e9e7df;border:1px solid #b5b3a7;padding:22px;border-radius:12px}
+html[data-look=register] .index-counter #bignum{display:flex;gap:2px;font:580 clamp(26px,4.2vw,70px)/1.32 var(--mono);margin:14px 0;letter-spacing:-.07em}
+html[data-look=register] #bignum .digit{padding:0 .075em;background:linear-gradient(to bottom,#fffdf5 49%,#cfcdc1 50%,#f3f1e7 52%);border:1px solid #d5d3c7;border-radius:5px}
+html[data-look=register] .edition-art,html[data-look=trace] .edition-art{display:none}
+html[data-look=register] .register-art{display:flex;justify-content:end;align-items:end;gap:5px;right:24px;width:12%;height:68px}
+.register-art i{display:block;width:17%;height:40%;background:#24251e}.register-art i:nth-child(2){height:68%}.register-art i:last-child{height:100%;background:#009e66}
+html[data-look=register] .highlights{border:0}
+html[data-look=trace] .index-counter{padding:24px;border:0;border-left:5px solid #24251e;background-color:#f5f4ec;background-image:radial-gradient(#d3d3c7 .7px,transparent .8px);background-size:9px 9px}
+html[data-look=trace] .index-counter #bignum{font-family:var(--mono);font-size:clamp(32px,4.8vw,72px);font-weight:480;letter-spacing:-.08em}
+html[data-look=trace] .trace-art{display:block;background:var(--paper);padding:10px;width:25%}.trace-art figcaption{font:10px var(--mono);color:#54554e}
+html[data-look=trace] .readings{border-top:0;border-left:2px solid #24251e;padding:4px 0 0 16px}
+html[data-look=register] .readings{padding:16px;background:#eeede5;border-top:0;border-radius:10px}
+@media(max-width:680px){.edition-art{right:1%;width:18%;top:21px}.index-counter{padding-block:17px}.index-counter #bignum{font-size:clamp(34px,10.6vw,57px)}html[data-look=register] .index-counter,html[data-look=trace] .index-counter{padding:15px}html[data-look=register] .register-art{top:18px;height:10px;width:35px}html[data-look=register] .index-counter #bignum{font-size:clamp(21px,6vw,35px)}html[data-look=trace] .trace-art{position:static;transform:none;width:100%;max-width:240px;padding:0;background:transparent;margin:12px 0 0;order:4}html[data-look=trace] .index-counter{display:flex;flex-direction:column}.ledger-row .protocol-mark,.ledger-row .protocol-code{width:18px;height:18px;font-size:7px}.reading-name{gap:7px}.direction-picker button{font-size:11px}}
