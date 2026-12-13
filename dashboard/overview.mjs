@@ -1,7 +1,5 @@
 import { icon } from './ui.mjs'
 import { protocolMark } from './marks.mjs'
-import tempoAudit from '../ops/audit/verification-20261212/tempo-zero-days.json' with {type:'json'}
-
 const dayMs = 86400000
 const date = value => new Date(value).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const sum = rows => rows.reduce((total,row)=>total+row.value,0)
@@ -13,16 +11,14 @@ function change(current, previous) {
   return `<span class="${percent<0?'loss':'gain'}">${percent>0?'+':''}${percent.toFixed(1)}%</span>`
 }
 
-// Keep each UTC period in its own slot. Evidence of a zero is used only
-// to annotate the chart, never to change the published series or deltas.
-function trendBars(recent,last,weekly,verifiedZeros) {
+function trendBars(recent,last,weekly) {
   const step = (weekly ? 7 : 1)*dayMs
   const byDate = new Map(recent.map(r=>[r.date,r.value]))
   const max = Math.max(1,...byDate.values())
   let missing = 0, zeros = 0
   const bars = Array.from({length:28},(_,i)=>{
     const day = new Date(Date.parse(last.date)-(27-i)*step).toISOString().slice(0,10)
-    const value = byDate.get(day) ?? (verifiedZeros?.has(day) ? 0 : null)
+    const value = byDate.get(day) ?? null
     const state = value===null ? 'missing' : value===0 ? 'zero' : 'value'
     if (state==='missing') missing++
     if (state==='zero') zeros++
@@ -35,9 +31,7 @@ function trendBars(recent,last,weekly,verifiedZeros) {
   return `<svg viewBox="0 0 141 31" width="141" height="31" role="img" aria-label="${summary}">${bars}</svg><small>${missing?(28-missing)+'/':''}28 ${unit}</small>`
 }
 
-const tempoZeros = new Set(Object.keys(tempoAudit.zeroDayManifests))
-
-function series(rows,key,weekly=false,verifiedZeros) {
+function series(rows,key,weekly=false) {
   const values = rows.map(row=>({date:row[weekly?'week':'day'],value:row[key]}))
   const last = values.at(-1)
   if (!last) return {plot:'',delta:'—',period:'',last:null}
@@ -48,15 +42,15 @@ function series(rows,key,weekly=false,verifiedZeros) {
   const both = recent.filter(row=>gap(row)<2*span)
   const complete = both.length===span*2 && both.every((r,i)=>gap(r)===both.length-i-1)
   const delta = complete?change(sum(both.slice(span)),sum(both.slice(0,span))):'—'
-  return {last,delta,period:weekly?'WoW':'7D',plot:trendBars(recent,last,weekly,verifiedZeros)}
+  return {last,delta,period:weekly?'WoW':'7D',plot:trendBars(recent,last,weekly)}
 }
 
-export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,acpC,xDaily,masumiW,closed,IDX,OFFCHAIN,PROTO_NAMES,esc,compact,fmt,chartBox }) {
+export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD,xDaily,masumiW,closed,IDX,OFFCHAIN,PROTO_NAMES,esc,compact,fmt,chartBox }) {
   const olas = d.olas.weekly.filter(r=>Date.parse(r.week)+7*dayMs<=Date.parse(d.olas.asOf))
   const metrics = {
     x402:series(xDaily,'txs'),olas:series(olas,'txs',true),
-    'virtuals-acp':series(acpC,'memos'),'erc-8004':series(regC,'agents'),
-    'tempo-mpp':series(closed(d.tempoMpp.daily),'events',false,tempoZeros),
+    'virtuals-acp':series(acp?.daily||[],'completed'),'erc-8004':series(regC,'agents'),
+    'tempo-mpp':series(tD,'events'),
     'base-agentic':series(closed(d.baseAgentic.daily),'total'),
     masumi:series(masumiW,'txs',true)
   }
@@ -64,9 +58,10 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,ac
   const changedScope = expanded && xDaily.slice(-14)[0].day < expanded && lastDay.day >= expanded
   if (changedScope) metrics.x402.delta = '—'
   const sorted = [...IDX].sort((a,b)=>b.ev-a.ev)
-  const parts = sorted.slice(0,5).map(r=>[PROTO_NAMES[r.slug],r.ev])
+  const totalName = r=>r.slug==='virtuals-acp'?'Virtuals · legacy memos':PROTO_NAMES[r.slug]
+  const parts = sorted.slice(0,5).map(r=>[totalName(r),r.ev])
   const tail = sorted.slice(5)
-  parts.push([tail.map(r=>PROTO_NAMES[r.slug]).join(' + '),tail.reduce((n,r)=>n+r.ev,0)])
+  parts.push([tail.map(totalName).join(' + '),tail.reduce((n,r)=>n+r.ev,0)])
   const share = v => v*100/totalEvents
   const mix = parts.map(([label,n],i)=>`<div><i style="background:${colors[i]}"></i>${label}<b>${share(n)<0.1?'&lt;0.1':share(n).toFixed(1)}%</b><span>${compact(n)}</span></div>`).join('')
   const month = d.x402.monthly.at(-1)
@@ -106,7 +101,7 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,ac
     const {last,delta,period,plot}=metrics[r.slug]
     return `<a class="ledger-row" href="/${r.slug}" data-name="${PROTO_NAMES[r.slug]}" data-total="${r.ev}" title="${esc(r.role)}">
     <div>${protocolMark(r.slug)}<div>${PROTO_NAMES[r.slug]}<small>${r.unit}</small></div></div>
-    <b>${fmt(r.ev)}</b><div>${last?fmt(last.value):'—'}<small>${period==='WoW'?'Week of ':''}${last?date(last.date):''}</small></div>
+    <b>${fmt(r.ev)}${r.slug==='virtuals-acp'?'<small>legacy memos</small>':''}</b><div>${last?fmt(last.value):'—'}<small>${period==='WoW'?'Week of ':''}${last?date(last.date):''}</small></div>
     <div>${delta}<small>${delta==='—'?'':period}</small></div><div class="trend">${plot}</div></a>`
   }).join('')}</div></div>
   <p class="trend-key"><span>Activity</span><span>Zero</span><span>No record</span></p>

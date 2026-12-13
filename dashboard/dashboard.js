@@ -98,7 +98,7 @@
       const series=mode.range==='ALL'?data:mode.range.endsWith('D')
         ? data.filter(r=>Date.parse(r.l)>Date.parse(data.at(-1).l)-days*86400000)
         : data.slice(-days)
-      const n=series.length, vals=series.map(r=>Number(r[mode.field]||0))
+      const n=series.length, vals=series.map(r=>r[mode.field]===null?null:Number(r[mode.field]||0))
       const prefix=(mode.field==='v'?box.dataset.unit:box.dataset.unit2)==='usd'?'$':''
       const fmt=v=>prefix+v.toLocaleString('en-US')
       const last=vals[n-1],prev=vals[n-2]
@@ -119,7 +119,7 @@
         change.textContent=delta===null?'':(delta>0?'+':'')+delta.toFixed(1)+'%'
         change.className=delta<0?'negative':'positive'
         change.title=n>1?'Compared with '+date(series[n-2].l):''
-        $('small',readout).textContent=date(series[n-1].l)+(n>1?' vs '+date(series[n-2].l):'')
+        $('small',readout).textContent=date(series[n-1].l)+(prev!=null?' vs '+date(series[n-2].l):'')
       }
       const W=Math.max(160,box.clientWidth),H=box.clientHeight||200,baseline=H-28,top=15
       const max=Math.max(...vals,1), magnitude=10**Math.floor(Math.log10(max/4))
@@ -137,14 +137,25 @@
         const i=Math.round(j*(n-1)/Math.max(ticks-1,1)), tx=Math.min(W-24,Math.max(left,x(i)))
         g+='<text x="'+tx+'" y="'+(H-5)+'" text-anchor="middle">'+escape(date(series[i].l))+'</text>'
       }
-      if(line){
+      if(line && vals.includes(null)){
+        // Never join observations across an unverified day.
+        vals.forEach((v,i)=>{
+          if(v===null) return
+          if(vals[i-1]!=null) g+='<line x1="'+x(i-1)+'" y1="'+y(vals[i-1])+'" x2="'+x(i)+'" y2="'+y(v)+'" stroke="#009e66" stroke-width="2.3"/>'
+          g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="2" fill="#009e66"/>'
+        })
+      } else if(line){
         const points=vals.map((v,i)=>x(i)+','+y(v)).join(' '),id='wash'+box.id
         g+='<defs><linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="#009e66" stop-opacity=".25"/><stop offset="1" stop-color="#009e66" stop-opacity=".025"/></linearGradient></defs>'
         g+='<polygon points="'+left+','+baseline+' '+points+' '+x(n-1)+','+baseline+'" fill="url(#'+id+')"/><polyline points="'+points+'" fill="none" stroke="#009e66" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
         g+='<circle cx="'+x(n-1)+'" cy="'+y(last)+'" r="6.8" fill="#009e66" opacity=".16"/><circle cx="'+x(n-1)+'" cy="'+y(last)+'" r="4" fill="#009e66" stroke="white" stroke-width="1.5"/>'
       } else {
         const width=Math.min(step*.72,46)
-        g+=vals.map((v,i)=>'<rect class="bar" x="'+(x(i)-width/2)+'" y="'+y(v)+'" width="'+width+'" height="'+(baseline-y(v))+'" rx="'+Math.min(3,width/4)+'" fill="'+(i===n-1?'#00865a':'#5abe98')+'"/>').join('')
+        g+=vals.map((v,i)=>{
+          const height=v===null?baseline-top:v===0?2:Math.max(1,baseline-y(v))
+          const fill=v===null?'#e2e0d9':v===0?'#6c9885':i===n-1?'#00865a':'#5abe98'
+          return '<rect class="bar" x="'+(x(i)-width/2)+'" y="'+(baseline-height)+'" width="'+width+'" height="'+height+'" rx="'+Math.min(3,width/4)+'" fill="'+fill+'"/>'
+        }).join('')
       }
       box.innerHTML='<svg aria-hidden="true" width="'+W+'" height="'+H+'">'+g+'<g class="cursor" visibility="hidden"><path d="M0 '+top+'V'+baseline+'" stroke="#308767" stroke-dasharray="3 3"/><circle r="4" stroke="white" stroke-width="1.5" fill="#00764b"/></g></svg><div class="tip" role="status"></div>'
       const marker=$('.cursor',box),tip=$('.tip',box)
@@ -154,8 +165,9 @@
         const px=x(active), py=y(vals[active])
         marker.setAttribute('transform','translate('+px+' 0)')
         marker.setAttribute('visibility','visible')
+        $('circle',marker).setAttribute('visibility',vals[active]===null?'hidden':'inherit')
         $('circle',marker).setAttribute('cy',py)
-        tip.textContent=series[active].l+' · '+fmt(vals[active])
+        tip.textContent=series[active].l+' · '+(vals[active]===null?'No record':fmt(vals[active]))
         tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,px-tip.offsetWidth/2))+'px'
         tip.style.top=Math.max(-20,py-tip.offsetHeight-10)+'px'
         tip.style.opacity=1

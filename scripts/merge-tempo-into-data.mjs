@@ -25,6 +25,7 @@ data.tempoMpp = {
   uniquePayees: td.uniquePayees || 0,
   byType: td.byType || {},
   daily: (td.daily || []).slice(-90),
+  ...(td.coverage ? { coverage: td.coverage } : {}),
 };
 
 writeFileSync(DATA, JSON.stringify(data, null, 2));

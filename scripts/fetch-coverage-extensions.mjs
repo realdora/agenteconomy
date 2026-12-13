@@ -17,6 +17,7 @@
 //
 // Run: DUNE_API_KEY=xxx node scripts/fetch-coverage-extensions.mjs
 
+import {completeResults,mergeAcp} from './coverage/acp.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -80,8 +81,10 @@ async function executeSql(sql, cap) {
     const status = await dune(`/execution/${id}/status`)
     const cost = Number(status.execution_cost_credits ?? 0)
     if (status.state === 'QUERY_STATE_COMPLETED') {
-      const payload = await dune(`/execution/${id}/results?limit=50000`)
-      return { rows: payload?.result?.rows || [], cost, executionId: id }
+      try {
+        const payload = await dune(`/execution/${id}/results?limit=50000`)
+        return { rows: completeResults(payload,id), cost, executionId: id }
+      } catch (error) { throw Object.assign(error,{cost}) }
     }
     if (/FAILED|CANCEL|EXPIRED/.test(status.state)) throw Object.assign(new Error(`execution ${id} ${status?.error?.message || status.state}`), { cost })
     if (cost > cap || Date.now() - t0 > 10 * 60 * 1000) {
@@ -137,7 +140,7 @@ async function main() {
       const { rows, cost, executionId } = await executeSql(sql, QUERY_CAP)
       console.log(`${series.key}: ${rows.length} rows, ${cost.toFixed(3)} credits`)
       if (series.key === 'acpV2') {
-        const daily = mergeByDay(stored?.daily, parseAcpRows(rows), window)
+        const {daily,emptyDays} = mergeAcp(stored, parseAcpRows(rows), window, executionId)
         out.acpV2 = {
           asOf: window.end,
           unit: 'jobs',
@@ -145,7 +148,7 @@ async function main() {
           covers: 'EVM deployments of the ACP v2 contract indexed by Dune (Base, Robinhood Chain, Arc)',
           excludes: 'ACP on Solana; the legacy Base contracts (counted in memos in data.json)',
           since: daily[0]?.day || stored?.since || window.start,
-          daily,
+          daily, emptyDays,
         }
       } else {
         const fresh = parseSourceRows(rows, TESTNETS)

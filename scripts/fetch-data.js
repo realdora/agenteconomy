@@ -1314,6 +1314,7 @@ async function main() {
       uniquePayees: td.uniquePayees || 0,
       byType: td.byType || {},
       daily: (td.daily || []).slice(-90),
+      ...(td.coverage ? { coverage: td.coverage } : {}),
     }
   } catch { console.log('Tempo data: public/tempo-data.json not found, keeping previous values') }
 

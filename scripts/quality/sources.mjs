@@ -1,3 +1,4 @@
+import {acpWindow} from '../coverage/acp.mjs'
 import {x402ContractIssues} from '../dune/x402-contract.mjs'
 import {addDays, hostWeek, rollupSources} from '../coverage/lib.mjs'
 
@@ -46,20 +47,12 @@ export function inspect(d,w,e,tempo,today) {
   if(!mcp) issues.push('MCP cursor exhaustion unverified')
   for(const k of w.staleSections||[]) issues.push(k+' failed on last refresh')
   const reg=complete(d.erc8004Registry.daily,d.erc8004Registry.asOf,today)
-  const jobs={}, a=e?.acpV2, h=e?.erc8004Sources
+  const a=e?.acpV2, h=e?.erc8004Sources
   const ready=(key,v)=>v && valid(v.asOf) && e.runs?.[key]?.ok && e.runs[key].window?.end===v.asOf &&
     v.asOf<today && v.asOf>=addDays(today,-3)
   let acp=null, host=null
-  if(ready('acpV2',a)){
-    const from=addDays(a.asOf,-6)
-    const rows=a.daily.filter(r=>r.day>=from && r.day<=a.asOf)
-    const keys=['created','funded','submitted','completed','rejected']
-    if(new Set(rows.map(r=>r.day)).size===7 && new Set(rows.map(r=>r.day+'/'+r.chain)).size===rows.length &&
-      rows.every(r=>valid(r.day) && ['base','arc','robinhood'].includes(r.chain) && counts(keys.map(k=>r[k])))){
-      for(const key of keys) jobs[key]=sum(rows,key)
-      acp={from,to:a.asOf,...jobs}
-    }
-  }
+  if(ready('acpV2',a)) acp=acpWindow(a,e.runs.acpV2)
+  if(acp && acp.daily.length<28) issues.push('ACP v2 trend has unverified days')
   if(!acp) issues.push('ACP v2 seven-day coverage unverified')
   if(ready('erc8004Sources',h) && h.reconcile?.mismatches?.length===0){
     const rows=h.recentRows.filter(r=>r.day>=addDays(h.asOf,-6) && r.day<=h.asOf)

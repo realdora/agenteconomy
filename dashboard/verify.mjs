@@ -53,7 +53,17 @@ if (!audit.mcp) {
   assert.ok(pages.get('/agent-supply').includes('pagination unverified'))
   assert.ok(overview.includes('Registry count pending pagination check'))
 }
-if(audit.acp) assert.ok(overview.includes('>'+audit.acp.completed.toLocaleString('en-US')+'</strong><span>Completed jobs · 7D'))
+const acpRow=overview.split('data-name="Virtuals ACP"')[1].split('</a>')[0]
+assert.ok(acpRow.includes('legacy memos</small>'))
+if(audit.acp) {
+  assert.ok(overview.includes('>'+audit.acp.completed.toLocaleString('en-US')+'</strong><span>Completed jobs · 7D'))
+  assert.equal(audit.acp.daily.slice(-7).reduce((sum,r)=>sum+r.completed,0),audit.acp.completed)
+  assert.ok(acpRow.includes('<title>'+audit.acp.to+' · '+audit.acp.daily.at(-1).completed.toLocaleString('en-US')+'</title>'))
+  assert.ok(pages.get('/virtuals-acp').includes('ACP V2 completions per day'))
+} else {
+  assert.ok(!acpRow.includes('<rect class="bar-'))
+  assert.ok(!pages.get('/virtuals-acp').includes('ACP V2 completions per day'))
+}
 for (const row of feed.erc8004Registry.daily.filter(r=>r.day>=feed.erc8004Registry.asOf.slice(0,10))) {
   assert.ok(!pages.get('/erc-8004').includes('&quot;l&quot;:&quot;'+row.day+'&quot;'))
 }
