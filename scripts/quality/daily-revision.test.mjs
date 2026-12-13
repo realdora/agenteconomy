@@ -97,3 +97,23 @@ test('keep RPC and diagnostic evidence separate, even at the same total',()=>{
     r.project==='Legacy'?{...r,txs:r.txs-4}:r.project==='pieverse'?{...r,txs:r.txs+4}:r)
   checkDailyRows(mixed,base,end)
 })
+
+test('Celo is counted once from the first UTC day after the diagnostic',()=>{
+  const base=prepareDaily(frozen(end),previous,true)
+  const celo={period:end,project:'Celo',daily_version:dailyVersion,txs:7,added_txs:7}
+  assert.equal(base.dailyCoverage.celoFrom,end)
+  assert.equal(base.dailyCoverage.provenance.celo.from,end)
+  const through='2026-12-13'
+  checkDailyRows([celo],base,through)
+  const folded=foldX402DailySeries(base,[celo],through)
+  assert.deepEqual(folded.daily.at(-1),{day:end,txs:7})
+  assert.equal(prepareDaily(folded,folded,true),folded)
+  assert.throws(()=>checkDailyRows([celo,celo],base,through))
+  assert.throws(()=>checkDailyRows([{...celo,added_txs:6}],base,through))
+  assert.throws(()=>checkDailyRows([{...celo,period:'2026-12-11'},celo],base,through))
+  assert.throws(()=>checkDailyRows([{...celo,daily_version:'2026-12-12-daily-v3.1'}],base,through))
+  assert.throws(()=>checkDailyRows([{project:'Celo',txs:7,period:end}],frozen(end),through))
+  const invalid=structuredClone(folded)
+  invalid.dailyCoverage.celoFrom='2026-12-05'
+  assert.throws(()=>prepareDaily(invalid,invalid,true))
+})

@@ -54,8 +54,9 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD
     'base-agentic':series(closed(d.baseAgentic.daily),'total'),
     masumi:series(masumiW,'txs',true)
   }
-  const expanded = d.x402.dailyCoverage?.expandedCoverageFrom
-  const changedScope = expanded && xDaily.slice(-14)[0].day < expanded && lastDay.day >= expanded
+  const coverage = d.x402.dailyCoverage
+  const changedScope = [coverage?.expandedCoverageFrom,coverage?.celoFrom].some(
+    day=>day && xDaily.slice(-14)[0].day < day && lastDay.day >= day)
   if (changedScope) metrics.x402.delta = '—'
   const sorted = [...IDX].sort((a,b)=>b.ev-a.ev)
   const totalName = r=>r.slug==='virtuals-acp'?'Virtuals · legacy memos':PROTO_NAMES[r.slug]

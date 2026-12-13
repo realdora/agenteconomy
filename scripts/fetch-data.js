@@ -1360,7 +1360,7 @@ async function main() {
       { name: 'x402 token split (Base, trailing 30d)', author: 'agenteconomy', queryId: QUERIES[6].id },
       { name: 'x402 Transactions by Chain', author: QUERIES[7].readOnly ? '@thechriscen' : 'agenteconomy', queryId: QUERIES[7].id },
     ].map(source => Object.values(OWNED_DEFINITIONS.queries).some(q => q.queryId === source.queryId)
-      ? { ...source, maintainer: 'agenteconomy', definitionVersion: OWNED_DEFINITIONS.version }
+      ? { ...source, maintainer: 'agenteconomy', definitionVersion: source.queryId === dailyDefinition.queryId ? dailyDefinition.registryVersion ?? OWNED_DEFINITIONS.version : OWNED_DEFINITIONS.version }
       : source),
     x402: {
       asOf: olderOf(asOf('x402Cumulative'), asOf('x402Daily')),

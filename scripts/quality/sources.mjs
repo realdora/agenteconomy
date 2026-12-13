@@ -112,6 +112,7 @@ export function inspect(d,w,e,tempo,today) {
   if(d.x402.dailyCoverage) {
     dailySource.coverage=d.x402.dailyCoverage
     dailySource.limitation+=' · additional Base and Solana senders from '+d.x402.dailyCoverage.expandedCoverageFrom
+    if(d.x402.dailyCoverage.celoFrom) dailySource.limitation+=' · Celo signer from '+d.x402.dailyCoverage.celoFrom
   }
   const split=d.x402.tokenSplit
   if(split && [0,100].includes(split.usdcSharePct) && split.totalVol==null)

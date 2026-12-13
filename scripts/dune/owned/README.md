@@ -1,5 +1,9 @@
 # Owned production queries and registries
 
+## December 13 daily candidate
+
+[PR #53 and the historical reconciliation](../../../ops/audit/verification-20261213/README.md) are staged in dailyAlternative. Only the candidate extends 6054244 with the Celo facilitator signer, effective December 12 UTC. The live manifest entry for 8748139 still matches its previous SQL. The October baseline and other query definitions do not change.
+
 ## October 22 coverage repair
 
 Version `2026-10-22-coinbase-base-v2` adds 20 reviewed Coinbase Base senders through `extensions/coinbase-base-20261022.json`. Frozen upstream registry files and their original hashes remain unchanged. Daily, cumulative, token split and chain SQL all consume the extension; Coinbase EVM additions are scoped to Base. The daily query now excludes the incomplete UTC collection day.

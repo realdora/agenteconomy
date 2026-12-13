@@ -7,8 +7,13 @@ const file = path.join(root, 'manifest.json')
 const manifest = JSON.parse(fs.readFileSync(file))
 const normalize = sql => sql.replace(/--[^\n]*/g, '').trim().replace(/;+\s*$/, '')
 const sha = value => crypto.createHash('sha256').update(value).digest('hex')
-const additions = (manifest.extensions || []).flatMap(file => JSON.parse(fs.readFileSync(path.join(root, file))).addresses)
+// Candidate-specific membership must not change receipts for the live query.
+function extensionRows(file) {
+  const extension = JSON.parse(fs.readFileSync(path.join(root, file)))
+  return extension.addresses.map(a => extension.registries === undefined ? a : {...a, registries:extension.registries})
+}
 for (const [key, query] of Object.entries({...manifest.queries, dailyAlternative:manifest.dailyAlternative})) {
+  const additions = [...manifest.extensions,...(query.extensions || [])].flatMap(extensionRows)
   const template = normalize(fs.readFileSync(path.join(root, query.template), 'utf8'))
   let sql = template
   for (const id of query.registries) {
@@ -30,15 +35,23 @@ for (const [key, query] of Object.entries({...manifest.queries, dailyAlternative
     const legacy = fs.readFileSync(path.join(root, 'generated/x402Daily.sql'), 'utf8')
     const repair = JSON.parse(fs.readFileSync(path.join(root,'repairs/2026-12-12.json')))
     const rpc = JSON.parse(fs.readFileSync(path.join(root,'repairs/2026-12-12-base.json')))
-    if (rpc.extendsVersion !== repair.registryVersion || rpc.registryVersion !== query.registryVersion ||
-        !sql.includes(`'${rpc.registryVersion}' AS daily_version`))
+    if (rpc.extendsVersion !== repair.registryVersion || rpc.registryVersion !== '2026-12-12-daily-v3.1' ||
+        query.registryVersion !== '2026-12-13-daily-v3.1-celo' ||
+        !sql.includes(`'${query.registryVersion}' AS daily_version`) ||
+        !sql.includes("project = 'Celo' AS added") ||
+        !sql.includes("AND (xf.project <> 'Celo' OR et.block_time >= TIMESTAMP '2026-12-12')"))
       throw Error('Daily version mismatch')
     // An EVM sender can already be present on a different chain (Pieverse on BNB).
     const planned = [
       ...Object.entries(repair.addresses).map(([project,address])=>({project,address,chain:address.startsWith('0x')?'base':'solana'})),
       ...Object.entries(rpc.senders).map(([project,{address,chain}])=>({project,address,chain}))
     ]
+    // PR #53 extends the registry instead of the literal VALUES additions.
     const prior = dailyMembership(legacy), current = dailyMembership(sql)
+    const celo = current.filter(r=>r.project==='Celo')
+    if (celo.length!==1 || celo[0].chain!=='celo' || celo[0].address!=='0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48')
+      throw Error('Missing or unexpected Celo signer')
+    planned.push({address:celo[0].address,project:'Celo',chain:'celo'})
     if (JSON.stringify(current.filter(r=>!r.added)) !== JSON.stringify(prior))
       throw Error('Legacy daily membership changed')
     if (current.filter(r=>r.added).length !== planned.length ||

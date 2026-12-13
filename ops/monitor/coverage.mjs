@@ -73,6 +73,7 @@ export function inspectX402Page(data, page, now=Date.now()) {
 // A regression test compares membership against the actual generated joins.
 const payaiDaily = new Map([
   ['2026-10-22-coinbase-base-v2',['2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4']],
+  ['2026-12-13-daily-v3.1-celo',['2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4']],
   ['2026-12-12-daily-v3.1',['2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4']]
 ])
 const solanaMainnet = new Set(['solana','solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'])

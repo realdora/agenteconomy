@@ -14,16 +14,17 @@ const rpcEvidenceSha256 = '7d91bf85c38a047970a9f7cf1d11ce523f5bb97ab50302b0dc45b
 if (createHash('sha256').update(extra).digest('hex') !== rpcEvidenceSha256)
   throw Error('Base receipt evidence changed. Reconcile against the fixed RPC observations.')
 const rpc = JSON.parse(extra)
-export const dailyVersion = rpc.registryVersion
+export const dailyVersion = '2026-12-13-daily-v3.1-celo'
+export const celoFrom = '2026-12-12' // First day beyond the fixed v3.1 evidence.
 const diagnosticProjects = Object.keys(diagnostic.addresses)
 const rpcProjects = Object.keys(rpc.senders)
-const projects = [...diagnosticProjects,...rpcProjects]
-if (rpc.extendsVersion !== diagnostic.registryVersion || new Set(projects).size !== projects.length ||
+const projects = [...diagnosticProjects,...rpcProjects,'Celo']
+if (rpc.registryVersion !== '2026-12-12-daily-v3.1' || rpc.extendsVersion !== diagnostic.registryVersion || new Set(projects).size !== projects.length ||
     !isDeepStrictEqual(rpc.days,diagnostic.days.map(r=>r.day)) ||
     Object.values(rpc.senders).some(r=>r.chain !== 'base' || r.counts.length !== rpc.days.length || !r.counts.every(validCount)))
   throw Error('Incompatible daily evidence')
 const days = diagnostic.days.map((row,i)=>{
-  const out = {...row}
+  const out = {...row,Celo:0}
   for (const project of rpcProjects) {
     out[project] = rpc.senders[project].counts[i]
     out.delta += out[project]
@@ -31,9 +32,12 @@ const days = diagnostic.days.map((row,i)=>{
   }
   return out
 })
-const provenance = {diagnosticProjects,rpcProjects,rpcEvidenceSha256}
+const provenance = {diagnosticProjects,rpcProjects,rpcEvidenceSha256,
+  celo:{chain:'celo',address:'0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48',from:celoFrom}}
 const start = days[0].day
 const next = day => new Date(Date.parse(day) + 86400000).toISOString().slice(0,10)
+
+if (celoFrom !== next(days.at(-1).day)) throw Error('Celo overlaps or skips a diagnostic date')
 
 // Preflight before any API calls. Do not write until a matching result passes
 // validation. Subsequent folds carry the revision marker forward unchanged.
@@ -42,7 +46,7 @@ export function prepareDaily(base, previous, active) {
   if (base?.dailyCoverage || prior) {
     const cutoff = prior?.migrationCutoff
     if (!active || !validDay(base?.cutoff) || !validDay(cutoff) || cutoff > next(days.at(-1).day) ||
-        cutoff > base.cutoff || prior.registryVersion !== dailyVersion || prior.expandedCoverageFrom !== start ||
+        cutoff > base.cutoff || prior.celoFrom !== celoFrom || prior.registryVersion !== dailyVersion || prior.expandedCoverageFrom !== start ||
         prior.diagnosticExecutionId !== executionId || !isDeepStrictEqual(prior.provenance,provenance) || !isDeepStrictEqual(prior.projects,projects) ||
         prior.frozenDelta !== days.filter(d => d.day < cutoff).reduce((sum,d) => sum + d.delta,0) ||
         !isDeepStrictEqual(base.dailyCoverage,prior))
@@ -71,16 +75,16 @@ export function prepareDaily(base, previous, active) {
     frozenDelta += row.delta
   }
   out.dailyCoverage = {
-    registryVersion:dailyVersion, expandedCoverageFrom:start, projects,
+    registryVersion:dailyVersion, expandedCoverageFrom:start, celoFrom, projects,
     diagnosticExecutionId:executionId, provenance:structuredClone(provenance), migrationCutoff:out.cutoff, frozenDelta
   }
-  out.source += ' + ' + dailyVersion + ' daily activity only from ' + start
+  out.source += ' + ' + dailyVersion + ' daily activity only from ' + start + ', Celo from ' + celoFrom
   return out
 }
 
 export function checkDailyRows(rows, base, executedAt) {
   if (!base?.dailyCoverage) {
-    if (rows.some(r => 'daily_version' in r || 'added_txs' in r)) throw Error('Unexpected versioned daily rows')
+    if (rows.some(r => 'daily_version' in r || 'added_txs' in r || r.project==='Celo')) throw Error('Unexpected versioned daily rows')
     return
   }
   if (!executedAt) throw Error('Missing daily execution time')
@@ -91,6 +95,7 @@ export function checkDailyRows(rows, base, executedAt) {
     if (r.daily_version !== dailyVersion || !validDay(day) || day >= end ||
         typeof r.project !== 'string' || !r.project.trim() || added.has(key) ||
         !validCount(r.txs) || !validCount(r.added_txs) || r.added_txs > r.txs ||
+        (r.project==='Celo' && (day<celoFrom || r.added_txs!==r.txs)) ||
         (r.added_txs && (day < start || !projects.includes(r.project))))
       throw Error('Invalid or mixed daily revision row ' + key)
     added.set(key,r.added_txs)

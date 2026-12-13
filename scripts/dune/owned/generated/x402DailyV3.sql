@@ -1,7 +1,7 @@
--- Agent Economy owned daily revision SQL; registry version 2026-12-12-daily-v3.1.
+-- Agent Economy owned daily revision SQL; registry version 2026-12-13-daily-v3.1-celo.
 -- Based on source 7881006 v2 by realdoraa; reviewed additions in manifest.
 WITH x402f_evm AS (
-  SELECT address, project, blockchain, false AS added FROM (SELECT address, project, blockchain FROM (SELECT
+  SELECT address, project, blockchain, project = 'Celo' AS added FROM (SELECT address, project, blockchain FROM (SELECT
     address,
     project,
     blockchain
@@ -125,7 +125,8 @@ SELECT address, project, blockchain FROM (VALUES
 (0xb87e1a2cc2b4643f2892768e80e41167f17c5860, 'Coinbase', 'base'),
 (0x8cda367232d78c067116e3260da881d2da8ffa39, 'Coinbase', 'base'),
 (0x93f6601151ccb08f333ab4b1cccfb1e188c0be44, 'Coinbase', 'base'),
-(0x772003a2e9c2ccc8af956870a37a66f64f8cec38, 'Coinbase', 'base')
+(0x772003a2e9c2ccc8af956870a37a66f64f8cec38, 'Coinbase', 'base'),
+(0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48, 'Celo', 'celo')
 ) added(address, project, blockchain))
   UNION ALL
   SELECT * FROM (VALUES
@@ -162,6 +163,7 @@ raw_stats AS (
     AND et.block_time >= CAST('{{window_start}}' AS TIMESTAMP)
     AND et.block_time < CAST(current_date AS TIMESTAMP)
     AND (NOT xf.added OR et.block_time >= TIMESTAMP '2026-12-05')
+    AND (xf.project <> 'Celo' OR et.block_time >= TIMESTAMP '2026-12-12')
   GROUP BY 1, 2
   UNION ALL
   SELECT date_trunc('day', st.block_time) AS period, xf.project,
@@ -174,7 +176,7 @@ raw_stats AS (
   GROUP BY 1, 2
 )
 SELECT period, project, sum(txs) AS txs, sum(added_txs) AS added_txs,
-       '2026-12-12-daily-v3.1' AS daily_version
+       '2026-12-13-daily-v3.1-celo' AS daily_version
 FROM raw_stats
 GROUP BY 1, 2
 ORDER BY 1 DESC, 3 DESC
