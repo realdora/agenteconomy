@@ -1,0 +1,73 @@
+{
+  "registryVersion": "2026-12-13-daily-v3.1-celo",
+  "queryId": 8748139,
+  "executionId": "01M9QP6EAJEFHCE3B947HYTPB8",
+  "executedAt": "2026-12-13T12:32:49.726138Z",
+  "sqlSha256": "24504fb43c47e24c26460c0dbaef9e1d6132fc6f96dd69aa2d3c838721142080",
+  "windowStart": "2026-12-09",
+  "rows": 37,
+  "executionCostCredits": 1.851911765,
+  "frozenDelta": 25027,
+  "days": [
+    {
+      "day": "2026-12-05",
+      "previous": 518610,
+      "daily": 528337,
+      "added": 9727,
+      "celo": 0
+    },
+    {
+      "day": "2026-12-06",
+      "previous": 445980,
+      "daily": 457282,
+      "added": 11302,
+      "celo": 0
+    },
+    {
+      "day": "2026-12-07",
+      "previous": 330696,
+      "daily": 333718,
+      "added": 3022,
+      "celo": 0
+    },
+    {
+      "day": "2026-12-08",
+      "previous": 157245,
+      "daily": 158221,
+      "added": 976,
+      "celo": 0
+    },
+    {
+      "day": "2026-12-09",
+      "previous": 236226,
+      "daily": 238102,
+      "added": 1876,
+      "celo": 0
+    },
+    {
+      "day": "2026-12-10",
+      "previous": 178127,
+      "daily": 180162,
+      "added": 2035,
+      "celo": 0
+    },
+    {
+      "day": "2026-12-11",
+      "previous": 268990,
+      "daily": 269948,
+      "added": 958,
+      "celo": 0
+    },
+    {
+      "day": "2026-12-12",
+      "previous": 288355,
+      "daily": 295860,
+      "added": 7505,
+      "celo": 6810
+    }
+  ],
+  "unchanged": {
+    "totalTxs": 213962861,
+    "totalVolume": 44418510
+  }
+}

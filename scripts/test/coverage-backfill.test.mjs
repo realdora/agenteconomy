@@ -31,7 +31,7 @@ test('extensions outside the reviewed facilitator/chain pairs are refused', () =
   for (const bad of [{ facilitator: 'Celo', chain: 'base' }, { facilitator: 'Coinbase', chain: 'celo' }, { facilitator: "x'); DROP", chain: 'base' }])
     assert.throws(() => extendRegistry('SELECT 1', '6054244', [{ address: addr, ...bad }]), /Unreviewed/)
 })
-test('only the staged daily revision extends the registry with Celo', async () => {
+test('only the revised daily query extends the registry with Celo', async () => {
   const { readFileSync } = await import('node:fs')
   const read = f => readFileSync(new URL(`../dune/owned/generated/${f}`, import.meta.url), 'utf8').toLowerCase()
   const signer = '0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48'

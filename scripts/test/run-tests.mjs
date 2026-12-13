@@ -8,14 +8,26 @@
 
 import { createServer } from 'http'
 import { spawn } from 'child_process'
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, copyFileSync } from 'fs'
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, cpSync, rmSync, copyFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import {receiptRequest} from '../../ops/monitor/dune-receipts.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const SCRIPT = join(__dirname, '..', 'fetch-data.js')
+const production = join(__dirname, '..', 'fetch-data.js')
+// The legacy collector fixtures emulate 6084845 and unversioned rows. Keep
+// their matching manifest local to the mock server. Production has no override.
+const legacyDir = mkdtempSync(join(tmpdir(), 'dune-legacy-'))
+process.on('exit', () => rmSync(legacyDir, { recursive: true, force: true }))
+const SCRIPT = join(legacyDir, 'fetch-data.mjs')
+copyFileSync(production, SCRIPT)
+cpSync(join(__dirname, '..', 'dune'), join(legacyDir, 'dune'), {recursive:true})
+const manifestFile = join(legacyDir, 'dune/owned/manifest.json')
+const legacyManifest = JSON.parse(readFileSync(manifestFile))
+if (legacyManifest.dailyAlternative.generated !== 'generated/x402Daily.sql') throw Error('Missing historical daily definition')
+;[legacyManifest.queries.x402Daily, legacyManifest.dailyAlternative] = [legacyManifest.dailyAlternative, legacyManifest.queries.x402Daily]
+writeFileSync(manifestFile, JSON.stringify(legacyManifest))
 
 const hoursAgo = h => new Date(Date.now() - h * 36e5).toISOString()
 
@@ -182,7 +194,7 @@ function check(name, cond, detail = '') {
   else { failures += 1; console.error(`  ✗ ${name} ${detail}`) }
 }
 
-async function runPipeline(scenario, { seedDataJson, baselines, allowUnsafeQueryIds = true, extraEnv = {} } = {}) {
+async function runPipeline(scenario, { seedDataJson, baselines, script = SCRIPT, allowUnsafeQueryIds = true, extraEnv = {} } = {}) {
   const log = []
   const { server, port } = await startMock(scenario, log)
   const outDir = mkdtempSync(join(tmpdir(), 'dune-test-'))
@@ -193,7 +205,7 @@ async function runPipeline(scenario, { seedDataJson, baselines, allowUnsafeQuery
   const ghOutput = join(outDir, 'gh_output')
   writeFileSync(ghOutput, '')
   const proc = await new Promise(resolve => {
-    const child = spawn('node', [SCRIPT], {
+    const child = spawn('node', [script], {
       env: {
       ...process.env,
       DUNE_API_KEY: 'test-key',
@@ -773,6 +785,12 @@ check('invalid output never replaces previous data', qualityHeld.data === SEED)
 check('fold is not persisted before output validation',readFileSync(join(qualityHeld.outDir,'baselines.json'),'utf8') === JSON.stringify(S12_BASE))
 const bootstrapHeld = await runPipeline(defaultScenario(), { seedDataJson:JSON.stringify(oldSchema), extraEnv:{DUNE_ENFORCE_X402_CONTRACT:'1'} })
 check('legacy bootstrap cannot bypass production quality gate',bootstrapHeld.status!==0 && bootstrapHeld.data===JSON.stringify(oldSchema) && bootstrapHeld.log.length===0,bootstrapHeld.stdout)
+
+console.log('\nS18 production daily migration refuses missing evidence before spending credits')
+const missing = await runPipeline(defaultScenario(), {script:production, seedDataJson:SEED,
+  extraEnv:{ DUNE_QID_X402_DAILY:'8748139' }})
+check('no unverified migration or execute',missing.status!==0 && missing.log.length===0 &&
+  missing.data===SEED && missing.stdout.includes('Unsupported daily baseline'),missing.stdout)
 
 console.log(failures === 0 ? '\nALL TESTS PASSED' : `\n${failures} CHECK(S) FAILED`)
 process.exit(failures === 0 ? 0 : 1)

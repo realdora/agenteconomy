@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T10:43:46.858623Z",
+  "updatedAt": "2026-12-13T12:32:49.726138Z",
   "meta": {
     "schema": 3,
     "queries": {
@@ -12,10 +12,10 @@
       },
       "x402Daily": {
         "queryId": 8748139,
-        "executionId": "01M9QFZK04TEGQQ11R2NMEFBB1",
-        "executedAt": "2026-12-13T10:43:31.279459Z",
-        "lastCostCredits": 2.1625,
-        "lastWindowStart": "2026-12-08"
+        "executionId": "01M9QP6EAJEFHCE3B947HYTPB8",
+        "executedAt": "2026-12-13T12:32:49.726138Z",
+        "lastCostCredits": 1.851911765,
+        "lastWindowStart": "2026-12-09"
       },
       "baseAgentic": {
         "queryId": 8748141,
@@ -72,7 +72,7 @@
       "author": "@hashed_official",
       "queryId": 8748139,
       "maintainer": "agenteconomy",
-      "definitionVersion": "2026-10-22-coinbase-base-v2"
+      "definitionVersion": "2026-12-13-daily-v3.1-celo"
     },
     {
       "name": "BASE Agentic Ecosystem",
@@ -112,7 +112,7 @@
     }
   ],
   "x402": {
-    "asOf": "2026-12-13T10:43:31.279459Z",
+    "asOf": "2026-12-13T10:43:46.858623Z",
     "totalTxs": 213962861,
     "totalVolume": 44418510,
     "facilitatorsTracked": 18,
@@ -404,35 +404,35 @@
       },
       {
         "day": "2026-12-05",
-        "txs": 518610
+        "txs": 528337
       },
       {
         "day": "2026-12-06",
-        "txs": 445980
+        "txs": 457282
       },
       {
         "day": "2026-12-07",
-        "txs": 330696
+        "txs": 333718
       },
       {
         "day": "2026-12-08",
-        "txs": 157245
+        "txs": 158221
       },
       {
         "day": "2026-12-09",
-        "txs": 236226
+        "txs": 238102
       },
       {
         "day": "2026-12-10",
-        "txs": 178127
+        "txs": 180162
       },
       {
         "day": "2026-12-11",
-        "txs": 268990
+        "txs": 269948
       },
       {
         "day": "2026-12-12",
-        "txs": 288355
+        "txs": 295860
       }
     ],
     "recentFacilitators": [
@@ -443,13 +443,23 @@
       },
       {
         "day": "2026-12-12",
+        "project": "Celo",
+        "txs": 6810
+      },
+      {
+        "day": "2026-12-12",
+        "project": "PayAI",
+        "txs": 1704
+      },
+      {
+        "day": "2026-12-12",
         "project": "Ultravioleta DAO",
         "txs": 1434
       },
       {
         "day": "2026-12-12",
-        "project": "PayAI",
-        "txs": 1020
+        "project": "DayDreams",
+        "txs": 9
       },
       {
         "day": "2026-12-12",
@@ -458,12 +468,17 @@
       },
       {
         "day": "2026-12-12",
-        "project": "Mogami",
+        "project": "Treasure",
         "txs": 2
       },
       {
         "day": "2026-12-12",
-        "project": "Treasure",
+        "project": "OpenFacilitator",
+        "txs": 2
+      },
+      {
+        "day": "2026-12-12",
+        "project": "Mogami",
         "txs": 2
       },
       {
@@ -479,7 +494,7 @@
       {
         "day": "2026-12-11",
         "project": "PayAI",
-        "txs": 1439
+        "txs": 2374
       },
       {
         "day": "2026-12-11",
@@ -488,12 +503,22 @@
       },
       {
         "day": "2026-12-11",
-        "project": "pieverse",
+        "project": "DayDreams",
+        "txs": 19
+      },
+      {
+        "day": "2026-12-11",
+        "project": "Dexter",
         "txs": 3
       },
       {
         "day": "2026-12-11",
         "project": "thirdweb",
+        "txs": 3
+      },
+      {
+        "day": "2026-12-11",
+        "project": "pieverse",
         "txs": 3
       },
       {
@@ -507,6 +532,11 @@
         "txs": 2
       },
       {
+        "day": "2026-12-11",
+        "project": "OpenFacilitator",
+        "txs": 1
+      },
+      {
         "day": "2026-12-10",
         "project": "Coinbase",
         "txs": 175581
@@ -514,12 +544,17 @@
       {
         "day": "2026-12-10",
         "project": "PayAI",
-        "txs": 2436
+        "txs": 4456
       },
       {
         "day": "2026-12-10",
         "project": "Ultravioleta DAO",
         "txs": 93
+      },
+      {
+        "day": "2026-12-10",
+        "project": "DayDreams",
+        "txs": 14
       },
       {
         "day": "2026-12-10",
@@ -542,6 +577,11 @@
         "txs": 2
       },
       {
+        "day": "2026-12-10",
+        "project": "OpenFacilitator",
+        "txs": 1
+      },
+      {
         "day": "2026-12-09",
         "project": "Coinbase",
         "txs": 232653
@@ -549,7 +589,7 @@
       {
         "day": "2026-12-09",
         "project": "PayAI",
-        "txs": 2533
+        "txs": 4402
       },
       {
         "day": "2026-12-09",
@@ -560,6 +600,11 @@
         "day": "2026-12-09",
         "project": "Open X402",
         "txs": 25
+      },
+      {
+        "day": "2026-12-09",
+        "project": "DayDreams",
+        "txs": 7
       },
       {
         "day": "2026-12-09",
@@ -574,41 +619,6 @@
       {
         "day": "2026-12-09",
         "project": "thirdweb",
-        "txs": 1
-      },
-      {
-        "day": "2026-12-08",
-        "project": "Coinbase",
-        "txs": 155006
-      },
-      {
-        "day": "2026-12-08",
-        "project": "PayAI",
-        "txs": 1520
-      },
-      {
-        "day": "2026-12-08",
-        "project": "Ultravioleta DAO",
-        "txs": 708
-      },
-      {
-        "day": "2026-12-08",
-        "project": "thirdweb",
-        "txs": 4
-      },
-      {
-        "day": "2026-12-08",
-        "project": "Open X402",
-        "txs": 4
-      },
-      {
-        "day": "2026-12-08",
-        "project": "Mogami",
-        "txs": 2
-      },
-      {
-        "day": "2026-12-08",
-        "project": "pieverse",
         "txs": 1
       }
     ],
@@ -640,6 +650,39 @@
       ],
       "reference": "https://github.com/Merit-Systems/x402scan/blob/5732bb83c8c4290f413f24318a838e3fee4ed2bf/packages/external/facilitators/src/facilitators/coinbase.ts",
       "note": "Coinbase Base coverage expanded and backfilled from 2026-09-16. Earlier frozen aggregates retain their historical scope; this is tracked-address activity, not an exhaustive payment census."
+    },
+    "dailyCoverage": {
+      "registryVersion": "2026-12-13-daily-v3.1-celo",
+      "expandedCoverageFrom": "2026-12-05",
+      "celoFrom": "2026-12-12",
+      "projects": [
+        "PayAI",
+        "DayDreams",
+        "OpenFacilitator",
+        "pieverse",
+        "Dexter",
+        "Celo"
+      ],
+      "diagnosticExecutionId": "01M9N595MNS558NDRV5RASKEJH",
+      "provenance": {
+        "diagnosticProjects": [
+          "PayAI",
+          "DayDreams",
+          "OpenFacilitator"
+        ],
+        "rpcProjects": [
+          "pieverse",
+          "Dexter"
+        ],
+        "rpcEvidenceSha256": "7d91bf85c38a047970a9f7cf1d11ce523f5bb97ab50302b0dc45bad85f1a2254",
+        "celo": {
+          "chain": "celo",
+          "address": "0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48",
+          "from": "2026-12-12"
+        }
+      },
+      "migrationCutoff": "2026-12-09",
+      "frozenDelta": 25027
     },
     "protocols": [
       {
@@ -743,7 +786,7 @@
       "windowDays": 30,
       "usdcSharePct": 100,
       "totalPayments": 8044794,
-      "note": "trailing 30d, Base, live facilitator registry scope; volume-weighted share"
+      "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume"
     }
   },
   "baseAgentic": {

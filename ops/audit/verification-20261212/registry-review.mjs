@@ -25,8 +25,14 @@ const clean=a=>a.startsWith('0x')?a.toLowerCase():a
 const index=rows=>new Map(rows.map(r=>[key(r),r]))
 const daily=index(dailyMembership(legacy)), revised=index(dailyMembership(next))
 assert.equal(daily.size,123)
-assert.equal(revised.size,128)
 assert.equal(revised.size,dailyMembership(next).length)
+// Celo starts after this fixed Dec 5–11 audit. Check its exact scope before
+// reconstructing the historical membership, without changing the evidence.
+const celo={chain:'celo',address:'0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48',project:'Celo',added:true}
+assert.deepEqual(revised.get(key(celo)),celo)
+assert.ok(next.includes("xf.project <> 'Celo' OR et.block_time >= TIMESTAMP '2026-12-12'"))
+revised.delete(key(celo))
+assert.equal(revised.size,128)
 for(const [k,v] of daily)assert.deepEqual(revised.get(k),v)
 // The cumulative query repeats its registry in CASE and IN and reverses the column order for extensions.
 const registry=[...cumulative.matchAll(/\('([^']+)',\s*'?(0x[a-fA-F0-9]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})'?\s*,\s*'(\w+)'\)/g)]

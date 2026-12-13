@@ -7,17 +7,20 @@ import {dailyVersion,celoFrom} from '../dune/daily-revision.mjs'
 import {dailyMembership} from '../dune/owned/registry-lib.mjs'
 
 const read=f=>readFileSync(new URL('../dune/owned/'+f,import.meta.url),'utf8')
-const candidate=JSON.parse(read('manifest.json')).dailyAlternative
+const manifest=JSON.parse(read('manifest.json'))
+const active=manifest.queries.x402Daily
 const signer='0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48'
-const sql=read(candidate.generated)
+const sql=read(active.generated)
 test('the Celo revision keeps all previous daily memberships and the pinned chain',()=>{
-  assert.equal(candidate.registryVersion,dailyVersion)
-  assert.equal(candidate.queryId,8748139)
+  assert.equal(active.registryVersion,dailyVersion)
+  assert.equal(active.queryId,8748139)
+  assert.equal(manifest.dailyAlternative.generated,'generated/x402Daily.sql')
+  assert.equal(active.generated,'generated/x402DailyV3.sql')
   const current=dailyMembership(sql),prior=dailyMembership(read('generated/x402Daily.sql'))
   assert.deepEqual(current.filter(x=>!x.added),prior)
   assert.deepEqual(current.filter(x=>x.address===signer),[{address:signer,project:'Celo',chain:'celo',added:true}])
 })
-test('actual candidate SQL filters wrong chain, failed, out-of-window and partial days',()=>{
+test('production daily SQL filters wrong chain, failed, out-of-window and partial days',()=>{
   const db=new DatabaseSync(':memory:')
   try {
     db.function('date_trunc',(_,ts)=>ts.slice(0,10))

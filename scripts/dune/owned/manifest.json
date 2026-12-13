@@ -58,24 +58,28 @@
       "sqlSha256": "463506f547d00f27b107fefa64360545aed2fbeb4a202097029131032b67040b"
     },
     "x402Daily": {
-      "sourceQueryId": 7881006,
-      "sourceOwner": "realdoraa",
-      "sourceVersion": 2,
-      "template": "templates/x402Daily.sql",
-      "generated": "generated/x402Daily.sql",
+      "registryVersion": "2026-12-13-daily-v3.1-celo",
+      "template": "templates/x402DailyV3.sql",
+      "generated": "generated/x402DailyV3.sql",
       "registries": [
         "6054244",
         "6084776"
       ],
+      "sourceQueryId": 7881006,
+      "sourceVersion": 2,
+      "sourceOwner": "realdoraa",
+      "queryId": 8748139,
+      "sqlSha256": "24504fb43c47e24c26460c0dbaef9e1d6132fc6f96dd69aa2d3c838721142080",
       "parameters": [
         {
           "key": "window_start",
-          "value": "2026-09-12",
+          "value": "2026-12-09",
           "type": "text"
         }
       ],
-      "queryId": 8748139,
-      "sqlSha256": "e8370c64fa870323bf9467b815f751058a91236a6c92235a9bd3fcac854f0920"
+      "extensions": [
+        "extensions/celo-daily-20261117.json"
+      ]
     },
     "x402TokenSplit": {
       "sourceQueryId": 7931767,
@@ -126,27 +130,23 @@
     "extensions/coinbase-base-20261022.json"
   ],
   "dailyAlternative": {
-    "registryVersion": "2026-12-13-daily-v3.1-celo",
-    "template": "templates/x402DailyV3.sql",
-    "generated": "generated/x402DailyV3.sql",
+    "sourceQueryId": 7881006,
+    "sourceOwner": "realdoraa",
+    "sourceVersion": 2,
+    "template": "templates/x402Daily.sql",
+    "generated": "generated/x402Daily.sql",
     "registries": [
       "6054244",
       "6084776"
     ],
-    "sourceQueryId": 7881006,
-    "sourceVersion": 2,
-    "sourceOwner": "realdoraa",
-    "queryId": 8748139,
-    "sqlSha256": "24504fb43c47e24c26460c0dbaef9e1d6132fc6f96dd69aa2d3c838721142080",
     "parameters": [
       {
         "key": "window_start",
-        "value": "2026-12-05",
+        "value": "2026-09-12",
         "type": "text"
       }
     ],
-    "extensions": [
-      "extensions/celo-daily-20261117.json"
-    ]
+    "queryId": 8748139,
+    "sqlSha256": "e8370c64fa870323bf9467b815f751058a91236a6c92235a9bd3fcac854f0920"
   }
 }

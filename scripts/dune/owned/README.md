@@ -1,8 +1,8 @@
 # Owned production queries and registries
 
-## December 13 daily candidate
+## December 13 daily coverage
 
-[PR #53 and the historical reconciliation](../../../ops/audit/verification-20261213/README.md) are staged in dailyAlternative. Only the candidate extends 6054244 with the Celo facilitator signer, effective December 12 UTC. The live manifest entry for 8748139 still matches its previous SQL. The October baseline and other query definitions do not change.
+The [reconciled release](../../../ops/audit/verification-20261213/daily-release.json) uses 8748139 with the reviewed Base and Solana additions from December 5 and the Celo signer from [PR #53](https://github.com/realdora/agenteconomy/pull/53) from December 12 UTC. The saved default starts on December 9. Normal runs continue to override it with the moving daily cutoff. The legacy query is retained in `dailyAlternative` for historical checks. Roll back the saved definition, manifest, verification code, baseline and public feed together if needed.
 
 ## October 22 coverage repair
 

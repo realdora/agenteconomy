@@ -29,7 +29,12 @@ for(const day of production){
     assert.deepEqual(archived[day[key]],{key,legacy:true,main:false})
   }
 }
-for(const key of keys)assert.equal(production.at(-1)[key],manifest.queries[key].sqlSha256)
+// The 59 archived days predate promotion of the revised daily query.
+assert.equal(manifest.dailyAlternative.generated,'generated/x402Daily.sql')
+for(const key of keys){
+  const atCapture=key==='x402Daily'?manifest.dailyAlternative:manifest.queries[key]
+  assert.equal(production.at(-1)[key],atCapture.sqlSha256)
+}
 assert.equal(observations.filter(r=>r.status==='observed').length,39)
 let previous
 for(const r of observations){
