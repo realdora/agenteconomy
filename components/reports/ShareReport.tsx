@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ShareDetails } from "@/lib/report-share";
 import { trackUsage } from "@/lib/analytics-events";
 
@@ -9,7 +9,37 @@ export function ShareReport({ details }: { details: ShareDetails }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState("");
   const [native, setNative] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [preview, setPreview] = useState("");
   const [failed, setFailed] = useState(false);
+
+  // The downloaded file is the same PNG the reader just saw, even if the
+  // connection drops or the browser would re-request a protected image.
+  useEffect(() => {
+    if (!visible) return;
+    const controller = new AbortController();
+    let src = "";
+    async function load() {
+      try {
+        const response = await fetch(image, { signal: controller.signal });
+        if (!response.ok || !response.headers.get("content-type")?.startsWith("image/png")) {
+          throw new Error("Missing share image");
+        }
+        const file = await response.blob();
+        if (controller.signal.aborted) return;
+        src = URL.createObjectURL(file);
+        setPreview(src);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    void load();
+    return () => {
+      controller.abort();
+      if (src) URL.revokeObjectURL(src);
+    };
+  }, [visible, image]);
+
   const report = (action: string) => trackUsage("report_share", { month, action });
   const x = "https://twitter.com/intent/tweet?" + new URLSearchParams({ text, url });
   const linkedIn = "https://www.linkedin.com/sharing/share-offsite/?" + new URLSearchParams({ url });
@@ -17,6 +47,9 @@ export function ShareReport({ details }: { details: ShareDetails }) {
 
   function open() {
     setStatus("");
+    setPreview("");
+    setFailed(false);
+    setVisible(true);
     setNative(typeof navigator.share === "function");
     dialog.current?.showModal();
     report("open");
@@ -50,7 +83,7 @@ export function ShareReport({ details }: { details: ShareDetails }) {
           <path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2" />
         </svg>Share
       </button>
-      <dialog className="share-sheet" ref={dialog} aria-labelledby="share-title"
+      <dialog className="share-sheet" ref={dialog} aria-labelledby="share-title" onClose={()=>setVisible(false)}
         onClick={e=>{if(e.target===e.currentTarget) dialog.current?.close();}}>
         <div className="share-content">
           <div className="share-head">
@@ -58,10 +91,12 @@ export function ShareReport({ details }: { details: ShareDetails }) {
             <button type="button" aria-label="Close sharing" onClick={()=>dialog.current?.close()}>×</button>
           </div>
           {failed ? <p>Image unavailable. You can still share the report link.</p> :
-            <img className="share-preview" loading="lazy" src={image} alt={alt} width={1200} height={630} onError={()=>setFailed(true)} />}
+            preview ? <img className="share-preview" src={preview} alt={alt} width={1200} height={630} onError={()=>setFailed(true)} /> :
+            <div className="share-preview share-pending" role="status">Preparing image…</div>}
           <div className="share-options">
             <button type="button" className="copy-link" onClick={()=>copy(false)}>Copy link</button>
-            {!failed && <a href={image} download={`agenteconomy-${month}-ed${revision}.png`} onClick={()=>report("download")}>Save image</a>}
+            {!failed && (preview ? <a href={preview} download={`agenteconomy-${month}-ed${revision}.png`} onClick={()=>report("download")}>Save image</a> :
+              <button type="button" disabled>Save image</button>)}
             <a href={x} target="_blank" rel="noopener noreferrer" onClick={()=>report("x_intent")}>Post on X ↗</a>
             <a href={linkedIn} target="_blank" rel="noopener noreferrer" onClick={()=>report("linkedin_intent")}>LinkedIn ↗</a>
           </div>

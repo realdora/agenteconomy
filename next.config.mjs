@@ -50,7 +50,10 @@ const nextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: securityHeaders,
+        // Preview aliases need the same indexing policy as the generated deployment URL.
+        headers: process.env.VERCEL_ENV === "preview"
+          ? [...securityHeaders, { key: "X-Robots-Tag", value: "noindex, nofollow" }]
+          : securityHeaders,
       },
     ];
   },

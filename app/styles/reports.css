@@ -282,6 +282,8 @@ body:has(.share-sheet[open]) { overflow:hidden; }
 .share-head h2 { font-size:23px; letter-spacing:-.04em; }
 .share-content .share-head:first-child button { font:26px/1 var(--font-geist-sans),sans-serif; width:40px; }
 .share-preview { width:100%; height:auto; border-radius:10px; border:1px solid var(--line); margin:12px 0 18px; }
+.share-pending { display:grid; aspect-ratio:1200/630; place-items:center; background:var(--paper); color:var(--muted); }
+.share-options button:disabled { opacity:.55; cursor:wait; }
 .share-options { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0 12px; }
 .share-options :is(a,button) {
   display:flex; align-items:center; justify-content:center;
