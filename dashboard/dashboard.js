@@ -42,7 +42,7 @@
       if (previous.length !== digits.length) {
         number.replaceChildren(...Array.from(digits, (digit, i) => {
           const slot = document.createElement('span')
-          slot.className = i >= digits.length - 3 ? 'digit accent' : 'digit'
+          slot.className = digit === ',' ? 'separator' : i >= digits.length - 3 ? 'digit accent' : 'digit'
           slot.textContent = digit
           return slot
         }))

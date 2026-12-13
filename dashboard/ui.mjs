@@ -42,8 +42,27 @@ export function page(slug, title, content, nav, analytics, date, subtitle) {
 <nav class="nav" aria-label="Dashboard">
 ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l]) => `<a href="${s === 'index' ? '/' : '/' + s}"${s === slug ? ' class="on" aria-current="page"' : ''}>${protocolMark(s)}${l}</a>`).join('')).join('')}
 </nav>
-<section class="press" aria-label="Media coverage"><div class="h">Featured in</div>
-<a class="press-link" href="https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402" target="_blank" rel="noopener noreferrer" aria-label="Read the coverage in The Defiant (opens in a new tab)"><img src="/assets/the-defiant.png" width="576" height="163" alt="The Defiant"></a></section></aside>
+<section class="press" aria-labelledby="cited-title">
+  <div class="h" id="cited-title">Cited by</div>
+  <div class="press-marks">
+        <a class="cite-defiant" href="https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402" target="_blank" rel="noopener noreferrer"
+          title="The Defiant · Cloudflare wallets and x402 payments" aria-label="The Defiant · Cloudflare wallets and x402 payments (opens in a new tab)">
+          <img src="/assets/the-defiant.png" alt="The Defiant" width="576" height="163">
+        </a>
+        <a class="cite-fireblocks" href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"
+          title="Fireblocks · The Agent Economy by the Numbers" aria-label="Fireblocks · The Agent Economy by the Numbers (opens in a new tab)">
+          <img src="/assets/fireblocks.svg" alt="Fireblocks" width="1139" height="192">
+        </a>
+        <a class="cite-insider" href="https://stablecoininsider.org/erc-8004/" target="_blank" rel="noopener noreferrer"
+          title="Stablecoin Insider · ERC-8004 and on-chain agent identities" aria-label="Stablecoin Insider · ERC-8004 and on-chain agent identities (opens in a new tab)">
+          <img src="/assets/stablecoin-insider.png" alt="Stablecoin Insider" width="500" height="500">
+        </a>
+        <a class="cite-eco" href="https://eco.com/support/en/articles/14845480-mcp-and-payments-a-2026-guide" target="_blank" rel="noopener noreferrer"
+          title="Eco · MCP and Payments" aria-label="Eco · MCP and Payments (opens in a new tab)">
+          <img src="/assets/eco.svg" alt="Eco" width="67" height="22">
+        </a>
+  </div>
+</section></aside>
 <div class="topbar"><button class="burger" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">${icon('menu',21)}</button>${logo}</div>
 <main id="main" class="main">
 <header class="pagebar"><div>${group.group?`<a class="crumb" href="/">Overview ${icon('next',12)} ${group.group}</a>`:''}<h1>${protocolMark(slug)}${overview?'Overview':title}</h1></div>

@@ -54,6 +54,7 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD
     'base-agentic':series(closed(d.baseAgentic.daily),'total'),
     masumi:series(masumiW,'txs',true)
   }
+  const digits=fmt(totalEvents)
   const coverage = d.x402.dailyCoverage
   const changedScope = [coverage?.expandedCoverageFrom,coverage?.celoFrom].some(
     day=>day && xDaily.slice(-14)[0].day < day && lastDay.day >= day)
@@ -91,7 +92,7 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD
   <div class="mast">
     <div class="index-counter">
       <div class="counter-title">Total events indexed</div>
-      <div id="bignum" data-v="${totalEvents}" data-rate="${perSec}"><span class="digit">${fmt(totalEvents).slice(0,-3)}</span><span class="digit accent">${fmt(totalEvents).slice(-3)}</span></div>
+      <div id="bignum" data-v="${totalEvents}" data-rate="${perSec}">${Array.from(digits,(c,i)=>c===','?'<span class="separator">,</span>':`<span class="digit${i>=digits.length-3?' accent':''}">${c}</span>`).join('')}</div>
       <p><b>+${perSec.toFixed(2)}/s</b> Estimated from x402 activity on ${date(lastDay.day)}.</p>
     </div>
     <div class="composition"><div class="counter-title">Share of measured events</div>

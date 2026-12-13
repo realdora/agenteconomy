@@ -10,3 +10,10 @@ image request.
 - Added: 2026-10-14
 
 The logo identifies editorial coverage; it does not indicate a partnership or endorsement.
+
+## Cited by
+Use these marks only to identify the sources linked in the citation list.
+
+- Fireblocks, digital lockup in Network Navy from https://www.fireblocks.com/brandkit (Logo.zip, Digital/Lockup/SVG/Lockup-Network_Navy.svg).
+- Stablecoin Insider, square publication mark from https://storage.ghost.io/c/73/6a/736af0e4-2274-4543-a329-2952b2b52abc/content/images/2025/10/seocore-logo-3-1.png (official site icon, matching the article masthead).
+- Eco, navigation logo from https://eco.com/ at https://framerusercontent.com/assets/fBGAohoxMyIiHDzaUoQMxHSp6Ig.svg.
