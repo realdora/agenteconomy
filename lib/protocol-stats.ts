@@ -6,13 +6,10 @@
 
 import { acpNote, erc8004Note, X402_POLYGON_NOTE } from "./coverage-notes";
 import { getCoverage, type CoverageSummary } from "./coverage-feed";
-import { fetchFeed } from "./feed-fetch";
+import { getActivityFeed, getActivityWeb } from "./activity-feed";
 
-const DATA_URL = "https://agenteconomy.to/data.json";
-// Masumi is read through a third-party public API (Koios) rather than this
-// site's own indexing, so it lives in the off-chain feed. It is the only
-// protocol page whose figures come from there.
-const WEB_URL = "https://agenteconomy.to/web-sources.json";
+import { facilitatorShares } from "./activity";
+import { completeWeeks } from "./complete-days";
 
 export type StatRow = { label: string; value: string; note?: string };
 
@@ -53,19 +50,19 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
       const x = d.x402 ?? {};
       const daily = last(x.daily);
       const topChain = first(x.chains);
-      const topFac = first(x.protocols);
+      const { first: topFac } = facilitatorShares(x.protocols);
       const asOfLabel = formatAsOf(x.asOf ?? d.updatedAt) ?? "the latest pipeline run";
       return {
         asOf: x.asOf ?? d.updatedAt ?? null,
-        headline: { value: fmt(x.totalTxs), noun: "payments settled" },
+        headline: { value: fmt(x.totalTxs), noun: "tracked transactions" },
         rows: [
           { label: "Cumulative transactions", value: fmt(x.totalTxs) },
-          { label: "USD settlement volume", value: usd(x.totalVolume) },
-          { label: "Latest daily transactions", value: fmt(daily.txs), note: String(daily.day ?? "") },
+          { label: "Gross transfer volume (USD)", value: usd(x.totalVolume) },
+          { label: "Latest daily transactions", value: Number.isFinite(daily.txs) ? fmt(daily.txs) : "—", note: String(daily.day ?? "") },
           { label: "Facilitators tracked", value: fmt(x.facilitatorsTracked) },
           { label: "Chains tracked", value: fmt(x.chainsTracked) },
           { label: "Largest chain", value: String(topChain.name ?? "—"), note: `${fmt(topChain.txs)} txs` },
-          { label: "Largest facilitator", value: String(topFac.name ?? "—"), note: `${num(topFac.share)}% share` },
+          { label: "Largest named facilitator", value: topFac?.name ?? "—", note: topFac ? `${topFac.share}% of cumulative transactions` : undefined },
         ],
         faq: [
           {
@@ -74,7 +71,7 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
           },
           {
             q: "Which chain has the most x402 activity?",
-            a: `${String(topChain.name ?? "Base")} is currently the largest chain by x402 transactions, with ${fmt(topChain.txs)} recorded settlements. ${String(topFac.name ?? "Coinbase")} is the largest facilitator at ${num(topFac.share)}% share.`,
+            a: `${String(topChain.name ?? "Base")} is currently the largest chain by x402 transactions, with ${fmt(topChain.txs)} recorded transactions.${topFac ? ` ${topFac.name} leads named facilitators with ${topFac.share}% of cumulative transactions. Other combines multiple sources.` : ""}`,
           },
         ],
         coverageNote: X402_POLYGON_NOTE,
@@ -93,7 +90,7 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
           { label: "Registered agents", value: fmt(r.totalAgents) },
           { label: "Chains tracked", value: fmt(r.chainsTracked) },
           { label: "Largest chain", value: String(topChain.name ?? "—"), note: `${fmt(topChain.agents)} agents` },
-          { label: "Latest daily registrations", value: fmt(daily.agents), note: String(daily.day ?? "") },
+          { label: "Latest complete day · registrations", value: Number.isFinite(daily.agents) ? fmt(daily.agents) : "—", note: String(daily.day ?? "") },
           ...(c?.erc
             ? [
                 { label: "Registrations, last 7 days", value: fmt(c.erc.last7.total), note: `${c.erc.last7.from} to ${c.erc.last7.to}` },
@@ -124,8 +121,8 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
         headline: { value: fmt(v.totalMemos), noun: "commerce memos" },
         rows: [
           { label: "Total commerce memos", value: fmt(v.totalMemos), note: "legacy Base contracts" },
-          { label: "Latest daily memos", value: fmt(daily.memos), note: String(daily.day ?? "") },
-          { label: "Latest daily unique senders", value: fmt(daily.senders), note: String(daily.day ?? "") },
+          { label: "Latest daily memos", value: Number.isFinite(daily.memos) ? fmt(daily.memos) : "—", note: String(daily.day ?? "") },
+          { label: "Latest daily unique senders", value: Number.isFinite(daily.senders) ? fmt(daily.senders) : "—", note: String(daily.day ?? "") },
           ...(c?.acp
             ? [
                 { label: "Current contract: jobs created, last 7 days", value: fmt(c.acp.last7.created), note: "EVM chains; Solana not covered" },
@@ -157,7 +154,7 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
           { label: "Cumulative transactions", value: fmt(o.totalTxs) },
           { label: "Chains tracked", value: fmt(chainCount) },
           { label: "Largest chain", value: String(topChain.name ?? "—"), note: `${fmt(topChain.txs)} txs · ${share}%` },
-          { label: "Latest weekly transactions", value: fmt(weekly.txs), note: `week of ${String(weekly.week ?? "")}` },
+          { label: "Latest complete week", value: Number.isFinite(weekly.txs) ? fmt(weekly.txs) : "—", note: weekly.week ? `week of ${weekly.week}` : undefined },
         ],
         faq: [
           {
@@ -171,15 +168,15 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
     case "tempo-mpp": {
       const t = d.tempoMpp ?? {};
       const daily = last(t.daily);
-      const asOfLabel = formatAsOf(d.updatedAt) ?? "the latest pipeline run";
+      const asOfLabel = formatAsOf(t.asOf ?? d.updatedAt) ?? "the latest pipeline run";
       return {
-        asOf: d.updatedAt ?? null,
+        asOf: t.asOf ?? d.updatedAt ?? null,
         headline: { value: fmt(t.totalEvents), noun: "channel events" },
         rows: [
           { label: "Total MPP events", value: fmt(t.totalEvents) },
           { label: "Unique payers", value: fmt(t.uniquePayers) },
           { label: "Unique payees", value: fmt(t.uniquePayees) },
-          { label: "Latest daily events", value: fmt(daily.events), note: String(daily.day ?? "") },
+          { label: "Latest daily events", value: Number.isFinite(daily.events) ? fmt(daily.events) : "—", note: String(daily.day ?? "") },
         ],
         faq: [
           {
@@ -194,16 +191,7 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
       const m = (d.masumi ?? {}) as Record<string, unknown>;
       const total = num(m.totalTxs);
       if (!total) return null;
-      // The feed ships the running week too, so it has to be dropped here: a
-      // week that is four days old reads as a ~40% collapse against complete
-      // ones. A week beginning W is complete once W+7d has passed at the feed's
-      // own as-of date — the same test the dashboard build applies.
-      const asOfDay = String((m.asOf as string) ?? (d.updatedAt as string) ?? "").slice(0, 10);
-      const weekly = arr(m.weekly).filter((r) => {
-        const start = Date.parse(String(r.week ?? ""));
-        if (Number.isNaN(start) || !asOfDay) return false;
-        return new Date(start + 7 * 86400000).toISOString().slice(0, 10) <= asOfDay;
-      });
+      const weekly = completeWeeks(arr(m.weekly), m.asOf);
       const lastWeek = weekly.at(-1) ?? {};
       const asOfLabel = formatAsOf((m.asOf as string) ?? (d.updatedAt as string)) ?? "the latest refresh";
       return {
@@ -240,9 +228,8 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
 
 export async function getProtocolStats(slug: string): Promise<ProtocolStats | null> {
   try {
-    const res = await fetchFeed(slug === "masumi" ? WEB_URL : DATA_URL);
-    if (!res.ok) throw new Error(`feed responded ${res.status}`);
-    const d = await res.json();
+    const d = slug === "masumi" ? await getActivityWeb() : await getActivityFeed();
+    if (!d) return null;
     const c = slug === "erc-8004" || slug === "virtuals-acp" ? await getCoverage() : null;
     return buildStats(slug, d, c);
   } catch {

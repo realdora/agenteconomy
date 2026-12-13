@@ -44,12 +44,12 @@ function shortDay(day: string): string {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
-function TrackPanel({ total, stream, updatedAt }: { total: number; stream: AgentData["stream"]; updatedAt: string | null }) {
+function TrackPanel({ total, stream, updatedAt }: { total: number | null; stream: AgentData["stream"]; updatedAt: string | null }) {
   // Seeded with the real total so SSR HTML carries the true figure; the count-up
   // is a client-only flourish for humans.
   const [count, setCount] = useState(total);
   useEffect(() => {
-    if (prefersReducedMotion()) {
+    if (total === null || prefersReducedMotion()) {
       setCount(total);
       return;
     }
@@ -72,7 +72,7 @@ function TrackPanel({ total, stream, updatedAt }: { total: number; stream: Agent
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: TRACK_GREEN }} />
-          <span className="text-white font-medium text-[14px]">Tracking live</span>
+          <span className="text-white font-medium text-[14px]">{total === null ? "Index incomplete" : "Tracking live"}</span>
         </div>
         {updatedLabel ? (
           <span className="font-mono text-[10px] text-white/40 tabular-nums">updated {updatedLabel}</span>
@@ -92,7 +92,7 @@ function TrackPanel({ total, stream, updatedAt }: { total: number; stream: Agent
       </div>
 
       <div className="flex items-center justify-between border-t border-white/10 pt-2.5 mt-1 font-mono text-[10.5px] text-white/40 tabular-nums">
-        <span><span className="text-white/70">{count.toLocaleString("en-US")}</span> events tracked</span>
+        <span><span className="text-white/70">{count?.toLocaleString("en-US") ?? "—"}</span> events tracked</span>
         <span className="text-white/30">{TRACKED_PROTOCOLS} protocols · {TRACKED_CHAINS_LABEL} chains</span>
       </div>
     </div>

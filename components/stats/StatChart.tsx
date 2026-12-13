@@ -97,7 +97,7 @@ export function StatChart({ chart }: { chart: ChartSpec }) {
           {points.map((p, i) => (
             <tr key={`${p.label}-${i}`}>
               <td>{p.label}</td>
-              <td>{p.value.toLocaleString("en-US")}</td>
+              <td>{p.display ?? p.value.toLocaleString("en-US")}</td>
             </tr>
           ))}
         </tbody>

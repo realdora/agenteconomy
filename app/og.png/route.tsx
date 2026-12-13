@@ -17,7 +17,8 @@ import { readFile } from "fs/promises";
 import { fileURLToPath } from "url";
 
 import { ImageResponse } from "next/og";
-import { fetchFeed } from "@/lib/feed-fetch";
+import { getActivityFeed, getActivityWeb } from "@/lib/activity-feed";
+import { activityIndex } from "@/lib/activity";
 
 export const revalidate = 3600;
 
@@ -26,41 +27,17 @@ const PAPER = "#FAF6EF";
 const TEAL = "#0E6E5C";
 const MUTED = "#8a8378";
 
-// Same floor values the site's own fallbacks use: a feed outage degrades the
-// card to last-known-good figures instead of an error or an empty frame.
-const FLOOR = { events: 196_792_099, volume: 41_327_679, agents: 460_671 };
-
-const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-const fmt = (v: number): string => v.toLocaleString("en-US");
+const fmt = (v: number | null) => v == null ? "—" : v.toLocaleString("en-US");
 
 async function loadNumbers() {
-  try {
-    const [dRes, wRes] = await Promise.all([
-      fetchFeed("https://agenteconomy.to/data.json"),
-      fetchFeed("https://agenteconomy.to/web-sources.json"),
-    ]);
-    if (!dRes.ok) throw new Error(`data.json ${dRes.status}`);
-    const d = await dRes.json();
-    const w = wRes.ok ? await wRes.json() : {};
-    const events =
-      num(d.x402?.totalTxs) +
-      num(d.olas?.totalTxs) +
-      num(d.virtualsAcp?.totalMemos) +
-      num(d.erc8004Registry?.totalAgents) +
-      num(d.baseAgentic?.totalTxs) +
-      num(d.tempoMpp?.totalEvents) +
-      num(w.masumi?.totalTxs);
-    if (!events) throw new Error("empty totals");
-    const stamp = typeof d.updatedAt === "string" ? new Date(d.updatedAt) : new Date();
-    return {
-      events,
-      volume: num(d.x402?.totalVolume) || FLOOR.volume,
-      agents: num(d.erc8004Registry?.totalAgents) || FLOOR.agents,
-      month: stamp.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).toUpperCase(),
-    };
-  } catch {
-    return { ...FLOOR, month: "LIVE DATA" };
-  }
+  const [d, web] = await Promise.all([getActivityFeed().catch(() => null), getActivityWeb()]);
+  const stamp = new Date(d?.updatedAt);
+  return {
+    events: activityIndex(d, web)?.total ?? null,
+    volume: Number.isFinite(d?.x402?.totalVolume) ? d.x402.totalVolume : null,
+    agents: Number.isSafeInteger(d?.erc8004Registry?.totalAgents) ? d.erc8004Registry.totalAgents : null,
+    month: Number.isFinite(stamp.getTime()) ? stamp.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).toUpperCase() : "UNAVAILABLE",
+  };
 }
 
 // fs 而非 fetch:Node 运行时的 fetch 不支持 file:// URL(edge 运行时才支持)。
@@ -134,7 +111,7 @@ export async function GET() {
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", paddingTop: 6 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: "GeistMono", fontSize: 14, letterSpacing: "0.24em", color: "#5e574c", fontWeight: 400 }}>
             <div style={{ width: 9, height: 9, background: TEAL }} />
-            <span>CUMULATIVE AGENT-ECONOMY EVENTS</span>
+            <span>INDEXED EVENTS · SEVEN ACTIVITY SERIES</span>
           </div>
           <div style={{ display: "flex", fontSize: 158, lineHeight: 1, letterSpacing: "-0.035em", margin: "16px 0 18px -6px", fontFamily: "GeistHeavy" }}>
             {fmt(n.events)}
@@ -148,7 +125,7 @@ export async function GET() {
         {/* 底栏:三格数据 */}
         <div style={{ display: "flex", borderTop: `1px solid rgba(22,19,16,0.16)`, paddingTop: 26 }}>
           {[
-            { v: `$${fmt(n.volume)}`, l: "SETTLED IN STABLECOINS", border: false },
+            { v: n.volume === null ? "—" : `$${fmt(n.volume)}`, l: "X402 GROSS TRANSFER VOLUME", border: false },
             { v: "6 · 12+", l: "PROTOCOLS · CHAINS", border: true },
             { v: fmt(n.agents), l: "AGENTS REGISTERED", border: false },
           ].map((c) => (

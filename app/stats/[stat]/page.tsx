@@ -166,6 +166,7 @@ export default async function StatPage({ params }: StatPageProps) {
                   <a href="/data.json" className="underline decoration-white/30 underline-offset-4 hover:text-white transition">
                     agenteconomy.to/data.json
                   </a>
+                  {computed.usesMasumi && <> · <a className="underline underline-offset-4" href="/web-sources.json">web-sources.json (Masumi)</a></>}
                 </p>
               ) : null}
             </>

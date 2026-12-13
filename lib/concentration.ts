@@ -3,6 +3,7 @@
 // rule, applied the same way to every series — it identifies the largest
 // source by count and makes no judgement about that source.
 
+import { isNamedFacilitator } from "./activity";
 import type { CoverageSummary } from "./coverage-feed";
 
 export type Concentration = {
@@ -29,9 +30,10 @@ export function x402Concentration(data: any): Concentration | null {
   const by = new Map<string, number>();
   for (const r of rows) by.set(String(r.project ?? ""), (by.get(String(r.project ?? "")) ?? 0) + n(r.txs));
   const total = [...by.values()].reduce((s, v) => s + v, 0);
-  const top = [...by].sort((a, b) => b[1] - a[1])[0];
+  const named = [...by].filter(([name]) => isNamedFacilitator(name));
+  const top = named.sort((a, b) => b[1] - a[1])[0];
   if (!top || total <= 0) return null;
-  return { from: days[0], to: days[days.length - 1], days: days.length, total, largest: top[0], share: top[1] / total, exLargest: total - top[1], sources: by.size };
+  return { from: days[0], to: days[days.length - 1], days: days.length, total, largest: top[0], share: top[1] / total, exLargest: total - top[1], sources: named.length };
 }
 
 export function erc8004Concentration(c: CoverageSummary | null): Concentration | null {

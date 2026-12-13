@@ -3,13 +3,9 @@
 // agenteconomy.to/data.json. Server-fetched with hourly ISR + a baked-in fallback
 // (real values captured from the 2026-06-05 snapshot).
 
-import { fetchFeed } from "./feed-fetch";
+import { getActivityFeed, getActivityWeb } from "./activity-feed";
 
-const DATA_URL = "https://agenteconomy.to/data.json";
-// Masumi is sourced through a public Cardano API, so its figures live in the
-// off-chain feed. Fetched separately and appended only when present — see the
-// note in getProtocolIndex on why it stays outside the fallback guard.
-const WEB_URL = "https://agenteconomy.to/web-sources.json";
+import { completeWeeks } from "./complete-days";
 
 export type ProtocolRow = {
   slug: string;
@@ -30,10 +26,6 @@ export type ProtocolIndexData = {
   rows: ProtocolRow[];
   baseAgenticTxs: number; // ecosystem-context aggregate, cited in the section footnote
 };
-
-// The last bucket of every series is the in-progress day/week at snapshot time —
-// plotting it reads as a crash, so it's trimmed everywhere spark data is built.
-const trimPartial = (a: number[]) => a.slice(0, -1);
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -132,12 +124,10 @@ export const FALLBACK: ProtocolIndexData = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function masumiRow(series: (arr: any, field: string) => number[]): Promise<ProtocolRow | null> {
   try {
-    const res = await fetchFeed(WEB_URL);
-    if (!res.ok) return null;
-    const w = await res.json();
+    const w = await getActivityWeb();
     const total = Number(w?.masumi?.totalTxs);
     if (!Number.isFinite(total) || total <= 0) return null;
-    const spark = series(w?.masumi?.weekly, "txs");
+    const spark = series(completeWeeks(w?.masumi?.weekly, w?.masumi?.asOf), "txs");
     if (spark.length < 2) return null;
     return row("masumi", total, "Cardano · escrow", spark);
   } catch {
@@ -147,13 +137,11 @@ async function masumiRow(series: (arr: any, field: string) => number[]): Promise
 
 export async function getProtocolIndex(): Promise<ProtocolIndexData> {
   try {
-    const res = await fetchFeed(DATA_URL);
-    if (!res.ok) throw new Error(`data.json responded ${res.status}`);
-    const d = await res.json();
+    const d = await getActivityFeed();
     const num = (v: unknown) => (typeof v === "number" ? v : 0);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const series = (arr: any, field: string): number[] =>
-      Array.isArray(arr) ? trimPartial(arr.map((e) => num(e?.[field]))) : [];
+      Array.isArray(arr) ? arr.map((e) => e?.[field]).filter(Number.isFinite) : [];
 
     const x = d.x402 ?? {};
     const rows = [
@@ -168,12 +156,12 @@ export async function getProtocolIndex(): Promise<ProtocolIndexData> {
       row("olas", num(d.olas?.totalTxs), `${Array.isArray(d.olas?.chains) ? d.olas.chains.length : 0} chains`, series(d.olas?.weekly, "txs")),
       row("tempoMpp", num(d.tempoMpp?.totalEvents), `${num(d.tempoMpp?.uniquePayers)} payers`, series(d.tempoMpp?.daily, "events")),
     ];
-    // Any empty metric/series means the source moved under us — fall back whole.
+    // If only one series lacks complete periods, keep the other rows live.
     // Masumi is deliberately checked AFTER this guard and appended only if its
     // own feed answered: it lives in web-sources.json, and letting a second
     // feed's outage collapse the whole on-chain list to a June snapshot would
     // trade a missing row for five stale ones.
-    if (rows.some((r) => !r.metric || r.spark.length < 2)) return FALLBACK;
+    if (rows.every((r) => !r.metric)) return FALLBACK;
 
     const masumi = await masumiRow(series);
     if (masumi) rows.push(masumi);

@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import ts from 'typescript';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const loaded = new Map();
+// Transpile the same modules used by Next. Synthetic fixtures only, no network.
+function load(file) {
+  if (!file.startsWith('.')) return require(file);
+  if (loaded.has(file)) return loaded.get(file);
+  const json = file.endsWith('.json');
+  const source = fs.readFileSync(new URL('../lib/' + file + (json ? '' : '.ts'), import.meta.url), 'utf8');
+  if (json) return JSON.parse(source);
+  const { outputText } = ts.transpileModule(source, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true,
+  } });
+  const result = {};
+  loaded.set(file, result);
+  new Function('exports', 'require', outputText)(result, load);
+  return result;
+}
+const { activityIndex, facilitatorShares, tokenShareLabel } = load('./activity');
+const { completedActivity, tempoPeriods } = load('./activity-feed');
+const { x402Concentration } = load('./concentration');
+const { completeWeeks } = load('./complete-days');
+const { getStatDoc } = load('./stats-registry');
+
+const main = {
+  x402: {totalTxs:213962861, totalVolume:44418510},
+  olas: {totalTxs:19935236},
+  virtualsAcp: {totalMemos:12363739},
+  baseAgentic: {totalTxs:3073289},
+  erc8004Registry: {totalAgents:2389659},
+  tempoMpp: {totalEvents:48679},
+};
+const web = {masumi:{totalTxs:40613}};
+test('all seven series appear once in both answers, including Masumi',()=>{
+  const index = activityIndex(main,web);
+  assert.equal(index.total,251814076);
+  assert.equal(index.parts.length,7);
+  for (const slug of ['how-big-is-the-agent-economy','what-is-the-agent-economy']) {
+    const build = getStatDoc(slug).build;
+    const result = build({data:main, web, index});
+    assert.match(result.answer,/251,814,076/);
+    assert.equal(result.rows.filter(r=>r.label.includes('Masumi') && r.value==='40,613').length,1);
+    assert.equal(build({data:main, web, index:null}),null);
+  }
+});
+test('unavailable, zero and invalid values are distinct',()=>{
+  assert.equal(activityIndex(main,null),null);
+  assert.equal(activityIndex({...main,olas:undefined},web),null);
+  for(const n of [null,-1,NaN,'40613',1.5,Number.MAX_SAFE_INTEGER]) assert.equal(activityIndex(main,{masumi:{totalTxs:n}}),null);
+  assert.equal(activityIndex(main,{masumi:{totalTxs:0}}).total,251773463);
+});
+test('aggregates are never ranked, never dropped from the distribution',()=>{
+  const protocols = [{name:'Other',share:27.9},{name:'PayAI',share:24.1},{name:'Coinbase',share:26.6}];
+  const result=getStatDoc('x402-facilitators').build({data:{x402:{protocols,facilitatorsTracked:18}}});
+  assert.match(result.answer,/Coinbase leads named facilitators with 26.6%/);
+  assert.match(result.answer,/approximately 50.7%/);
+  assert(!result.answer.includes('54.5%'));
+  assert(result.chart.points.some(p=>p.label==='Other' && p.value===27.9));
+  assert.equal(facilitatorShares([{name:' OTHER ',share:99}]).first,undefined);
+  assert.equal(facilitatorShares([protocols[1]]).topTwo,null);
+  assert.equal(protocols[0].name,'Other');
+});
+test('recent concentration includes Other only in denominator',()=>{
+  const recentFacilitators=['01','02','03'].flatMap(day=>[{project:'Other',txs:9},{project:'A',txs:1}].map(r=>({...r,day:'2026-03-'+day})));
+  const c=x402Concentration({x402:{recentFacilitators}});
+  assert.equal(c.largest,'A'); assert.equal(c.total,30); assert.equal(c.share,0.1); assert.equal(c.sources,1);
+});
+test('weekly cutoff uses the observation date even after midnight or a delayed refresh',()=>{
+  const rows=[{week:'2026-12-07',txs:291},{week:'2026-11-30',txs:36752}];
+  const future=new Date('2027-01-01');
+  assert.deepEqual(completeWeeks(rows,'2026-12-07T00:00:00Z',future),[rows[1]]);
+  assert.deepEqual(completeWeeks(rows,'2026-12-13T23:59:59Z',future),[rows[1]]);
+  assert.equal(completeWeeks(rows,'2026-12-14T00:00:00Z',future).at(-1).txs,291);
+  assert.deepEqual(completeWeeks(rows,null,future),[]);
+  assert.deepEqual(completeWeeks(rows,'2026-12-14T00:00:00Z',new Date('2026-12-10')), [rows[1]]);
+});
+test('query timestamps win, raw snapshots are preserved, complete zero survives',()=>{
+  const snapshot={updatedAt:'2026-12-15',meta:{queries:{erc8004Registry:{executedAt:'2026-12-12T12:53:00Z'}}},
+    erc8004Registry:{asOf:'2026-12-13',daily:[{day:'2026-12-12',agents:1141},{day:'2026-12-11',agents:1248}]},
+    x402:{asOf:'2026-12-12',daily:[{day:'2026-12-10',txs:null},{day:'2026-12-11',txs:0},{day:'2026-12-12',txs:6}]},
+    olas:{weekly:[{week:'2026-12-07',txs:291}]}};
+  const safe=completedActivity(snapshot,null,new Date('2027-01-01'));
+  assert.equal(safe.erc8004Registry.daily.at(-1).agents,1248);
+  assert.deepEqual(safe.x402.daily,[{day:"2026-12-11",txs:0}]);
+  assert.deepEqual(safe.olas.weekly,[]);
+  assert.equal(snapshot.erc8004Registry.daily.length,2);
+});
+test('Tempo requires matching observations, only audited gaps get zeros',()=>{
+  const data={daily:[{day:'2026-12-09',events:26}],totalEvents:26};
+  const feed={...data,updatedAt:'2026-12-15T05:00:00Z'};
+  const now=new Date('2027-01-01');
+  assert.deepEqual(tempoPeriods(data,feed,now).daily.map(d=>[d.day,d.events]),[['2026-12-09',26],['2026-12-10',0],['2026-12-11',0],['2026-12-12',0]]);
+  assert.deepEqual(tempoPeriods(data,{...feed,totalEvents:27},now).daily,[]);
+  assert.deepEqual(tempoPeriods(data,null,now).daily,[]);
+});
+test('no rounded boundary implies exact 0 or 100 without both inputs',()=>{
+  for (const [usdcSharePct,expected] of [[100,'≈100%'],[0,'≈0%'],[99.999,'>99.99%'],[0.001,'<0.01%'],[98.6751,'98.68%'],[-1,null],[101,null],[NaN,null]]) {
+    assert.equal(tokenShareLabel({usdcSharePct}),expected);
+  }
+  assert.equal(tokenShareLabel({usdcSharePct:100,totalVol:1}),'≈100%');
+  assert.equal(tokenShareLabel({usdcSharePct:100,usdcVol:1,totalVol:1}),'100%');
+  const answer=getStatDoc('usdc-share-of-agent-payments').build({data:{x402:{tokenSplit:{usdcSharePct:100,windowDays:30}}}});
+  assert.match(answer.answer,/≈100%.*Base.*30 days/);
+  assert.equal(answer.rows[0].value,'≈100%');
+  assert.equal(answer.chart.points[0].display,'≈100%');
+});

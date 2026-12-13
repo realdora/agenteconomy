@@ -2,9 +2,7 @@
 // shaped two ways: a `snapshot` (the real aggregate document) and a `feed` (real
 // recent daily entries). Server-fetched with hourly ISR + a baked-in fallback.
 
-import { fetchFeed } from "./feed-fetch";
-
-const DATA_URL = "https://agenteconomy.to/data.json";
+import { getActivityFeed } from "./activity-feed";
 
 export type FeedEntry = { day: string; protocol: string; value: number; unit: string };
 
@@ -55,7 +53,7 @@ function buildFeed(d: any): FeedEntry[] {
   const push = (arr: any, field: string, protocol: string, unit: string) => {
     if (Array.isArray(arr)) {
       arr.slice(-12).forEach((e) => {
-        if (e && typeof e.day === "string") out.push({ day: e.day, protocol, value: Number(e[field] ?? 0), unit });
+        if (typeof e?.day === "string" && Number.isSafeInteger(e[field])) out.push({ day: e.day, protocol, value: e[field], unit });
       });
     }
   };
@@ -70,9 +68,7 @@ function buildFeed(d: any): FeedEntry[] {
 
 export async function getPlatformData(): Promise<PlatformData> {
   try {
-    const res = await fetchFeed(DATA_URL);
-    if (!res.ok) throw new Error(`data.json responded ${res.status}`);
-    const d = await res.json();
+    const d = await getActivityFeed();
     const x = d.x402 ?? {};
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const authors: string[] = Array.from(

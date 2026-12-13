@@ -104,8 +104,8 @@ export function HeroCarousel({ data }: { data: AgentData }) {
 
       <div className="ae-hero-copy-row">
         <p>
-          agent economy is the data authority for on-chain agentic payments. We cover {TRACKED_PROTOCOLS} protocols, {TRACKED_CHAINS_LABEL} chains, and{" "}
-          {formatEvents(data.totalEvents)}+ events tracked, every number built from public on-chain activity.
+          We track {TRACKED_PROTOCOLS} protocols across {TRACKED_CHAINS_LABEL} chains and include Base ecosystem activity in our index.{" "}
+          {data.totalEvents === null ? "The combined total is temporarily unavailable." : `About ${formatEvents(data.totalEvents)} events across seven overlapping series.`}
         </p>
         <Link href={activeSlide.href} className="ae-hero-cta">
           {activeSlide.cta}

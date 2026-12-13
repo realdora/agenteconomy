@@ -2,11 +2,9 @@
 // hourly ISR — a stats page must never show a number older than the pipeline.
 
 import { FALLBACK as WEB_FALLBACK, type WebSourcesData } from "./web-sources";
-import { fetchFeed } from "./feed-fetch";
+import { activityIndex } from "./activity";
+import { getActivityFeed, getActivityWeb } from "./activity-feed";
 import { getCoverage, type CoverageSummary } from "./coverage-feed";
-
-const DATA_URL = "https://agenteconomy.to/data.json";
-const WEB_URL = "https://agenteconomy.to/web-sources.json";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type RawAgentData = any;
@@ -14,20 +12,17 @@ export type RawAgentData = any;
 export type StatsContext = {
   data: RawAgentData | null;
   web: WebSourcesData;
+  index: ReturnType<typeof activityIndex>;
   coverage: CoverageSummary;
 };
 
 export async function getStatsContext(): Promise<StatsContext> {
   const [data, web, coverage] = await Promise.all([
-    fetchFeed(DATA_URL)
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null),
-    fetchFeed(WEB_URL)
-      .then((r) => (r.ok ? r.json() : WEB_FALLBACK))
-      .catch(() => WEB_FALLBACK),
+    getActivityFeed().catch(() => null),
+    getActivityWeb(),
     getCoverage(),
   ]);
-  return { data, web, coverage };
+  return { data, web: web ?? WEB_FALLBACK, coverage, index: activityIndex(data, web) };
 }
 
 export const fmt = (v: unknown): string => {

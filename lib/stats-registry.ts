@@ -9,7 +9,8 @@
 // hardcoded in prose. New pages = one new entry here.
 
 import { asOfLabel, fmt, usd, type StatsContext } from "./stats-data";
-import { completeDays, x402DailyExecution } from "./complete-days";
+import { facilitatorShares, tokenShareLabel } from "./activity";
+import { x402DailyExecution } from "./complete-days";
 import { acpNote, erc8004Note, X402_POLYGON_NOTE } from "./coverage-notes";
 import { erc8004Concentration, pct, x402Concentration } from "./concentration";
 
@@ -17,10 +18,11 @@ export type ChartSpec = {
   kind: "line" | "bars";
   title: string;
   unit: string;
-  points: { label: string; value: number }[];
+  points: { label: string; value: number; display?: string }[];
 };
 
 export type StatComputed = {
+  usesMasumi?: boolean;
   answer: string; // the quotable, number-first paragraph
   asOf: string | null;
   rows: { label: string; value: string; note?: string }[];
@@ -391,7 +393,7 @@ const concentration: StatDoc = {
     const a = coverage.acp;
     const stamp = asOfLabel(`${e.to}T00:00:00Z`) ?? e.to;
     const xSentence = x
-      ? ` On x402, the largest facilitator (${x.largest}'s) settled ${pct(x.share)} of ${fmt(x.total)} transactions over the ${x.days} complete days to ${asOfLabel(`${x.to}T00:00:00Z`) ?? x.to}.`
+      ? ` On x402, the leading named facilitator (${x.largest}) accounted for ${pct(x.share)} of ${fmt(x.total)} transactions over the ${x.days} complete days to ${asOfLabel(`${x.to}T00:00:00Z`) ?? x.to}.`
       : "";
     return {
       answer: `In the seven days to ${stamp}, ${pct(e.share)} of the ${fmt(e.total)} new ERC-8004 agent registrations came from a single source (${e.largest}); without it, ${fmt(e.exLargest)} remain.${xSentence} These are measured shares, recomputed daily, and they say how much of each headline number depends on one party.`,
@@ -406,8 +408,8 @@ const concentration: StatDoc = {
         ...(x
           ? [
               { label: `x402 transactions, last ${x.days} days`, value: fmt(x.total), note: `${x.from} to ${x.to}` },
-              { label: "— through the largest facilitator", value: pct(x.share), note: x.largest },
-              { label: "— excluding that facilitator", value: fmt(x.exLargest), note: `${fmt(x.sources)} facilitators active` },
+              { label: "— through the leading named facilitator", value: pct(x.share), note: x.largest },
+              { label: "— excluding that facilitator", value: fmt(x.exLargest), note: `${fmt(x.sources)} named facilitators active` },
             ]
           : []),
         ...(a
@@ -440,9 +442,10 @@ const agentEconomySize: StatDoc = {
   question: "How big is the on-chain agent economy?",
   shortTitle: "On-chain agent economy size",
   seoDescription:
-    "The measured size of the on-chain agent economy: total events across seven protocol families plus settled stablecoin volume — observed data, not a forecast.",
+    "The measured size of the on-chain agent economy: total events across seven activity series plus settled stablecoin volume — observed data, not a forecast.",
   related: ["x402-transactions", "how-many-ai-agents-are-onchain", "virtuals-acp-activity"],
   sources: [
+    { label: "Masumi escrow transactions (Cardano)", url: "https://agenteconomy.to/web-sources.json" },
     { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
     {
       label: "McKinsey — the agentic commerce opportunity (forecast, for contrast)",
@@ -457,7 +460,7 @@ const agentEconomySize: StatDoc = {
     {
       heading: "Measured size vs forecast size",
       body: [
-        "Most published answers to “how big is the agent economy” are forecasts of future commerce — McKinsey's trillions by 2030, Juniper's multi-billion agentic-commerce curves — or enterprise-software market sizing that has nothing to do with on-chain activity. This page answers a narrower, checkable question: how much agent-protocol activity is observable on public blockchains right now. That means transaction and event counts across seven protocol families (x402, ERC-8004, Virtuals ACP, Olas, Tempo MPP, Masumi, and Base's agentic ecosystem), plus the stablecoin volume x402 settlement actually moved.",
+        "Most published answers to “how big is the agent economy” are forecasts of future commerce — McKinsey's trillions by 2030, Juniper's multi-billion agentic-commerce curves — or enterprise-software market sizing that has nothing to do with on-chain activity. This page answers a narrower, checkable question: how much agent-protocol activity is observable on public blockchains right now. That means transaction and event counts across seven activity series (x402, ERC-8004, Virtuals ACP, Olas, Tempo MPP, Masumi, and Base's agentic ecosystem), plus the stablecoin volume x402 settlement actually moved.",
         "The two kinds of numbers answer different questions and should not be blended. A forecast prices the opportunity; a measurement prices the present. When a report says agents will transact trillions, and the measured settled volume is in the tens of millions, both can be true — the gap is the distance between thesis and adoption, and tracking that gap over time is precisely what this dataset is for.",
       ],
     },
@@ -468,33 +471,24 @@ const agentEconomySize: StatDoc = {
       ],
     },
   ],
-  build: ({ data }) => {
-    if (!data) return null;
-    const num2 = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
-    const parts = [
-      { label: "x402 settlements", value: num2(data.x402?.totalTxs) },
-      { label: "Olas agent transactions", value: num2(data.olas?.totalTxs) },
-      { label: "Virtuals ACP memos", value: num2(data.virtualsAcp?.totalMemos) },
-      { label: "ERC-8004 registrations", value: num2(data.erc8004Registry?.totalAgents) },
-      { label: "Base agentic transactions", value: num2(data.baseAgentic?.totalTxs) },
-      { label: "Tempo MPP events", value: num2(data.tempoMpp?.totalEvents) },
-    ];
-    const total = parts.reduce((s, p) => s + p.value, 0);
-    if (!total) return null;
+  build: ({ data, index }) => {
+    if (!data || !index) return null;
+    const { parts, total } = index;
     const stamp = asOfLabel(data.updatedAt) ?? "the latest pipeline run";
     return {
-      answer: `As of ${stamp}, the measured on-chain agent economy spans ${fmt(total)} cumulative events across seven protocol families, including ${fmt(data.x402?.totalTxs)} x402 payment settlements that moved ${usd(data.x402?.totalVolume)} in stablecoins. This is observed on-chain activity — not a market forecast — and it refreshes hourly from the open dataset.`,
+      usesMasumi: true,
+      answer: `As of ${stamp}, Agent Economy indexed ${fmt(total)} events across seven activity series, including ${fmt(data.x402.totalTxs)} tracked x402 transactions with ${usd(data.x402.totalVolume)} in gross transfer volume. The series can overlap, so the index counts activity across sources and may include the same transaction more than once.`,
       asOf: data.updatedAt ?? null,
       rows: [
-        { label: "Total tracked events (all protocols)", value: fmt(total), note: "activity index" },
-        { label: "x402 settled volume", value: usd(data.x402?.totalVolume) },
+        { label: "Total indexed events", value: fmt(total), note: "activity index" },
+        { label: "x402 gross transfer volume", value: usd(data.x402?.totalVolume) },
         ...parts.map((p) => ({ label: `— ${p.label}`, value: fmt(p.value) })),
       ],
       chart: {
         kind: "bars",
-        title: "Cumulative events by protocol family",
+        title: "Cumulative events by series",
         unit: "events",
-        points: parts.map((p) => ({ label: p.label.split(" ")[0], value: p.value })),
+        points: parts.map((p) => ({ label: p.label.replace(/ (?:agent transactions|transactions|escrow transactions|agentic transactions|legacy memos|registrations|events)$/, ""), value: p.value })),
       },
       extraFaq: [
         {
@@ -534,14 +528,14 @@ const x402Daily: StatDoc = {
   ],
   build: ({ data }) => {
     const x = data?.x402;
-    const daily = completeDays(arr(x?.daily), x402DailyExecution(data));
+    const daily = arr(x?.daily);
     if (!daily.length) return null;
     const latest = daily.at(-1) ?? {};
     const points = daily.slice(-60).map((d) => ({ label: String(d.day ?? "").slice(5), value: num(d.txs) }));
     const endDay = String(latest.day);
     const startDay = new Date(Date.parse(`${endDay}T00:00:00Z`) - 6 * 86400000).toISOString().slice(0, 10);
     const week = daily.filter(d => String(d.day) >= startDay && String(d.day) <= endDay);
-    const last7 = week.length === 7 ? week.reduce((s, d) => s + num(d.txs), 0) : null;
+    const last7 = week.length === 7 && new Set(week.map(r => r.day)).size === 7 ? week.reduce((s, d) => s + num(d.txs), 0) : null;
     const stamp = asOfLabel(x402DailyExecution(data) as string) ?? "the latest pipeline run";
     return {
       answer: `As of ${stamp}, tracked x402 facilitator addresses recorded ${fmt(latest.txs)} transactions on ${endDay}, the latest complete UTC day${last7 === null ? ". The preceding seven-day window has missing dates" : `, and ${fmt(last7)} over the seven complete days ending ${endDay}`}. The series excludes the partial collection day. Address coverage is maintained separately; these figures are not a complete census of all x402 payments.`,
@@ -562,7 +556,7 @@ const x402Facilitators: StatDoc = {
   question: "How many x402 facilitators are there — and who is the largest?",
   shortTitle: "x402 facilitator landscape",
   seoDescription:
-    "How many x402 facilitators operate today, which one settles the most volume, and how concentrated the facilitator layer is — measured on-chain.",
+    "How many x402 facilitators operate today, which named facilitator leads by transaction count, and how concentrated the facilitator layer is — measured on-chain.",
   protocolSlug: "x402",
   related: ["x402-transactions", "x402-daily-transactions"],
   sources: [
@@ -580,23 +574,27 @@ const x402Facilitators: StatDoc = {
   ],
   build: ({ data }) => {
     const x = data?.x402;
-    const protos = arr(x?.protocols);
-    if (!protos.length) return null;
+    const { groups, first, second, topTwo } = facilitatorShares(x?.protocols);
+    if (!groups.length) return null;
     const stamp = asOfLabel(x?.asOf ?? data?.updatedAt) ?? "the latest pipeline run";
-    const top = protos[0] ?? {};
-    const top2 = num(top.share) + num((protos[1] ?? {}).share);
+    const leader = first
+      ? `${first.name} leads named facilitators with ${first.share}% of cumulative transactions.`
+      : "This snapshot does not identify a leading facilitator.";
+    const pair = second && topTwo !== null
+      ? ` Together, ${first.name} and ${second.name} account for approximately ${topTwo}% based on the published rounded shares.`
+      : "";
     return {
-      answer: `As of ${stamp}, agent economy tracks ${fmt(x?.facilitatorsTracked)} x402 facilitators. ${String(top.name ?? "The leader")} is the largest at ${num(top.share)}% of settled transactions, and the top two facilitators together hold ${Math.round(top2 * 10) / 10}% — a concentration figure worth watching for an open standard.`,
+      answer: `As of ${stamp}, Agent Economy tracks ${fmt(x?.facilitatorsTracked)} x402 facilitators. ${leader}${pair} Other groups multiple sources and is excluded from the ranking.`,
       asOf: x?.asOf ?? data?.updatedAt ?? null,
       rows: [
         { label: "Facilitators tracked", value: fmt(x?.facilitatorsTracked) },
-        ...protos.slice(0, 6).map((p) => ({ label: `— ${String(p.name)}`, value: `${num(p.share)}%`, note: "share of txs" })),
+        ...groups.map(p => ({ label: p.name, value: `${p.share}%`, note: p.name.toLowerCase() === "other" ? "combined group" : "cumulative tx share" })),
       ],
       chart: {
         kind: "bars",
         title: "Facilitator share of x402 transactions",
         unit: "% share",
-        points: protos.slice(0, 6).map((p) => ({ label: String(p.name ?? ""), value: num(p.share) })),
+        points: groups.map(p => ({ label: p.name, value: p.share })),
       },
     };
   },
@@ -691,7 +689,7 @@ const olasTransactions: StatDoc = {
       asOf: o.asOf ?? data?.updatedAt ?? null,
       rows: [
         { label: "Cumulative transactions", value: fmt(o.totalTxs) },
-        { label: "Latest weekly transactions", value: fmt(latest.txs), note: `week of ${String(latest.week ?? "")}` },
+        { label: "Latest complete week", value: fmt(latest.txs), note: `week of ${String(latest.week ?? "")}` },
         { label: "Largest chain", value: String(top.name ?? "—"), note: `${share}% of total` },
         { label: "Chains tracked", value: fmt(chains.length) },
       ],
@@ -728,17 +726,17 @@ const tempoStats: StatDoc = {
     if (!t || !num(t.totalEvents)) return null;
     const latest = daily.at(-1) ?? {};
     const points = daily.slice(-60).map((d) => ({ label: String(d.day ?? "").slice(5), value: num(d.events) }));
-    const stamp = asOfLabel(data?.updatedAt) ?? "the latest pipeline run";
+    const stamp = asOfLabel(t.asOf ?? data?.updatedAt) ?? "the latest pipeline run";
     return {
       answer: `As of ${stamp}, agent economy has indexed ${fmt(t.totalEvents)} Tempo MPP channel events from ${fmt(t.uniquePayers)} unique payer addresses and ${fmt(t.uniquePayees)} unique payees, measured directly from Tempo RPC since the protocol's mainnet debut.`,
-      asOf: data?.updatedAt ?? null,
+      asOf: t.asOf ?? data?.updatedAt ?? null,
       rows: [
         { label: "Total MPP events", value: fmt(t.totalEvents) },
         { label: "Unique payers", value: fmt(t.uniquePayers) },
         { label: "Unique payees", value: fmt(t.uniquePayees) },
         { label: "Latest daily events", value: fmt(latest.events), note: String(latest.day ?? "") },
       ],
-      chart: points.length >= 2 ? { kind: "line", title: "Daily Tempo MPP events (last 60 days)", unit: "events/day", points } : undefined,
+      chart: points.length >= 2 ? { kind: "line", title: "Tempo MPP events on observed days", unit: "events/day", points } : undefined,
     };
   },
 };
@@ -1006,18 +1004,18 @@ const inferenceDemand: StatDoc = {
 // dashboard repo. This is the single sanctioned hardcoded stat on the page.
 const KEYROCK_BENCHMARK_2026_05 = { sharePct: 98.6, payments: "176M" } as const;
 
-// ─── USDC share of agent payments (gated on x402 token-split data) ────────────
+// ─── USDC share of x402 volume on Base (gated on x402 token-split data) ────────────
 const usdcShare: StatDoc = {
   slug: "usdc-share-of-agent-payments",
-  question: "What share of agent payments are settled in USDC?",
-  shortTitle: "USDC share of agent payments",
+  question: "What share of tracked x402 transfer volume on Base is in USDC?",
+  shortTitle: "USDC share of x402 volume on Base",
   seoDescription:
-    "The live USDC share of on-chain agent payments, measured from x402 settlement data and checked against the Keyrock report's non-independent 98.6% headline.",
+    "USDC share of priced x402 transfer volume on Base, including the observation window and rounding limits.",
   protocolSlug: "x402",
   related: ["x402-transactions", "average-x402-transaction-size", "how-big-is-the-agent-economy"],
   // Gated: this page only exists once the x402 token-split feed has landed with a
   // finite USDC-share percent.
-  available: ({ data, web }) => Number.isFinite((data?.x402?.tokenSplit ?? web?.x402TokenSplit)?.usdcSharePct),
+  available: ({ data, web }) => tokenShareLabel(data?.x402?.tokenSplit ?? web?.x402TokenSplit) !== null,
   sources: [
     { label: "agent economy data.json (current token split)", url: "https://agenteconomy.to/data.json" },
     { label: "agent economy web-sources.json (legacy fallback)", url: "https://agenteconomy.to/web-sources.json" },
@@ -1042,13 +1040,14 @@ const usdcShare: StatDoc = {
   ],
   build: ({ data, web }) => {
     const x = data?.x402?.tokenSplit ?? web?.x402TokenSplit;
-    if (!x || !Number.isFinite(x.usdcSharePct)) return null;
-    // usdcSharePct arrives as a percent (0–100); use it directly, one decimal.
-    const pct = Math.round(x.usdcSharePct * 10) / 10;
+    const label = tokenShareLabel(x);
+    if (!x || !label) return null;
+    const rounded = label.startsWith("≈");
+    const caveat = rounded ? " The source rounded this figure and did not publish the underlying volumes." : "";
     const stamp = asOfLabel(x.asOf ?? web?.updatedAt) ?? "the latest crawl";
 
     const rows: { label: string; value: string; note?: string }[] = [
-      { label: "USDC share of tracked settlement volume", value: `${pct}%`, note: "volume-weighted · Base" },
+      { label: "USDC share of tracked settlement volume", value: label, note: rounded ? "rounded at source · Base" : "volume-weighted · Base" },
     ];
     if (num(x.totalPayments)) {
       rows.push({ label: "Transactions measured", value: fmt(x.totalPayments), note: x.windowDays ? `${fmt(x.windowDays)}-day window · Base` : "Base" });
@@ -1061,16 +1060,16 @@ const usdcShare: StatDoc = {
 
     const chart: ChartSpec = {
       kind: "bars",
-      title: "USDC share — tracked volume vs external benchmark",
+      title: `USDC share of priced transfer volume on Base (${label}) vs external benchmark`,
       unit: "% share",
       points: [
-        { label: "Measured (on-chain)", value: pct },
+        { label: rounded ? "Measured (rounded)" : "Measured (on-chain)", value: x.usdcSharePct, display: label },
         { label: "Keyrock (not independent)", value: KEYROCK_BENCHMARK_2026_05.sharePct },
       ],
     };
 
     return {
-      answer: `As of ${stamp}, USDC accounts for ${pct}% of tracked x402 settlement volume on Base${x.windowDays ? ` over the trailing ${fmt(x.windowDays)} days` : ""}. This is a volume-weighted share within the tracked facilitator addresses, not a share of all agent-payment transactions. Keyrock's May 2026 report — co-published with Coinbase, Tempo and Virtuals — reported ${KEYROCK_BENCHMARK_2026_05.sharePct}% across ${KEYROCK_BENCHMARK_2026_05.payments} payments; its scope and weighting differ, so it is context rather than a like-for-like validation.`,
+      answer: `As of ${stamp}, USDC accounts for ${label} of priced x402 gross transfer volume through tracked facilitators on Base${x.windowDays ? ` over the trailing ${fmt(x.windowDays)} days` : ""}.${caveat} This measures USD volume. Transaction counts can have a different distribution. Keyrock's May 2026 report, co-published with Coinbase, Tempo and Virtuals, reported ${KEYROCK_BENCHMARK_2026_05.sharePct}% across ${KEYROCK_BENCHMARK_2026_05.payments} payments using a different scope and weighting.`,
       asOf: x.asOf ?? web?.updatedAt ?? null,
       rows,
       chart,
@@ -1096,6 +1095,7 @@ const whatIsAgentEconomy: StatDoc = {
     "What the agent economy is, defined by measurement: autonomous agents paying, registering and transacting on public blockchains — with its current observed size.",
   related: ["how-big-is-the-agent-economy", "how-many-ai-agents-are-onchain", "x402-transactions"],
   sources: [
+    { label: "Masumi escrow transactions (Cardano)", url: "https://agenteconomy.to/web-sources.json" },
     { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
     { label: "x402 — HTTP 402 payment standard", url: "https://www.x402.org/" },
     { label: "ERC-8004 — trustless agents registry", url: "https://eips.ethereum.org/EIPS/eip-8004" },
@@ -1122,28 +1122,18 @@ const whatIsAgentEconomy: StatDoc = {
       ],
     },
   ],
-  build: ({ data }) => {
-    if (!data) return null;
-    const n = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
-    const events =
-      n(data.x402?.totalTxs) +
-      n(data.olas?.totalTxs) +
-      n(data.virtualsAcp?.totalMemos) +
-      n(data.erc8004Registry?.totalAgents) +
-      n(data.baseAgentic?.totalTxs) +
-      n(data.tempoMpp?.totalEvents);
-    if (!events) return null;
+  build: ({ data, index }) => {
+    if (!data || !index) return null;
+    const { parts, total } = index;
     const stamp = asOfLabel(data.updatedAt) ?? "the latest pipeline run";
     return {
-      answer: `The agent economy is economic activity carried out by autonomous software agents on their own account — paying for resources, registering identities, and settling jobs with each other — rather than by a human at a checkout. Measured on public blockchains as of ${stamp}, it amounts to ${fmt(events)} cumulative events across seven protocol families, including ${fmt(data.x402?.totalTxs)} agent payment settlements that moved ${usd(data.x402?.totalVolume)} in stablecoins. That is observed activity, not a market forecast.`,
+      usesMasumi: true,
+      answer: `The agent economy is the activity of software agents that pay for resources, register identities and complete jobs. As of ${stamp}, we indexed ${fmt(total)} events across seven series. These include ${fmt(data.x402.totalTxs)} tracked x402 transactions with ${usd(data.x402.totalVolume)} in gross transfer volume. Multiple series may include the same transaction.`,
       asOf: data.updatedAt ?? null,
       rows: [
-        { label: "Payment — x402 settlements", value: fmt(data.x402?.totalTxs), note: "agents paying per request" },
-        { label: "Payment — stablecoin volume settled", value: usd(data.x402?.totalVolume) },
-        { label: "Identity — ERC-8004 registrations", value: fmt(data.erc8004Registry?.totalAgents), note: "sign-ups, not activity" },
-        { label: "Commerce — Virtuals ACP memos", value: fmt(data.virtualsAcp?.totalMemos), note: "job lifecycle steps" },
-        { label: "Autonomous operation — Olas transactions", value: fmt(data.olas?.totalTxs) },
-        { label: "Total tracked events", value: fmt(events), note: "activity index, mixed units" },
+        ...parts.map(p => ({ label: p.label, value: fmt(p.value) })),
+        { label: "Total tracked events", value: fmt(total), note: "activity index, mixed units" },
+        { label: "x402 gross transfer volume", value: usd(data.x402.totalVolume) },
       ],
       extraFaq: [
         {
@@ -1152,7 +1142,7 @@ const whatIsAgentEconomy: StatDoc = {
         },
         {
           q: "Who measures the agent economy?",
-          a: "This site does, from public sources: open Dune queries over facilitator and registry contracts, a first-hand indexer for Tempo MPP, and public APIs for the off-chain context. Every figure is recomputable from the open feed at agenteconomy.to/data.json, and the method is documented at agenteconomy.to/methodology.",
+          a: "This site does, from public sources: open Dune queries over facilitator and registry contracts, a first-hand indexer for Tempo MPP, and public APIs for the off-chain context. Every figure is recomputable from the open feeds at agenteconomy.to/data.json and agenteconomy.to/web-sources.json, and the method is documented at agenteconomy.to/methodology.",
         },
       ],
     };

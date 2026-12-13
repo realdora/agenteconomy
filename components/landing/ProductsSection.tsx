@@ -118,7 +118,7 @@ function LedgerRow({ row, idx, drawn }: { row: ProtocolRow; idx: number; drawn: 
       </span>
 
       <span className="ae-pi-spark flex flex-col gap-1.5">
-        <Spark data={row.spark} color={row.color} idx={idx} drawn={drawn} />
+        {row.spark.length >= 2 ? <Spark data={row.spark} color={row.color} idx={idx} drawn={drawn} /> : null}
         <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">{row.sparkUnit}</span>
       </span>
 

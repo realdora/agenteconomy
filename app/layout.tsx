@@ -22,7 +22,7 @@ const COVERAGE_START = "2025-10-01";
 // Built per-request so the Dataset can carry the feed's real dateModified —
 // the freshness signal engines read machine-readably, rather than inferring it
 // from the "as of" prose on the page.
-function buildSiteJsonLd(updatedAt: string | null, totals: { events: number; volumeUsd: number; chains: number }) {
+function buildSiteJsonLd(updatedAt: string | null, totals: { events: number | null; volumeUsd: number | null; chains: number }) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -88,8 +88,8 @@ function buildSiteJsonLd(updatedAt: string | null, totals: { events: number; vol
           "on-chain data",
         ],
         variableMeasured: [
-          { "@type": "PropertyValue", name: "Total tracked agent-economy events", value: totals.events, unitText: "events" },
-          { "@type": "PropertyValue", name: "x402 settled volume", value: totals.volumeUsd, unitText: "USD" },
+          ...(totals.events === null ? [] : [{ "@type": "PropertyValue", name: "Total tracked agent-economy events", value: totals.events, unitText: "events" }]),
+          ...(totals.volumeUsd === null ? [] : [{ "@type": "PropertyValue", name: "x402 gross transfer volume", value: totals.volumeUsd, unitText: "USD" }]),
           { "@type": "PropertyValue", name: "Chains covered", value: totals.chains, unitText: "chains" },
         ],
         distribution: [
@@ -113,12 +113,12 @@ function buildSiteJsonLd(updatedAt: string | null, totals: { events: number; vol
 // Description tracks the live event total so the SEO/social copy stays in sync with the page.
 export async function generateMetadata(): Promise<Metadata> {
   const { totalEvents } = await getAgentData();
-  const ev = `${formatEvents(totalEvents)}+`;
-  const social = `On-chain flow measured across 6 protocols & 12+ chains (${ev} events); off-chain market, supply & developer signal sourced.`;
+  const ev = totalEvents === null ? "Tracked" : `About ${formatEvents(totalEvents)}`;
+  const social = `On-chain flow measured across seven activity series. ${ev} indexed events, with market and developer data.`;
   return {
     metadataBase: new URL("https://agenteconomy.to"),
     title: TITLE,
-    description: `The data authority for the agent economy: ${ev} on-chain events measured across 6 protocols and 12+ chains, plus off-chain market and supply signal.`,
+    description: `The data authority for the agent economy: ${ev} events indexed across seven activity series, plus off-chain market and supply signal.`,
     applicationName: "agent economy",
     openGraph: {
       type: "website",
@@ -140,10 +140,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { updatedAt, totalEvents, price } = await getAgentData();
+  const { updatedAt, totalEvents, price, grossVolumeUsd } = await getAgentData();
   const siteJsonLd = buildSiteJsonLd(updatedAt, {
     events: totalEvents,
-    volumeUsd: Math.round(price.volumeM * 1e6),
+    volumeUsd: grossVolumeUsd,
     chains: price.chains,
   });
 

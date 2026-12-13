@@ -42,7 +42,7 @@ export default async function DataPage() {
     : null;
 
   const STATS = [
-    { value: `${events}+`, label: "events tracked" },
+    { value: events, label: "indexed events" },
     { value: String(TRACKED_PROTOCOLS), label: "standards" },
     { value: TRACKED_CHAINS_LABEL, label: "chains" },
     { value: `$${data.price.volumeM}M`, label: "x402 settled" },
