@@ -32,21 +32,44 @@
     const start = performance.now()
     const base = Number(number.dataset.v)
     const rate = Number(number.dataset.rate)
-    const [leading, trailing] = number.children
-    // Sample the estimate at a reading pace. Never replay missed ticks.
     const refreshMs = 1000
-    let timer
-    function paint() {
-      const elapsed = (performance.now() - start) / 1000
+    let timer, lastPaint, previous = ''
+    function paint(animate = false) {
+      const now = performance.now()
+      const elapsed = (now - start) / 1000
       const digits = Math.floor(base + elapsed * rate).toLocaleString('en-US')
-      if (leading.textContent !== digits.slice(0,-3)) leading.textContent = digits.slice(0,-3)
-      if (trailing.textContent !== digits.slice(-3)) trailing.textContent = digits.slice(-3)
+      // Rebuild only on first paint or when the number gains a digit.
+      if (previous.length !== digits.length) {
+        number.replaceChildren(...Array.from(digits, (digit, i) => {
+          const slot = document.createElement('span')
+          slot.className = i >= digits.length - 3 ? 'digit accent' : 'digit'
+          slot.textContent = digit
+          return slot
+        }))
+      } else {
+        for (let i = 0; i < digits.length; i++) {
+          if (previous[i] === digits[i]) continue
+          const slot = number.children[i]
+          if (!animate || now - lastPaint > 1.5 * refreshMs) {
+            slot.textContent = digits[i]
+            continue
+          }
+          // One strip carries both glyphs at constant opacity, even on a carry.
+          const strip = document.createElement('span')
+          strip.className = 'reel'
+          strip.dataset.from = previous[i]
+          strip.textContent = digits[i]
+          slot.replaceChildren(strip)
+        }
+      }
+      lastPaint = now
+      previous = digits
     }
     function syncCounter() {
       clearInterval(timer)
       if (document.hidden || reduced.matches || !(rate > 0)) return
       paint()
-      timer = setInterval(paint, refreshMs)
+      timer = setInterval(() => paint(true), refreshMs)
     }
     document.addEventListener('visibilitychange', syncCounter)
     reduced.addEventListener('change', syncCounter)
