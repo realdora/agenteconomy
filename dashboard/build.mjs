@@ -105,7 +105,7 @@ const hbars = (rows, unit = fmt) => rows.map(r => {
   const max = Math.max(...rows.map(x => x.value))
   return `<div class="hbar"><div class="lbl">${esc(r.label)}</div><div class="track"><div class="fill" style="width:${max ? (r.value / max) * 100 : 0}%"></div></div><div class="val">${unit(r.value)}${r.note ? ` · ${esc(r.note)}` : ''}</div></div>`
 }).join('')
-const kpis = items => `<div class="kpis" style="--n:${items.length}">${items.map(k => `<div class="kpi"><div class="l">${esc(k.l)}</div><div class="v">${k.v}</div>${k.f ? `<div class="f">${esc(k.f)}</div>` : ''}</div>`).join('')}</div>`
+const kpis = (items, {highlightFirst=false}={}) => `<div class="kpis${highlightFirst?' highlight-first':''}" style="--n:${items.length}">${items.map(k => `<div class="kpi"><div class="l">${esc(k.l)}</div><div class="v">${k.v}</div>${k.f ? `<div class="f">${esc(k.f)}</div>` : ''}</div>`).join('')}</div>`
 const sec = (kick, h, inner) => `<div class="sec"><div class="section-title"><h2>${h.replace(/\.$/, "")}</h2><span>${kick}</span></div>${inner}</div>`
 const fnotes = list => `<div class="sec"><div class="fnote"><div class="fnote-h">Reading the data</div><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`
 const PROTO_ORDER = ['x402', 'olas', 'virtuals-acp', 'erc-8004', 'tempo-mpp', 'base-agentic', 'masumi']
@@ -146,7 +146,7 @@ writeFileSync(join(DIST, 'index.html'), shell('index', 'Agent economy overview',
 // ── protocol pages ───────────────────────────────────────────────────────────
 function protoPage(slug, { kpiItems, charts = [], split, noteList }) {
   const body = `
-${kpis(kpiItems)}
+${kpis(kpiItems,{highlightFirst:true})}
 ${charts.map(c => c.html).join('')}
 ${split ? sec(split.kick || 'Split', split.h2, `<div class="card pad" id="distribution">${split.html}</div>`) : ''}
 ${fnotes(noteList)}
