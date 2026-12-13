@@ -1,0 +1,63 @@
+// Both public hosts share only a release slug. Previews stay host-local.
+;(() => {
+  const panel = document.getElementById('whats-new')
+  if (!panel) return
+  const key = 'ae_updates'
+  const version = panel.dataset.version
+  const triggers = () => document.querySelectorAll('[data-updates]')
+  const close = panel.querySelector('[data-dismiss]')
+  let opener, timer
+  function seen() {
+    try {
+      if (document.cookie.split('; ').includes(key+'='+version)) return true
+    } catch {}
+    try { return localStorage.getItem(key) === version } catch { return false }
+  }
+  function remember() {
+    const shared = ['agenteconomy.to','dashboard.agenteconomy.to'].includes(location.hostname)
+    try {
+      document.cookie = key+'='+version+'; Max-Age=31536000; Path=/; SameSite=Lax'+
+        (shared ? '; Domain=agenteconomy.to' : '')+(location.protocol==='https:' ? '; Secure' : '')
+    } catch {}
+    if (!seen()) { try { localStorage.setItem(key,version) } catch {} }
+  }
+  function toggle(open, by) {
+    clearTimeout(timer)
+    panel.hidden = !open
+    triggers().forEach(b=>b.setAttribute('aria-expanded',String(open)))
+    if (open) {
+      remember()
+      opener = by
+      if (by) close.focus({preventScroll:true})
+    }
+  }
+  function dismiss() {
+    toggle(false)
+    if (opener?.isConnected) opener.focus({preventScroll:true})
+  }
+  document.addEventListener('click', e => {
+    const button = e.target.closest('[data-updates]')
+    if (button) {
+      const menu = button.closest('details')
+      if (menu) menu.open = false
+      toggle(panel.hidden,menu?.querySelector('summary') || button)
+    } else if (e.target.closest('[data-dismiss]')) dismiss()
+    else if (!panel.hidden && (!panel.contains(e.target) || e.target.closest('a'))) toggle(false)
+  })
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !panel.hidden) dismiss()
+  })
+  document.addEventListener('focusin', e => {
+    if (!panel.hidden && !panel.contains(e.target) && !e.target.closest('[data-updates]')) toggle(false)
+  })
+  // Auto-open only on an undisturbed first visit. Never steal the reader's focus.
+  if (!seen() && location.pathname==='/' && !location.hash) {
+    const cancel = () => clearTimeout(timer)
+    for (const event of ['pointerdown','keydown','scroll','pagehide'])
+      window.addEventListener(event,cancel,{once:true,passive:true})
+    timer = setTimeout(() => {
+      if (!seen() && !document.hidden && !window.scrollY && location.pathname==='/' &&
+          !location.hash && document.activeElement===document.body && !document.querySelector('dialog[open],details[open]')) toggle(true)
+    },2200)
+  }
+})()

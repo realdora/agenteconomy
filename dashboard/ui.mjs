@@ -2,8 +2,8 @@ import { protocolMark } from './marks.mjs'
 // Shared visual language and application shell
 import { readFileSync } from 'node:fs'
 const asset = path => readFileSync(new URL(path, import.meta.url), 'utf8')
-const CSS = asset('dashboard.css')
-const JS = asset('dashboard.js')
+const CSS = asset('dashboard.css') + '\n' + asset('updates.css')
+const JS = asset('dashboard.js') + '\n' + asset('updates.js')
 const paths = {
   index: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   'x402':'M3 8h17l-4-4M21 16H4l4 4',
@@ -29,6 +29,20 @@ const paths = {
   sort:'M8 20V4L4 8m12-4v16l4-4', info:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 12v4M12 8v.3'
 }
 export const icon = (id, size=17) => `<svg class="icon" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
+
+// Only the paired Preview is allowed to override website navigation.
+const previewSite = process.env.AE_PREVIEW_WEBSITE || ''
+const website = /^https:\/\/agenteconomy-v4-[a-z0-9-]+\.vercel\.app$/.test(previewSite)
+  ? previewSite : 'https://agenteconomy.to'
+const newsButton = `<button class="news-trigger" type="button" aria-controls="whats-new" aria-expanded="false" aria-label="What’s new" title="What’s new" data-updates><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6M4 15l2 6h4l-2-6"/></svg><span>What’s new</span></button>`
+const newsPanel = `<aside id="whats-new" data-version="edition-2026-12" aria-labelledby="news-heading" hidden>
+  <div class="news-date">December 2026</div>
+  <h2 id="news-heading">What’s new</h2>
+  <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  <a href="${website}/reports"><strong>Share a monthly report</strong><span>Copy the highlights or download a card with the month’s figures.</span></a>
+  <a href="/x402"><strong>Celo joins the x402 daily breakdown</strong><span>Daily activity includes the Celo facilitator signer from December 12.</span></a>
+  <a href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"><strong>In the press</strong><span>See how Fireblocks used our x402 data in its research on agent payments.</span></a>
+</aside>`
 
 const logo = '<a class="logo" href="/" aria-label="Agent Economy home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/transfer-light-static.svg"><img src="/assets/transfer-light.svg" alt="agenteconomy.to" width="1000" height="156"></picture></a>'
 export function page(slug, title, content, nav, analytics, date, subtitle) {
@@ -63,14 +77,14 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
         </a>
   </div>
 </section></aside>
-<div class="topbar"><button class="burger" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">${icon('menu',21)}</button>${logo}</div>
+<div class="topbar"><button class="burger" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">${icon('menu',21)}</button>${newsButton}${logo}</div>
 <main id="main" class="main">
 <header class="pagebar"><div>${group.group?`<a class="crumb" href="/">Overview ${icon('next',12)} ${group.group}</a>`:''}<h1>${protocolMark(slug)}${overview?'Overview':title}</h1></div>
-<div class="tools"><span class="stamp"><span class="dot"></span>Updated ${date}</span>
+<div class="tools"><span class="stamp"><span class="dot"></span>Updated ${date}</span>${newsButton}
 <details class="export"><summary>${icon('download',16)} Export<span> data</span>${icon('down',13)}</summary>
 <div class="menu"><a href="/data.json" download>On-chain JSON ${icon('download')}</a><a href="/web-sources.json" download>Web sources JSON ${icon('download')}</a><a href="/monthly-reports.json" download>Monthly reports JSON ${icon('download')}</a><a href="/data-api">Data API ${icon('arrow')}</a></div></details></div></header>
 ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}
 ${content}
-<footer class="foot"><a href="https://agenteconomy.to">agenteconomy.to ${icon('open',13)}</a><a href="/methodology">Methodology</a><a href="/data-api">Data API</a></footer>
-</main><script>${JS}</script></body></html>`
+<footer class="foot"><a href="${website}">agenteconomy.to ${icon('open',13)}</a><a href="/methodology">Methodology</a><a href="/data-api">Data API</a></footer>
+</main>${newsPanel}<script>${JS}</script></body></html>`
 }

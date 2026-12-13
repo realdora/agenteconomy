@@ -357,3 +357,8 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
   .flow-audit>div{grid-template-columns:1fr}
   .flow-audit summary span{float:none;display:block;margin-top:3px}
 }
+
+.news-trigger{display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:36px;font-size:12px;font-weight:540;white-space:nowrap}
+.news-trigger:hover,.news-trigger[aria-expanded=true]{color:var(--brand)}
+@media(max-width:1210px){.news-trigger span{display:none}.news-trigger{width:36px}.tools{gap:12px}}
+@media(max-width:860px){.tools .news-trigger{display:none}.topbar .news-trigger{margin-left:auto;margin-right:8px}}
