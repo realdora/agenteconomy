@@ -218,6 +218,18 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
 .ledger-row b{font-weight:600}
 .ledger-row small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:3px}
 .ledger-row svg:not(.icon){margin-left:auto;max-width:100%}
+.ledger .trend{min-width:0}
+.ledger .trend svg{display:block;width:135px;height:auto}
+.trend .bar-value{fill:#369773}
+.trend .bar-value:last-child{fill:var(--brand)}
+.trend .bar-zero{fill:#6c9885}
+.trend .bar-missing{fill:#e2e0d9}
+.trend-key,.trend-key span{display:flex;align-items:center}
+.trend-key{gap:16px;margin-top:12px;color:var(--muted);font-size:12px}
+.trend-key span{gap:6px}
+.trend-key span:before{content:"";width:5px;height:12px;border-radius:1px;background:#369773}
+.trend-key span:nth-child(2):before{height:2px;width:8px;background:#6c9885}
+.trend-key span:last-child:before{background:#e2e0d9}
 .ledger a{border-top:1px solid var(--line)}
 .headings{background:#f1f0ea;padding-block:12px;font-size:11px}
 .headings button{display:flex;align-items:center;justify-content:end;gap:5px;text-transform:inherit;letter-spacing:inherit}
@@ -255,12 +267,13 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
   .daily .readout{gap:5px}
   .ledger-row{grid-template-columns:1.2fr 1fr 1fr;gap:8px 4px;padding:13px 10px;font-size:12px}
   .headings{font-size:9px}
+  .headings span:nth-child(3){display:block}
   .headings span:nth-child(n+4){display:none}
   .ledger-row>:first-child{gap:6px;overflow-wrap:anywhere}
   .ledger-row small{font-size:10px}
-  .ledger-row .trend{grid-column:1/3;grid-row:2;text-align:left}
-  .ledger-row .trend svg{margin:0;width:85px;height:24px}
-  .ledger-row .trend small{display:none}
+  .ledger-row>div.trend{display:flex;flex-direction:row;align-items:center;gap:8px;grid-column:1/3;grid-row:2;margin:0;text-align:left}
+  .ledger-row .trend svg{margin:0;width:min(28vw,112px);max-width:100%;height:auto}
+  .ledger-row .trend small{display:block;margin:0;white-space:nowrap}
   .ledger-row>div:nth-child(4){grid-column:3;grid-row:2}
   .ledger-row>div:nth-child(4) small{display:inline;margin-left:4px}
   .headings button{gap:1px}

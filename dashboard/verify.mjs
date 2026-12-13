@@ -27,6 +27,14 @@ for (const [url,html] of pages) {
   for(const [,script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(script,{filename:url})
 }
 const overview=pages.get('/')
+const trends = [...overview.matchAll(/<div class="trend">([\s\S]*?)<\/div>/g)]
+assert.equal(trends.length,7)
+for (const [,trend] of trends) {
+  assert.doesNotMatch(trend,/<(?:polyline|path)\b/)
+  if (!trend) continue // A protocol with no observations has no last period.
+  assert.equal((trend.match(/<rect class="bar-(?:value|zero|missing)"/g)||[]).length,28)
+  assert.match(trend,/<small>(?:\d+\/)?28 (?:days|weeks)<\/small>/)
+}
 const totals=[...overview.matchAll(/data-total="(\d+)"/g)].map(m=>Number(m[1]))
 assert.equal(totals.length,7)
 assert.equal(totals.reduce((a,b)=>a+b,0),Number(overview.match(/id="bignum" data-v="(\d+)"/)[1]))
