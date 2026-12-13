@@ -1,56 +1,60 @@
 {
-  "updatedAt": "2026-12-12T21:45:03.164Z",
+  "updatedAt": "2026-12-13T12:13:53.026Z",
   "schema": 2,
+  "staleSections": [
+    "x402Services",
+    "devAdoption"
+  ],
   "agentTokens": {
-    "asOf": "2026-12-12T21:45:05.664Z",
+    "asOf": "2026-12-13T12:13:53.393Z",
     "basket": [
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 197860173,
-        "price": 0.085598,
-        "change24h": -2.04419
+        "mcap": 197244512,
+        "price": 0.085332,
+        "change24h": 0.89668
       },
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 176637261,
-        "price": 0.07387,
-        "change24h": -20.55055
+        "mcap": 175536699,
+        "price": 0.07341,
+        "change24h": -3.92782
       },
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 173519893,
-        "price": 0.263553,
-        "change24h": -0.81376
+        "mcap": 172675637,
+        "price": 0.262271,
+        "change24h": 0.7599
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9124218,
-        "price": 0.02979151,
-        "change24h": 0.81484
+        "mcap": 9302101,
+        "price": 0.03037231,
+        "change24h": 2.63366
       }
     ],
-    "basketMcap": 557141545,
-    "basketVol24h": 112637374,
+    "basketMcap": 554758949,
+    "basketVol24h": 66784418,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 2312736023,
-        "vol24h": 205709412,
-        "updatedAt": "2026-12-12T21:37:50.000Z"
+        "mcap": 2342901686,
+        "vol24h": 166356344,
+        "updatedAt": "2026-12-13T12:08:50.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 600157261,
-        "vol24h": 69995691,
-        "updatedAt": "2026-12-12T21:37:50.000Z"
+        "mcap": 600281065,
+        "vol24h": 62241700,
+        "updatedAt": "2026-12-13T12:08:50.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
@@ -63,24 +67,23 @@
     "note": "Coinbase x402 Bazaar discovery, full enumeration. Headline = unique provider domains; raw listing count is concentration-skewed (a few hosts bulk-list thousands of endpoints) and churns daily."
   },
   "agentSupply": {
-    "asOf": "2026-12-12T11:56:58.000Z",
-    "officialMcpServers": 90117,
+    "asOf": "2026-12-13T12:16:22.079Z",
+    "officialMcpServers": 91131,
     "walk": {
-      "count": 90117,
-      "pages": 936,
+      "count": 91131,
+      "pages": 912,
       "exhausted": true,
-      "method": "overlapping-cursor-ranges",
-      "ranges": 62,
-      "sha256": "67f0c652756e7cc40b7409fdfc914f14a7395c23f460b21c834ca52ca3983bb3",
-      "startedAt": "2026-12-12T11:27:53.262Z"
+      "sha256": "678469ceb5a6e0f6535c3e8881aaa3e1d2cac787b440841b7eb04c083d4825d6",
+      "startedAt": "2026-12-13T12:13:54.017Z",
+      "method": "sequential-cursor"
     },
     "smitheryMcpServers": 20729,
-    "note": "Latest MCP Registry listings by exact server name, all statuses. Observed during a paginated scan. Smithery is a separate, overlapping directory."
+    "note": "Official MCP Registry counted by full cursor walk (version=latest, includes all listing statuses). Smithery shown as corroboration — registries differ in inclusion criteria."
   },
   "virtuals": {
-    "asOf": "2026-12-12T21:48:06.586Z",
-    "launchedAgents": 60291,
-    "acpRegisteredAgents": 44667,
+    "asOf": "2026-12-13T12:13:55.368Z",
+    "launchedAgents": 60296,
+    "acpRegisteredAgents": 44670,
     "aggregates": {
       "asOf": "2026-12-12T21:48:06.586Z",
       "grossAgenticUsd": 429985260,
@@ -144,7 +147,7 @@
     "note": "Weekly downloads, 4-week trailing average, fixed basket of agent-payment SDKs (npm + PyPI). Download counts include CI/mirror traffic — an activity proxy, not a human-developer count. MCP/A2A SDKs excluded (general agent infra, 100x volume would swamp the payment signal)."
   },
   "masumi": {
-    "asOf": "2026-12-12T21:45:07.412Z",
+    "asOf": "2026-12-13T12:13:58.930Z",
     "totalTxs": 40613,
     "lastBlock": 14249373,
     "weekly": [
@@ -452,7 +455,7 @@
     "note": "Transactions on the Masumi mainnet payment (escrow) contract, counted via Koios. Weekly series reconstructed from the contract’s on-chain transaction history (block timestamps, Monday-start UTC weeks). Cross-verified against the Masumi explorer on 2026-06-10."
   },
   "solanaAgents": {
-    "asOf": "2026-12-12T05:23:18.200Z",
+    "asOf": "2026-12-13T12:13:54.443Z",
     "registries": [
       {
         "key": "metaplex",
@@ -464,118 +467,118 @@
         "key": "sati",
         "label": "SATI / 8004-solana (QuantuLabs)",
         "program": "8oo4dC4JvBLwy5tGgiH3WwK4B9PWxL9Z4XjA2jzkQMbQ",
-        "accounts": 1641
+        "accounts": 1650
       }
     ],
-    "totalAccounts": 3607,
+    "totalAccounts": 3616,
     "note": "getProgramAccounts counts on Solana agent-registry programs (public RPC). Upper bound of registrations. By-registry breakdown for the census page; do not cite the Foundation \"9,000+\" marketing figure."
   },
   "standardsAdoption": {
-    "asOf": "2026-12-07T06:53:36.608Z",
+    "asOf": "2026-12-13T12:13:55.074Z",
     "rows": [
       {
         "check": "robotsTxt",
-        "value": 101181
+        "value": 101132
       },
       {
         "check": "sitemap",
-        "value": 85210
+        "value": 84746
       },
       {
         "check": "linkHeaders",
-        "value": 11629
+        "value": 11298
       },
       {
         "check": "dnsAid",
-        "value": 562
+        "value": 550
       },
       {
         "check": "markdownNegotiation",
-        "value": 5781
+        "value": 6099
       },
       {
         "check": "searchForAgents",
-        "value": 215
+        "value": 421
       },
       {
         "check": "robotsTxtAiRules",
-        "value": 98490
+        "value": 98500
       },
       {
         "check": "contentSignals",
-        "value": 11149
+        "value": 11198
       },
       {
         "check": "webBotAuth",
-        "value": 133
+        "value": 140
       },
       {
         "check": "apiCatalog",
-        "value": 1150
+        "value": 1244
       },
       {
         "check": "oauthDiscovery",
-        "value": 10257
+        "value": 9211
       },
       {
         "check": "oauthProtectedResource",
-        "value": 6240
+        "value": 5275
       },
       {
         "check": "authMd",
-        "value": 131
+        "value": 133
       },
       {
         "check": "mcpServerCard",
-        "value": 932
+        "value": 1148
       },
       {
         "check": "a2aAgentCard",
-        "value": 115
+        "value": 123
       },
       {
         "check": "agentSkills",
-        "value": 856
+        "value": 893
       },
       {
         "check": "webMcp",
-        "value": 2041
+        "value": 2208
       },
       {
         "check": "ard",
-        "value": 548
+        "value": 619
       },
       {
         "check": "personalAgentProtocol",
-        "value": 74
+        "value": 75
       },
       {
         "check": "x402",
-        "value": 9
+        "value": 8
       },
       {
         "check": "mpp",
-        "value": 18
+        "value": 20
       },
       {
         "check": "ucp",
-        "value": 6726
+        "value": 5832
       },
       {
         "check": "acp",
-        "value": 36
+        "value": 32
       },
       {
         "check": "ap2",
-        "value": 6
+        "value": 5
       }
     ],
     "meta": {
-      "date": "2026-11-30",
-      "totalDomains": 160626,
-      "successfulDomains": 116599,
+      "date": "2026-12-07",
+      "totalDomains": 161068,
+      "successfulDomains": 116637,
       "normalization": "RAW_VALUES",
-      "lastUpdated": "2026-11-30",
+      "lastUpdated": "2026-12-07",
       "units": [
         {
           "name": "*",
@@ -585,315 +588,315 @@
       "domainCategories": [
         {
           "name": "Technology",
-          "value": 44180
+          "value": 44351
         },
         {
           "name": "Entertainment",
-          "value": 24953
+          "value": 25419
         },
         {
           "name": "Business & Economy",
-          "value": 24354
+          "value": 24181
         },
         {
           "name": "Shopping & Auctions",
-          "value": 23832
+          "value": 22315
         },
         {
           "name": "Ecommerce",
-          "value": 20941
+          "value": 19393
         },
         {
           "name": "Business",
-          "value": 19463
+          "value": 19227
         },
         {
           "name": "Education",
-          "value": 18022
+          "value": 18402
         },
         {
           "name": "Society & Lifestyle",
-          "value": 16480
+          "value": 15436
         },
         {
           "name": "Vehicles",
-          "value": 9384
+          "value": 9776
         },
         {
           "name": "Internet Communication",
-          "value": 7920
+          "value": 8294
         },
         {
           "name": "News & Media",
-          "value": 7187
+          "value": 7319
         },
         {
           "name": "Travel",
-          "value": 6698
+          "value": 6984
         },
         {
           "name": "Sports",
-          "value": 6498
+          "value": 6598
         },
         {
           "name": "Gaming",
-          "value": 4458
-        },
-        {
-          "name": "Fashion",
-          "value": 4308
+          "value": 4546
         },
         {
           "name": "Forums",
-          "value": 4259
+          "value": 4515
         },
         {
           "name": "Information Technology",
-          "value": 4145
+          "value": 4104
         },
         {
           "name": "Politics",
-          "value": 3941
-        },
-        {
-          "name": "Health & Fitness",
-          "value": 3887
-        },
-        {
-          "name": "Health",
-          "value": 3887
+          "value": 4049
         },
         {
           "name": "Real Estate",
-          "value": 3744
+          "value": 3974
+        },
+        {
+          "name": "Fashion",
+          "value": 3891
+        },
+        {
+          "name": "Health & Fitness",
+          "value": 3846
+        },
+        {
+          "name": "Health",
+          "value": 3846
         },
         {
           "name": "Clothing",
-          "value": 3562
+          "value": 3090
         },
         {
           "name": "Educational Institutions",
-          "value": 2972
+          "value": 2987
         },
         {
           "name": "Job Search & Careers",
-          "value": 2714
+          "value": 2752
         },
         {
           "name": "Video Streaming",
-          "value": 2674
+          "value": 2679
         },
         {
           "name": "Shareware/Freeware",
-          "value": 2526
-        },
-        {
-          "name": "Hobbies & Interests",
-          "value": 2323
+          "value": 2600
         },
         {
           "name": "Personal Blogs",
-          "value": 2316
+          "value": 2420
+        },
+        {
+          "name": "Hobbies & Interests",
+          "value": 2368
         },
         {
           "name": "Economy & Finance",
-          "value": 2080
-        },
-        {
-          "name": "Personal Finance",
-          "value": 1795
-        },
-        {
-          "name": "Government & Politics",
-          "value": 1795
+          "value": 2151
         },
         {
           "name": "Reference",
-          "value": 1776
+          "value": 1870
         },
         {
-          "name": "Food & Drink",
-          "value": 1684
+          "name": "Government & Politics",
+          "value": 1844
+        },
+        {
+          "name": "Personal Finance",
+          "value": 1815
         },
         {
           "name": "Music",
-          "value": 1648
+          "value": 1667
+        },
+        {
+          "name": "Food & Drink",
+          "value": 1586
         },
         {
           "name": "Shopping",
-          "value": 1389
+          "value": 1401
         },
         {
           "name": "Trackers/Analytics",
-          "value": 1289
+          "value": 1280
         },
         {
           "name": "Ads",
-          "value": 1289
+          "value": 1280
         },
         {
           "name": "Government/Legal",
-          "value": 1213
-        },
-        {
-          "name": "Home & Garden",
-          "value": 1185
+          "value": 1236
         },
         {
           "name": "Magazines",
-          "value": 1145
+          "value": 1162
+        },
+        {
+          "name": "Home & Garden",
+          "value": 1136
         },
         {
           "name": "Information Security",
-          "value": 1123
+          "value": 1131
         },
         {
           "name": "Auctions & Marketplaces",
-          "value": 1050
+          "value": 1063
         },
         {
           "name": "Photography",
-          "value": 1045
+          "value": 1033
         },
         {
           "name": "Safe for Kids",
-          "value": 996
+          "value": 1014
         },
         {
           "name": "Audio Streaming",
-          "value": 981
+          "value": 1009
         },
         {
           "name": "Television",
-          "value": 936
+          "value": 945
         },
         {
           "name": "Movies",
-          "value": 907
+          "value": 939
         },
         {
           "name": "Religion & Spirituality",
-          "value": 863
+          "value": 880
         },
         {
           "name": "Religion",
-          "value": 863
+          "value": 880
         },
         {
           "name": "Arts",
-          "value": 783
-        },
-        {
-          "name": "Brokerage & Investing",
-          "value": 774
+          "value": 837
         },
         {
           "name": "Artificial Intelligence",
-          "value": 737
+          "value": 763
+        },
+        {
+          "name": "Brokerage & Investing",
+          "value": 741
         },
         {
           "name": "Pets",
-          "value": 631
+          "value": 622
         },
         {
           "name": "Charity and Non-profit",
-          "value": 582
+          "value": 608
         },
         {
           "name": "Weather",
-          "value": 566
+          "value": 560
         },
         {
           "name": "Coupons",
-          "value": 452
-        },
-        {
-          "name": "Parenting",
-          "value": 368
+          "value": 458
         },
         {
           "name": "Science",
-          "value": 367
+          "value": 383
         },
         {
           "name": "Cartoons & Anime",
-          "value": 344
+          "value": 351
         },
         {
-          "name": "Dating & Relationships",
-          "value": 304
+          "name": "Parenting",
+          "value": 345
         },
         {
           "name": "Comic Books",
-          "value": 299
+          "value": 323
+        },
+        {
+          "name": "Dating & Relationships",
+          "value": 305
         },
         {
           "name": "Lifestyle",
-          "value": 248
-        },
-        {
-          "name": "Social Networks",
-          "value": 243
+          "value": 252
         },
         {
           "name": "Cryptocurrency",
-          "value": 242
+          "value": 247
         },
         {
-          "name": "Lingerie & Bikini",
-          "value": 202
+          "name": "Social Networks",
+          "value": 246
         },
         {
           "name": "Internet Phone & VOIP",
-          "value": 175
+          "value": 180
         },
         {
-          "name": "Translator",
-          "value": 164
+          "name": "Lingerie & Bikini",
+          "value": 177
         },
         {
           "name": "Military",
-          "value": 157
+          "value": 173
         },
         {
           "name": "Military & Weapons",
-          "value": 157
+          "value": 173
+        },
+        {
+          "name": "Translator",
+          "value": 152
         },
         {
           "name": "Arts & Crafts",
-          "value": 139
+          "value": 141
         },
         {
           "name": "Astrology",
-          "value": 104
+          "value": 119
         },
         {
           "name": "Humor",
-          "value": 85
+          "value": 77
         },
         {
           "name": "Swimsuits",
-          "value": 73
-        },
-        {
-          "name": "Space & Astronomy",
           "value": 69
         },
         {
-          "name": "Professional Networking",
-          "value": 60
+          "name": "Space & Astronomy",
+          "value": 64
         },
         {
           "name": "Fine Art",
-          "value": 52
+          "value": 61
+        },
+        {
+          "name": "Professional Networking",
+          "value": 55
         },
         {
           "name": "News",
-          "value": 51
+          "value": 54
         },
         {
           "name": "Messaging",
-          "value": 47
+          "value": 48
         },
         {
           "name": "Jewelry",
@@ -902,7 +905,7 @@
       ]
     },
     "prevMonth": {
-      "date": "2026-11-09",
+      "date": "2026-11-15",
       "rows": [
         {
           "check": "robotsTxt",
@@ -1001,13 +1004,9 @@
     "note": "Cloudflare Radar agent-readiness WEEKLY scan; as-of must be labelled by data week, not day. Denominators differ per check (x402 only meaningful for paid-content sites) — never compare shares across standards without the footnote. UCP share suspected over-detection."
   },
   "inferenceDemand": {
-    "asOf": "2026-12-12T05:23:17.922Z",
+    "asOf": "2026-12-13T12:13:53.979Z",
     "windowDays": 30,
     "days": [
-      {
-        "date": "2026-11-12",
-        "tokens": 32627107955156
-      },
       {
         "date": "2026-11-13",
         "tokens": 31746944371537
@@ -1122,18 +1121,22 @@
       },
       {
         "date": "2026-12-11",
-        "tokens": 40329664117960
+        "tokens": 40329744771973
+      },
+      {
+        "date": "2026-12-12",
+        "tokens": 34781276743717
       }
     ],
-    "totalTokens": 1115986839702358,
+    "totalTokens": 1118141089144932,
     "attribution": "Source: OpenRouter (openrouter.ai/rankings)",
     "note": "Daily token usage of top-50 public models on OpenRouter + aggregated other row (trailing default window). Provider-specific tokenizers — totals not comparable across models. Demand-side CONTEXT metric, not on-chain data."
   },
   "x402TokenSplit": {
-    "asOf": "2026-12-12T12:54:24.340698Z",
+    "asOf": "2026-12-13T10:42:40.039643Z",
     "windowDays": 30,
     "usdcSharePct": 100,
-    "totalPayments": 7974798,
+    "totalPayments": 8044794,
     "note": "trailing 30d, Base, live facilitator registry scope; volume-weighted share"
   }
 }
