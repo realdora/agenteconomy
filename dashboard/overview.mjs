@@ -66,17 +66,25 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD
   const mix = parts.map(([label,n],i)=>`<div><i style="background:${colors[i]}"></i>${label}<b>${share(n)<0.1?'&lt;0.1':share(n).toFixed(1)}%</b><span>${compact(n)}</span></div>`).join('')
   const month = d.x402.monthly.at(-1)
   const highlights = [
-    ['/x402','Gross transfer volume','$'+compact(d.x402.totalVolume),'$'+compact(month.vol)+' · '+month.month],
-    ['/erc-8004','Registered agents',(d.erc8004Registry.totalAgents/1e6).toFixed(2)+'M','ERC-8004 registry'],
-    ['#protocols','Protocol families',IDX.length,'Including Base activity'],
-    ['/x402#distribution','Chains shown',d.x402.chains.length,'Ranked by activity']
+    ['/x402','x402','Gross transfer volume','$'+compact(d.x402.totalVolume),'$'+compact(month.vol)+' · '+month.month.replace(/ (\d{2})$/,' 20$1')],
+    ['/erc-8004','erc-8004','Registered agents',(d.erc8004Registry.totalAgents/1e6).toFixed(2)+'M','ERC-8004 registry'],
+    ['#protocols','agent-supply','Protocol families',IDX.length,'Including Base activity'],
+    ['/x402#distribution','chains','Chains shown',d.x402.chains.length,'Ranked by activity']
   ]
+  const tempo = metrics['tempo-mpp'].last
+  const weekChange = metric => metric.delta+'<span class="metric-period">7D</span>'
   const readings = [
-    ['x402','Tracked activity',fmt(lastDay.txs),date(lastDay.day),changedScope?'Coverage changed':metrics.x402.delta+' · 7D'],
-    ['erc-8004','New registrations',fmt(regC.at(-1).agents),date(regC.at(-1).day),metrics['erc-8004'].delta+' · 7D'],
-    ['virtuals-acp','Completed jobs · 7D',acp?fmt(acp.completed):'—',acp?date(acp.to):'Pending','ACP V2 · EVM'],
-    ['tempo-mpp','Channel events',metrics['tempo-mpp'].last ? fmt(metrics['tempo-mpp'].last.value) : '—',metrics['tempo-mpp'].last?date(metrics['tempo-mpp'].last.date):'—','Last observation']
+    ['x402','Tracked activity',fmt(lastDay.txs),lastDay.day,changedScope?'Coverage changed':weekChange(metrics.x402)],
+    ['erc-8004','New registrations',fmt(regC.at(-1).agents),regC.at(-1).day,weekChange(metrics['erc-8004'])],
+    ['virtuals-acp','Completed jobs · 7D',acp?fmt(acp.completed):'—',acp?.to,'ACP V2 · EVM'],
+    ['tempo-mpp','Channel events',tempo?fmt(tempo.value):'—',tempo?.date,'']
   ]
+  // A single date is accurate only when all four source windows end together.
+  const sameDay = readings.every(([, , ,day]) => day===lastDay.day)
+  const metric = (url,mark,title,value,caption,note='',stamp='') => `<a href="${url}">
+    <div>${mark}${title}${stamp?`<span class="metric-date">${stamp}</span>`:''}</div>
+    <strong>${value}</strong><span>${caption}</span>
+    ${note?`<small>${note}</small>`:''}</a>`
   const daily = chartBox('Daily x402 activity','Complete UTC days',xDaily.slice(-60).map(r=>({l:r.day,v:r.txs})),{ranges:['7D','30D','60D'],def:'60D'})
   return `<section class="summary card" aria-label="Index summary">
   <div class="mast">
@@ -90,9 +98,15 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD
       ${mix}
     </div>
   </div>
-  <div class="highlights">${highlights.map(([url,label,value,note])=>`<a href="${url}"><div>${label}</div><b>${value}</b><small>${note}</small></a>`).join('')}</div></section>
-  <section class="readings"><h2>Latest readings</h2>
-  <div class="dispatch">${readings.map(([slug,label,n,day,note])=>`<a href="/${slug}"><div>${protocolMark(slug)}${PROTO_NAMES[slug]}</div><strong>${n}</strong><span>${label}</span><small>${day} · ${note}</small></a>`).join('')}</div>
+  </section>
+  <section class="readings" aria-label="Overview metrics">
+  <div class="metric-pair">
+    <div class="metric-grid highlights" role="group" aria-label="Index highlights">${highlights.map(([url,id,title,value,caption])=>
+      metric(url,icon(id,20),title,value,esc(caption))).join('')}</div>
+    <div class="section-title"><h2 id="latest-readings">Latest readings</h2><span>${sameDay?date(lastDay.day)+' · ':''}UTC</span></div>
+    <div class="metric-grid dispatch" role="group" aria-labelledby="latest-readings">${readings.map(([slug,label,n,day,note])=>
+      metric('/'+slug,protocolMark(slug),PROTO_NAMES[slug],n,label,note,sameDay?'':day?date(day):'Pending')).join('')}</div>
+  </div>
   ${shares.length?`<p><a href="/x402#distribution">${esc(shares[0].label)} · ${shares[0].value}% of tracked x402 activity on ${date(lastDay.day)} · ${fmt(shares[0].count)} of ${fmt(lastDay.txs)} records. ↗</a></p>`:''}</section>
   <div class="daily">${daily}</div>
   <section class="sec" id="protocols"><div class="section-title"><h2>Protocol index</h2><span>On-chain · ${IDX.length} families</span></div>
