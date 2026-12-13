@@ -25,6 +25,6 @@ export function buildMonthlyReport(ym:string,catalog:ReportCatalog,coverage:Cove
   });
   const notes=[...edition.omissions];
   if(edition.metrics.some(m=>m.comparison&&m.comparison.comparisonKey!==m.comparisonKey))notes.push('x402 coverage changed between these periods; month-over-month growth is withheld because the scopes are not comparable.');
-  notes.push(...reportAnnotations(ym,coverage));
+  notes.push(...reportAnnotations(ym, coverage, edition.metrics.find(m=>m.id==="ercRegistrations")?.value, edition.metrics.some(m=>m.id==="acpMemos")));
   return {ym,monthName:name,asOf:edition.publishedAt,publishedAt:edition.publishedAt,revision:edition.revision,revisionNote:edition.note,metrics,coverageNotes:notes,source:edition.source};
 }

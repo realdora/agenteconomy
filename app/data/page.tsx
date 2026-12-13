@@ -51,7 +51,7 @@ export default async function DataPage() {
   return (
     <>
       <HeaderSection />
-      <main className="ae-route-page">
+      <main id="overview" className="ae-route-page">
         {/* Hero */}
         <section className="ae-route-hero">
           <div>
@@ -69,67 +69,67 @@ export default async function DataPage() {
         </section>
 
         {/* Live coverage stats */}
-        <section className="mt-20 border-t border-white/10 pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-8">
+        <section className="mt-20 border-t border-[var(--line)] pt-12">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-8">
             Coverage{updated ? ` · updated ${updated}` : ""}
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10">
             {STATS.map((s) => (
               <div key={s.label}>
-                <div className="text-white font-medium text-[40px] leading-none tracking-tight tabular-nums">
+                <div className="text-[var(--ink)] font-medium text-[40px] leading-none tracking-tight tabular-nums">
                   {s.value}
                 </div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45 mt-3">{s.label}</div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] mt-3">{s.label}</div>
               </div>
             ))}
           </div>
         </section>
 
         {/* Access */}
-        <section className="mt-24 border-t border-white/10 pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-3">The feed</div>
-          <p className="font-display italic text-white text-[26px] leading-snug max-w-3xl mb-8">
+        <section className="mt-24 border-t border-[var(--line)] pt-12">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">The feed</div>
+          <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-8">
             One request. No key, no signup — point an agent at it, or pull it into a sheet.
           </p>
-          <div className="rounded-2xl border border-white/10 bg-[#0a0a0e] px-6 py-5 font-mono text-[13px] leading-relaxed overflow-x-auto">
-            <span className="text-white/40 select-none">$ </span>
-            <span className="text-[#00FF88]">curl</span>{" "}
-            <span className="text-white/85">https://agenteconomy.to/data.json</span>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-5 font-mono text-[13px] leading-relaxed overflow-x-auto">
+            <span className="text-[var(--muted)] select-none">$ </span>
+            <span className="text-[#006f49]">curl</span>{" "}
+            <span className="text-[#3e443c]">https://agenteconomy.to/data.json</span>
           </div>
-          <p className="text-white/55 text-[15px] leading-relaxed max-w-3xl mt-5">
+          <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-3xl mt-5">
             Served as a single JSON document with permissive CORS, so it works the same from an agent, a browser, or a
             spreadsheet. MCP-native — the same shape an agent reads is the shape you read.
           </p>
         </section>
 
         {/* What's inside */}
-        <section className="mt-24 border-t border-white/10 pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-3">What&apos;s inside</div>
-          <p className="font-display italic text-white text-[26px] leading-snug max-w-3xl mb-12">
+        <section className="mt-24 border-t border-[var(--line)] pt-12">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">What&apos;s inside</div>
+          <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-12">
             Eight top-level keys — five tracked protocols, Base activity, the sources behind them, and a timestamp.
           </p>
           <div className="flex flex-col">
             {SCHEMA.map((row) => (
               <div
                 key={row.key}
-                className="grid grid-cols-[1fr] md:grid-cols-[220px_1fr] gap-x-8 gap-y-1.5 py-5 border-t border-white/10 first:border-t-0"
+                className="grid grid-cols-[1fr] md:grid-cols-[220px_1fr] gap-x-8 gap-y-1.5 py-5 border-t border-[var(--line)] first:border-t-0"
               >
                 {row.href ? (
-                  <Link href={row.href} className="font-mono text-[15px] text-[#00FF88] hover:underline w-fit">
+                  <Link href={row.href} className="font-mono text-[15px] text-[#006f49] hover:underline w-fit">
                     {row.key}
                   </Link>
                 ) : (
-                  <span className="font-mono text-[15px] text-[#00FF88]">{row.key}</span>
+                  <span className="font-mono text-[15px] text-[#006f49]">{row.key}</span>
                 )}
-                <p className="text-white/55 text-[14px] leading-relaxed max-w-2xl">{row.what}</p>
+                <p className="text-[var(--muted)] text-[14px] leading-relaxed max-w-2xl">{row.what}</p>
               </div>
             ))}
           </div>
         </section>
 
         {/* Sources + CTA */}
-        <section className="mt-24 border-t border-white/10 pt-12 flex flex-col items-start gap-6">
-          <p className="font-display italic text-white text-[26px] leading-snug max-w-2xl">
+        <section className="mt-24 border-t border-[var(--line)] pt-12 flex flex-col items-start gap-6">
+          <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-2xl">
             Sourced from public on-chain data through Dune and direct indexing — see exactly how it&apos;s built.
           </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -139,7 +139,7 @@ export default async function DataPage() {
             </a>
             <Link
               href="/methodology"
-              className="font-mono text-[13px] uppercase tracking-[0.16em] text-white/55 hover:text-white transition"
+              className="font-mono text-[13px] uppercase tracking-[0.16em] text-[var(--muted)] hover:text-[var(--green)] transition"
             >
               Read the methodology →
             </Link>

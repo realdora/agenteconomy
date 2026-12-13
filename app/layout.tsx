@@ -1,13 +1,16 @@
+import Script from "next/script";
+import { DASHBOARD_URL } from "@/lib/site-data";
 import type { Metadata } from "next";
 import { UsageAnalytics } from "@/components/UsageAnalytics";
 import { formatEvents, getAgentData } from "@/lib/agent-data";
 import { safeJsonLd } from "@/lib/seo";
 import "./globals.css";
-import "./styles/navigation.css";
-import "./styles/hero.css";
+import "./styles/edition.css";
 import "./styles/routes.css";
-import "./styles/responsive.css";
-import "./styles/agent.css";
+import "./styles/reports.css";
+import "./styles/updates.css";
+
+export const viewport = { colorScheme: "light", themeColor: "#faf8f4" };
 
 const TITLE = "agent economy — on-chain & off-chain agent-payment data";
 // Social-card title mirrors the OG image headline; the two-axis framing keeps the
@@ -167,8 +170,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           crossOrigin="anonymous"
         />
       </head>
-      <body className="theme-dark">
+      <body>
         {children}
+        <aside id="whats-new" data-version="edition-2026-12" aria-labelledby="news-heading" hidden>
+          <div className="news-date">December 2026</div>
+          <h2 id="news-heading">What’s new</h2>
+          <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+          <a href="/reports"><strong>Share a monthly report</strong><span>Copy the highlights or download a card with the month’s figures.</span></a>
+          <a href={DASHBOARD_URL + "/x402"}><strong>Celo joins the x402 daily breakdown</strong><span>Daily activity includes the Celo facilitator signer from December 12.</span></a>
+          <a href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"><strong>In the press</strong><span>See how Fireblocks used our x402 data in its research on agent payments.</span></a>
+        </aside>
+        <Script src="/edition/updates.js" strategy="afterInteractive" />
         <UsageAnalytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(siteJsonLd) }} />
       </body>

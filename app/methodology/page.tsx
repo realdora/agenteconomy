@@ -43,7 +43,7 @@ export default function MethodologyPage() {
   return (
     <>
       <HeaderSection />
-      <main className="ae-route-page">
+      <main id="overview" className="ae-route-page">
         {/* Hero */}
         <section className="ae-route-hero">
           <div>
@@ -58,23 +58,23 @@ export default function MethodologyPage() {
         </section>
 
         {/* Pipeline */}
-        <section className="mt-24 border-t border-white/10 pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-3">From block to number</div>
-          <p className="font-display italic text-white text-[26px] leading-snug max-w-3xl mb-12">
+        <section className="mt-24 border-t border-[var(--line)] pt-12">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">From block to number</div>
+          <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-12">
             Four steps, run continuously — from public chain data to one clean feed.
           </p>
           <ol className="flex flex-col">
             {PIPELINE.map((s, i) => (
               <li
                 key={s.step}
-                className="grid grid-cols-[auto_1fr] gap-x-6 md:gap-x-10 py-7 border-t border-white/10 first:border-t-0"
+                className="grid grid-cols-[auto_1fr] gap-x-6 md:gap-x-10 py-7 border-t border-[var(--line)] first:border-t-0"
               >
-                <span className="font-mono text-[13px] text-white/35 tabular-nums pt-1">
+                <span className="font-mono text-[13px] text-[var(--muted)] tabular-nums pt-1">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div>
-                  <h3 className="text-white font-medium text-[19px] tracking-tight mb-2">{s.step}</h3>
-                  <p className="text-white/55 text-[15px] leading-relaxed max-w-2xl">{s.body}</p>
+                  <h3 className="text-[var(--ink)] font-medium text-[19px] tracking-tight mb-2">{s.step}</h3>
+                  <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-2xl">{s.body}</p>
                 </div>
               </li>
             ))}
@@ -82,22 +82,22 @@ export default function MethodologyPage() {
         </section>
 
         {/* Coverage — the full per-protocol breakdown lives on /data */}
-        <section className="mt-24 border-t border-white/10 pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-3">Coverage</div>
-          <p className="font-display italic text-white text-[26px] leading-snug max-w-3xl mb-6">
+        <section className="mt-24 border-t border-[var(--line)] pt-12">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Coverage</div>
+          <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-6">
             6 agent-payment standards plus Base activity, across 12+ chains.
           </p>
           <Link
             href="/data"
-            className="font-mono text-[13px] uppercase tracking-[0.16em] text-white/55 hover:text-white transition"
+            className="font-mono text-[13px] uppercase tracking-[0.16em] text-[var(--muted)] hover:text-[var(--green)] transition"
           >
             See what&apos;s in the dataset →
           </Link>
         </section>
 
         {/* CTA */}
-        <section className="mt-24 border-t border-white/10 pt-12 flex flex-col items-start gap-6">
-          <p className="font-display italic text-white text-[28px] leading-snug max-w-2xl">
+        <section className="mt-24 border-t border-[var(--line)] pt-12 flex flex-col items-start gap-6">
+          <p className="font-display italic text-[var(--ink)] text-[28px] leading-snug max-w-2xl">
             The raw feed behind every figure is public — one request away.
           </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -107,7 +107,7 @@ export default function MethodologyPage() {
             </a>
             <a
               href="https://agenteconomy.to/data.json"
-              className="font-mono text-[13px] uppercase tracking-[0.16em] text-white/55 hover:text-white transition"
+              className="font-mono text-[13px] uppercase tracking-[0.16em] text-[var(--muted)] hover:text-[var(--green)] transition"
             >
               View data.json →
             </a>

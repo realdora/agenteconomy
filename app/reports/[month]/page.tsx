@@ -1,3 +1,9 @@
+import { shareDetails } from "@/lib/report-share";
+import { ShareReport } from "@/components/reports/ShareReport";
+import { IssuePrint } from "@/components/reports/Print";
+import { fmt, usd } from "@/lib/stats-data";
+import { Observations } from "@/components/reports/Observations";
+import { PrintButton } from "@/components/reports/PrintButton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +13,7 @@ import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { asOfLabel, buildMonthlyReport, isClosedMonth, isValidYm, monthName } from "@/lib/report-data";
 import { safeJsonLd } from "@/lib/seo";
-import { bundledReports, getReportCatalog, reportMonths } from "@/lib/report-catalog";
+import { latestEdition, bundledReports, getReportCatalog, reportMonths } from "@/lib/report-catalog";
 import { getCoverage } from "@/lib/coverage-feed";
 import { CitationButton } from "@/components/CitationButton";
 
@@ -26,11 +32,16 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: ReportPageProps): Promise<Metadata> {
   const { month } = await params;
-  if (!isValidYm(month)) return {};
-  const name = monthName(month);
-  const canonical = `${SITE}/reports/${month}`;
-  const title = `State of the Agent Economy — ${name} | agent economy`;
-  const description = `The ${name} agent economy, measured on-chain: x402 payments, ERC-8004 registrations, ACP commerce and more — with month-over-month changes.`;
+  if (!isValidYm(month) || month < "2026-06" || !isClosedMonth(month, new Date())) return {};
+  const edition = latestEdition(await getReportCatalog(), month);
+  if (!edition) return {};
+  const share = shareDetails(edition);
+  const { title, url: canonical } = share;
+  const description = share.text.replace("\n", " · ");
+  // Keep the shared URL canonical. Crawlers in Preview can check the staged image.
+  const base = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}` : SITE;
+  const image = { url: base + share.image, width: 1200, height: 630, alt: share.alt };
   return {
     title,
     description,
@@ -41,9 +52,9 @@ export async function generateMetadata({ params }: ReportPageProps): Promise<Met
       siteName: "agent economy",
       title,
       description,
-      images: [{ url: "/og.png?v=paper1", width: 1200, height: 630, alt: title }],
+      images: [image],
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/og.png?v=paper1"], creator: "@realdora_eth" },
+    twitter: { card: "summary_large_image", title, description, images: [image], creator: "@realdora_eth" },
   };
 }
 
@@ -53,9 +64,11 @@ export default async function MonthlyReportPage({ params }: ReportPageProps) {
 
   const ctx = await getReportCatalog();
   const report = buildMonthlyReport(month, ctx, await getCoverage());
-  if (!report) notFound();
+  const edition = latestEdition(ctx, month);
+  if (!report || !edition) notFound();
+  const share = shareDetails(edition);
 
-  const months = reportMonths(ctx);
+  const months = reportMonths(ctx).filter(ym=>isClosedMonth(ym, new Date()));
   const index = months.indexOf(month);
   const newer = months[index - 1], older = months[index + 1];
   const stamp = asOfLabel(report.asOf);
@@ -72,6 +85,7 @@ export default async function MonthlyReportPage({ params }: ReportPageProps) {
         // This date identifies the fixed edition, not the live feed refresh.
         datePublished: report.publishedAt,
         dateModified: report.publishedAt,
+        image: SITE + share.image,
         author: { "@type": "Person", name: "realdora", url: "https://x.com/realdora_eth" },
         publisher: { "@id": `${SITE}/#organization` },
         about: "on-chain AI agent economy activity",
@@ -90,166 +104,100 @@ export default async function MonthlyReportPage({ params }: ReportPageProps) {
     ],
   };
 
+  const metricNotes = [...new Set(report.metrics.flatMap(m => m.note ? [m.note] : []))];
+  const citation = `agent economy, State of the Agent Economy — ${report.monthName}, edition ${report.revision}. ${canonical}`;
+  const [name, year] = report.monthName.split(" ");
+  const icons: Record<string,string> = {
+    x402Txs: "x402.png", x402Volume: "x402.png", ercRegistrations: "identity.svg", acpMemos: "virtuals.png",
+    baseTransactions: "base-agentic.svg", olasTransactions: "olas.png", tempoEvents: "tempo.svg",
+  };
   return (
     <>
       <HeaderSection />
-      <main className="ae-route-page ae-report-page">
-        <section className="ae-route-hero">
-          <div>
-            <div className="ae-route-kicker">
-              <Link href="/reports" className="hover:text-white transition">/reports</Link>
+      <main id="overview" className="journal report">
+        <div className="article-actions">
+          <Link href="/reports"><ArrowRightIcon /> Monthly reports</Link>
+          <div><a href="#cite">Cite report</a><PrintButton /><ShareReport details={share} /></div>
+        </div>
+        <article>
+          <header className="report-title">
+            <div>
+              <p className="eyebrow">State of the Agent Economy</p>
+              <h1>{name} <em>{year}</em></h1>
+              <p className="edition-date">Edition {report.revision} <span>·</span> Frozen <time dateTime={report.asOf}>{stamp}</time> UTC</p>
             </div>
-            <h1>State of the Agent Economy — {report.monthName}</h1>
-            <p>The month's agent-protocol activity, measured from public chains.</p>
-          </div>
-          <Link href="/reports" className="ae-route-home-link">
-            All reports
-            <ArrowRightIcon />
-          </Link>
-        </section>
-
-        {/* The month in quotable numbers */}
-        <section className="mt-16 border-t border-white/10 pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-8">
-            The month in numbers
-          </div>
-          <ul className="space-y-5 max-w-3xl list-none">
-            {report.metrics.map((m) => (
-              <li key={m.label} className="text-white text-[18px] md:text-[20px] leading-relaxed">
-                {m.quotable}
-                {m.momPct !== null ? (
-                  <span className={`ml-3 font-mono text-[12px] ${m.momPct >= 0 ? "text-[#00FF88]" : "text-[#ff7ab6]"}`}>
-                    {m.momPct >= 0 ? "+" : ""}
-                    {m.momPct}% MoM
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          {stamp ? (
-            <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.22em] text-white/40">
-              Edition frozen on <time dateTime={report.asOf ?? undefined}>{stamp}</time> (UTC) · source:{" "}
-              <a href="/monthly-reports.json" className="underline decoration-white/30 underline-offset-4 hover:text-white transition">
-                agenteconomy.to/monthly-reports.json
-              </a>
-            </p>
-          ) : null}
-        </section>
-
-        {/* Metric table */}
-        <section className="mt-16">
-          <table className="w-full max-w-3xl border-collapse text-left">
-            <caption className="sr-only">Agent economy metrics for {report.monthName}, with month-over-month change</caption>
-            <thead>
-              <tr className="border-t border-white/10">
-                <th scope="col" className="py-3 pr-6 font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/40 font-normal">Metric</th>
-                <th scope="col" className="py-3 pr-6 font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/40 font-normal">{report.monthName}</th>
-                <th scope="col" className="py-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/40 font-normal">MoM</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.metrics.map((m) => (
-                <tr key={m.label} className="border-t border-white/10">
-                  <th scope="row" className="py-3.5 pr-6 font-normal text-white/55 text-[15px] align-top">
-                    {m.label}
-                    {m.note ? <span className="ml-2 font-mono text-[10.5px] text-white/35">{m.note}</span> : null}
-                  </th>
-                  <td className="py-3.5 pr-6 text-white font-medium text-[17px] tabular-nums">{m.value}</td>
-                  <td className={`py-3.5 font-mono text-[13px] tabular-nums ${m.momPct === null ? "text-white/30" : m.momPct >= 0 ? "text-[#00FF88]" : "text-[#ff7ab6]"}`}>
-                    {m.momPct === null ? "—" : `${m.momPct >= 0 ? "+" : ""}${m.momPct}%`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {report.coverageNotes.length > 0 ? (
-            <ul className="mt-6 space-y-1.5 max-w-3xl">
-              {report.coverageNotes.map((note) => (
-                <li key={note} className="text-white/40 text-[13px] leading-relaxed">
-                  ⚠ {note}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-
-        {/* Method + citation */}
-        <section className="mt-20 border-t border-white/10 pt-12 max-w-3xl space-y-14">
-          <article>
-            <h2 className="font-display italic text-white text-[26px] md:text-[30px] leading-[1.15] tracking-tight mb-6">
-              How this report is built
-            </h2>
-            <div className="space-y-5">
-              <p className="text-white/70 text-[16.5px] leading-relaxed">
-                Every figure comes from a preserved, versioned snapshot of dated observations. Daily totals require coverage of every day in the month; weekly totals require complete weeks. Month-over-month changes use a fixed prior edition and are shown only when the measurement scopes are comparable.
-                Units are deliberately not blended: a payment settlement, a registry registration, a commerce memo, and a
-                channel event are different acts, reported side by side.
-              </p>
-              <p className="text-white/70 text-[16.5px] leading-relaxed">
-                Anything the pipeline could not fully measure for the month is omitted and flagged rather than estimated. The
-                preserved observations behind every included number are public and free — recompute this edition from{" "}
-                <a href="/monthly-reports.json" className="underline decoration-white/25 underline-offset-4 hover:text-white transition">
-                  monthly-reports.json
-                </a>
-                , or read the{" "}
-                <Link href="/methodology" className="underline decoration-white/25 underline-offset-4 hover:text-white transition">
-                  methodology
-                </Link>
-                .
-              </p>
+            <IssuePrint month={month} />
+          </header>
+          <section className="readings" aria-labelledby="readings-title">
+            <h2 id="readings-title">The month in numbers</h2>
+            <table>
+              <caption className="sr-only">Measured figures for {report.monthName} and comparable changes from the previous month</caption>
+              <thead>
+                <tr><th scope="col">Metric</th><th scope="col">{name}</th><th scope="col">Prior month</th><th scope="col"><abbr title="Month over month">MoM</abbr></th></tr>
+              </thead>
+              <tbody>
+                {report.metrics.map(m => {
+                  const comparable = m.momPct !== null && m.comparison;
+                  return (
+                    <tr key={m.id} data-metric={m.id}>
+                      <th scope="row">
+                        <div>
+                          {icons[m.id] && <img width="23" height="23" src={`/edition/${icons[m.id]}`} alt="" />}
+                          <span>{m.label}{m.note && <sup><a href={`#note-${metricNotes.indexOf(m.note)+1}`} aria-label={`Note ${metricNotes.indexOf(m.note)+1}`}>{metricNotes.indexOf(m.note)+1}</a></sup>}</span>
+                        </div>
+                      </th>
+                      <td>{m.value}</td>
+                      <td>{comparable ? (m.unit==="USD" ? usd : fmt)(comparable.value) : "—"}</td>
+                      <td className={m.momPct===null || m.momPct===0 ? "neutral" : m.momPct>0 ? "gain" : "loss"}>
+                        {m.momPct===null ? "—" : (m.momPct > 0 ? "+" : "") + m.momPct + "%"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="table-key">MoM compares matching coverage with the previous month. A dash means no comparable figure is available. <a href="#coverage">Coverage notes</a></p>
+          </section>
+          <Observations metrics={report.metrics} />
+          <section className="spread" id="coverage">
+            <h2>Coverage notes</h2>
+            <div>
+              <ol>{metricNotes.map((note,i)=><li id={`note-${i+1}`} key={note}>{note}</li>)}</ol>
+              {report.coverageNotes.length > 0 && (
+                <ul>{report.coverageNotes.map((note,i)=><li key={i}>{note}</li>)}</ul>
+              )}
+              <details>
+                <summary>How we measure</summary>
+                <p>Daily totals require observations for every day of the month. Weekly totals include complete weeks starting in the month. Each metric keeps its own unit. We leave incomplete measures out of the report and compare only matching scopes across fixed editions.</p>
+                <Link href="/methodology">Full methodology</Link>
+              </details>
+              <details>
+                <summary>Edition and corrections</summary>
+                <p>Edition {report.revision} · {stamp} UTC. {report.revisionNote} The snapshot file retains previous editions and source hashes.</p>
+                <div className="ref-links">
+                  <a href={`https://github.com/realdora/agenteconomy/tree/${report.source.commit}`}>Source revision ↗</a>
+                  <a href="/monthly-reports.json">Monthly data (JSON)</a>
+                </div>
+              </details>
             </div>
-          </article>
-
-          <article>
-            <h2 className="font-display italic text-white text-[26px] md:text-[30px] leading-[1.15] tracking-tight mb-6">
-              Edition and corrections
-            </h2>
-            <p className="text-white/60 text-[14.5px] leading-relaxed">Edition {report.revision}, frozen {stamp}. {report.revisionNote} Previous editions and source hashes are retained in the snapshot file.</p>
-            <a href={`https://github.com/realdora/agenteconomy/tree/${report.source.commit}`} className="inline-block mt-4 text-white/60 underline">View source revision</a>
-          </article>
-          <article>
-            <h2 className="font-display italic text-white text-[26px] md:text-[30px] leading-[1.15] tracking-tight mb-6">
-              Citing this report
-            </h2>
-            <p className="text-white/70 text-[16.5px] leading-relaxed mb-5">
-              Journalists and researchers are welcome to quote any figure with attribution. Suggested form:
-            </p>
-            <p className="border-l border-[#00FF88] pl-5 font-display italic text-white text-[19px] leading-relaxed">
-              &ldquo;…according to agenteconomy.to&apos;s State of the Agent Economy report for {report.monthName}{" "}
-              ({canonical}), edition {report.revision}.&rdquo;
-            </p>
-            <CitationButton text={`agent economy, State of the Agent Economy — ${report.monthName}, edition ${report.revision}. ${canonical}`} />
-          </article>
-        </section>
-        <nav aria-label="Report editions by month" className="mt-12 flex flex-wrap gap-8 text-white/60">
-          {older && <Link href={`/reports/${older}`}>← {monthName(older)}</Link>}
-          {newer && <Link href={`/reports/${newer}`}>{monthName(newer)} →</Link>}
+          </section>
+          <section className="spread" id="cite">
+            <h2>Cite this report</h2>
+            <div>
+              <p>You can quote these figures with attribution.</p>
+              <blockquote>{citation}</blockquote>
+              <CitationButton text={citation} />
+              <details>
+                <summary>Individual figures for citation</summary>
+                {report.metrics.map(m=><p key={m.id}>{m.quotable}</p>)}
+              </details>
+            </div>
+          </section>
+        </article>
+        <nav className="siblings" aria-label="Report editions by month">
+          {older && <Link rel="prev" href={`/reports/${older}`}><ArrowRightIcon /> {monthName(older)}</Link>}
+          {newer && <Link rel="next" href={`/reports/${newer}`}>{monthName(newer)} <ArrowRightIcon /></Link>}
         </nav>
-
-        {/* Cross-links */}
-        <section className="mt-20 border-t border-white/10 pt-12 pb-4">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-8">Keep digging</div>
-          <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            <Link href="/stats" className="group block border-t border-white/10 pt-4">
-              <div className="text-white font-medium text-[15.5px] tracking-tight mb-1.5 group-hover:text-[#00FF88] transition">
-                Live stats
-              </div>
-              <p className="text-white/50 text-[13px] leading-relaxed">Dated answers to the sector&apos;s most-asked questions.</p>
-            </Link>
-            <Link href="/data" className="group block border-t border-white/10 pt-4">
-              <div className="text-white font-medium text-[15.5px] tracking-tight mb-1.5 group-hover:text-[#00FF88] transition">
-                The open dataset
-              </div>
-              <p className="text-white/50 text-[13px] leading-relaxed">Everything behind this report, as JSON.</p>
-            </Link>
-            <Link href="/methodology" className="group block border-t border-white/10 pt-4">
-              <div className="text-white font-medium text-[15.5px] tracking-tight mb-1.5 group-hover:text-[#00FF88] transition">
-                Methodology
-              </div>
-              <p className="text-white/50 text-[13px] leading-relaxed">How every metric is measured on-chain.</p>
-            </Link>
-          </div>
-        </section>
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <FooterSection />

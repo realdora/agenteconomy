@@ -1,3 +1,4 @@
+import { DASHBOARD_URL } from "@/lib/site-data";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -90,7 +91,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
   return (
     <>
       <HeaderSection />
-      <main className="ae-route-page">
+      <main id="overview" className="ae-route-page">
         {/* Hero */}
         <section className="ae-route-hero">
           <div>
@@ -98,20 +99,20 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
             <h1>{doc.name}</h1>
             <p>{doc.tagline}</p>
           </div>
-          <Link href={`https://dashboard.agenteconomy.to/${doc.slug}`} className="ae-route-home-link">
+          <Link href={`${DASHBOARD_URL}/${doc.slug}`} className="ae-route-home-link">
             Open dashboard
             <ArrowRightIcon />
           </Link>
         </section>
 
         {/* Live numbers — server-rendered so the current figures are in the HTML */}
-        <section className="mt-12 border-t border-white/10 pt-8">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-3">
+        <section className="mt-12 border-t border-[var(--line)] pt-8">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">
             {doc.name} by the numbers
           </div>
           {stats ? (
             <>
-              <p className="text-white/55 text-[15px] leading-relaxed max-w-3xl mb-8">
+              <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-3xl mb-8">
                 Live figures from the agent economy dataset
                 {asOfLabel ? (
                   <>
@@ -119,7 +120,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
                   </>
                 ) : null}
                 . Measured from public on-chain activity — see{" "}
-                <Link href="/methodology" className="underline decoration-white/30 underline-offset-4 hover:text-white transition">
+                <Link href="/methodology" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
                   methodology
                 </Link>
                 .
@@ -130,28 +131,28 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
                 </caption>
                 <tbody>
                   {stats.rows.map((row) => (
-                    <tr key={row.label} className="border-t border-white/10">
-                      <th scope="row" className="py-3.5 pr-6 font-normal text-white/55 text-[15px] align-top">
+                    <tr key={row.label} className="border-t border-[var(--line)]">
+                      <th scope="row" className="py-3.5 pr-6 font-normal text-[var(--muted)] text-[15px] align-top">
                         {row.label}
                       </th>
-                      <td className="py-3.5 text-white font-medium text-[17px] tabular-nums">
+                      <td className="py-3.5 text-[var(--ink)] font-medium text-[17px] tabular-nums">
                         {row.value}
-                        {row.note ? <span className="ml-3 font-mono text-[11px] text-white/40 font-normal">{row.note}</span> : null}
+                        {row.note ? <span className="ml-3 font-mono text-[11px] text-[var(--muted)] font-normal">{row.note}</span> : null}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               {stats.coverageNote ? (
-                <p className="mt-6 max-w-3xl border-l border-white/20 pl-4 text-white/55 text-[13.5px] leading-relaxed">
+                <p className="mt-6 max-w-3xl border-l border-[#afb5a8] pl-4 text-[var(--muted)] text-[13.5px] leading-relaxed">
                   {stats.coverageNote}
                 </p>
               ) : null}
             </>
           ) : (
-            <p className="text-white/55 text-[15px] leading-relaxed max-w-3xl">
+            <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-3xl">
               The live figures were unavailable at render time — the always-current numbers live in{" "}
-              <Link href="/data" className="underline decoration-white/30 underline-offset-4 hover:text-white transition">
+              <Link href="/data" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
                 the dataset
               </Link>
               .
@@ -164,7 +165,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
             </Link>
             <Link
               href="/methodology"
-              className="font-mono text-[13px] uppercase tracking-[0.16em] text-white/55 hover:text-white transition"
+              className="font-mono text-[13px] uppercase tracking-[0.16em] text-[var(--muted)] hover:text-[var(--green)] transition"
             >
               How it&apos;s measured →
             </Link>
@@ -172,54 +173,54 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
         </section>
 
         {/* What it is */}
-        <section className="mt-24 border-t border-white/10 pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-6">What it is</div>
-          <p className="text-white/75 text-[18px] leading-relaxed max-w-3xl">{doc.overview}</p>
+        <section className="mt-24 border-t border-[var(--line)] pt-12">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-6">What it is</div>
+          <p className="text-[#3e443c] text-[18px] leading-relaxed max-w-3xl">{doc.overview}</p>
         </section>
 
         {/* How it works */}
-        <section className="mt-24 border-t border-white/10 pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-10">How it works</div>
+        <section className="mt-24 border-t border-[var(--line)] pt-12">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-10">How it works</div>
           <div className="grid gap-x-10 gap-y-12 md:grid-cols-3">
             {doc.points.map((p, i) => (
               <div key={p.label}>
-                <div className="font-mono text-[13px] text-[#00FF88] mb-4">{String(i + 1).padStart(2, "0")}</div>
-                <h3 className="text-white font-medium text-[18px] tracking-tight mb-2.5">{p.label}</h3>
-                <p className="text-white/55 text-[15px] leading-relaxed">{p.body}</p>
+                <div className="font-mono text-[13px] text-[#006f49] mb-4">{String(i + 1).padStart(2, "0")}</div>
+                <h3 className="text-[var(--ink)] font-medium text-[18px] tracking-tight mb-2.5">{p.label}</h3>
+                <p className="text-[var(--muted)] text-[15px] leading-relaxed">{p.body}</p>
               </div>
             ))}
           </div>
         </section>
 
         {/* Long-form protocol guide */}
-        <section className="mt-28 border-t border-white/10 pt-14">
+        <section className="mt-28 border-t border-[var(--line)] pt-14">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-16">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-5">Protocol guide</div>
-              <h2 className="font-display italic text-white text-[32px] md:text-[44px] leading-[1.08] tracking-tight max-w-md">
+              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-5">Protocol guide</div>
+              <h2 className="font-display italic text-[var(--ink)] text-[32px] md:text-[44px] leading-[1.08] tracking-tight max-w-md">
                 The shape of {doc.name} in the agent economy.
               </h2>
             </div>
 
             <div className="space-y-14">
               {doc.content.map((section, i) => (
-                <article key={section.heading} className="border-t border-white/10 pt-9 first:border-t-0 first:pt-0">
-                  <div className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#00FF88] mb-4">
+                <article key={section.heading} className="border-t border-[var(--line)] pt-9 first:border-t-0 first:pt-0">
+                  <div className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#006f49] mb-4">
                     {String(i + 1).padStart(2, "0")} / {section.eyebrow}
                   </div>
-                  <h3 className="font-display italic text-white text-[28px] md:text-[34px] leading-[1.12] tracking-tight max-w-2xl mb-6">
+                  <h3 className="font-display italic text-[var(--ink)] text-[28px] md:text-[34px] leading-[1.12] tracking-tight max-w-2xl mb-6">
                     {section.heading}
                   </h3>
                   <div className="space-y-5">
                     {section.body.map((paragraph) => (
-                      <p key={paragraph} className="text-white/70 text-[17px] leading-relaxed max-w-3xl">
+                      <p key={paragraph} className="text-[#3e443c] text-[17px] leading-relaxed max-w-3xl">
                         {paragraph}
                       </p>
                     ))}
                   </div>
 
                   {section.callout ? (
-                    <p className="mt-7 border-l border-[#00FF88] pl-5 font-display italic text-white text-[23px] leading-snug max-w-2xl">
+                    <p className="mt-7 border-l border-[#006f49] pl-5 font-display italic text-[var(--ink)] text-[23px] leading-snug max-w-2xl">
                       {section.callout}
                     </p>
                   ) : null}
@@ -227,9 +228,9 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
                   {section.bullets ? (
                     <div className="mt-9 grid gap-4 sm:grid-cols-3">
                       {section.bullets.map((item) => (
-                        <div key={item.label} className="border-t border-white/10 pt-4">
-                          <h4 className="text-white font-medium text-[15px] tracking-tight mb-2">{item.label}</h4>
-                          <p className="text-white/50 text-[14px] leading-relaxed">{item.body}</p>
+                        <div key={item.label} className="border-t border-[var(--line)] pt-4">
+                          <h4 className="text-[var(--ink)] font-medium text-[15px] tracking-tight mb-2">{item.label}</h4>
+                          <p className="text-[var(--muted)] text-[14px] leading-relaxed">{item.body}</p>
                         </div>
                       ))}
                     </div>
@@ -241,32 +242,32 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
         </section>
 
         {/* FAQ — visible Q&A, mirrored in FAQPage JSON-LD */}
-        <section className="mt-28 border-t border-white/10 pt-14">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-10">
+        <section className="mt-28 border-t border-[var(--line)] pt-14">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-10">
             Frequently asked questions
           </div>
           <div className="space-y-10 max-w-3xl">
             {faq.map((item) => (
               <div key={item.q}>
-                <h3 className="text-white font-medium text-[18px] tracking-tight mb-3">{item.q}</h3>
-                <p className="text-white/60 text-[15.5px] leading-relaxed">{item.a}</p>
+                <h3 className="text-[var(--ink)] font-medium text-[18px] tracking-tight mb-3">{item.q}</h3>
+                <p className="text-[#3e443c] text-[15.5px] leading-relaxed">{item.a}</p>
               </div>
             ))}
           </div>
         </section>
 
         {/* Related protocols — lateral links so authority flows between the guides */}
-        <section className="mt-28 border-t border-white/10 pt-14 pb-4">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-10">
+        <section className="mt-28 border-t border-[var(--line)] pt-14 pb-4">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-10">
             Related protocols
           </div>
           <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {siblings.map((sib) => (
-              <Link key={sib.slug} href={`/${sib.slug}`} className="group block border-t border-white/10 pt-4">
-                <div className="text-white font-medium text-[16px] tracking-tight mb-2 group-hover:text-[#00FF88] transition">
+              <Link key={sib.slug} href={`/${sib.slug}`} className="group block border-t border-[var(--line)] pt-4">
+                <div className="text-[var(--ink)] font-medium text-[16px] tracking-tight mb-2 group-hover:text-[#006f49] transition">
                   {sib.name}
                 </div>
-                <p className="text-white/50 text-[13.5px] leading-relaxed">{sib.tagline}</p>
+                <p className="text-[var(--muted)] text-[13.5px] leading-relaxed">{sib.tagline}</p>
               </Link>
             ))}
           </div>
