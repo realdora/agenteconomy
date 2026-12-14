@@ -1,12 +1,14 @@
-# agent economy
+# AgentEconomy
 
-The data authority for the agent economy. On-chain payment flow and off-chain market signal across the agent-payment protocols, measured from public data and published as open, agent-readable feeds.
+Independent data and research on how AI agents find services, do work and make payments.
 
-Live at **[agenteconomy.to](https://agenteconomy.to)**.
+[Website](https://agenteconomy.to) · [Dashboard](https://dashboard.agenteconomy.to) · [Research](https://agenteconomy.to/stats) · [Monthly reports](https://agenteconomy.to/reports)
 
-## What this is
+## Coverage
 
-agent economy tracks the protocols agents use to pay and transact on-chain, plus the off-chain signal around them (token market, service supply, developer adoption). Every on-chain number traces to public chain activity. Every off-chain number is sourced and labeled. The same data the site shows to people is published as key-less JSON and exposed to AI agents over the Model Context Protocol.
+- [Agentic commerce](https://agenteconomy.to/agentic-commerce) pairs dated company disclosures with weekly web scans. A detected standard, a referral and a payment each measure different things.
+- [Service directories and developer activity](https://agenteconomy.to/stats) include MCP servers, x402 providers, package downloads and model usage.
+- The [on-chain index](https://agenteconomy.to/stats/how-big-is-the-agent-economy) counts events across seven series. These can overlap. They do not measure total spending.
 
 ### Tracked protocols
 
@@ -17,13 +19,17 @@ agent economy tracks the protocols agents use to pay and transact on-chain, plus
 | Virtuals ACP | Agent Commerce Protocol | memos |
 | Olas | Autonomous agent network | transactions |
 | Tempo MPP | Machine Payments Protocol | events |
+| Masumi | Cardano escrow contracts | transactions |
+| Base agentic | Agent-related contracts on Base | transactions |
 
 ## Data API (no key, no signup)
 
-Two schema-stable JSON documents, CORS-open, refreshed hourly. Both carry `updatedAt`.
+Each source has its own reporting schedule. Use the observation dates inside each feed.
 
 - **`/data.json`** on-chain feed (measured). Keys: `x402`, `olas`, `virtualsAcp`, `erc8004Registry`, `baseAgentic`, `tempoMpp`, `sources`, `updatedAt`.
-- **`/web-sources.json`** off-chain feed (sourced). Keys: `agentTokens`, `x402Services`, `agentSupply`, `virtuals`, `devAdoption`, `masumi`.
+- **`/web-sources.json`** covers web scans, model usage, software downloads, directories, markets and supplementary network sources.
+- **`/commerce-disclosures.json`** contains reviewed public announcements with the original URL, publication date, reporting period and limits.
+- **`/coverage-extensions.json`** covers registration sources and Virtuals ACP V2 jobs.
 
 ```bash
 curl https://agenteconomy.to/data.json
@@ -34,11 +40,11 @@ curl https://agenteconomy.to/web-sources.json
 
 The site is built to be read by machines as much as by people.
 
-- **`/openapi.json`** OpenAPI 3.1 contract for both feeds. Every field, unit (via the `x-unit` extension), and example. Validate and codegen against it.
+- **`/openapi.json`** OpenAPI 3.1 reference for protocol data, web sources and company reports.
 - **`/llms.txt`** the agent index. Start here.
 - **`/api/mcp`** Model Context Protocol server. Streamable HTTP, read-only, stateless, no auth. Point an MCP client at it.
-  - Tools: `list_protocols`, `get_protocol(slug)`, `get_off_chain(lens?)`, `get_data_freshness`. Each returns self-described JSON (units and provenance included).
-- **JSON-LD** `Dataset` and `WebAPI` structured data in every page head.
+  - Tools: `list_protocols`, `get_protocol(slug)`, `get_off_chain(lens?)`, `get_commerce_disclosures`, `get_data_freshness`. Each returns self-described JSON (units and provenance included).
+- **JSON-LD** the data catalog on `/data` describes each feed separately.
 
 ```
 MCP endpoint  https://agenteconomy.to/api/mcp
@@ -50,7 +56,7 @@ On-chain metrics are built from public chain activity: pull public data, decode 
 
 ## Stack
 
-Next.js 16 (App Router, React Server Components) with React 19 and Tailwind. Static generation with hourly ISR, self-hosted fonts, a dark editorial theme. The page fetches the published JSON feeds with a baked-in fallback, so a stale upstream degrades to last-known values rather than breaking the build.
+Next.js 16 (App Router, React Server Components) with React 19 and Tailwind. Pages render on the server with self-hosted fonts. For a paired Preview, stage all six JSON files listed in `next.config.mjs` from the same dashboard build. Keep those snapshots out of production and Git.
 
 ## Development
 

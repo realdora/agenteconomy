@@ -6,12 +6,14 @@
 
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
+import { fetchFeed } from "@/lib/feed-fetch";
+import { getDisclosures } from "@/lib/commerce";
 
 const SRC = "https://dashboard.agenteconomy.to"; // canonical feed source (pipeline-fresh)
 const OPENAPI = "https://agenteconomy.to/openapi.json";
 
 async function getJson(file: string) {
-  const r = await fetch(`${SRC}/${file}`, { next: { revalidate: 300 } });
+  const r = await fetchFeed(`${SRC}/${file}`, 300);
   if (!r.ok) throw new Error(`${file} responded ${r.status}`);
   return r.json();
 }
@@ -40,6 +42,7 @@ const OFF_CHAIN_LENSES = [
   "solanaAgents",
   "standardsAdoption",
   "inferenceDemand",
+  "x402TokenSplit",
 ] as const;
 
 const handler = createMcpHandler(
@@ -94,7 +97,7 @@ const handler = createMcpHandler(
       {
         title: "Get off-chain signal",
         description:
-          "Web-sourced (not on-chain) agent-economy signal: token market, x402 service supply, agent/MCP supply, the Virtuals economy, developer adoption, Masumi. Each lens carries its own asOf + note.",
+          "Explore web standards, model usage, service directories, developer downloads, markets, Solana registries, Masumi, Virtuals and the x402 token split. Check each observation date.",
         inputSchema: {
           lens: z.enum(OFF_CHAIN_LENSES).optional().describe("Omit for all lenses, or pick one"),
         },
@@ -103,7 +106,7 @@ const handler = createMcpHandler(
         try {
           const w = await getJson("web-sources.json");
           const payload = lens ? { [lens]: w[lens] } : Object.fromEntries(OFF_CHAIN_LENSES.map((k) => [k, w[k]]));
-          return ok({ updatedAt: w.updatedAt, schemaVersion: w.schema, provenance: "off-chain, sourced (not measured on-chain)", ...payload, schema: OPENAPI });
+          return ok({ updatedAt: w.updatedAt, schemaVersion: w.schema, provenance: "web-sources.json, including supplementary network observations", ...payload, schema: OPENAPI });
         } catch (e) {
           return fail(String(e));
         }
@@ -111,19 +114,37 @@ const handler = createMcpHandler(
     );
 
     server.registerTool(
+      "get_commerce_disclosures",
+      {
+        title: "Get agentic commerce disclosures",
+        description: "Read reviewed company reports with primary sources, limits and reporting periods. Figures are not additive.",
+        inputSchema: {},
+      },
+      async () => {
+        const records = await getDisclosures();
+        if (!records) return fail("Company disclosures are currently unavailable.");
+        return ok({ records, source: "https://agenteconomy.to/commerce-disclosures.json", schema: OPENAPI });
+      },
+    );
+
+    server.registerTool(
       "get_data_freshness",
       {
         title: "Get data freshness",
-        description: "When each feed and section was last updated — so an agent knows how current the numbers are.",
+        description: "Get protocol and web feed timestamps, the domain scan date and the most recent company publication date.",
         inputSchema: {},
       },
       async () => {
         try {
-          const [d, w] = await Promise.all([getJson("data.json"), getJson("web-sources.json")]);
+          const [d, w, records] = await Promise.all([getJson("data.json"), getJson("web-sources.json"), getDisclosures()]);
           const offChainAsOf = Object.fromEntries(
             OFF_CHAIN_LENSES.map((k) => [k, w[k]?.asOf ?? null]),
           );
-          return ok({ onChain: { updatedAt: d.updatedAt }, offChain: { updatedAt: w.updatedAt, perLensAsOf: offChainAsOf } });
+          return ok({
+            onChain: { updatedAt: d.updatedAt },
+            offChain: { updatedAt: w.updatedAt, perLensAsOf: offChainAsOf, scanDate: w.standardsAdoption?.meta?.date ?? null },
+            commerce: { latestPublication: records?.[0].date ?? null },
+          });
         } catch (e) {
           return fail(String(e));
         }

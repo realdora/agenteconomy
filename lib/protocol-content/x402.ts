@@ -1,7 +1,7 @@
 import type { ProtocolDoc } from "../protocol-data";
 
 export const x402SeoDescription =
-  "x402 guide for HTTP 402 agent payments, stablecoin API settlement, facilitator infrastructure, live transaction volume, and measurement caveats.";
+  "x402 guide for HTTP 402 agent payments, stablecoin API settlement, facilitator infrastructure, reported transaction volume, and measurement caveats.";
 
 export const x402Content: ProtocolDoc["content"] = [
   {

@@ -1,3 +1,4 @@
+import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -5,21 +6,13 @@ import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { formatEvents, getAgentData } from "@/lib/agent-data";
-import { TRACKED_CHAINS_LABEL, TRACKED_PROTOCOLS } from "@/lib/coverage";
+import { TRACKED_CHAINS_LABEL } from "@/lib/coverage";
+import { PROTOCOL_SLUGS } from "@/lib/protocol-data";
 
-export const metadata: Metadata = {
-  title: "Data | agent economy",
-  description:
-    "Public JSON feeds for AI agent payments, registrations, jobs, service listings, web standards, developer activity and markets.",
-  alternates: { canonical: "https://agenteconomy.to/data" },
-  twitter: {
-    card: "summary_large_image",
-    title: "Data | agent economy",
-    description:
-      "Public JSON feeds for AI agent payments, registrations, jobs, service listings, web standards, developer activity and markets.",
-    creator: "@realdora_eth",
-  },
-};
+export const metadata: Metadata = pageMetadata(
+  "/data", "Agent Economy Data API | AgentEconomy",
+  "Free JSON feeds and a read-only MCP server for company disclosures, standards adoption, model usage, developer tools and public blockchain activity.",
+);
 
 // Top-level shape of agenteconomy.to/data.json. Descriptions are the data fields
 // each key holds — what each protocol *is* lives on its own page (linked via href).
@@ -34,6 +27,13 @@ const SCHEMA: { key: string; what: string; href?: string }[] = [
   { key: "updatedAt", what: "Timestamp of the last refresh." },
 ];
 
+const feeds = [
+  ["commerce-disclosures.json", "Company announcements, publication dates, reporting periods, primary links and limits. Updated when disclosures are reviewed.", "Agentic commerce disclosures"],
+  ["web-sources.json", "Service directories, weekly domain scans, SDK downloads, model usage and markets. Includes Masumi and Solana records.", "Web adoption and supplementary network sources"],
+  ["data.json", "Protocol activity including x402 payments, jobs, registrations and payment channel events.", "Public blockchain activity"],
+  ["coverage-extensions.json", "Virtuals ACP V2 jobs and ERC-8004 registration sources, with coverage notes.", "Job and registration coverage"],
+] as const;
+
 export default async function DataPage() {
   const data = await getAgentData();
   const events = formatEvents(data.totalEvents);
@@ -41,9 +41,26 @@ export default async function DataPage() {
     ? new Date(data.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
     : null;
 
+  const catalog = {
+    "@context": "https://schema.org",
+    "@type": "DataCatalog",
+    "@id": SITE_URL + "/data#catalog",
+    name: "AgentEconomy public data",
+    url: SITE_URL + "/data",
+    publisher: { "@id": SITE_URL + "/#organization" },
+    dataset: feeds.map(([file, description, name]) => ({
+      "@type": "Dataset", "@id": SITE_URL + "/data#" + file, name, description,
+      url: SITE_URL + "/" + file,
+      creator: { "@id": SITE_URL + "/#organization" },
+      license: SITE_URL + "/about", isAccessibleForFree: true,
+      ...(file === "data.json" && data.updatedAt ? {dateModified: data.updatedAt} : {}),
+      distribution: { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: SITE_URL + "/" + file },
+    })),
+  };
+
   const STATS = [
-    { value: events, label: "indexed events" },
-    { value: String(TRACKED_PROTOCOLS), label: "standards" },
+    { value: events, label: "events across 7 series" },
+    { value: String(PROTOCOL_SLUGS.length), label: "protocol guides" },
     { value: TRACKED_CHAINS_LABEL, label: "chains" },
     { value: data.grossVolumeUsd === null ? "—" : `${(data.grossVolumeUsd / 1e6).toFixed(1)}M`, label: "x402 gross transfer volume" },
   ];
@@ -51,6 +68,7 @@ export default async function DataPage() {
   return (
     <>
       <HeaderSection />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(catalog) }} />
       <main id="overview" className="ae-route-page">
         {/* Hero */}
         <section className="ae-route-hero">
@@ -58,7 +76,7 @@ export default async function DataPage() {
             <div className="ae-route-kicker">/data</div>
             <h1>Data</h1>
             <p>
-              Explore protocol activity, service listings, developer usage and markets through free JSON feeds.
+              Explore company disclosures, web adoption, model usage and protocol activity through free JSON feeds or the read-only MCP server.
             </p>
           </div>
           <Link href="/" className="ae-route-home-link">
@@ -91,11 +109,7 @@ export default async function DataPage() {
             Choose a feed to open the JSON. No API key or signup required.
           </p>
           <div className="divide-y divide-[var(--line)]">
-            {[
-              ["data.json", "Protocol activity, including x402 payments, ERC-8004 registrations and Tempo channels."],
-              ["web-sources.json", "Markets, directories, domain scans, SDK downloads and model usage. Also includes Masumi and Solana records."],
-              ["coverage-extensions.json", "Virtuals ACP V2 jobs and ERC-8004 registration sources, with coverage notes."],
-            ].map(([file, summary]) => (
+            {feeds.map(([file, summary]) => (
               <div key={file} className="grid gap-2 py-5 md:grid-cols-[270px_1fr]">
                 <a className="font-mono text-[15px] text-[#006f49] hover:underline w-fit" href={"/" + file}>{file} ↗</a>
                 <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-2xl">{summary}</p>
@@ -127,6 +141,17 @@ export default async function DataPage() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section className="mt-16 border-t border-[var(--line)] pt-12">
+          <h2 className="text-2xl font-medium mb-4">Connect an AI assistant</h2>
+          <p className="max-w-3xl leading-relaxed mb-4">
+            Use <code>https://agenteconomy.to/api/mcp</code> as a read-only MCP endpoint.
+            Request <code>get_commerce_disclosures</code> for dated reports or <code>get_off_chain</code> with the
+            <code> standardsAdoption</code> lens for web scans.
+          </p>
+          <a className="text-[var(--green)] underline underline-offset-4 mr-6" href="/openapi.json">OpenAPI reference</a>
+          <a className="text-[var(--green)] underline underline-offset-4" href="/llms.txt">Source index</a>
         </section>
 
         {/* Sources + CTA */}

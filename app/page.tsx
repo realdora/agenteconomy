@@ -8,9 +8,8 @@ import { DashboardTopics } from "@/components/landing/DashboardTopics";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { getProtocolIndex } from "@/lib/protocol-index";
-import { safeJsonLd } from "@/lib/seo";
-
-const SITE_URL = "https://agenteconomy.to";
+import { safeJsonLd, SITE_URL, SITE_TITLE, SITE_DESCRIPTION, GUIDE_PATH } from "@/lib/seo";
+import "./styles/research.css";
 
 // The order matches the three ribbon drawings in public/edition/home.js.
 const ribbonTopics = [
@@ -47,10 +46,15 @@ export default async function Home() {
         "@type": "CollectionPage",
         "@id": `${SITE_URL}/#collection-page`,
         url: SITE_URL,
-        name: "agent economy",
-        description: "Explore AI agent payments, identities and jobs alongside service directories, adoption of commerce standards, developer activity and token markets.",
+        name: SITE_TITLE,
+        description: SITE_DESCRIPTION,
         isPartOf: { "@id": `${SITE_URL}/#website` },
-        mainEntity: { "@id": `${SITE_URL}/#protocols` },
+        hasPart: [
+          { "@type": "WebPage", name: "What is the agent economy?", url: SITE_URL + GUIDE_PATH },
+          { "@type": "CollectionPage", name: "Agentic commerce", url: SITE_URL + "/agentic-commerce" },
+          { "@type": "CollectionPage", name: "Agent economy stats", url: SITE_URL + "/stats" },
+        ],
+        mentions: { "@id": `${SITE_URL}/#protocols` },
       },
       protocolItemList,
     ],
@@ -64,7 +68,7 @@ export default async function Home() {
       <section className="intro wrap" aria-label="Overview">
       <div className="intro-copy">
       <h1>The agent economy,<br/><em>in motion.</em></h1>
-      <p>Track AI agent payments, jobs and identities. See how the web is adapting to agentic commerce.</p>
+      <p>See how AI agents work, shop and pay. Compare reports from retailers and payment networks with blockchain data.</p>
       <div className="actions">
       <a className="primary" href={DASHBOARD_URL}>Open Dashboard <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a>
       <a className="plain" href="/methodology">How we measure</a></div>
@@ -110,6 +114,10 @@ export default async function Home() {
       <a className="plain" href={DASHBOARD_URL}>Open Dashboard <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a></div>
       <DashboardCards />
       <DashboardTopics />
+      <div className="research-links">
+        <a href={GUIDE_PATH}>What is the agent economy? <span aria-hidden="true">↗</span></a>
+        <a href="/agentic-commerce">Agentic commerce data <span aria-hidden="true">↗</span></a>
+      </div>
       </section>
       <section className="build wrap">
       <h2>Use the data <em>in your own work.</em></h2>
@@ -118,7 +126,7 @@ export default async function Home() {
       <a className="plain" href="/data">Read the API docs <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"></path></svg></a>
       <a className="plain" href="/reports">Monthly reports <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"></path></svg></a></div></section></main>
       </div>
-      <Script src="/edition/home.js" strategy="afterInteractive" />
+      <Script src="/edition/home.js?v=open-ribbon-a" strategy="afterInteractive" />
       <FooterSection />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(homepageJsonLd) }} />
     </>

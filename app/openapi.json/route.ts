@@ -17,20 +17,31 @@ const num = (description: string, unit: string, example?: number) => ({
 const openapi = {
   openapi: "3.1.0",
   info: {
-    title: "agent economy — data API",
-    version: "1.0.0",
-    summary: "Open, key-less JSON feeds for on-chain agent-payment activity and off-chain agent-economy signal.",
+    title: "AgentEconomy Data API",
+    version: "1.1.0",
+    summary: "Public data on AI agent commerce, services, adoption and protocol activity.",
     description:
-      "Two schema-stable JSON documents describing the agent economy. `/data.json` = on-chain, measured " +
-      "(6 protocols, 12+ chains). `/web-sources.json` = off-chain, sourced (token market, service & agent " +
-      "supply, the Virtuals economy, developer adoption, Masumi). No API key or signup. CORS-open. " +
-      "Both carry `updatedAt`; per-section `asOf`/`note` describe provenance on the off-chain feed. " +
-      "Agents can also call the MCP server at /api/mcp.",
+      "Company disclosures preserve the publication date, reporting period and original URL. " +
+      "Use per-section dates for web data and observation dates for protocol activity. " +
+      "The feed timestamp only indicates when the file was assembled. No account or API key required.",
     license: { name: "Open data — free to use and cite", url: `${SITE}/about` },
-    contact: { name: "agent economy", url: SITE },
+    contact: { name: "AgentEconomy", url: SITE },
   },
   servers: [{ url: SITE }],
   paths: {
+    "/commerce-disclosures.json": {
+      get: {
+        operationId: "getCommerceDisclosures",
+        summary: "Reviewed company disclosures on agentic commerce.",
+        description: "Irregular publications. Periods may overlap and units differ. Do not sum values or infer zero during gaps.",
+        responses: {
+          "200": {
+            description: "Dated reports with original announcements and limits.",
+            content: { "application/json": { schema: { type: "array", items: { $ref: "#/components/schemas/CommerceDisclosure" } } } },
+          },
+        },
+      },
+    },
     "/data.json": {
       get: {
         operationId: "getOnChainData",
@@ -60,6 +71,20 @@ const openapi = {
   },
   components: {
     schemas: {
+      CommerceDisclosure: {
+        type: "object",
+        required: ["id", "company", "date", "type", "period", "label", "value", "title", "fact", "limit", "url"],
+        properties: {
+          id: { type: "string" }, company: { type: "string" },
+          date: { type: "string", format: "date", description: "Publication date" },
+          period: { type: "string", description: "Reporting window in the announcement" },
+          type: { type: "string" }, title: { type: "string" },
+          fact: { type: "string" }, limit: { type: "string" },
+          label: { type: "string" },
+          value: { type: "string", description: "Display value with qualifiers. Empty when no exact figure was provided." },
+          url: { type: "string", format: "uri", description: "Original announcement" },
+        },
+      },
       Source: {
         type: "object",
         description: "Provenance for an on-chain metric.",
@@ -124,9 +149,9 @@ const openapi = {
           devAdoption: { type: "object", description: "Agent-payment SDK downloads (npm + PyPI), 4-week trailing avg; includes CI/mirror traffic.", properties: { asOf: { type: "string", format: "date-time" }, totalWeeklyAvg4w: num("Weekly downloads across the SDK basket", "downloads/week", 418549), components: { type: "array", items: { type: "object", properties: { registry: { type: "string", enum: ["npm", "pypi"] }, pkg: { type: "string" }, weeklyAvg4w: num("Weekly downloads", "downloads/week") } } }, note: { type: "string" } } },
           masumi: { type: "object", description: "Masumi mainnet escrow payments (Cardano).", properties: { asOf: { type: "string", format: "date-time" }, totalTxs: num("Escrow-contract transactions", "transactions", 31044), note: { type: "string" } } },
           solanaAgents: { type: "object", description: "Solana agent-identity registries via getProgramAccounts (public RPC). Account counts are upper bounds.", properties: { asOf: { type: "string", format: "date-time" }, totalAccounts: num("Total accounts across Solana agent registries", "accounts", 2900), registries: { type: "array", items: { type: "object", properties: { key: { type: "string" }, label: { type: "string" }, program: { type: "string", description: "Program id" }, accounts: num("Accounts owned by the program", "accounts") } } }, note: { type: "string" } } },
-          standardsAdoption: { type: "object", description: "Weekly Cloudflare Radar agent-readiness scan. Values are raw domain counts; share = value / meta.successfulDomains.", properties: { asOf: { type: "string", format: "date-time" }, rows: { type: "array", items: { type: "object", properties: { check: { type: "string" }, value: num("Domains serving this standard", "domains") } } }, meta: { type: "object", properties: { date: { type: "string", format: "date" }, totalDomains: num("Domains crawled", "domains"), successfulDomains: num("Domains successfully crawled (share denominator)", "domains"), normalization: { type: "string" }, lastUpdated: { type: "string", format: "date-time" } } }, prevMonth: { type: "object", description: "Prior monthly scan for MoM, or null if not yet available.", properties: { date: { type: "string", format: "date" }, rows: { type: "array", items: { type: "object", properties: { check: { type: "string" }, value: num("Domains serving this standard", "domains") } } } } }, note: { type: "string" } } },
+          standardsAdoption: { type: "object", description: "Weekly Cloudflare Radar agent-readiness scan. Use meta.date for the scan week. Checks can overlap and have different denominators. Counts measure domains, not purchases.", properties: { asOf: { type: "string", format: "date-time" }, rows: { type: "array", items: { type: "object", properties: { check: { type: "string" }, value: num("Domains serving this standard", "domains") } } }, meta: { type: "object", properties: { date: { type: "string", format: "date" }, totalDomains: num("Domains crawled", "domains"), successfulDomains: num("Domains successfully crawled (share denominator)", "domains"), normalization: { type: "string" }, lastUpdated: { type: "string", format: "date-time" } } }, prevMonth: { type: "object", description: "Prior monthly scan for MoM, or null if not yet available.", properties: { date: { type: "string", format: "date" }, rows: { type: "array", items: { type: "object", properties: { check: { type: "string" }, value: num("Domains serving this standard", "domains") } } } } }, note: { type: "string" } } },
           inferenceDemand: { type: "object", description: "Demand-side inference context (OpenRouter). Tokenizer-specific — totals not comparable across models.", properties: { asOf: { type: "string", format: "date-time" }, windowDays: num("Trailing window length", "days"), totalTokens: num("Total inference tokens over the window", "tokens"), attribution: { type: "string" }, days: { type: "array", items: { type: "object", properties: { date: { type: "string", format: "date" }, tokens: num("Tokens that day", "tokens") } } }, note: { type: "string" } } },
-          x402TokenSplit: { type: "object", description: "x402 settlement token split. Present once the token-split feed lands.", properties: { asOf: { type: "string", format: "date-time" }, windowDays: num("Trailing window length", "days"), usdcSharePct: { type: "number", description: "USDC share of settled agent payments (0–100)", "x-unit": "percent" }, totalPayments: num("Payments measured in the window", "payments"), note: { type: "string" } } },
+          x402TokenSplit: { type: "object", description: "x402 settlement token split. Use the reported observation window.", properties: { asOf: { type: "string", format: "date-time" }, windowDays: num("Trailing window length", "days"), usdcSharePct: { type: "number", description: "USDC share of settled agent payments (0–100)", "x-unit": "percent" }, totalPayments: num("Payments measured in the window", "payments"), note: { type: "string" } } },
         },
       },
     },
