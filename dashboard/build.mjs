@@ -134,7 +134,7 @@ const hbars = (rows, unit = fmt) => rows.map(r => {
   return `<div class="hbar"><div class="lbl">${esc(r.label)}</div><div class="track"><div class="fill" style="width:${max ? (r.value / max) * 100 : 0}%"></div></div><div class="val">${unit(r.value)}${r.note ? ` · ${esc(r.note)}` : ''}</div></div>`
 }).join('')
 const kpis = (items, {highlightFirst=false}={}) => `<div class="kpis${highlightFirst?' highlight-first':''}" style="--n:${items.length}">${items.map(k => `<div class="kpi"><div class="l">${esc(k.l)}</div><div class="v">${k.v}</div>${k.f ? `<div class="f">${esc(k.f)}</div>` : ''}</div>`).join('')}</div>`
-const sec = (kick, h, inner) => `<div class="sec"><div class="section-title"><h2>${h.replace(/\.$/, "")}</h2><span>${kick}</span></div>${inner}</div>`
+const sec = (kick, h, inner, id) => `<div class="sec"${id ? ` id="${esc(id)}"` : ''}><div class="section-title"><h2>${h.replace(/\.$/, "")}</h2><span>${kick}</span></div>${inner}</div>`
 const fnotes = list => `<div class="sec"><div class="fnote"><div class="fnote-h">Reading the data</div><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`
 const PROTO_ORDER = ['x402', 'olas', 'virtuals-acp', 'erc-8004', 'tempo-mpp', 'base-agentic', 'masumi']
 const PROTO_NAMES = { 'x402': 'x402', 'olas': 'Olas', 'virtuals-acp': 'Virtuals ACP', 'erc-8004': 'ERC-8004', 'tempo-mpp': 'Tempo MPP', 'base-agentic': 'Base agentic', 'masumi': 'Masumi' }
@@ -354,10 +354,10 @@ ${kpis([
   { l: `Daily tokens · ${infDays.at(-1).date.slice(5)}`, v: compact(infDays.at(-1).tokens), f: 'latest full day' },
   { l: 'SDK downloads / week', v: compact(w.devAdoption.totalWeeklyAvg4w), f: sourceStamp('devAdoption') },
 ])}
-${sec('Demand side', 'Inference volume, day by day.', chartBox('OpenRouter tokens per day', 'Daily demand · OpenRouter', infDays.map(r => ({ l: r.date, v: r.tokens })), { ranges: ['7D', '30D'], def: '30D' }))}
+${sec('Demand side', 'Inference volume, day by day.', chartBox('OpenRouter tokens per day', 'Daily demand · OpenRouter', infDays.map(r => ({ l: r.date, v: r.tokens })), { ranges: ['7D', '30D'], def: '30D' }), 'ai-demand')}
 ${sec('Supply side · developers', 'Payment-SDK adoption.', `<div class="card" style="padding:6px 18px"><table><thead><tr><th>Package</th><th>Registry</th><th style="text-align:right">Weekly avg</th></tr></thead><tbody>
 ${w.devAdoption.components.map(c => `<tr><td class="p">${esc(c.pkg)}</td><td class="role">${esc(c.registry)}</td><td class="num">${fmt(c.weeklyAvg4w)}</td></tr>`).join('')}
-</tbody></table></div>`)}
+</tbody></table></div>`, 'developer-activity')}
 ${fnotes(['The basket sums downloads across packages, including dependencies and CI. npm uses 28 days and PyPI scales monthly downloads to a week.', 'Token counts are tokenizer-specific; use the trend, not cross-provider comparisons.'])}`)
 mkPage('methodology', 'Methodology', `
 ${sec('Pipeline', 'From public chains to one file.', `<div class="card pad prose">
