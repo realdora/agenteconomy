@@ -1,4 +1,16 @@
-/** @type {import('next').NextConfig} */
+import { existsSync } from "node:fs";
+
+// A paired Preview stages the five public JSON files from the exact dashboard
+// build under public/. Keep those build artifacts out of both production and Git.
+const paired = process.env.VERCEL_ENV === "preview" && process.env.AE_PREVIEW_FEEDS === "1";
+const snapshots = ["data", "coverage-extensions", "monthly-reports", "tempo-data", "web-sources"]
+  .map(name => "public/" + name + ".json");
+if (paired && snapshots.some(file => !existsSync(file))) {
+  throw new Error("Missing dashboard snapshot for paired Preview");
+}
+if (!paired && snapshots.some(file => existsSync(file))) {
+  throw new Error("Do not shadow the live feeds with Preview snapshots");
+}
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -44,13 +56,19 @@ const securityHeaders = [
   },
 ];
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: { AE_USE_STAGED_FEEDS: paired ? "1" : "0" },
+  ...(paired ? { outputFileTracingIncludes: { "/*": snapshots } } : {}),
   reactStrictMode: true,
   async headers() {
     return [
       {
         source: "/(.*)",
-        headers: securityHeaders,
+        // Preview aliases need the same indexing policy as the generated deployment URL.
+        headers: process.env.VERCEL_ENV === "preview"
+          ? [...securityHeaders, { key: "X-Robots-Tag", value: "noindex, nofollow" }]
+          : securityHeaders,
       },
     ];
   },
@@ -59,6 +77,7 @@ const nextConfig = {
   // keeps these files fresh. The advertised agenteconomy.to/data.json URL is
   // preserved and v4's own DATA_URL fetches keep resolving — no DATA_URL change.
   async rewrites() {
+    if (paired) return [];
     return [
       { source: "/monthly-reports.json", destination: "https://dashboard.agenteconomy.to/monthly-reports.json" },
       { source: "/data.json", destination: "https://dashboard.agenteconomy.to/data.json" },

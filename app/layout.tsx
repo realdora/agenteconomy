@@ -1,15 +1,20 @@
+import { CreatorSupport } from "@/components/CreatorSupport";
+import "./styles/creator.css";
+import Script from "next/script";
+import { DASHBOARD_URL } from "@/lib/site-data";
 import type { Metadata } from "next";
 import { UsageAnalytics } from "@/components/UsageAnalytics";
 import { formatEvents, getAgentData } from "@/lib/agent-data";
 import { safeJsonLd } from "@/lib/seo";
 import "./globals.css";
-import "./styles/navigation.css";
-import "./styles/hero.css";
+import "./styles/edition.css";
 import "./styles/routes.css";
-import "./styles/responsive.css";
-import "./styles/agent.css";
+import "./styles/reports.css";
+import "./styles/updates.css";
 
-const TITLE = "agent economy — on-chain & off-chain agent-payment data";
+export const viewport = { colorScheme: "light", themeColor: "#faf8f4" };
+
+const TITLE = "agent economy — AI agent payments, commerce and adoption";
 // Social-card title mirrors the OG image headline; the two-axis framing keeps the
 // on-chain "measured" claim honest now that off-chain (sourced) signal is shown too.
 const OG_TITLE = "The data authority for the agent economy";
@@ -32,7 +37,7 @@ function buildSiteJsonLd(updatedAt: string | null, totals: { events: number | nu
         name: "agent economy",
         url: SITE_URL,
         logo: `${SITE_URL}/og.png`,
-        description: "Independent measurement of on-chain AI agent payment activity.",
+        description: "Independent data on AI agent payments, jobs, services and developer activity.",
         sameAs: ["https://x.com/realdora_eth", "https://github.com/realdora/agenteconomy"],
         founder: {
           "@type": "Person",
@@ -57,7 +62,7 @@ function buildSiteJsonLd(updatedAt: string | null, totals: { events: number | nu
         "@id": `${SITE_URL}/#website`,
         name: "agent economy",
         url: SITE_URL,
-        description: "The data authority for the agent economy.",
+        description: "Data on AI agent payments, jobs, services and the adoption of agentic commerce standards.",
         publisher: { "@id": `${SITE_URL}/#organization` },
         inLanguage: "en",
       },
@@ -66,7 +71,7 @@ function buildSiteJsonLd(updatedAt: string | null, totals: { events: number | nu
         "@id": `${SITE_URL}/#dataset`,
         name: "Agent economy data",
         description:
-          "On-chain agent-payment activity (6 protocols, 12+ chains, measured) plus off-chain agent-economy signal (token market, service & agent supply, developer adoption, sourced).",
+          "On-chain payments, jobs, registrations and channel events, plus service listings, web standards, model usage, developer downloads and market data.",
         url: `${SITE_URL}/data`,
         license: `${SITE_URL}/about`,
         isAccessibleForFree: true,
@@ -75,7 +80,7 @@ function buildSiteJsonLd(updatedAt: string | null, totals: { events: number | nu
         ...(updatedAt ? { dateModified: updatedAt } : {}),
         temporalCoverage: `${COVERAGE_START}/..`,
         measurementTechnique:
-          "Aggregation of public on-chain settlement, registration and channel events by contract and facilitator address, refreshed daily",
+          "Public blockchain events grouped by protocol and date, with separate snapshots from registries, domain scans, usage reports and market APIs.",
         keywords: [
           "agent economy",
           "AI agent payments",
@@ -94,7 +99,8 @@ function buildSiteJsonLd(updatedAt: string | null, totals: { events: number | nu
         ],
         distribution: [
           { "@type": "DataDownload", name: "On-chain feed", encodingFormat: "application/json", contentUrl: `${SITE_URL}/data.json` },
-          { "@type": "DataDownload", name: "Off-chain feed", encodingFormat: "application/json", contentUrl: `${SITE_URL}/web-sources.json` },
+          { "@type": "DataDownload", name: "Web and supplementary network sources", encodingFormat: "application/json", contentUrl: `${SITE_URL}/web-sources.json` },
+          { "@type": "DataDownload", name: "Registration sources and job coverage", encodingFormat: "application/json", contentUrl: `${SITE_URL}/coverage-extensions.json` },
         ],
       },
       {
@@ -113,12 +119,12 @@ function buildSiteJsonLd(updatedAt: string | null, totals: { events: number | nu
 // Description tracks the live event total so the SEO/social copy stays in sync with the page.
 export async function generateMetadata(): Promise<Metadata> {
   const { totalEvents } = await getAgentData();
-  const ev = totalEvents === null ? "Tracked" : `About ${formatEvents(totalEvents)}`;
-  const social = `On-chain flow measured across seven activity series. ${ev} indexed events, with market and developer data.`;
+  const ev = totalEvents === null ? "on-chain activity" : `about ${formatEvents(totalEvents)} on-chain events`;
+  const social = `Explore ${ev} across AI agent protocols, plus service listings, commerce standards, developer activity and token markets.`;
   return {
     metadataBase: new URL("https://agenteconomy.to"),
     title: TITLE,
-    description: `The data authority for the agent economy: ${ev} events indexed across seven activity series, plus off-chain market and supply signal.`,
+    description: social,
     applicationName: "agent economy",
     openGraph: {
       type: "website",
@@ -167,8 +173,23 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           crossOrigin="anonymous"
         />
       </head>
-      <body className="theme-dark">
+      <body>
         {children}
+        {/* Keep Support the creator first. Update the entries and release version on both hosts for every product release. */}
+        <aside id="whats-new" data-version="edition-2026-12-14-cards" aria-labelledby="news-heading" hidden>
+          <div className="news-date">December 2026</div>
+          <h2 id="news-heading">What’s new</h2>
+          <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+          <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+          <a href="/#explore"><strong>Six views inside the dashboard</strong><span>Explore web adoption, SDK downloads and AI demand alongside payments, jobs and identities.</span></a>
+          <a href={DASHBOARD_URL + "/standards-adoption"}><strong>Agentic commerce on the web</strong><span>See how many sites Cloudflare Radar detects with UCP, x402 and other standards each week.</span></a>
+          <a href="/reports"><strong>Share a monthly report</strong><span>Copy the highlights or download a card with the month’s figures.</span></a>
+          <a href={DASHBOARD_URL + "/x402"}><strong>Celo joins the x402 daily breakdown</strong><span>Daily activity includes the Celo facilitator signer from December 12.</span></a>
+          <a href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"><strong>In the press</strong><span>See how Fireblocks used our x402 data in its research on agent payments.</span></a>
+        </aside>
+        <CreatorSupport />
+        <Script src="/edition/creator.js" strategy="afterInteractive" integrity="sha384-TzXR60Nx+0CEFzObnuw7Xvzb7ZTxT4PyGC0rCip1EtYKEUkXZeAkOEhEP3vi+7uU" />
+        <Script src="/edition/updates.js" strategy="afterInteractive" />
         <UsageAnalytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(siteJsonLd) }} />
       </body>

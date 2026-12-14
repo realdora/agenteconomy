@@ -59,7 +59,7 @@ export default async function StatsHub() {
   return (
     <>
       <HeaderSection />
-      <main className="ae-route-page">
+      <main id="overview" className="ae-route-page">
         <section className="ae-route-hero">
           <div>
             <div className="ae-route-kicker">/stats</div>
@@ -80,20 +80,20 @@ export default async function StatsHub() {
               <Link
                 key={doc.slug}
                 href={`/stats/${doc.slug}`}
-                className="group grid gap-x-10 gap-y-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] items-baseline border-t border-white/10 py-8 last:border-b"
+                className="group grid gap-x-10 gap-y-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] items-baseline border-t border-[var(--line)] py-8 last:border-b"
               >
                 <div>
-                  <h2 className="text-white font-medium text-[20px] md:text-[22px] tracking-tight group-hover:text-[#00FF88] transition">
+                  <h2 className="text-[var(--ink)] font-medium text-[20px] md:text-[22px] tracking-tight group-hover:text-[#006f49] transition">
                     {doc.question}
                   </h2>
-                  <p className="text-white/50 text-[14px] leading-relaxed mt-2 max-w-xl">{doc.seoDescription}</p>
+                  <p className="text-[var(--muted)] text-[14px] leading-relaxed mt-2 max-w-xl">{doc.seoDescription}</p>
                 </div>
                 <div className="md:text-right">
                   {headline ? (
-                    <div className="text-white font-medium text-[24px] tabular-nums tracking-tight">{headline.value}</div>
+                    <div className="text-[var(--ink)] font-medium text-[24px] tabular-nums tracking-tight">{headline.value}</div>
                   ) : null}
                   {stamp ? (
-                    <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/35 mt-1.5">as of {stamp}</div>
+                    <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--muted)] mt-1.5">as of {stamp}</div>
                   ) : null}
                 </div>
               </Link>
@@ -102,18 +102,18 @@ export default async function StatsHub() {
         </section>
 
         <section className="mt-16 pb-4">
-          <p className="text-white/45 text-[14px] leading-relaxed max-w-2xl">
+          <p className="text-[var(--muted)] text-[14px] leading-relaxed max-w-2xl">
             Every answer on these pages is computed from the open feeds at render time — nothing is hand-entered. Recompute
             any of them yourself from{" "}
-            <a href="/data.json" className="underline decoration-white/25 underline-offset-4 hover:text-white transition">
+            <a href="/data.json" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
               data.json
             </a>{" "}
             and{" "}
-            <a href="/web-sources.json" className="underline decoration-white/25 underline-offset-4 hover:text-white transition">
+            <a href="/web-sources.json" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
               web-sources.json
             </a>
             , or query the{" "}
-            <Link href="/data" className="underline decoration-white/25 underline-offset-4 hover:text-white transition">
+            <Link href="/data" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
               MCP endpoint
             </Link>
             .

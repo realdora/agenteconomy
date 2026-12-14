@@ -1,57 +1,31 @@
+import { DASHBOARD_URL } from "@/lib/site-data";
+import Script from "next/script";
 import type { Metadata } from "next";
 
-import { AgentNativeSection } from "@/components/landing/AgentNativeSection";
+import { SourceWall } from "@/components/landing/SourceWall";
+import { DashboardCards } from "@/components/landing/DashboardCards";
+import { DashboardTopics } from "@/components/landing/DashboardTopics";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
-import { HeroSection } from "@/components/landing/HeroSection";
-import { ConcentrationSection } from "@/components/landing/ConcentrationSection";
-import { HighlightSection } from "@/components/landing/HighlightSection";
-import { OffChainSection } from "@/components/landing/OffChainSection";
-import { PlatformSection } from "@/components/landing/PlatformSection";
-import { ProductsSection } from "@/components/landing/ProductsSection";
-import { TrustSection } from "@/components/landing/TrustSection";
-import { getAgentData } from "@/lib/agent-data";
-import { erc8004Concentration, x402Concentration } from "@/lib/concentration";
-import { getStatsContext } from "@/lib/stats-data";
-import { getPlatformData } from "@/lib/platform-data";
 import { getProtocolIndex } from "@/lib/protocol-index";
 import { safeJsonLd } from "@/lib/seo";
-import { getWebSources } from "@/lib/web-sources";
 
 const SITE_URL = "https://agenteconomy.to";
+
+// The order matches the three ribbon drawings in public/edition/home.js.
+const ribbonTopics = [
+  { name: "Jobs", path: "/virtuals-acp", logo: "/logos/protocols/virtuals.png", label: "Explore Virtuals ACP jobs" },
+  { name: "Payments", path: "/x402", logo: "/logos/protocols/x402.png", label: "Explore x402 payments" },
+  { name: "Adoption", path: "/standards-adoption", logo: "/logos/wall/cloudflare.svg", label: "Explore standards adoption" },
+] as const;
+const defaultTopic = ribbonTopics[1];
 
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
 };
 
 export default async function Home() {
-  const [data, platform, protocols, webSources, stats] = await Promise.all([
-    getAgentData(),
-    getPlatformData(),
-    getProtocolIndex(),
-    getWebSources(),
-    getStatsContext(),
-  ]);
-
-  // Real values for the agent-native section's example MCP responses (auto-updates with data.json).
-  const agentExamples = {
-    x402: {
-      totalTxs: protocols.rows.find((r) => r.slug === "x402")?.metric ?? 150005139,
-      totalVolume: Math.round(data.price.volumeM * 1_000_000),
-      chains: data.price.chains,
-      updatedAt: data.updatedAt ?? protocols.updatedAt ?? "2026-06-05T02:24:11Z",
-    },
-    offChain: {
-      mcap: webSources.agentTokens.basketMcap,
-      providers: webSources.x402Services.uniqueProviders,
-      downloads: webSources.devAdoption.totalWeeklyAvg4w,
-    },
-    freshness: {
-      onchain: (data.updatedAt ?? protocols.updatedAt ?? "2026-06-05").slice(0, 10),
-      offchain: (webSources.updatedAt ?? "2026-06-10").slice(0, 10),
-    },
-  };
-
+  const protocols = await getProtocolIndex();
   const protocolItemList = {
     "@type": "ItemList",
     "@id": `${SITE_URL}/#protocols`,
@@ -74,7 +48,7 @@ export default async function Home() {
         "@id": `${SITE_URL}/#collection-page`,
         url: SITE_URL,
         name: "agent economy",
-        description: "The data authority for the agent economy, covering tracked agent-payment and agent-infrastructure protocols.",
+        description: "Explore AI agent payments, identities and jobs alongside service directories, adoption of commerce standards, developer activity and token markets.",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         mainEntity: { "@id": `${SITE_URL}/#protocols` },
       },
@@ -85,24 +59,66 @@ export default async function Home() {
   return (
     <>
       <HeaderSection />
-      {/* The visual hero renders its headline as design fragments; the page's actual
-          h1 lives here so crawlers get one unambiguous primary heading. */}
-      <h1 className="sr-only">
-        Agent economy — live on-chain data for AI agent payments: x402, ERC-8004, Virtuals ACP, Olas, and Tempo MPP
-      </h1>
-      <HeroSection data={data} />
-      <TrustSection />
-      <ProductsSection data={protocols} />
-      <OffChainSection data={webSources} />
-      <HighlightSection data={data} />
-      <ConcentrationSection
-        erc={erc8004Concentration(stats.coverage)}
-        ercAllTime={stats.coverage.erc?.allTime ?? null}
-        x402={x402Concentration(stats.data)}
-        acp={stats.coverage.acp}
-      />
-      <PlatformSection data={platform} />
-      <AgentNativeSection examples={agentExamples} />
+      <div className="edition look-A">
+      <main id="overview">
+      <section className="intro wrap" aria-label="Overview">
+      <div className="intro-copy">
+      <h1>The agent economy,<br/><em>in motion.</em></h1>
+      <p>Track AI agent payments, jobs and identities. See how the web is adapting to agentic commerce.</p>
+      <div className="actions">
+      <a className="primary" href={DASHBOARD_URL}>Open Dashboard <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a>
+      <a className="plain" href="/methodology">How we measure</a></div>
+      </div>
+      <div className="art weave">
+  <canvas id="weave" width="1320" height="880" aria-hidden="true"></canvas>
+
+      <div className="switches" role="group" aria-label="Dashboard topics">
+        {ribbonTopics.map(topic => (
+          <button key={topic.path} type="button" aria-pressed={topic === defaultTopic}
+            aria-controls="weave ribbon-link" data-href={DASHBOARD_URL + topic.path} data-label={topic.label}>
+            <img className="glyph" src={topic.logo} alt="" />{topic.name}
+          </button>
+        ))}
+      </div>
+
+      <a id="ribbon-link" className="topic" href={DASHBOARD_URL + defaultTopic.path} aria-live="polite"><span>{defaultTopic.label}</span><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a></div></section>
+      <section className="citations wrap" aria-labelledby="cited-title">
+        <h2 id="cited-title">Cited by</h2>
+        <div className="citation-marks">
+        <a className="cite-defiant" href="https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402" target="_blank" rel="noopener noreferrer"
+          title="The Defiant · Cloudflare wallets and x402 payments" aria-label="The Defiant · Cloudflare wallets and x402 payments (opens in a new tab)">
+          <img src="/edition/the-defiant.png" alt="The Defiant" width="576" height="163"/>
+        </a>
+        <a className="cite-fireblocks" href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"
+          title="Fireblocks · The Agent Economy by the Numbers" aria-label="Fireblocks · The Agent Economy by the Numbers (opens in a new tab)">
+          <img src="/edition/fireblocks.svg" alt="Fireblocks" width="1139" height="192"/>
+        </a>
+        <a className="cite-insider" href="https://stablecoininsider.org/erc-8004/" target="_blank" rel="noopener noreferrer"
+          title="Stablecoin Insider · ERC-8004 and on-chain agent identities" aria-label="Stablecoin Insider · ERC-8004 and on-chain agent identities (opens in a new tab)">
+          <img src="/edition/stablecoin-insider.png" alt="Stablecoin Insider" width="500" height="500"/>
+        </a>
+        <a className="cite-eco" href="https://eco.com/support/en/articles/14845480-mcp-and-payments-a-2026-guide" target="_blank" rel="noopener noreferrer"
+          title="Eco · MCP and Payments" aria-label="Eco · MCP and Payments (opens in a new tab)">
+          <img src="/edition/eco.svg" alt="Eco" width="67" height="22"/>
+        </a>
+        </div>
+      </section>
+      <SourceWall />
+      <section id="explore" className="explore wrap">
+      <div className="heading">
+      <h2>Inside the dashboard</h2>
+      <a className="plain" href={DASHBOARD_URL}>Open Dashboard <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a></div>
+      <DashboardCards />
+      <DashboardTopics />
+      </section>
+      <section className="build wrap">
+      <h2>Use the data <em>in your own work.</em></h2>
+      <p>Get the public data feeds, connect via MCP or read the monthly report.</p>
+      <div className="actions">
+      <a className="plain" href="/data">Read the API docs <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"></path></svg></a>
+      <a className="plain" href="/reports">Monthly reports <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"></path></svg></a></div></section></main>
+      </div>
+      <Script src="/edition/home.js" strategy="afterInteractive" />
       <FooterSection />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(homepageJsonLd) }} />
     </>

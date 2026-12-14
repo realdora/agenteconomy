@@ -34,7 +34,7 @@ const windowSentence = (w: SourceWindow, period: string): string =>
 export function erc8004Note(c: CoverageSummary | null): string {
   const e = c?.erc;
   if (!e) return STATIC_ERC8004_NOTE;
-  return `Concentration: registering is cheap, and one integration can dominate the count. ${windowSentence(e.last7, `In the seven days to ${longDay(e.last7.to)}`)} Over the whole series, from ${longDay(e.allTime.from)}, the largest source (${e.allTime.largestSource}) accounts for ${pct(e.allTime.largestShare)} of ${fmt(e.allTime.total)} registrations, leaving ${fmt(e.allTime.exLargest)} without it. Each of those registrations sits under a different owner address, so the count says little about how many operators are behind it. Measured daily from the agent-card URL in every Registered event.`;
+  return `${windowSentence(e.last7, `In the seven days to ${longDay(e.last7.to)}`)} A shared card host can serve many operators. The registry alone supplies the headline count. ${e.historyNote ?? ""}`.trim();
 }
 
 export function acpNote(c: CoverageSummary | null): string {
@@ -45,15 +45,25 @@ export function acpNote(c: CoverageSummary | null): string {
 
 // Notes attached to a monthly report at render time. The fixed editions in
 // monthly-reports.json are never rewritten; these sit beside the numbers.
-export function reportAnnotations(ym: string, c: CoverageSummary | null): string[] {
+export function reportAnnotations(
+  ym: string, c: CoverageSummary | null, frozenRegistrations: number | undefined, hasMemos: boolean
+): string[] {
   if (ym < "2026-10") return [];
   const notes: string[] = [];
-  const month = c?.erc?.month(ym) ?? null;
-  if (month && month.largestShare >= 0.5) {
-    notes.push(`ERC-8004 registrations are concentrated. ${windowSentence(month, "Across the month")} Read the month-over-month figure as one application onboarding accounts, not broad-based adoption.`);
-  } else if (!month && ym === "2026-10") {
-    notes.push("ERC-8004 registrations: the October surge is concentrated in a single application (agent cards hosted on centralcity.ai). Read the month-over-month figure as one application onboarding accounts, not broad-based adoption.");
+  const month = c?.erc?.month(ym);
+  if (month && frozenRegistrations !== undefined && month.largestShare >= 0.5) {
+    // The host breakdown is refreshed separately. Its denominator can differ
+    // from the registration series preserved in the closed edition.
+    const scope = month.total !== frozenRegistrations
+      ? `The separate agent-card analysis covers ${fmt(month.total)} ERC-8004 registrations for this month. The frozen report records ${fmt(frozenRegistrations)}. `
+      : `Of the ${fmt(month.total)} ERC-8004 registrations, `;
+    const share = month.total !== frozenRegistrations
+      ? `In the separate analysis, ${pct(month.largestShare)}`
+      : pct(month.largestShare);
+    notes.push(`${scope}${share} used agent-card URLs on ${month.largestSource}. This concentration limits what the change in registrations tells us about adoption.`);
+  } else if (!month && ym === "2026-10" && frozenRegistrations !== undefined) {
+    notes.push("One application with agent cards hosted on centralcity.ai accounted for most of the October surge in ERC-8004 registrations.");
   }
-  notes.push("Virtuals ACP memos: counted on ACP's two legacy Base contracts only. Activity on Virtuals' current ACP contract is tracked separately in jobs and is not part of this figure, so the change describes the legacy contracts, not all ACP activity.");
+  if (hasMemos) notes.push("Virtuals ACP memos cover two legacy contracts on Base. The current contract records jobs separately, so a change in memos describes only the legacy contracts.");
   return notes;
 }

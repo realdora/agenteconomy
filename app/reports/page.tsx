@@ -1,10 +1,11 @@
+import { ArchiveRibbon, IssuePrint } from "@/components/reports/Print";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
-import { buildMonthlyReport, monthName } from "@/lib/report-data";
+import { buildMonthlyReport, isClosedMonth } from "@/lib/report-data";
 import { getReportCatalog, reportMonths } from "@/lib/report-catalog";
 
 const SITE = "https://agenteconomy.to";
@@ -26,58 +27,64 @@ export const metadata: Metadata = {
 
 export default async function ReportsIndex() {
   const ctx = await getReportCatalog();
-  const candidates = reportMonths(ctx);
-  const reports = candidates
-    .map((ym) => ({ ym, report: buildMonthlyReport(ym, ctx) }))
-    .filter((r) => r.report !== null);
+  const now = new Date();
+  const [latest, ...archive] = reportMonths(ctx)
+    .filter(ym => isClosedMonth(ym, now))
+    .map(ym => buildMonthlyReport(ym, ctx))
+    .filter(report => report !== null);
 
+  const payments = latest?.metrics.find(m=>m.id==="x402Txs");
+  const volume = latest?.metrics.find(m=>m.id==="x402Volume");
   return (
     <>
       <HeaderSection />
-      <main className="ae-route-page ae-report-page">
-        <section className="ae-route-hero">
-          <div>
-            <div className="ae-route-kicker">/reports</div>
-            <h1>State of the Agent Economy</h1>
-            <p>A monthly report on agent-protocol activity, measured from public chains. Free to cite with attribution.</p>
-          </div>
-          <Link href="/" className="ae-route-home-link">
-            Back to home
-            <ArrowRightIcon />
+      <main id="overview" className="journal archive">
+        <header className="archive-title">
+          <h1>Monthly <em>reports</em></h1>
+          <p>Each month we measure how agents pay, register and transact on public blockchains.</p>
+        </header>
+        {latest && (
+          <Link className="latest" href={`/reports/${latest.ym}`}>
+            <div className="lead">
+              <div className="eyebrow">Latest report</div>
+              <h2>{latest.monthName}</h2>
+              <p>{payments && volume
+                ? `x402 settled ${payments.value} tracked transactions worth ${volume.value} in stablecoins.`
+                : latest.metrics[0].quotable}</p>
+              <span className="read-issue">Read report <ArrowRightIcon /></span>
+            </div>
+            <IssuePrint month={latest.ym} />
           </Link>
-        </section>
-
-        <section className="mt-20">
-          {reports.map(({ ym, report }) => (
-            <Link
-              key={ym}
-              href={`/reports/${ym}`}
-              className="group flex flex-col md:flex-row md:items-baseline md:justify-between gap-3 border-t border-white/10 py-8 last:border-b"
-            >
-              <div>
-                <h2 className="text-white font-medium text-[22px] tracking-tight group-hover:text-[#00FF88] transition">
-                  {monthName(ym)}
-                </h2>
-                <p className="text-white/50 text-[14px] leading-relaxed mt-2 max-w-xl">
-                  {report!.metrics[0]?.quotable} {report!.metrics[1]?.quotable}
-                </p>
-              </div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/35 flex-none">
-                {report!.metrics.length} measured metrics →
-              </span>
-            </Link>
-          ))}
-        </section>
-
-        <section className="mt-16 pb-4">
-          <p className="text-white/45 text-[14px] leading-relaxed max-w-2xl">
-            A new fixed edition is prepared after the month and its final reporting weeks close. Missing coverage is disclosed; published editions do not shrink with rolling data. Inspect the preserved observations in{" "}
-            <a href="/monthly-reports.json" className="underline decoration-white/25 underline-offset-4 hover:text-white transition">
-              monthly-reports.json
-            </a>
-            .
-          </p>
-        </section>
+        )}
+        {archive.length > 0 && (
+          <section aria-labelledby="archive-title" className="past">
+            <h2 id="archive-title">Previous reports</h2>
+            <div className="issue-row columns" aria-hidden="true">
+              <span>Month</span><span>x402 transactions</span><span>x402 volume</span><span>New ERC-8004 registrations</span>
+            </div>
+            {archive.map((r,i)=>(
+              <Link key={r.ym} href={`/reports/${r.ym}`} className="issue-row">
+                <h3><ArchiveRibbon index={i} />{r.monthName}</h3>
+                {["x402Txs","x402Volume","ercRegistrations"].map((id,i)=>(
+                  <span key={id}><span className="sr-only">{["x402 transactions", "x402 volume", "ERC-8004 registrations"][i]} </span>
+                    {r.metrics.find(m=>m.id===id)?.value ?? "—"}
+                  </span>
+                ))}
+                <ArrowRightIcon />
+              </Link>
+            ))}
+          </section>
+        )}
+        <aside className="archive-notes">
+          <h2>About the series</h2>
+          <div>
+            <p>We publish each report once the month and its final reporting weeks have closed. Each edition keeps the observations used at publication. Coverage can change between months, so check the notes before comparing figures.</p>
+            <div className="ref-links">
+              <Link href="/methodology">Methodology</Link>
+              <a href="/monthly-reports.json">Monthly data (JSON)</a>
+            </div>
+          </div>
+        </aside>
       </main>
       <FooterSection />
     </>

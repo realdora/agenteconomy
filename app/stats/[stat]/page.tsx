@@ -66,6 +66,9 @@ export default async function StatPage({ params }: StatPageProps) {
   const ctx = await getStatsContext();
   if (!isStatDocAvailable(doc, ctx)) notFound();
   const computed = doc.build(ctx);
+  const webOnly = doc.sources.some(s => s.url === `${SITE}/web-sources.json`) &&
+    !doc.sources.some(s => s.url === `${SITE}/data.json`);
+  const feed = webOnly ? "/web-sources.json" : "/data.json";
   const stamp = computed ? asOfLabel(computed.asOf) : null;
   const protocol = doc.protocolSlug ? getProtocol(doc.protocolSlug) : null;
   // Related links are bidirectional at render time: the authored list plus any
@@ -108,7 +111,7 @@ export default async function StatPage({ params }: StatPageProps) {
         description: doc.seoDescription,
         isPartOf: { "@id": `${SITE}/#website` },
         about: { "@id": `${SITE}/#dataset` },
-        isBasedOn: `${SITE}/data.json`,
+        isBasedOn: `${SITE}${feed}`,
         ...(computed?.asOf ? { dateModified: computed.asOf } : {}),
         author: { "@id": `${SITE}/#founder` },
         publisher: { "@id": `${SITE}/#organization` },
@@ -139,12 +142,12 @@ export default async function StatPage({ params }: StatPageProps) {
   return (
     <>
       <HeaderSection />
-      <main className="ae-route-page">
+      <main id="overview" className="ae-route-page reading">
         {/* Hero: the question, then the answer — number first. */}
         <section className="ae-route-hero">
           <div>
             <div className="ae-route-kicker">
-              <Link href="/stats" className="hover:text-white transition">/stats</Link>
+              <Link href="/stats" className="hover:text-[var(--green)] transition">/stats</Link>
             </div>
             <h1>{doc.question}</h1>
           </div>
@@ -154,26 +157,26 @@ export default async function StatPage({ params }: StatPageProps) {
           </Link>
         </section>
 
-        <section className="mt-16 border-t border-white/10 pt-12">
+        <section className="mt-16 border-t border-[var(--line)] pt-12">
           {computed ? (
             <>
-              <p className="text-white text-[22px] md:text-[26px] leading-relaxed max-w-4xl font-medium">
+              <p className="text-[var(--ink)] text-[22px] md:text-[26px] leading-relaxed max-w-4xl font-medium">
                 {computed.answer}
               </p>
               {stamp ? (
-                <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.22em] text-white/40">
+                <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
                   Updated as of <time dateTime={computed.asOf ?? undefined}>{stamp}</time> (UTC) · source:{" "}
-                  <a href="/data.json" className="underline decoration-white/30 underline-offset-4 hover:text-white transition">
-                    agenteconomy.to/data.json
+                  <a href={feed} className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
+                    agenteconomy.to{feed}
                   </a>
                   {computed.usesMasumi && <> · <a className="underline underline-offset-4" href="/web-sources.json">web-sources.json (Masumi)</a></>}
                 </p>
               ) : null}
             </>
           ) : (
-            <p className="text-white/60 text-[17px] leading-relaxed max-w-3xl">
+            <p className="text-[#3e443c] text-[17px] leading-relaxed max-w-3xl">
               The live figure was unavailable at render time. The always-current value is in{" "}
-              <Link href="/data" className="underline decoration-white/30 underline-offset-4 hover:text-white transition">
+              <Link href="/data" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
                 the open dataset
               </Link>
               .
@@ -187,13 +190,13 @@ export default async function StatPage({ params }: StatPageProps) {
               <caption className="sr-only">{doc.shortTitle} — key figures</caption>
               <tbody>
                 {computed.rows.map((row) => (
-                  <tr key={row.label} className="border-t border-white/10">
-                    <th scope="row" className="py-3.5 pr-6 font-normal text-white/55 text-[15px] align-top">
+                  <tr key={row.label} className="border-t border-[var(--line)]">
+                    <th scope="row" className="py-3.5 pr-6 font-normal text-[var(--muted)] text-[15px] align-top">
                       {row.label}
                     </th>
-                    <td className="py-3.5 text-white font-medium text-[17px] tabular-nums">
+                    <td className="py-3.5 text-[var(--ink)] font-medium text-[17px] tabular-nums">
                       {row.value}
-                      {row.note ? <span className="ml-3 font-mono text-[11px] text-white/40 font-normal">{row.note}</span> : null}
+                      {row.note ? <span className="ml-3 font-mono text-[11px] text-[var(--muted)] font-normal">{row.note}</span> : null}
                     </td>
                   </tr>
                 ))}
@@ -207,13 +210,13 @@ export default async function StatPage({ params }: StatPageProps) {
         {/* Context + methodology prose */}
         <section className="mt-20 space-y-14 max-w-3xl">
           {[...doc.sections, ...(computed?.sections ?? [])].map((section) => (
-            <article key={section.heading} className="border-t border-white/10 pt-9">
-              <h2 className="font-display italic text-white text-[26px] md:text-[30px] leading-[1.15] tracking-tight mb-6">
+            <article key={section.heading} className="border-t border-[var(--line)] pt-9">
+              <h2 className="font-display italic text-[var(--ink)] text-[26px] md:text-[30px] leading-[1.15] tracking-tight mb-6">
                 {section.heading}
               </h2>
               <div className="space-y-5">
                 {section.body.map((paragraph) => (
-                  <p key={paragraph} className="text-white/70 text-[16.5px] leading-relaxed">
+                  <p key={paragraph} className="text-[#3e443c] text-[16.5px] leading-relaxed">
                     {paragraph}
                   </p>
                 ))}
@@ -224,13 +227,13 @@ export default async function StatPage({ params }: StatPageProps) {
 
         {/* Extra FAQ (visible mirror of the JSON-LD beyond the headline answer) */}
         {computed?.extraFaq?.length ? (
-          <section className="mt-20 border-t border-white/10 pt-12 max-w-3xl">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-8">Also asked</div>
+          <section className="mt-20 border-t border-[var(--line)] pt-12 max-w-3xl">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-8">Also asked</div>
             <div className="space-y-8">
               {computed.extraFaq.map((item) => (
                 <div key={item.q}>
-                  <h3 className="text-white font-medium text-[17px] tracking-tight mb-2.5">{item.q}</h3>
-                  <p className="text-white/60 text-[15.5px] leading-relaxed">{item.a}</p>
+                  <h3 className="text-[var(--ink)] font-medium text-[17px] tracking-tight mb-2.5">{item.q}</h3>
+                  <p className="text-[#3e443c] text-[15.5px] leading-relaxed">{item.a}</p>
                 </div>
               ))}
             </div>
@@ -240,16 +243,16 @@ export default async function StatPage({ params }: StatPageProps) {
         {/* Cite this page — a ready-made attribution string. These figures get
             quoted with no source or with the source mangled; handing over the
             exact wording is the cheapest way to be credited correctly. */}
-        <section className="mt-20 border-t border-white/10 pt-12 max-w-3xl">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-6">Cite this page</div>
-          <p className="text-white/60 text-[14.5px] leading-relaxed">
+        <section className="mt-20 border-t border-[var(--line)] pt-12 max-w-3xl">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-6">Cite this page</div>
+          <p className="text-[#3e443c] text-[14.5px] leading-relaxed">
             agent economy, “{doc.question}”, agenteconomy.to/stats/{doc.slug}
             {stamp ? <>, figures as of {stamp} (UTC)</> : null}. Recomputable from{" "}
             <a
-              href="/data.json"
-              className="underline decoration-white/25 underline-offset-4 hover:text-white transition"
+              href={feed}
+              className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition"
             >
-              agenteconomy.to/data.json
+              agenteconomy.to{feed}
             </a>
             .
           </p>
@@ -257,8 +260,8 @@ export default async function StatPage({ params }: StatPageProps) {
         </section>
 
         {/* Sources */}
-        <section className="mt-16 border-t border-white/10 pt-12 max-w-3xl">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-6">Sources</div>
+        <section className="mt-16 border-t border-[var(--line)] pt-12 max-w-3xl">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-6">Sources</div>
           <ul className="space-y-2.5">
             {doc.sources.map((s) => (
               <li key={s.url}>
@@ -266,7 +269,7 @@ export default async function StatPage({ params }: StatPageProps) {
                   href={s.url}
                   target={s.url.startsWith(SITE) || s.url.startsWith("/") ? undefined : "_blank"}
                   rel={s.url.startsWith(SITE) || s.url.startsWith("/") ? undefined : "noreferrer noopener"}
-                  className="text-white/60 text-[14.5px] underline decoration-white/25 underline-offset-4 hover:text-white transition"
+                  className="text-[#3e443c] text-[14.5px] underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition"
                 >
                   {s.label}
                 </a>
@@ -276,23 +279,23 @@ export default async function StatPage({ params }: StatPageProps) {
         </section>
 
         {/* Related */}
-        <section className="mt-20 border-t border-white/10 pt-12 pb-4">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/45 mb-8">Keep digging</div>
+        <section className="mt-20 border-t border-[var(--line)] pt-12 pb-4">
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-8">Keep digging</div>
           <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => (
-              <Link key={r.slug} href={`/stats/${r.slug}`} className="group block border-t border-white/10 pt-4">
-                <div className="text-white font-medium text-[15.5px] tracking-tight mb-1.5 group-hover:text-[#00FF88] transition">
+              <Link key={r.slug} href={`/stats/${r.slug}`} className="group block border-t border-[var(--line)] pt-4">
+                <div className="text-[var(--ink)] font-medium text-[15.5px] tracking-tight mb-1.5 group-hover:text-[#006f49] transition">
                   {r.question}
                 </div>
-                <p className="text-white/50 text-[13px] leading-relaxed">{r.shortTitle}</p>
+                <p className="text-[var(--muted)] text-[13px] leading-relaxed">{r.shortTitle}</p>
               </Link>
             ))}
             {protocol ? (
-              <Link href={`/${protocol.slug}`} className="group block border-t border-white/10 pt-4">
-                <div className="text-white font-medium text-[15.5px] tracking-tight mb-1.5 group-hover:text-[#00FF88] transition">
+              <Link href={`/${protocol.slug}`} className="group block border-t border-[var(--line)] pt-4">
+                <div className="text-[var(--ink)] font-medium text-[15.5px] tracking-tight mb-1.5 group-hover:text-[#006f49] transition">
                   {protocol.name} protocol guide
                 </div>
-                <p className="text-white/50 text-[13px] leading-relaxed">{protocol.tagline}</p>
+                <p className="text-[var(--muted)] text-[13px] leading-relaxed">{protocol.tagline}</p>
               </Link>
             ) : null}
           </div>

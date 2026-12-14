@@ -67,7 +67,9 @@ export const navMenus: NavMenu[] = [
 // Single source of truth for "go to the dashboard" links. The dashboard (the
 // live Vite data app) moves to this subdomain at cutover; until DNS resolves it
 // 404s, which is expected. One flip here repoints every CTA.
-export const DASHBOARD_URL = "https://dashboard.agenteconomy.to";
+const previewDashboard = process.env.NEXT_PUBLIC_DASHBOARD_PREVIEW ?? "";
+export const DASHBOARD_URL = /^https:\/\/agenteconomy-dash-v2-[a-z0-9-]+\.vercel\.app$/.test(previewDashboard)
+  ? previewDashboard : "https://dashboard.agenteconomy.to";
 
 export const heroSlides: HeroSlide[] = [
   {

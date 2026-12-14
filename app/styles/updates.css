@@ -1,0 +1,41 @@
+#whats-new[hidden]{display:none}
+#whats-new{
+  position:fixed;inset:auto 24px max(24px,env(safe-area-inset-bottom)) auto;z-index:65;
+  width:min(366px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;
+  padding:22px;border-radius:16px;border:1px solid #d5dad0;
+  background:#fffefa;color:#1c1b18;box-shadow:0 12px 52px #20281e1c,0 2px 6px #20281e08;
+  font:14px/1.45 GeistSans,Geist,Arial,sans-serif;letter-spacing:-.01em
+}
+#whats-new .news-date{color:#006f49;font:500 11px/1.5 GeistMono,monospace;text-transform:uppercase;letter-spacing:.08em}
+#whats-new h2{font-size:27px;font-weight:580;letter-spacing:-.045em;line-height:1.15;margin:6px 0 15px}
+#whats-new [data-dismiss]{position:absolute;right:11px;top:11px;border-radius:50%;display:grid;place-items:center;width:36px;height:36px;cursor:pointer}
+#whats-new [data-dismiss]:hover{background:#eeefe9}
+#whats-new a{display:block;position:relative;padding:13px 20px 13px 0;border-top:1px solid #e0e2d9}
+#whats-new a:last-child{padding-bottom:0}
+#whats-new a::after{content:"↗";position:absolute;top:12px;right:1px;font-size:16px;color:#00734e}
+#whats-new a:hover{color:#006f49}
+#whats-new strong{display:block;font-weight:590;font-size:15px;letter-spacing:-.02em}
+#whats-new span{color:#575f55;display:block;margin-top:3px;font-size:13px;line-height:1.5}
+@media(max-width:550px){
+ #whats-new{right:14px;bottom:max(14px,env(safe-area-inset-bottom));padding:18px}
+ #whats-new a{padding-block:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #whats-new:not([hidden]){animation:news-in 200ms ease-out}
+ @keyframes news-in{from{opacity:0;transform:translateY(7px)}}
+}
+@media print{#whats-new,[data-updates]{display:none!important}}
+/* Pinned support is independent of the chronological release links. */
+#whats-new .support-pin{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:48px;
+  margin:0 0 12px;padding:11px 14px;font:inherit;color:#006c49;text-align:left;
+  background:#ebf5ee;border:1px solid #d6e8dc;border-radius:10px;cursor:pointer;text-decoration:none
+}
+#whats-new .support-pin svg{fill:none;flex:none;width:18px;height:18px}
+#whats-new .support-pin::after{content:"→";margin-left:auto;font-size:17px;line-height:1;position:static;color:inherit}
+#whats-new a.support-pin::after{content:"↗"}
+#whats-new .support-pin:hover,#whats-new .support-pin:focus-visible{background:#e0efe5;text-decoration:none}
+#whats-new .support-pin:hover svg{fill:#bfe4d2}
+#whats-new .support-pin + a{border-top:0;padding-top:1px}
+#whats-new .support-pin + a::after{top:0}
+#whats-new .support-pin:focus-visible{outline:2px solid #00734e;outline-offset:2px}
