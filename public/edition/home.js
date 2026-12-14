@@ -25,8 +25,8 @@ function animate(canvas,paint){
 }
 
 const c=$('#weave'),g=c.getContext('2d'),topics=[...document.querySelectorAll('.switches button')]
-const links=[['olas','Explore Olas transactions',4],['x402','Explore x402 payments',0],['tempo-mpp','Explore Tempo MPP channels',3]]
-let chosen=1,active=1,previous=null,start=0,dx=0,dy=0,xx=0,yy=0,held=false,twist=0,move=0
+const topicLink=$('#ribbon-link')
+let chosen=topics.findIndex(b=>b.getAttribute('aria-pressed')==='true'),active=chosen,previous=null,start=0,dx=0,dy=0,xx=0,yy=0,held=false,twist=0,move=0
 const scratch=document.createElement('canvas')
 scratch.width=c.width;scratch.height=c.height
 const buffer=scratch.getContext('2d')
@@ -132,8 +132,11 @@ let followTopic=()=>{}
 function setTopic(idx){
  chosen=idx
  topics.forEach((b,j)=>b.setAttribute('aria-pressed',j===idx))
- $('.topic').href=new URL('/'+links[idx][0],$('.primary').href).href
- $('.topic span').textContent=links[idx][1];invalidate();followTopic(links[idx][2])
+ const {href,label}=topics[idx].dataset
+ topicLink.href=href
+ topicLink.firstElementChild.textContent=label
+ invalidate()
+ followTopic(href)
 }
 topics.forEach((button,j)=>{
  button.addEventListener('click',()=>setTopic(j))
@@ -469,7 +472,10 @@ motion.addEventListener('change',()=>{
  for(const s of sheets)for(const a of s.getAnimations())a.finish()
 })
 
-followTopic=i=>{
+followTopic=href=>{
+ // Standards adoption is a separate dashboard view, outside the five protocol cards.
+ const i=sheets.findIndex(card=>card.dataset.href===href)
+ if(i<0)return
  if(busy||holder.getBoundingClientRect().top<innerHeight){showCard(i);return}
  front=i;sync()
 }

@@ -11,6 +11,14 @@ import { safeJsonLd } from "@/lib/seo";
 
 const SITE_URL = "https://agenteconomy.to";
 
+// The order matches the three ribbon drawings in public/edition/home.js.
+const ribbonTopics = [
+  { name: "Jobs", path: "/virtuals-acp", logo: "/logos/protocols/virtuals.png", label: "Explore Virtuals ACP jobs" },
+  { name: "Payments", path: "/x402", logo: "/logos/protocols/x402.png", label: "Explore x402 payments" },
+  { name: "Adoption", path: "/standards-adoption", logo: "/logos/wall/cloudflare.svg", label: "Explore standards adoption" },
+] as const;
+const defaultTopic = ribbonTopics[1];
+
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
 };
@@ -63,12 +71,16 @@ export default async function Home() {
       <div className="art weave">
   <canvas id="weave" width="1320" height="880" aria-hidden="true"></canvas>
 
-      <div className="switches" role="group" aria-label="Activity type">
-      <button type="button" aria-pressed="false" aria-controls="weave"><img className="glyph glyph-4" src="/logos/protocols/olas.png" alt=""/>Transactions</button>
-      <button type="button" aria-pressed="true" aria-controls="weave"><img className="glyph glyph-0" src="/logos/protocols/x402.png" alt=""/>Payments</button>
-      <button type="button" aria-pressed="false" aria-controls="weave"><img className="glyph glyph-3" src="/logos/protocols/tempo.svg" alt=""/>Channels</button></div>
+      <div className="switches" role="group" aria-label="Dashboard topics">
+        {ribbonTopics.map(topic => (
+          <button key={topic.path} type="button" aria-pressed={topic === defaultTopic}
+            aria-controls="weave ribbon-link" data-href={DASHBOARD_URL + topic.path} data-label={topic.label}>
+            <img className="glyph" src={topic.logo} alt="" />{topic.name}
+          </button>
+        ))}
+      </div>
 
-      <a className="topic" href={DASHBOARD_URL + "/x402"} aria-live="polite"><span>Explore x402 payments</span><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a></div></section>
+      <a id="ribbon-link" className="topic" href={DASHBOARD_URL + defaultTopic.path} aria-live="polite"><span>{defaultTopic.label}</span><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a></div></section>
       <section className="citations wrap" aria-labelledby="cited-title">
         <h2 id="cited-title">Cited by</h2>
         <div className="citation-marks">
