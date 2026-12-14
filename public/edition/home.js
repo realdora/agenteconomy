@@ -185,7 +185,12 @@ const forms=[
  cable(u=>[.88*cos(u)+.47,.76*sin(u),-.445*sin(u)],.225)],
  [cable(u=>[(sin(u)+2*sin(2*u))*.42,(cos(u)-2*cos(2*u))*.42,-.408*sin(3*u)],.212)],
  [cable(u=>[cos(u)*1.02,sin(u)*1.02,0],.37)],
- [cable(u=>[1.13*cos(u),.64*sin(2*u),.47*sin(u)],.235)]
+ [cable(u=>[1.13*cos(u),.64*sin(2*u),.47*sin(u)],.235)],
+ // A closed wave with four crests for model usage.
+ [cable(u=>{
+  const r=.97+.18*cos(4*u)
+  return [r*cos(u),r*sin(u),.38*sin(4*u)]
+ },.20)]
 ]
 const poses=[[-58,52,15,1.02],[0,9,24,1],[0,0,-13,.89],[0,53,-26,1],[0,7,12,.98]]
 const accents=['#00855a','#6854ab','#008082','#c76b2c','#585c50']
@@ -343,34 +348,38 @@ function illustration(c){
 }
 const holder=$('.deck'),sheets=Array.from(holder.querySelectorAll('.sheet'))
 const layer=document.createElement('canvas'),paint=makeArtist(layer)
-const trim=['#007e4d','#5e49a5','#027870','#ab4921','#434f4a']
-const tags=['x402','ERC-8004','Virtuals ACP','Tempo MPP','Olas']
-const posesC=[[0,5,14,1.08],[-56,49,10,.99],[0,0,-12,.855],[0,53,-26,1],[0,9,24,.95]]
-function print(card,j){
- const cv=card.querySelector('canvas'),k=+card.dataset.i;
- if(layer.width!==cv.width||layer.height!==cv.height){layer.width=cv.width;layer.height=cv.height}
- const pose=posesC[k].slice();pose[0]+=j
- paint([4,0,2,3,1][k],pose,trim[k],true)
- const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.drawImage(layer,0,0)
+const artwork={
+ payments:   [4,[0,5,14,1.08],'#007e4d'],
+ jobs:       [2,[0,0,-12,.855],'#027870'],
+ adoption:   [3,[0,53,-26,1],'#ab4921'],
+ identities: [0,[-56,49,10,.99],'#5e49a5'],
+ developers: [1,[0,9,24,.95],'#434f4a'],
+ demand:     [5,[-35,35,18,.96],'#28579a']
 }
-sheets.forEach(card=>print(card,0))
+for(const card of sheets){
+ const cv=card.querySelector('canvas')
+ if(layer.width!==cv.width||layer.height!==cv.height){layer.width=cv.width;layer.height=cv.height}
+ const [form,pose,ink]=artwork[card.dataset.art]
+ paint(form,pose,ink,true)
+ cv.getContext('2d').drawImage(layer,0,0)
+}
 const parts=Array.from(holder.querySelectorAll('.half'))
 const wrap=i=>(i+sheets.length)%sheets.length
 let front=0,press=null,busy=false,pending=0,serial=0
 const choices=Array.from(document.querySelectorAll('#explore .jump')),descriptions=Array.from(document.querySelectorAll('.caption-copy'))
 const link=$('.protocol-link'),count=$('.folio-number')
 function sync(){
- const label=tags[front],card=sheets[front]
- count.textContent=String(front+1).padStart(2,'0')+' / 05'
- link.firstElementChild.textContent='Explore '+label
+ const card=sheets[front]
+ count.textContent=String(front+1).padStart(2,'0')+' / '+String(sheets.length).padStart(2,'0')
+ link.firstElementChild.textContent=card.dataset.link
  choices.forEach((choice,i)=>{
   choice.setAttribute('aria-pressed',String(i===front))
   descriptions[i].setAttribute('aria-hidden',String(i!==front))
  })
  link.href=card.dataset.href
- holder.setAttribute('aria-label','Protocol cards, '+label+' ('+(front+1)+' of 5)')
- parts[0].setAttribute('aria-label','Previous protocol, '+tags[wrap(front-1)])
- parts[1].setAttribute('aria-label','Next protocol, '+tags[wrap(front+1)])
+ holder.setAttribute('aria-label','Dashboard cards, '+card.dataset.title+' ('+(front+1)+' of '+sheets.length+')')
+ parts[0].setAttribute('aria-label','Previous card, '+sheets[wrap(front-1)].dataset.title)
+ parts[1].setAttribute('aria-label','Next card, '+sheets[wrap(front+1)].dataset.title)
  sheets.forEach((s,i)=>s.dataset.layer=wrap(i-front))
 }
 function offset(dx,dy=0){
@@ -384,7 +393,7 @@ function releaseDrag(){
 }
 function change(dir,drag=0,y=0){
  if(!dir)return
- if(busy){pending=clamp(pending+dir,-5,5);return}
+ if(busy){pending=(pending+dir)%sheets.length;return}
  const old=sheets[front],incoming=sheets[wrap(front+dir)]
  const from=getComputedStyle(old).transform,behind=getComputedStyle(incoming).transform
  releaseDrag()
@@ -448,14 +457,15 @@ for(const button of parts){
  button.onpointercancel=button.onlostpointercapture=e=>{if(press&&e.pointerId===press.id)releaseDrag()}
 }
 function showCard(i){
- const d=wrap(i-front+2)-2
+ const forward=wrap(i-front)
+ const d=forward>sheets.length/2?forward-sheets.length:forward
  if(busy){pending=d;return}
  change(d)
 }
 choices.forEach((el,i)=>{
  el.onclick=()=>showCard(i)
  el.onkeydown=e=>{
-  const dir={ArrowLeft:-1,ArrowRight:1,Home:-i,End:4-i}[e.key]
+  const dir={ArrowLeft:-1,ArrowRight:1,Home:-i,End:sheets.length-1-i}[e.key]
   if(dir===undefined)return
   e.preventDefault();e.stopPropagation()
   const next=wrap(i+dir)
@@ -473,7 +483,6 @@ motion.addEventListener('change',()=>{
 })
 
 followTopic=href=>{
- // Standards adoption is a separate dashboard view, outside the five protocol cards.
  const i=sheets.findIndex(card=>card.dataset.href===href)
  if(i<0)return
  if(busy||holder.getBoundingClientRect().top<innerHeight){showCard(i);return}

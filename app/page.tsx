@@ -3,6 +3,7 @@ import Script from "next/script";
 import type { Metadata } from "next";
 
 import { SourceWall } from "@/components/landing/SourceWall";
+import { DashboardCards } from "@/components/landing/DashboardCards";
 import { DashboardTopics } from "@/components/landing/DashboardTopics";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
@@ -107,60 +108,7 @@ export default async function Home() {
       <div className="heading">
       <h2>Inside the dashboard</h2>
       <a className="plain" href={DASHBOARD_URL}>Open Dashboard <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a></div>
-      <div className="art cabinet" aria-label="Protocol explorer" role="group">
-
-      <div className="stack-stage">
-      <div className="deck" role="group" aria-label="Protocol cards">
-      <div className="sheet p0" data-i="0" data-href={DASHBOARD_URL + "/x402"} aria-hidden="true">
- <span className="byline"><img className="glyph glyph-0" src="/logos/protocols/x402.png" alt=""/>x402</span><canvas aria-hidden="true" width="928" height="596"></canvas>
- <span className="fineprint">Agent payments</span></div>
-      <div className="sheet p1" data-i="1" data-href={DASHBOARD_URL + "/erc-8004"} aria-hidden="true">
- <span className="byline"><img className="glyph glyph-1" src="/edition/identity.svg" alt=""/>ERC-8004</span><canvas aria-hidden="true" width="928" height="596"></canvas>
- <span className="fineprint">Agent identities</span></div>
-      <div className="sheet p2" data-i="2" data-href={DASHBOARD_URL + "/virtuals-acp"} aria-hidden="true">
- <span className="byline"><img className="glyph glyph-2" src="/logos/protocols/virtuals.png" alt=""/>Virtuals ACP</span><canvas aria-hidden="true" width="928" height="596"></canvas>
- <span className="fineprint">Completed jobs</span></div>
-      <div className="sheet p3" data-i="3" data-href={DASHBOARD_URL + "/tempo-mpp"} aria-hidden="true">
- <span className="byline"><img className="glyph glyph-3" src="/logos/protocols/tempo.svg" alt=""/>Tempo MPP</span><canvas aria-hidden="true" width="928" height="596"></canvas>
- <span className="fineprint">Payment channels</span></div>
-      <div className="sheet p4" data-i="4" data-href={DASHBOARD_URL + "/olas"} aria-hidden="true">
- <span className="byline"><img className="glyph glyph-4" src="/logos/protocols/olas.png" alt=""/>Olas</span><canvas aria-hidden="true" width="928" height="596"></canvas>
- <span className="fineprint">Agent transactions</span></div>
-      <button type="button" className="half" data-dir="-1" aria-label="Previous protocol"></button>
-      <button type="button" className="half" data-dir="1" aria-label="Next protocol"></button></div></div>
-
-      <div className="selection">
-
-      <div className="selector">
-      <div className="marks" role="group" aria-label="Choose a protocol">
-      <button className="jump" type="button" aria-controls="protocol-content" aria-pressed="true" aria-label="x402" title="x402"><img className="glyph glyph-0" src="/logos/protocols/x402.png" alt=""/></button>
-      <button className="jump" type="button" aria-controls="protocol-content" aria-pressed="false" aria-label="ERC-8004" title="ERC-8004"><img className="glyph glyph-1" src="/edition/identity.svg" alt=""/></button>
-      <button className="jump" type="button" aria-controls="protocol-content" aria-pressed="false" aria-label="Virtuals ACP" title="Virtuals ACP"><img className="glyph glyph-2" src="/logos/protocols/virtuals.png" alt=""/></button>
-      <button className="jump" type="button" aria-controls="protocol-content" aria-pressed="false" aria-label="Tempo MPP" title="Tempo MPP"><img className="glyph glyph-3" src="/logos/protocols/tempo.svg" alt=""/></button>
-      <button className="jump" type="button" aria-controls="protocol-content" aria-pressed="false" aria-label="Olas" title="Olas"><img className="glyph glyph-4" src="/logos/protocols/olas.png" alt=""/></button></div>
-<span className="folio-number" aria-hidden="true">01 / 05</span></div>
-
-      <div id="protocol-content" aria-live="polite" aria-atomic="true">
-
-      <div className="caption">
-      <div className="caption-copy" aria-hidden="false">
-      <h3>How do agents <em>pay?</em></h3>
-      <p>Follow x402 transactions across chains and compare the facilitators that process them.</p></div>
-      <div className="caption-copy" aria-hidden="true">
-      <h3>Where do agents <em>register?</em></h3>
-      <p>Track new ERC-8004 identities by day and compare registration totals across chains.</p></div>
-      <div className="caption-copy" aria-hidden="true">
-      <h3>How many jobs <em>get done?</em></h3>
-      <p>Compare daily job completions on Virtuals ACP with the number of jobs created and funded.</p></div>
-      <div className="caption-copy" aria-hidden="true">
-      <h3>How active is <em>Tempo?</em></h3>
-      <p>See daily payment channel events and the number of payer addresses on Tempo MPP.</p></div>
-      <div className="caption-copy" aria-hidden="true">
-      <h3>Where do agents <em>transact?</em></h3>
-      <p>See weekly transaction counts for Olas agents and compare activity across chains.</p></div></div>
-
-      <a className="protocol-link" href={DASHBOARD_URL + "/x402"}><span>Explore x402</span><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a></div>
-</div></div>
+      <DashboardCards />
       <DashboardTopics />
       </section>
       <section className="build wrap">
