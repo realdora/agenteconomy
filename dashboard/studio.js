@@ -53,6 +53,59 @@
       v:values.every(Number.isFinite)&&(!grain||values.length===1+(Date.parse(end)-Date.parse(l))/86400000)?sum(values):null
     }))
   }
+  // Find clear horizontal runs between grid lines, in the coordinates of the
+  // final plot. Use the same geometry for the live chart and the PNG.
+  function watermark({rows,line,share},{left,width,top,base,x,y,bw,k}){
+    const ratio=156/1000, band=(base-top)/4, gap=10*k
+    const target=Math.min(382*k,Math.max(164*k,width*.42),width*.59,(band-8*k)/ratio)
+    const center=left+width/2
+    let best,score=-Infinity
+    for(const scale of [1,.85,.7]){
+      const w=target*scale,h=w*ratio
+      for(let j=0;j<4;j++){
+        const mid=top+(j+.5)*band, low=mid-h/2-gap, high=mid+h/2+gap
+        let start=left+gap
+        function opening(end){
+          if(end-start<w)return
+          // Prefer the center of the plot, with some breathing room near peaks.
+          const near=Math.max(start+w/2,Math.min(center,end-w/2))
+          const cx=.65*near+.35*(start+end)/2
+          const rank=scale-0.8*Math.abs(cx-center)/width-.09*Math.abs(j-1)-.04*j
+          if(rank>score){
+            best={x:cx-w/2,y:mid-h/2,width:w,height:h}
+            score=rank
+          }
+        }
+        function block(a,b){
+          opening(a-gap)
+          start=Math.max(start,b+gap)
+        }
+        rows.forEach(({v},i)=>{
+          const px=x(i)
+          if(!line){
+            // Missing observations draw full-height placeholders.
+            const edge=v===null?top:v===0?base-2*k:y(share?100:v)
+            if(edge<=high)block(px-bw/2,px+bw/2)
+          }else if(v!==null){
+            const py=y(v),prev=rows[i-1]?.v
+            const ax=prev==null?px:x(i-1),ay=prev==null?py:y(prev)
+            if(Math.max(ay,py)<low||Math.min(ay,py)>high)return
+            // Clip the segment to the band. Its endpoints can both lie outside.
+            if(ay===py)block(ax,px)
+            else{
+              const at=t=>ax+(px-ax)*Math.max(0,Math.min(1,(t-ay)/(py-ay)))
+              block(at(ay<py?low:high),at(ay<py?high:low))
+            }
+          }
+        })
+        opening(left+width-gap)
+      }
+    }
+    if(best)return best
+    // A dense or 100% stacked plot needs its own strip above the top tick.
+    const w=Math.min(target,206*k)
+    return {x:center-w/2,y:4*k,width:w,height:w*ratio,reserved:true}
+  }
   function plot(s,w,h,k=1){
     const {rows,prefix,stack,share,line,palette}=s, n=rows.length
     const text=dark()?'#acbab3':'#696f67',grid=dark()?'#34443e':'#dfE4dc',green=dark()?'#51dfac':'#008359'
@@ -60,8 +113,12 @@
     const interval=share?25:Math.max(1,Math.ceil([1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(d=>d*order>=high/4)*order))
     const tick=j=>share?j*25+'%':prefix+short.format(interval*j)
     const left=k*Math.max(33,...[1,2,3,4].map(j=>11+tick(j).length*6.8))
-    const top=14*k, base=h-30*k, width=w-left-10*k, step=width/(line&&n>1?n-1:n)
+    let top=14*k
+    const base=h-30*k, width=w-left-10*k, step=width/(line&&n>1?n-1:n)
     const x=i=>left+step*(line&&n>1?i:i+.5), y=v=>base-(base-top)*v/(4*interval)
+    const bw=Math.min(86*k,step*.82)
+    const mark=watermark(s,{left,width,top,base,x,y,bw,k})
+    if(mark.reserved)top=mark.y+mark.height+10*k
     const label=(a,b,t,anchor='middle')=>`<text x="${a}" y="${b}" text-anchor="${anchor}" fill="${text}" font-family="monospace" font-size="${11*k}">${escape(t)}</text>`
     let body=''
     for(let j=0;j<=4;j++){
@@ -89,7 +146,6 @@
       }
       body+='</g>'
     }else{
-      const bw=Math.min(86*k,step*.82)
       rows.forEach(({v,parts},i)=>{
         let floor=0
         body+=`<g class="bar${v?' rise':''}" style="--lag:${Math.round(i*Math.min(12,180/n))}ms">`
@@ -103,14 +159,14 @@
         body+='</g>'
       })
     }
-    return {body,top,base,x,y,step,left}
+    return {body,top,base,x,y,step,left,mark}
   }
   const dialog=$('#snapshot'), canvas=$('canvas',dialog), msg=$('[role=status]',dialog)
   const image=async url=>{const img=new Image();img.src=url;await img.decode();return img}
   async function snapshot(s){
     const ctx=canvas.getContext('2d'), ink=dark()?'#f4f4eb':'#191e19',muted=dark()?'#b4c3b9':'#5f695f'
     const bg=dark()?'#121e1b':'#faf9f4',w=1456,h=s.stack?449:510
-    const {body}=plot(s,w,h,2)
+    const {body,mark}=plot(s,w,h,2)
     const art=await image('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`))
     const logo=await image(dark()?root.dataset.darkMark:root.dataset.lightMark)
     ctx.fillStyle=bg;ctx.fillRect(0,0,1600,900)
@@ -121,7 +177,7 @@
     ctx.fillStyle=dark()?'#364941':'#d7ded4';ctx.fillRect(72,137,w,2)
     ctx.fillStyle=ink;ctx.font='630 60px Geist,sans-serif';ctx.fillText(s.title,72,229,1410)
     ctx.fillStyle=muted;ctx.font='450 28px Geist,sans-serif';ctx.fillText(s.caption,73,287,1450)
-    ctx.globalAlpha=dark()?.11:.092;ctx.drawImage(logo,532,328+h*.45,620,97);ctx.globalAlpha=1
+    ctx.globalAlpha=dark()?.11:.092;ctx.drawImage(logo,72+mark.x,324+mark.y,mark.width,mark.height);ctx.globalAlpha=1
     ctx.drawImage(art,72,324)
     if(s.stack){
       ctx.font='500 22px Geist,sans-serif'
@@ -226,8 +282,8 @@
         }
       }
       const W=prevWidth=Math.max(160,box.clientWidth),H=prevHeight=box.clientHeight||220
-      const {body,x,y,top,base,step,left}=plot(s,W,H)
-      box.innerHTML=`<svg width="${W}" height="${H}" class="${animate&&!reduced.matches?'reveal-series':''}" aria-hidden="true">${body}<g class="cursor" visibility="hidden"><path d="M0 ${top}V${base}" stroke="currentColor" opacity=".55" stroke-dasharray="3 3"/><circle r="4" fill="currentColor" stroke="white"/></g></svg><div class="tip" role="status"></div>`
+      const {body,x,y,top,base,step,left,mark}=plot(s,W,H)
+      box.innerHTML=`<div class="watermark" aria-hidden="true" style="left:${mark.x}px;top:${mark.y}px;width:${mark.width}px;height:${mark.height}px"></div><svg width="${W}" height="${H}" class="${animate&&!reduced.matches?'reveal-series':''}" aria-hidden="true">${body}<g class="cursor" visibility="hidden"><path d="M0 ${top}V${base}" stroke="currentColor" opacity=".55" stroke-dasharray="3 3"/><circle r="4" fill="currentColor" stroke="white"/></g></svg><div class="tip" role="status"></div>`
       const marker=$('.cursor',box),tip=$('.tip',box)
       let active=n-1
       function show(i){
@@ -244,8 +300,19 @@
           item.textContent=name+'  '+fmt(row.parts[j])+(row.v?'  '+(row.parts[j]*100/row.v).toFixed(2)+'%':'')
           tip.append(item)
         })
-        tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,stack?(px<W/2?px+12:px-tip.offsetWidth-12):px-tip.offsetWidth/2))+'px'
-        tip.style.top=Math.max(-8,stack?top:py-tip.offsetHeight-10)+'px'
+        const tw=tip.offsetWidth,th=tip.offsetHeight
+        let tx=Math.max(0,Math.min(W-tw,stack?(px<W/2?px+12:px-tw-12):px-tw/2))
+        let ty=Math.max(-8,stack?top:py-th-10)
+        const right=mark.x+mark.width,bottom=mark.y+mark.height
+        if(tx<right+6&&tx+tw>mark.x-6&&ty<bottom+6&&ty+th>mark.y-6){
+          if(!stack&&py+10+th<=H&&py>=bottom)ty=py+10
+          else if(px+12>=right&&px+12+tw<=W)tx=px+12
+          else if(px-12<=mark.x&&px-12-tw>=0)tx=px-12-tw
+          else if(bottom+8+th<=H)ty=bottom+8
+          else if(mark.y>=th+8)ty=mark.y-th-8
+        }
+        tip.style.left=tx+'px'
+        tip.style.top=ty+'px'
         tip.style.opacity=1
       }
       const hide=()=>{marker.setAttribute('visibility','hidden');tip.style.opacity=0}

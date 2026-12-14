@@ -19,10 +19,10 @@
 .foot .menu a{margin:0}
 .foot .export summary{color:var(--muted);background:none;border-color:var(--line)}
 .chartv{height:clamp(258px,21vw,370px);isolation:isolate}
-.chartv:before{content:"";position:absolute;inset:10% 3% 15% 5%;background:var(--water) no-repeat center / min(46%,382px) auto;opacity:.093;pointer-events:none;z-index:-1}
+.chartv .watermark{position:absolute;background:var(--water) no-repeat center / contain;opacity:.093;pointer-events:none;z-index:-1}
 .chartv text{fill:var(--muted)}
 .tip span{display:block;white-space:pre;margin-top:4px}
-.tip{z-index:2;line-height:1.55}
+.tip{z-index:2;line-height:1.55;width:max-content}
 .controls,.pills{max-width:100%}
 select,.date-choice,.pills{border-radius:7px;background:var(--surface);color:var(--muted)}
 select,.date-choice{font:510 12px Geist,sans-serif;min-height:31px;padding:0 8px;cursor:pointer;border:1px solid var(--line)}
@@ -70,7 +70,7 @@ body:has(dialog[open]){overflow:hidden}
 .disclosure a{color:var(--brand);gap:5px;font-weight:560;width:fit-content}
 .disclosure a:hover{text-decoration:underline}
 :root[data-theme=dark]{color-scheme:dark;--paper:#101815;--rail:#131e1a;--card:#18241f;--surface:#24332c;--choice:#354b41;--hover:#223b30;--ink:#f2f3eb;--muted:#a9b8af;--line:#33433b;--brand:#6ce4b6;--live:#64dcae;--accent:#5cd9ab;--down:#ff998b;--button:#05724f;--water:url(/assets/transfer-dark-static.svg)}
-[data-theme=dark] .chartv:before{opacity:.105}
+[data-theme=dark] .chartv .watermark{opacity:.105}
 [data-theme=dark] :is(.nav a,.counter-title,.kpi .l,.headings button,.pill,.metric-grid a>div,.chart-sub,.news-trigger,.ledger-row small,.rate,.fnote,.role,.explain,.mark-label,.counter .rate,.label,.epd,.caption,.foot,.table-wrap th){color:var(--muted)}
 [data-theme=dark] :is(.nav a.on,.pill.on,.nav a:hover,.menu a:hover,.pill:hover,.brief a:hover,.context a:hover,.metric-grid a:hover,.ledger a:hover,.news-trigger:hover,.readout .positive,.gain,.positive){color:var(--brand);background:var(--hover)}
 [data-theme=dark] :is(.menu,.table-wrap,.kpis,.context a,.card,.brief,.ledger,.code,pre,.skip){background:var(--card);color:var(--ink);border-color:var(--line)}
@@ -97,7 +97,6 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:1090px){.stamp{font-size:11px}.submit-source{padding:0 9px;font-size:12px}}
 @media(max-width:720px){
  .chartv{height:232px}
- .chartv:before{background-size:65% auto}
  .chart-bottom{font-size:11px}.controls{gap:5px}.pill{padding:0 6px}
  .disclosure summary{grid-template-columns:1fr auto 16px;gap:11px;padding:17px}
  .org img{width:30px;height:20px}
