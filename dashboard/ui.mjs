@@ -101,12 +101,12 @@ ${content}
 </main>${newsPanel}
 <dialog id="suggest" aria-labelledby="suggest-heading" aria-describedby="suggest-copy">
  <div class="dialog-top"><h2 id="suggest-heading" tabindex="-1" autofocus>Submit a source</h2><button aria-label="Close" data-close>${icon('close',19)}</button></div>
- <p id="suggest-copy">Share a public dataset, company report or on-chain protocol.</p>
+ <p id="suggest-copy">Suggest a dataset, report or protocol. A name is enough.</p>
  <form method="dialog" novalidate>
   <div class="source-fields">
    <label>Source name<input name="source" placeholder="e.g. Visa Intelligent Commerce" required maxlength="120" autocomplete="off"></label>
    <label>Your email <small>Optional</small><input type="email" name="email" placeholder="you@company.com" maxlength="254" autocomplete="email"></label>
-   <label class="wide">Public link<span class="source-url">${icon('chains',17)}<input name="url" inputmode="url" placeholder="https://" required maxlength="2048" autocapitalize="off" spellcheck="false" autocomplete="off"></span></label>
+   <label class="wide">Public link <small>Optional</small><span class="source-url">${icon('chains',17)}<input name="url" inputmode="url" placeholder="https://" maxlength="2048" autocapitalize="off" spellcheck="false" autocomplete="off"></span></label>
    <label class="wide">What should we track? <small>Optional</small><textarea name="notes" placeholder="Which metric, network or trend matters?" maxlength="1500" rows="4"></textarea></label>
    <input type="text" name="fax" autocomplete="off" tabindex="-1" aria-hidden="true" hidden>
   </div>

@@ -49,13 +49,14 @@
     const data=Object.fromEntries(new FormData(form))
     for(const key in data)data[key]=data[key].trim()
     if(!data.source)return invalid('source','Enter the name of the source.')
-    if(!data.url)return invalid('url','Add a link to the public source.')
-    try{
-      const link=new URL(/^[a-z][\w+.-]*:/i.test(data.url)?data.url:'https://'+data.url)
-      if(!['http:','https:'].includes(link.protocol)||link.username||link.password||!link.hostname.includes('.')||
-        /\s/.test(data.url)||link.href.length>2048)throw Error()
-      data.url=link.href
-    }catch{return invalid('url','Enter a public web address, such as example.org/report.')}
+    if(data.url){
+      try{
+        const link=new URL(/^[a-z][\w+.-]*:/i.test(data.url)?data.url:'https://'+data.url)
+        if(!['http:','https:'].includes(link.protocol)||link.username||link.password||!link.hostname.includes('.')||
+          /\s/.test(data.url)||link.href.length>2048)throw Error()
+        data.url=link.href
+      }catch{return invalid('url','Enter a valid web address or leave the link blank.')}
+    }
     if(data.email&&(!fields.email.validity.valid||!data.email.split('@')[1]?.includes('.')))
       return invalid('email','Enter a valid email address or leave it blank.')
     if(!live)return complete()
@@ -69,7 +70,7 @@
         credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)
       })
       if(response.status===429)error.textContent='Too many suggestions. Wait a few minutes and try again.'
-      else if(response.status===400)error.textContent='Check your source name, public link and email, then try again.'
+      else if(response.status===400)error.textContent='Check the source name and any details you added, then try again.'
       else if(response.ok&&(await response.json()).received===true)complete()
       else throw Error()
     }catch{

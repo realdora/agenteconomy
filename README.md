@@ -52,7 +52,7 @@ Open [localhost:8080](http://127.0.0.1:8080/). The preview server binds only to 
 
 ## Contribute
 
-[Submit a source](https://dashboard.agenteconomy.to/#submit-source) for private review. Include the source name and a public link. An email address and details about the metric are optional. For public discussion, [open a GitHub issue](https://github.com/realdora/agenteconomy/issues/new/choose). Keep credentials and personal information out of public issues.
+[Submit a source](https://dashboard.agenteconomy.to/#submit-source) for private review. Only the source name is required. Add a public link, contact email or details about the metric if available. For public discussion, [open a GitHub issue](https://github.com/realdora/agenteconomy/issues/new/choose). Keep credentials and personal information out of public issues.
 
 For changes to the collectors, run `npm test` and `node --test scripts/quality/*.test.mjs scripts/coverage/*.test.mjs`. The test harness uses fixtures and a local mock service. Live refresh commands can consume credits.
 

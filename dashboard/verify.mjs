@@ -100,6 +100,7 @@ for(const [url,html] of pages){
   const suggest=body.match(/<dialog id="suggest"[\s\S]*?<\/dialog>/)?.[0]
   assert.ok(suggest && !suggest.includes('github.com') && suggest.includes('<form method="dialog"'),url)
   for(const key of ['source','url','email','notes'])assert.ok(suggest.includes('name="'+key+'"'),url)
+  assert.deepEqual([...suggest.matchAll(/<input [^>]*name="([^"]+)"[^>]*\brequired\b/g)].map(m=>m[1]),['source'],url)
   assert.ok(body.includes('href="#submit-source"') && body.indexOf('class="support-pin"')<body.indexOf('<strong>Submit a source</strong>'),url)
   assert.ok(body.indexOf('class="export"')>body.indexOf('<footer'),url)
   assert.ok(body.indexOf('class="support-pin"')<body.indexOf('<strong>Agentic commerce</strong>'),url)
