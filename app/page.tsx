@@ -4,12 +4,14 @@ import type { Metadata } from "next";
 
 import { SourceWall } from "@/components/landing/SourceWall";
 import { DashboardCards } from "@/components/landing/DashboardCards";
+import { LearnSection } from "@/components/landing/LearnSection";
 import { DashboardTopics } from "@/components/landing/DashboardTopics";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { getProtocolIndex } from "@/lib/protocol-index";
 import { safeJsonLd, SITE_URL, SITE_TITLE, SITE_DESCRIPTION, GUIDE_PATH } from "@/lib/seo";
 import "./styles/research.css";
+import "./styles/reading.css";
 
 // The order matches the three ribbon drawings in public/edition/home.js.
 const ribbonTopics = [
@@ -52,6 +54,7 @@ export default async function Home() {
         hasPart: [
           { "@type": "WebPage", name: "What is the agent economy?", url: SITE_URL + GUIDE_PATH },
           { "@type": "CollectionPage", name: "Agentic commerce", url: SITE_URL + "/agentic-commerce" },
+          { "@type": "CollectionPage", name: "Learn", url: SITE_URL + "/learn" },
           { "@type": "CollectionPage", name: "Agent economy stats", url: SITE_URL + "/stats" },
         ],
         mentions: { "@id": `${SITE_URL}/#protocols` },
@@ -119,6 +122,7 @@ export default async function Home() {
         <a href="/agentic-commerce">Agentic commerce data <span aria-hidden="true">↗</span></a>
       </div>
       </section>
+      <LearnSection />
       <section className="build wrap">
       <h2>Use the data <em>in your own work.</em></h2>
       <p>Get the public data feeds, connect via MCP or read the monthly report.</p>

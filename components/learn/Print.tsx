@@ -1,3 +1,5 @@
+import "./print.css";
+
 // Line illustrations in the same print vocabulary as the homepage.
 const lines=(n:number)=>Array.from({length:n},(_,i)=>i);
 export function Print({art}:{art:string}){
@@ -11,8 +13,8 @@ export function Print({art}:{art:string}){
   </svg>
 }
 
-export function Cover(){
-  return <svg viewBox="0 0 600 338" fill="none" aria-hidden="true" className="lab-cover">
+export function Cover({compact = false}: {compact?: boolean}){
+  return <svg viewBox={compact ? "134 0 345 307" : "0 0 600 338"} fill="none" aria-hidden="true" className="lab-cover">
     <g stroke="currentColor" strokeWidth="1.15">
       {lines(52).map(i=>{
         const f=i/51;
