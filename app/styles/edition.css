@@ -45,8 +45,25 @@
 .edition .source-row:last-child{border-bottom:1px solid var(--line)}
 .edition .source-row dt{font-size:12px}
 .edition .source-row dd{display:flex;flex-wrap:wrap;gap:20px clamp(20px,2.35vw,37px)}
-.edition .source-mark{gap:9px;color:#383c36;font-size:17px;font-weight:545;letter-spacing:-.03em;white-space:nowrap}
-.edition .source-mark img{filter:grayscale(1) contrast(1.1);opacity:.9;max-height:24px;max-width:36px;width:auto;object-fit:contain;transition:opacity .2s,filter .2s}
+.edition .source-mark{
+ --fade:210ms cubic-bezier(.22,.61,.36,1);
+ gap:9px;color:#464942;font-size:17px;font-weight:545;letter-spacing:-.03em;white-space:nowrap;
+ transition:color var(--fade)
+}
+.edition .source-mark img{
+ max-height:24px;max-width:36px;width:auto;object-fit:contain;flex:none;
+ filter:invert(var(--reverse,0)) grayscale(var(--gray,0)) brightness(var(--tone,1));opacity:var(--strength,1);
+ transition:filter var(--fade),opacity var(--fade),scale var(--fade)
+}
+/* Reverse only white artwork. Keep internal contrast and multi-colour details intact. */
+.edition .source-mark img.white-asset{--reverse:1}
+@media(hover:hover) and (pointer:fine){
+ .edition .source-mark{--gray:1;--tone:.74;--strength:.57}
+ .edition .source-mark:is(:hover,:focus-visible){--gray:0;--tone:1;--strength:1;color:var(--green)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .edition .source-mark:is(:hover,:focus-visible) img{scale:1.12}
+}
 .edition .explore{padding:93px 0}
 .edition .heading{gap:18px;margin-bottom:40px}
 .edition .heading a,.edition .build a{color:var(--green)}
@@ -66,8 +83,6 @@
 
 }
 @media (prefers-reduced-motion:reduce){.edition *{animation:none!important;transition:none!important}}
-@media (hover:none),(pointer:coarse),(max-width:570px){
-}
 @media(max-width:1250px){
  .edition .source-row dd{column-gap:23px}
  .edition .source-mark{font-size:15px;gap:7px}
@@ -135,8 +150,6 @@
  .edition .plain,.edition .heading a{font-size:12px}
  .edition .source-mark{font-size:13px}
 }
-
-.edition .source-mark img.mono{filter:brightness(0);opacity:.76}
 
 .edition footer.wrap{display:grid;align-items:start;grid-template-columns:1.5fr .9fr 1.1fr 1.05fr .95fr;gap:22px}
 .edition footer .end-col,.edition footer .end-brand{display:grid;gap:9px;justify-items:start;color:var(--muted);font-size:14px}
@@ -279,19 +292,6 @@
 }
 
 @media (min-width:691px) and (max-width:1020px){.folio .print-title{font-size:clamp(11px,1.31vw,13.4px);gap:4%}.folio .print-title svg{display:none}.folio .print{border-radius:8px}.folio .print-sub{font-size:clamp(15px,1.95vw,22px)}}
-/* White knockout logos need a dark silhouette on paper, even in the active state. */
-.edition .source-mark{--fade:220ms cubic-bezier(.22,.61,.36,1);color:#464942;transition:color var(--fade)}
-.edition .source-mark img,.edition .source-mark img.mono{filter:grayscale(1) contrast(1.08);opacity:.73;transition:filter var(--fade),opacity var(--fade)}
-.edition .source-mark img.mono{filter:brightness(0)}
-@media(hover:hover) and (pointer:fine){
- .edition a.source-mark:hover{color:var(--green)}
- .edition .source-mark:hover img{opacity:1;filter:grayscale(0) contrast(1)}
- .edition .source-mark:hover img.mono{filter:brightness(0);opacity:1}
-}
-@media(hover:none),(pointer:coarse){
- .edition .source-mark img{opacity:1;filter:grayscale(0) contrast(1)}
- .edition .source-mark img.mono{filter:brightness(0);opacity:1}
-}
 
 .p0{--stock:#006649;--inked:#fffdf5;--tilt:0deg;--drop:-6%;--order:4;--card:#d7ebd8}.p1{--stock:#e2def3;--inked:#423263;--tilt:-6deg;--drop:-1%;--order:3;--card:#e0d9fa}.p2{--stock:#c1e6de;--inked:#07594e;--tilt:6deg;--drop:-1%;--order:3;--card:#c8e7e1}.p3{--stock:#ffdbb4;--inked:#712d15;--tilt:12deg;--drop:11%;--order:2;--card:#f6d6a8}.p4{--stock:#e9e7dc;--inked:#3a3b2a;--tilt:-12deg;--drop:11%;--order:2;--card:#eae7da}
 .edition .cabinet .sheet{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;color:var(--inked);border:1px solid #29382326;background:var(--stock);position:relative;isolation:isolate;user-select:none;transition:transform .34s cubic-bezier(.19,.9,.28,1),box-shadow .3s ease,opacity .26s;overflow:hidden}

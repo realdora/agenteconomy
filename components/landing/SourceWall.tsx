@@ -3,7 +3,7 @@ import type { dashboardTopics } from "@/lib/dashboard-topics";
 
 type Topic = (typeof dashboardTopics)[number]["path"];
 type Destination = Topic | "/methodology" | "/tempo-mpp" | "/masumi";
-type Mark = [name: string, asset: string, destination?: Destination, height?: number, mono?: boolean];
+type Mark = [name: string, asset: string, destination?: Destination, height?: number, whiteAsset?: boolean];
 type Row = { label: string; marks: Mark[] };
 
 // Ecosystem context stays separate from the sources used to produce the charts.
@@ -13,13 +13,13 @@ const rows: Row[] = [
     marks: [
       ["Coinbase", "coinbase.svg"], ["Ethereum", "ethereum.svg", undefined, 26, true],
       ["Stripe", "stripe.svg"], ["Tempo", "tempo.svg", undefined, 24, true],
-      ["Virtuals", "virtuals.png"], ["Olas", "olas.png", undefined, 24, true], ["Masumi", "/edition/masumi.svg"],
+      ["Virtuals", "virtuals.png"], ["Olas", "olas.png"], ["Masumi", "/edition/masumi.svg"],
     ],
   },
   {
     label: "x402 ecosystem",
     marks: [
-      ["Google", "google.svg"], ["Visa", "visa.svg", undefined, 20, true], ["AWS", "aws.svg", undefined, 24, true],
+      ["Google", "google.png", undefined, 22], ["Visa", "visa.svg", undefined, 20, true], ["AWS", "aws.svg", undefined, 20],
       ["Circle", "circle.svg"], ["Anthropic", "anthropic.svg", undefined, 24, true], ["Vercel", "vercel.svg", undefined, 22, true],
     ],
   },
@@ -55,10 +55,10 @@ export function SourceWall() {
           <div className="source-row" key={label}>
             <dt>{label}</dt>
             <dd>
-              {marks.map(([name, asset, destination, height = 24, mono]) => {
+              {marks.map(([name, asset, destination, height = 24, whiteAsset]) => {
                 const mark = <>
                   <img src={asset.startsWith("/") ? asset : "/logos/wall/" + asset} alt=""
-                    className={mono ? "mono" : undefined} style={{ height }} />{name}
+                    className={whiteAsset ? "white-asset" : undefined} style={{ height }} />{name}
                 </>;
                 return destination
                   ? <a key={name} className="source-mark" href={DASHBOARD_URL + destination}>{mark}</a>
