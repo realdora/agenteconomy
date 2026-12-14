@@ -9,6 +9,7 @@ const files = readdirSync(local('dist/')).filter(name=>name.endsWith('.html'))
 assert.equal(files.length,15)
 const pages = new Map(files.map(f=>[f==='index.html'?'/':'/'+f.slice(0,-5),read('dist/'+f)]))
 for (const [url,html] of pages) {
+  assert.doesNotMatch(html, /\bhighlight-first\b/, url+' should treat all summary metrics equally')
   assert.ok(html.includes('name="robots" content="noindex,follow"'),url)
   assert.ok(html.includes('rel="canonical" href="https://dashboard.agenteconomy.to'+url+'"'),url)
   const content = html.split('<body>')[1].split('<script>')[0]

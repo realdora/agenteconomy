@@ -160,7 +160,7 @@ body:has(dialog[open]){overflow:hidden}
 .stack-key [aria-pressed=false] i{opacity:.25}
 [data-theme=dark] .press-marks img{mix-blend-mode:screen}
 [data-theme=dark] :is(.context a>div,.prose p,.ledger-row .role,.news-date,th,.path){color:var(--muted)}
-[data-theme=dark] :is(code,.method,.key,.track,.kpis.highlight-first .kpi:first-child,tbody tr:hover){background:var(--surface)}
+[data-theme=dark] :is(code,.method,.key,.track,tbody tr:hover){background:var(--surface)}
 [data-theme=dark] :is(.mark-erc-8004,.mark-virtuals-acp,.mark-x402){filter:brightness(1.7) saturate(.8)}
 [data-theme=dark] .summary{background:transparent}
 [data-theme=dark] :is(.loss,.negative){color:var(--down)}
