@@ -568,6 +568,9 @@ const PARSERS = {
       for (const d of base.daily || []) dailyMap[d.day] = safeNum(d.agents)
     }
     let totalAgents = safeNum(base?.totalAgents)
+    // Keep a small, independent control for the URI-source collector. These
+    // are already returned group counts, never added back into published totals.
+    const observed = []
     let droppedPreCutoff = 0
     rows.forEach(row => {
       const chain = row.blockchain || ''
@@ -575,6 +578,7 @@ const PARSERS = {
       const day = (row.block_date || '').slice(0, 10)
       if (cutoffDay && day && day < cutoffDay) { droppedPreCutoff += 1; return }
       const reg = safeNum(row.registered)
+      if (day) observed.push({day, chain: String(chain), registered: reg})
       totalAgents += reg
       const name = chainName(chain)
       if (!chains[name]) chains[name] = 0
@@ -587,7 +591,10 @@ const PARSERS = {
     if (droppedPreCutoff > 0) {
       console.warn(`registry recent window: dropped ${droppedPreCutoff} pre-cutoff rows (< ${base.cutoff}) to protect the frozen baseline`)
     }
+    const recentDays = new Set(Object.keys(dailyMap).sort().slice(-14))
     return {
+      recentByChain: observed.filter(r => recentDays.has(r.day))
+        .sort((a,b) => a.day.localeCompare(b.day) || a.chain.localeCompare(b.chain)),
       totalAgents: base ? totalAgents : Object.values(chains).reduce((s, v) => s + v, 0),
       chainsTracked: Math.max(Object.keys(chains).length, safeNum(base?.chainsTracked)),
       chains: Object.entries(chains)

@@ -1,3 +1,5 @@
+import {execFileSync} from 'node:child_process'
+import {checkSourceChains} from '../../../../scripts/coverage/lib.mjs'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {readFileSync} from 'node:fs'
@@ -66,4 +68,18 @@ test('an absent network day cannot stand in for zero hits, nor one hash for two'
   assert.throws(()=>evm(polygon,peers.slice(1),ultra))
   ultra[0].txid=ultra[1].txid
   assert.throws(()=>evm(polygon,peers,ultra),/Duplicate key/)
+})
+
+test('new collector rejects each archived Elysium loss without synthesizing URI rows',()=>{
+  const src=JSON.parse(execFileSync('git',['show','74679a1:public/coverage-extensions.json'],
+    {cwd:new URL('.',import.meta.url),maxBuffer:16000000})).erc8004Sources.recentRows
+  const evidence=rows('erc')
+  for(const [day,gap] of [['2026-11-28',208],['2026-11-29',213],['2026-11-30',199]]){
+    const recentByChain=evidence.filter(r=>r.day===day)
+      .map(r=>({day,chain:r.blockchain,registered:r.distinct_events}))
+    const daily=[{day,agents:recentByChain.reduce((n,r)=>n+r.registered,0)}]
+    assert.equal(recentByChain.find(r=>r.chain==='elysium').registered,gap)
+    const control={daily,recentByChain,asOf:'2026-12-01T04:00:00Z'}
+    assert.throws(()=>checkSourceChains([],src,control,{start:day,end:day}),/elysium/)
+  }
 })

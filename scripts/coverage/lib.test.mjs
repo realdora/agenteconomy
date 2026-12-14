@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chooseWindow, mergeByDay, parseAcpRows, parseSourceRows, rollupSources, summarizeSources, reconcileWithRegistry } from './lib.mjs'
+import { chooseWindow, mergeByDay, parseAcpRows, parseSourceRows, rollupSources, summarizeSources, reconcileWithRegistry, checkSourceChains } from './lib.mjs'
 
 test('window: normal run rescans the last three complete days', () => {
   assert.deepEqual(chooseWindow({ today: '2026-11-11', lastStoredDay: '2026-11-10' }), { start: '2026-11-08', end: '2026-11-10' })
@@ -60,4 +60,41 @@ test('reconcile: complete days must match; the last published day is skipped as 
   assert.deepEqual(reconcileWithRegistry(rollup, published), { compared: 2, mismatches: [] })
   published[1].agents = 6000
   assert.equal(reconcileWithRegistry(rollup, published).mismatches.length, 1)
+})
+
+test('ERC-8004 source groups require a valid day, chain, contract, host bucket and count',()=>{
+  const row=src('2026-12-10','base','example.com',3)
+  for(const bad of [{blockchain:null},{contract_address:undefined},{source:''},
+    {registered:0,unique_owners:0},{period:'2026-02-31'}])
+    assert.throws(()=>parseSourceRows([{...row,...bad}]),/Invalid/)
+})
+
+test('source chain gate rejects compensated losses and distinguishes incomplete days from zero',()=>{
+  const day='2026-12-10', window={start:day,end:day}
+  const scan=parseSourceRows([src(day,'base','one',3),src(day,'base','two',2),src(day,'elysium','three',1)])
+  const controls=[{day,chain:'base',registered:5},{day,chain:'elysium',registered:1}]
+  const registry={daily:[{day,agents:6}],recentByChain:controls,asOf:'2026-12-11T00:15:00Z'}
+  const shifted=parseSourceRows([src(day,'base','one',6)])
+  assert.throws(()=>checkSourceChains([],shifted,registry,window),/disagree/)
+  assert.throws(()=>checkSourceChains([],scan,{...registry,recentByChain:controls.slice(0,1)},window),/Incomplete/)
+  assert.throws(()=>checkSourceChains([],scan,{...registry,recentByChain:[...controls,controls[0]]},window),/Invalid/)
+  assert.deepEqual(checkSourceChains([],scan,registry,window),{verified:[day],pending:[]})
+  const partial={...registry,asOf:day+'T19:00:00Z',recentByChain:controls.slice(0,1)}
+  assert.throws(()=>checkSourceChains(scan,shifted,partial,window),/lost unconfirmed/)
+  assert.throws(()=>checkSourceChains(scan,shifted,{},window),/lost unconfirmed/)
+  assert.deepEqual(checkSourceChains([],scan,partial,window),{verified:[],pending:[day]})
+})
+
+test('normal overlap restores late real source rows once and never modifies a frozen day',()=>{
+  const day='2026-12-10', window={start:day,end:day}
+  const first=src(day,'base','a.example',5)
+  const late=src(day,'elysium','b.example',1)
+  const old=parseSourceRows([src('2026-12-09','base','old.example',10),first])
+  const fresh=parseSourceRows([first,late])
+  const registry={daily:[{day,agents:6}],asOf:'2026-12-11T12:00:00Z',recentByChain:fresh}
+  assert.deepEqual(checkSourceChains(old,fresh,registry,window).verified,[day])
+  const merged=mergeByDay(old,fresh,window)
+  assert.deepEqual(mergeByDay(merged,fresh,window),merged)
+  assert.deepEqual(merged,[old[0],...fresh])
+  assert.equal(rollupSources(merged,{registry:REG}).at(-1).total,6)
 })

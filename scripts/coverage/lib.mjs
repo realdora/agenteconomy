@@ -59,16 +59,17 @@ export function parseSourceRows(rows, testnets = new Set()) {
     .filter(r => !testnets.has(String(r.blockchain)))
     .map(r => ({
       day: dayOf(r.period),
-      chain: String(r.blockchain),
-      contract: String(r.contract_address).toLowerCase(),
-      source: String(r.source),
+      chain: String(r.blockchain ?? ''),
+      contract: String(r.contract_address ?? '').toLowerCase(),
+      source: String(r.source ?? ''),
       registered: int(r.registered),
       owners: int(r.unique_owners),
     }))
   // The SQL groups by all four fields. A repeated group is not a second event.
   for (const r of parsed) {
     const key = JSON.stringify([r.day, r.chain, r.contract, r.source])
-    if (seen.has(key) || !isDay(r.day) || r.owners > r.registered)
+    if (seen.has(key) || !isDay(r.day) || addDays(r.day,0)!==r.day ||
+        !r.chain.trim() || !r.contract.trim() || !r.source.trim() || !r.registered || r.owners > r.registered)
       throw Error('Invalid or repeated ERC-8004 source group on ' + r.day)
     seen.add(key)
   }
@@ -138,4 +139,51 @@ export function hostWeek(rows, registry, end) {
   const start = addDays(end, -6)
   const days = rollupSources(rows.filter(r => r.day >= start && r.day <= end), { registry, top: Infinity })
   return days.length === 7 ? summarizeSources(days) : null
+}
+
+// A clean daily total can hide a lost chain and an equal surplus elsewhere.
+// Use only the normal overlap. Never make up a missing host or add a stored
+// count to a new scan. Until the registry catches up (or on a legacy snapshot)
+// an observed chain may gain late records, but may not silently lose them.
+export function checkSourceChains(stored, fresh, registry, {start, end}) {
+  const groups = (rows, unique = false) => {
+    const days = new Map()
+    for (const {day, chain, registered} of rows || []) {
+      if (day < start || day > end) continue
+      const chains = days.get(day) || new Map()
+      const n = (chains.get(chain) || 0) + registered
+      if (!isDay(day) || !chain || !Number.isSafeInteger(registered) || registered < 1 ||
+          !Number.isSafeInteger(n) || (unique && chains.has(chain)))
+        throw Error('Invalid ERC-8004 chain observation on ' + day)
+      chains.set(chain, n)
+      days.set(day, chains)
+    }
+    return days
+  }
+  const old = groups(stored), next = groups(fresh)
+  const controls = groups(registry?.recentByChain, true)
+  const published = new Map((registry?.daily || []).map(r => [r.day, r.agents]))
+  const observed = dayOf(registry?.asOf)
+  const verified = [], pending = []
+  for (let day = start; day <= end; day = addDays(day, 1)) {
+    const current = next.get(day)
+    if (!current) throw Error('Missing ERC-8004 source day ' + day)
+    const control = isDay(observed) && day < observed && controls.get(day)
+    if (control) {
+      const expected = [...control.values()].reduce((sum, n) => sum + n, 0)
+      if (expected !== published.get(day)) throw Error('Incomplete ERC-8004 chain control on ' + day)
+      for (const chain of new Set([...control.keys(), ...current.keys()])) {
+        if (control.get(chain) !== current.get(chain))
+          throw Error('ERC-8004 sources disagree with registry on ' + day + ' / ' + chain)
+      }
+      verified.push(day)
+    } else {
+      for (const [chain, n] of old.get(day) || []) {
+        if (!current.has(chain) || current.get(chain) < n)
+          throw Error('ERC-8004 sources lost unconfirmed records on ' + day + ' / ' + chain)
+      }
+      pending.push(day)
+    }
+  }
+  return {verified, pending}
 }

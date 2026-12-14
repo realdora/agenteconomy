@@ -470,6 +470,11 @@ check('new chain appears', s9data?.erc8004Registry.chains.some(c => c.name === '
 check('baseline chainsTracked preserved', s9data?.erc8004Registry.chainsTracked === 24, `got ${s9data?.erc8004Registry.chainsTracked}`)
 check('testnet filtered + boundary dropped', !s9data?.erc8004Registry.chains.some(c => c.name === 'Sepolia') && s9data?.erc8004Registry.totalAgents === 5015)
 check('daily concatenated', s9data?.erc8004Registry.daily.length === 5, JSON.stringify(s9data?.erc8004Registry.daily))
+check('source control excludes testnets and pre-cutoff rows', JSON.stringify(s9data?.erc8004Registry.recentByChain) === JSON.stringify([
+  { day: '2026-05-02', chain: 'base', registered: 7 },
+  { day: '2026-05-03', chain: 'bnb', registered: 5 },
+  { day: '2026-05-04', chain: 'ethereum', registered: 3 },
+]))
 
 // S9b — recent-window baselines for non-maintenance sources that were too
 // expensive as full-history queries: x402Daily, Virtuals ACP, and Olas.
