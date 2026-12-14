@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import { healthyFeeds } from './fixtures/healthy-feeds.mjs'
 let code=fs.readFileSync(new URL('./worker.mjs',import.meta.url),'utf8')
 code=code.replace("import { DurableObject } from 'cloudflare:workers'",'class DurableObject { constructor(ctx,env){this.ctx=ctx;this.env=env} }')
-for(const name of ['core','mini','dune-receipts'])code=code.replace(`'./${name}.mjs'`,JSON.stringify(new URL(`./${name}.mjs`,import.meta.url).href))
+for(const name of ['core','mini','dune-receipts','schedule-guard'])code=code.replace(`'./${name}.mjs'`,JSON.stringify(new URL(`./${name}.mjs`,import.meta.url).href))
 const {default:worker,MonitorState}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
 test('Mini key can only submit reports; ingest is quiet, replay cannot freshen heartbeat, preview is read-only',async t=>{
  const original=globalThis.fetch;let network=0;globalThis.fetch=async()=>{network++;throw Error('No external calls expected')};t.after(()=>{globalThis.fetch=original})
@@ -79,4 +79,23 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  const restored=await(await daily()).json()
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,3);assert.match(sent[2].subject,/恢复/)
  assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
+})
+
+test('only the dedicated scheduled event can reach recovery and it is off by default',async()=>{
+ const requests=[], waits=[]
+ const env={MONITOR_TOKEN:'admin',MONITOR:{idFromName:s=>s,get:id=>({fetch:async r=>{
+   requests.push([id,new URL(r.url).pathname,r.method]);return Response.json({})
+ }})}}
+ const ctx={waitUntil:p=>waits.push(p)},event={cron:'17 6 * * *',scheduledTime:Date.now()}
+ await worker.scheduled(event,env,ctx)
+ assert.deepEqual(requests,[])
+ env.DUNE_RECOVERY='active'
+ for(const method of ['GET','POST']){
+   const res=await worker.fetch(new Request('https://worker/schedule-guard',{method,headers:{Authorization:'Bearer admin'}}),env)
+   assert.equal(res.status,404)
+ }
+ await worker.scheduled(event,env,ctx)
+ await worker.scheduled({...event,cron:'17 7 * * *'},env,ctx)
+ await Promise.all(waits)
+ assert.deepEqual(requests,[['dune-schedule-guard-v1','/schedule-guard','POST'],['daily-data-monitor-v1','/daily','POST']])
 })
