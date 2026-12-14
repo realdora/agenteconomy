@@ -28,139 +28,54 @@
   if(company)company.onchange=()=>{
     for(const r of $$('.disclosure'))r.hidden=!!company.value&&r.dataset.company!==company.value
   }
-  const short=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2})
-  const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-  const iso=s=>/^\d{4}-\d\d-\d\d$/.test(s)
-  const day=(s,n)=>new Date(Date.parse(s)+n*86400000).toISOString().slice(0,10)
-  const date=(s,year=false)=>iso(s)?new Date(s).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',...(year?{year:'numeric'}:{})}):s
-  const between=(a,b)=>a===b?date(a,true):date(a,iso(a)&&a.slice(0,4)!==b.slice(0,4))+' – '+date(b,true)
-  const sum=all=>all.reduce((a,b)=>a+b,0)
-  const colors=()=>dark()?['#3bc395','#9fa7ff','#f2af62','#69b6ec','#fa8995','#919b98']:['#087859','#7463bb','#dd8630','#4385bb','#c85868','#969f99']
-  // Group only the visible daily observations. Partial edge buckets carry their
-  // true date span. Missing days remain unknown and invalidate a bucket total.
-  function group(rows,key,grain){
-    const periods=new Map()
-    for(const {l,parts,...r} of rows){
-      const start=grain==='Weekly'?day(l,-((new Date(l).getUTCDay()+6)%7)):grain==='Monthly'?l.slice(0,7)+'-01':l
-      const end=grain==='Weekly'?day(start,6):grain==='Monthly'?new Date(Date.UTC(+l.slice(0,4),+l.slice(5,7),0)).toISOString().slice(0,10):l
-      const bucket=periods.get(start)||{l,end:l,values:[],parts,start,through:end}
-      bucket.end=l
-      bucket.values.push(r[key])
-      periods.set(start,bucket)
+  const {short,escape,day,date,between,sum,colors,plot,view,figure,filename}=chartTools(dark)
+  function openReuse({s,custom,excluded,mode,unit,config,card}){
+    const pane=$('#reuse'), code=$('textarea',pane), status=$('[role=status]',pane)
+    const preview=$('img',pane), live=$('[data-kind=live]',pane)
+    const source=location.pathname==='/'?'/x402':location.pathname.replace(/\.html$/,'')
+    const anchor=card.id?'#'+card.id:''
+    const citeURL='https://dashboard.agenteconomy.to'+source+anchor
+    const here=new URL(source+anchor,location.origin).href
+    const attr=t=>escape(t).replaceAll('"','&quot;')
+    const themeMark=atob((dark()?root.dataset.darkMark:root.dataset.lightMark).split(',')[1])
+    const svg=figure(s,themeMark.slice(themeMark.indexOf('<g '),themeMark.lastIndexOf('</svg>')))
+    const frozen='data:image/svg+xml;base64,'+btoa(Array.from(new TextEncoder().encode(svg),c=>String.fromCharCode(c)).join(''))
+    live.disabled=!!(custom||excluded.size||!config.figure)
+    const url=new URL('/assets/'+filename(config.figure,mode,unit),location.origin).href
+    const local=location.hostname==='127.0.0.1'||location.hostname==='localhost'
+    const selected=excluded.size?' Selected facilitators: '+s.stack.join(', ')+'.':''
+    const citation='AgentEconomy. “'+s.title+'.” '+s.span+'. '+s.caption+'.'+selected+' '+citeURL
+    const copy=$('[data-copy-text]',pane)
+    const image=$('[data-vector]',pane)
+    image.href=frozen
+    image.download=(config.figure||'chart')+'-'+s.rows.at(-1).l.replaceAll(' ','-')+'.svg'
+    preview.alt=s.title+' · '+s.span
+    function pick(kind){
+      const rolling=kind==='live', cite=kind==='cite', src=rolling?url:frozen
+      for(const b of $$('[data-kind]',pane))b.setAttribute('aria-pressed',String(b.dataset.kind===kind))
+      const label=s.title+' · AgentEconomy'+(rolling?'':' · '+s.span)
+      code.value=cite?citation:`<a href="${attr(here)}"><img src="${src}" width="730" height="400" style="max-width:100%;height:auto" alt="${attr(label)}"></a>`
+      code.setAttribute('aria-label',cite?'Citation':'Embed HTML')
+      code.scrollTop=0;code.scrollLeft=0
+      status.textContent=''
+      copy.textContent=cite?'Copy citation':'Copy HTML'
+      image.hidden=kind!=='fixed'
+      $('p',pane).textContent=cite?'The citation includes the observation period and source page.':
+        rolling?'Follows dashboard updates with the same range, metric and style.'+(local?' This preview link works on this Mac only.':''):
+        (live.disabled?'Custom dates and filters use a fixed chart. ':'')+'The image travels with the HTML and keeps today’s values.'
+      preview.onerror=()=>{if(rolling){live.disabled=true;pick('fixed');status.textContent='Live image unavailable. Showing a fixed copy.'}}
+      preview.src=src
     }
-    return [...periods.values()].map(({l,end,start,through,values,parts})=>({
-      l,end,parts,partial:l!==start||end!==through,
-      v:values.every(Number.isFinite)&&(!grain||values.length===1+(Date.parse(end)-Date.parse(l))/86400000)?sum(values):null
-    }))
+    for(const b of $$('[data-kind]',pane))b.onclick=()=>pick(b.dataset.kind)
+    code.onclick=()=>code.select()
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(code.value);status.textContent='Copied'}
+      catch{code.focus();code.select();status.textContent='Selected. Use your device’s Copy command.'}
+    }
+    pick(live.disabled?'fixed':'live')
+    pane.showModal()
   }
-  // Find clear horizontal runs between grid lines, in the coordinates of the
-  // final plot. Use the same geometry for the live chart and the PNG.
-  function watermark({rows,line,share},{left,width,top,base,x,y,bw,k}){
-    const ratio=156/1000, band=(base-top)/4, gap=10*k
-    const target=Math.min(382*k,Math.max(164*k,width*.42),width*.59,(band-8*k)/ratio)
-    const center=left+width/2
-    let best,score=-Infinity
-    for(const scale of [1,.85,.7]){
-      const w=target*scale,h=w*ratio
-      for(let j=0;j<4;j++){
-        const mid=top+(j+.5)*band, low=mid-h/2-gap, high=mid+h/2+gap
-        let start=left+gap
-        function opening(end){
-          if(end-start<w)return
-          // Prefer the center of the plot, with some breathing room near peaks.
-          const near=Math.max(start+w/2,Math.min(center,end-w/2))
-          const cx=.65*near+.35*(start+end)/2
-          const rank=scale-0.8*Math.abs(cx-center)/width-.09*Math.abs(j-1)-.04*j
-          if(rank>score){
-            best={x:cx-w/2,y:mid-h/2,width:w,height:h}
-            score=rank
-          }
-        }
-        function block(a,b){
-          opening(a-gap)
-          start=Math.max(start,b+gap)
-        }
-        rows.forEach(({v},i)=>{
-          const px=x(i)
-          if(!line){
-            // Missing observations draw full-height placeholders.
-            const edge=v===null?top:v===0?base-2*k:y(share?100:v)
-            if(edge<=high)block(px-bw/2,px+bw/2)
-          }else if(v!==null){
-            const py=y(v),prev=rows[i-1]?.v
-            const ax=prev==null?px:x(i-1),ay=prev==null?py:y(prev)
-            if(Math.max(ay,py)<low||Math.min(ay,py)>high)return
-            // Clip the segment to the band. Its endpoints can both lie outside.
-            if(ay===py)block(ax,px)
-            else{
-              const at=t=>ax+(px-ax)*Math.max(0,Math.min(1,(t-ay)/(py-ay)))
-              block(at(ay<py?low:high),at(ay<py?high:low))
-            }
-          }
-        })
-        opening(left+width-gap)
-      }
-    }
-    if(best)return best
-    // A dense or 100% stacked plot needs its own strip above the top tick.
-    const w=Math.min(target,206*k)
-    return {x:center-w/2,y:4*k,width:w,height:w*ratio,reserved:true}
-  }
-  function plot(s,w,h,k=1){
-    const {rows,prefix,stack,share,line,palette}=s, n=rows.length
-    const text=dark()?'#acbab3':'#696f67',grid=dark()?'#34443e':'#dfE4dc',green=dark()?'#51dfac':'#008359'
-    const high=Math.max(1,...rows.map(r=>r.v??0)), order=10**Math.floor(Math.log10(high/4))
-    const interval=share?25:Math.max(1,Math.ceil([1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(d=>d*order>=high/4)*order))
-    const tick=j=>share?j*25+'%':prefix+short.format(interval*j)
-    const left=k*Math.max(33,...[1,2,3,4].map(j=>11+tick(j).length*6.8))
-    let top=14*k
-    const base=h-30*k, width=w-left-10*k, step=width/(line&&n>1?n-1:n)
-    const x=i=>left+step*(line&&n>1?i:i+.5), y=v=>base-(base-top)*v/(4*interval)
-    const bw=Math.min(86*k,step*.82)
-    const mark=watermark(s,{left,width,top,base,x,y,bw,k})
-    if(mark.reserved)top=mark.y+mark.height+10*k
-    const label=(a,b,t,anchor='middle')=>`<text x="${a}" y="${b}" text-anchor="${anchor}" fill="${text}" font-family="monospace" font-size="${11*k}">${escape(t)}</text>`
-    let body=''
-    for(let j=0;j<=4;j++){
-      const py=y(j*interval)
-      body+=`<path d="M${left} ${py}h${width}" stroke="${grid}" stroke-width="${k}" stroke-dasharray="${j?3*k+' '+4*k:'none'}"/>`+label(left-9*k,py+4*k,tick(j),'end')
-    }
-    const ticks=Math.min(n,Math.max(2,Math.floor((n-1)/Math.max(1,Math.ceil(72*k/step)))+1))
-    for(let j=0;j<ticks;j++){
-      const i=Math.round(j*(n-1)/Math.max(ticks-1,1))
-      body+=label(Math.min(w-25*k,x(i)),h-6*k,date(rows[i].l))
-    }
-    if(line){
-      body+='<g class="trace">'
-      const groups=[]
-      for(let i=0;i<n;i++)if(rows[i].v!==null){
-        if(rows[i-1]?.v==null)groups.push([])
-        groups.at(-1).push(i)
-      }
-      for(const path of groups){
-        const pts=path.map(i=>x(i)+','+y(rows[i].v)).join(' '),i=path.at(-1)
-        if(path.length>1){
-          body+=`<polygon points="${x(path[0])},${base} ${pts} ${x(i)},${base}" fill="${green}" fill-opacity=".08"/><polyline points="${pts}" stroke-linejoin="round" fill="none" stroke="${green}" stroke-width="${2.25*k}"/>`
-        }
-        if(i===n-1||path.length===1)body+=`<circle cx="${x(i)}" cy="${y(rows[i].v)}" r="${4*k}" fill="${green}"/>`
-      }
-      body+='</g>'
-    }else{
-      rows.forEach(({v,parts},i)=>{
-        let floor=0
-        body+=`<g class="bar${v?' rise':''}" style="--lag:${Math.round(i*Math.min(12,180/n))}ms">`
-        for(const [j,value] of (parts||[v]).entries()){
-          if(parts&&!value)continue
-          const color=parts?palette[j]:v===null?grid:v===0?'#829d92':i===n-1?green:(dark()?'#39aa85':'#57bc97')
-          const size=share?100*value/v:value, height=value===null?base-top:value===0?2*k:y(floor)-y(floor+size)
-          body+=`<rect fill="${color}" x="${x(i)-bw/2}" y="${y(floor)-height}" width="${bw}" height="${height}" rx="${parts?0:Math.min(2*k,bw/4)}"/>`
-          floor+=size
-        }
-        body+='</g>'
-      })
-    }
-    return {body,top,base,x,y,step,left,mark}
-  }
+
   const dialog=$('#snapshot'), canvas=$('canvas',dialog), msg=$('[role=status]',dialog)
   const image=async url=>{const img=new Image();img.src=url;await img.decode();return img}
   async function snapshot(s){
@@ -215,32 +130,12 @@
     const heading=$('h2',card),title=heading.textContent, picker=$('.date-choice',card)
     let custom,prevWidth,prevHeight
     function draw(animate=true){
-      const size=parseInt(mode.range)
-      const visible=custom?data.filter(r=>r.l>=custom.start&&r.l<=custom.end):mode.range==='ALL'?data:
-        mode.range.endsWith('D')?data.filter(d=>d.l>day(data.at(-1).l,-size)):data.slice(-size)
-      const selected=stack?.map((name,i)=>({name,i})).filter(({i})=>!excluded.has(i))
-      const names=selected?.map(it=>it.name)
-      const unit=grain?.value, rows=group(visible,mode.field,unit), n=rows.length
-      if(stack)for(const r of rows){
-        r.parts=selected.map(({i})=>r.parts[i])
-        r.v=sum(r.parts)
-      }
-      const share=mode.scale==='share',line=mode.style==='line'
-      const prefix=(mode.field==='v2'?box.dataset.unit2:box.dataset.unit)==='usd'?'$':''
-      const fmt=v=>v==null?'No record':prefix+v.toLocaleString('en-US')
-      const last=rows.at(-1),prev=rows.at(-2),field=$('[data-field].on',card)?.textContent
-      const period=r=>between(r.l,r.end)
-      const span=between(visible[0].l,visible.at(-1).l)
-      const partial=rows.some(r=>r.partial), missing=rows.some(r=>r.v==null)
-      const displayTitle=unit&&unit!=='Daily'?title.replace(/^Daily /,unit+' ').replace(/per day$/,unit==='Weekly'?'per week':'per month'):title
+      const field=$('[data-field].on',card)?.textContent, unit=grain?.value
+      const config={...box.dataset,subtitle:$('.chart-sub',card)?.textContent}
+      const {s,visible,n,rows,share,line,fmt,last,prev,period,span,partial,missing,displayTitle,names}=
+        view({data,title,stack,config,mode,unit,custom,excluded,field})
       heading.textContent=displayTitle
-      const total=!missing&&unit?fmt(sum(rows.map(r=>r.v))):null
-      const caption=[stack?(share?'Share of '+(excluded.size?'selected ':'')+'x402 activity':'Daily x402 activity'+(excluded.size?' · Selected facilitators':'')):
-        unit?(total?total+' in total':'Recorded '+unit.toLowerCase()+' totals'):
-        title==='Domains by standard'?'Cloudflare Radar · Weekly domain scans':$('.chart-sub',card)?.textContent,
-        partial?'Partial periods included':'',missing?'Gaps indicate missing records':''].filter(Boolean).join(' · ')
-      const shotTitle=field?displayTitle+' · '+field:displayTitle
-      const s={rows,prefix,stack:names,palette:selected?.map(it=>colors()[it.i]),share,line,title:shotTitle,span,caption}
+      $('.reuse',card).onclick=()=>openReuse({s,custom,excluded,mode,unit,config,card})
       capture.onclick=async()=>{
         capture.disabled=true
         try{await snapshot(s)}catch{ $('.timeframe',card).textContent='Snapshot unavailable. Try again.' }
@@ -257,7 +152,7 @@
           stat('Peak day',fmt(peak.v),date(peak.l))
       }else{
         const change=$('span',readout)
-        $('strong',readout).textContent=last.v>=1e10?prefix+short.format(last.v):fmt(last.v)
+        $('strong',readout).textContent=last.v>=1e10?s.prefix+short.format(last.v):fmt(last.v)
         const delta=prev?.v&&last.v!=null&&!last.partial&&!prev.partial?(last.v/prev.v-1)*100:null
         change.hidden=delta===null
         change.textContent=delta===null?'':(delta>0?'+':'')+delta.toFixed(1)+'%'
