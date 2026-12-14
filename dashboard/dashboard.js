@@ -92,7 +92,8 @@
     if(!data.length){box.textContent='No observations available'; continue}
     const summary = card.closest('.daily') ? $('.readout',card) : null
     const mode={field:'v',range:box.dataset.default,style:box.dataset.style}
-    function draw() {
+    let renderedWidth, renderedHeight
+    function draw(animate = true) {
       // The feeds can omit inactive dates. Filter on the UTC window, without inventing zeroes.
       const days=parseInt(mode.range)
       const series=mode.range==='ALL'?data:mode.range.endsWith('D')
@@ -122,6 +123,8 @@
         $('small',readout).textContent=date(series[n-1].l)+(prev!=null?' vs '+date(series[n-2].l):'')
       }
       const W=Math.max(160,box.clientWidth),H=box.clientHeight||200,baseline=H-28,top=15
+      renderedWidth=W
+      renderedHeight=H
       const max=Math.max(...vals,1), magnitude=10**Math.floor(Math.log10(max/4))
       const interval=Math.max(1,[1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*magnitude>=max/4)*magnitude)
       const ceil=4*interval, left=Math.max(35,...[1,2,3,4].map(t=>12+6.6*(prefix+short.format(t*interval)).length))
@@ -137,6 +140,9 @@
         const i=Math.round(j*(n-1)/Math.max(ticks-1,1)), tx=Math.min(W-24,Math.max(left,x(i)))
         g+='<text x="'+tx+'" y="'+(H-5)+'" text-anchor="middle">'+escape(date(series[i].l))+'</text>'
       }
+      // Keep the grid and labels steady. Reveal disconnected segments together
+      // so gaps, the area and the last point all follow the same time axis.
+      if(line) g+='<g class="trace">'
       if(line && vals.includes(null)){
         // Never join observations across an unverified day.
         vals.forEach((v,i)=>{
@@ -154,13 +160,19 @@
         g+=vals.map((v,i)=>{
           const height=v===null?baseline-top:v===0?2:Math.max(1,baseline-y(v))
           const fill=v===null?'#e2e0d9':v===0?'#6c9885':i===n-1?'#00865a':'#5abe98'
-          return '<rect class="bar" x="'+(x(i)-width/2)+'" y="'+(baseline-height)+'" width="'+width+'" height="'+height+'" rx="'+Math.min(3,width/4)+'" fill="'+fill+'"/>'
+          const delay = Math.round(i*Math.min(12,180/Math.max(1,n-1)))
+          const attrs = v>0 ? 'class="bar rise" style="--lag:'+delay+'ms"' : 'class="bar"'
+          return '<rect '+attrs+' x="'+(x(i)-width/2)+'" y="'+(baseline-height)+'" width="'+width+'" height="'+height+'" rx="'+Math.min(3,width/4)+'" fill="'+fill+'"/>'
         }).join('')
       }
-      box.innerHTML='<svg aria-hidden="true" width="'+W+'" height="'+H+'">'+g+'<g class="cursor" visibility="hidden"><path d="M0 '+top+'V'+baseline+'" stroke="#308767" stroke-dasharray="3 3"/><circle r="4" stroke="white" stroke-width="1.5" fill="#00764b"/></g></svg><div class="tip" role="status"></div>'
+      if(line) g+='</g>'
+      const play=animate && !reduced.matches
+      box.innerHTML='<svg class="'+(play?'reveal-series':'')+'" aria-hidden="true" width="'+W+'" height="'+H+'">'+g+'<g class="cursor" visibility="hidden"><path d="M0 '+top+'V'+baseline+'" stroke="#308767" stroke-dasharray="3 3"/><circle r="4" stroke="white" stroke-width="1.5" fill="#00764b"/></g></svg><div class="tip" role="status"></div>'
       const marker=$('.cursor',box),tip=$('.tip',box)
       let active=n-1
       function show(i){
+        // Exploration takes priority over an unfinished entrance.
+        box.firstElementChild.classList.remove('reveal-series')
         active=Math.min(n-1,Math.max(0,i))
         const px=x(active), py=y(vals[active])
         marker.setAttribute('transform','translate('+px+' 0)')
@@ -188,7 +200,7 @@
       }
     }
     for(const button of $$('.pill',card)) button.onclick=e=>{
-      if(button.classList.contains('on')) return
+      if(button.classList.contains('on')) return draw()
       const key=Object.keys(mode).find(k=>button.dataset[k])
       mode[key]=button.dataset[key]
       for(const b of $$('.pill',button.parentElement)){
@@ -199,7 +211,12 @@
       draw()
     }
     draw()
-    if('ResizeObserver' in window)new ResizeObserver(draw).observe(box)
-    else window.addEventListener('resize',draw)
+    // The observer fires once immediately. Do not restart or cut short a
+    // transition on that first callback, or replay it on viewport changes.
+    function resize(){
+      if(renderedWidth!==Math.max(160,box.clientWidth)||renderedHeight!==(box.clientHeight||200)) draw(false)
+    }
+    if('ResizeObserver' in window)new ResizeObserver(resize).observe(box)
+    else window.addEventListener('resize',resize)
   }
 })()

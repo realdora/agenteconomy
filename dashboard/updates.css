@@ -25,3 +25,17 @@
  @keyframes news-in{from{opacity:0;transform:translateY(7px)}}
 }
 @media print{#whats-new,[data-updates]{display:none!important}}
+/* Pinned support is independent of the chronological release links. */
+#whats-new .support-pin{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:48px;
+  margin:0 0 12px;padding:11px 14px;font:inherit;color:#006c49;text-align:left;
+  background:#ebf5ee;border:1px solid #d6e8dc;border-radius:10px;cursor:pointer;text-decoration:none
+}
+#whats-new .support-pin svg{fill:none;flex:none;width:18px;height:18px}
+#whats-new .support-pin::after{content:"→";margin-left:auto;font-size:17px;line-height:1;position:static;color:inherit}
+#whats-new a.support-pin::after{content:"↗"}
+#whats-new .support-pin:hover,#whats-new .support-pin:focus-visible{background:#e0efe5;text-decoration:none}
+#whats-new .support-pin:hover svg{fill:#bfe4d2}
+#whats-new .support-pin + a{border-top:0;padding-top:1px}
+#whats-new .support-pin + a::after{top:0}
+#whats-new .support-pin:focus-visible{outline:2px solid #00734e;outline-offset:2px}

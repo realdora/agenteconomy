@@ -26,6 +26,7 @@
     panel.hidden = !open
     triggers().forEach(b=>b.setAttribute('aria-expanded',String(open)))
     if (open) {
+      panel.scrollTop = 0
       remember()
       opener = by
       if (by) close.focus({preventScroll:true})

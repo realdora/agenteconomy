@@ -87,7 +87,7 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD
     <div>${mark}${title}${stamp?`<span class="metric-date">${stamp}</span>`:''}</div>
     <strong>${value}</strong><span>${caption}</span>
     ${note?`<small>${note}</small>`:''}</a>`
-  const daily = chartBox('Daily x402 activity','Complete UTC days',xDaily.slice(-60).map(r=>({l:r.day,v:r.txs})),{ranges:['7D','30D','60D'],def:'60D'})
+  const daily = chartBox('Daily x402 activity','',xDaily.slice(-60).map(r=>({l:r.day,v:r.txs})),{ranges:['7D','30D','60D'],def:'60D'})
   return `<section class="summary card" aria-label="Index summary">
   <div class="mast">
     <div class="index-counter">

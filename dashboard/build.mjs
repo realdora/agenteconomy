@@ -40,7 +40,7 @@ const infDays=complete(w.inferenceDemand.days,w.inferenceDemand.asOf,todayUTC,'d
 const mcpText=mcp?fmt(w.agentSupply.officialMcpServers):'—'
 const pageDate={'x402':d.x402.asOf,'erc-8004':d.erc8004Registry.asOf,'virtuals-acp':acp?.to||d.virtualsAcp.asOf,
  'base-agentic':d.baseAgentic.asOf,'olas':d.olas.asOf,'tempo-mpp':tempo?.updatedAt,'masumi':w.masumi.asOf,
- market:w.agentTokens.asOf,'standards-adoption':w.standardsAdoption.asOf,'agent-supply':w.agentSupply.asOf,
+ market:w.agentTokens.asOf,'standards-adoption':w.standardsAdoption.meta.date,'agent-supply':w.agentSupply.asOf,
  'demand-developers':w.inferenceDemand.asOf}
 
 // ── nav ──────────────────────────────────────────────────────────────────────
@@ -96,7 +96,7 @@ function chartBox(title, sub, series, {unit='compact',unit2,ranges,fields,def,li
     ${available?.length>1?group(available.map(r=>button('range',r,r,r===selected))):''}
     ${group(['line','bars'].map((type,i)=>button('style',type,icon(type,15),i===Number(!line),i?'Bar chart':'Line chart')))}
   </div></div>
-  <div class="chart-sub">${sub}</div>
+  ${sub ? `<div class="chart-sub">${sub}</div>` : ''}
   <div class="readout"><strong></strong><span></span><small></small></div>
   <div class="chartv" id="${id}" tabindex="0" role="group" aria-label="${title}. Use arrow keys to explore values." data-series="${esc(JSON.stringify(series))}" data-unit="${unit}" data-unit2="${unit2||'compact'}" data-default="${selected}" data-style="${line?'line':'bars'}"></div>
   </article>`
@@ -173,7 +173,7 @@ protoPage('x402', {
     { l: 'Chains shown', v: d.x402.chains.length, f: 'Top tracked networks' },
   ],
   charts: [
-    { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers · complete UTC days', xDaily.slice(-60).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D'], def: '60D' }) },
+    { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers', xDaily.slice(-60).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D'], def: '60D' }) },
     { html: flowAudit },
     { kick: 'Monthly', h2: 'Monthly transactions and gross transfer volume.', html: chartBox('x402 by month', 'Monthly totals · current month in progress', d.x402.monthly.map(m => ({ l: m.month, v: m.txs, v2: m.vol })), { fields: [{ label: 'Transactions', field: 'v' }, { label: 'Gross volume ($)', field: 'v2' }], ranges: ['6M', 'ALL'], def: '6M', unit: 'compact', unit2: 'usd' }) },
   ],
@@ -186,7 +186,7 @@ protoPage('x402', {
     'Cumulative counts use separate address lists and count distinct transfer transaction hashes per day and facilitator. USD volume sums priced transfer legs. Unpriced assets are excluded. Native transfers, including gas where indexed, can be included. One payment routed through an intermediary can appear more than once. Daily and cumulative shares have different denominators.',
     'The daily series cannot establish market-wide share or verified purchases.',
     xTokenSplit ? `USDC share uses priced Base transfers over 30 days. The window contains ${fmt(xTokenSplit.totalPayments)} transfer transactions.` : 'USDC transfer share unavailable.',
-    'Source: Agent Economy-maintained Dune queries over tracked facilitator addresses (EVM + Solana), refreshed daily. Daily charts show complete UTC days.',
+    'Source: Agent Economy-maintained Dune queries over tracked facilitator addresses (EVM + Solana), refreshed daily. We count each day from midnight to midnight in UTC and exclude the day still in progress.',
     ...(d.x402.coverage?.note ? [d.x402.coverage.note] : []),
   ],
 })
@@ -284,12 +284,15 @@ ${w.agentTokens.basket.map(t => `<tr><td class="p">${esc(t.label)} <span class="
 </tbody></table></div>`)}
 ${fnotes([`Curated basket (FET/KITE/VIRTUAL/OLAS) — deliberately NOT CoinGecko's broad "AI Agents" category ($${compact(w.agentTokens.categories[0]?.mcap || 0)}, memecoin-contaminated), which is shown here only as reference.`, 'Market data is off-chain context, kept apart from measured on-chain activity.'])}`)
 const catalogShare = w.x402Services.top2ListingSharePct ?? w.x402Services.top2SharePct
+const sourceStamp=key=>(w.staleSections?.includes(key)?'Last good · ':'As of ')+(w[key].asOf?.slice(0,10)||'unknown')
+const catalogGap=w.x402Services.unreturnedListings
+  ? ' The API reported '+fmt(w.x402Services.reportedTotal)+' listings. One entry was absent from both final-page checks and is excluded.' : ''
 mkPage('agent-supply', 'Agent supply', `
 ${kpis([
   { l: 'Official MCP servers', v: mcpText, f: mcp?'unique names · '+w.agentSupply.asOf.slice(0,10):'pagination unverified' },
   { l: 'Smithery servers', v: compact(w.agentSupply.smitheryMcpServers), f: 'overlaps official' },
   { l: 'Virtuals launched', v: compact(w.virtuals.launchedAgents), f: 'platform total' },
-  { l: 'x402 providers', v: fmt(w.x402Services.uniqueProviders), f: 'unique domains' },
+  { l: 'x402 provider domains', v: fmt(w.x402Services.uniqueProviders), f: sourceStamp('x402Services') },
   { l: 'Solana agent accounts', v: w.solanaAgents?fmt(w.solanaAgents.totalAccounts):'—', f: 'upper bound' },
 ])}
 ${sec('Supply by source', 'Where agents and services register.', `<div class="card pad">${hbars([
@@ -300,7 +303,7 @@ ${sec('Supply by source', 'Where agents and services register.', `<div class="ca
   { label: 'x402 provider domains', value: w.x402Services.uniqueProviders },
   ...(w.solanaAgents?.registries ?? []).map(r => ({ label: r.label, value: r.accounts })),
 ], compact)}</div>`)}
-${fnotes(['Directories overlap in unknown proportion — never sum across rows.', 'Solana counts come directly from on-chain registry programs — an upper bound of registrations, not active agents.', `The catalog contains ${fmt(w.x402Services.totalListings)} listings across ${fmt(w.x402Services.uniqueProviders)} provider domains.${catalogShare == null ? "" : ` The two largest hosts account for about ${fmt(catalogShare)}% of listings.`} Listing counts fluctuate more than the number of providers.`])}`)
+${fnotes(['Directories overlap in unknown proportion — never sum across rows.', 'Solana counts come directly from on-chain registry programs — an upper bound of registrations, not active agents.', `The catalog returned ${fmt(w.x402Services.totalListings)} listings across ${fmt(w.x402Services.uniqueProviders)} provider domains.${catalogGap}${catalogShare == null ? "" : ` The two largest hosts account for about ${fmt(catalogShare)}% of listings.`} Listing counts fluctuate more than the number of providers.`])}`)
 const sa = w.standardsAdoption
 const AGENT_CHECKS = [['ucp', 'UCP'], ['mcpServerCard', 'MCP server card'], ['agentSkills', 'Agent skills'], ['webBotAuth', 'web-bot-auth'], ['a2aAgentCard', 'A2A agent card'], ['acp', 'ACP'], ['mpp', 'MPP'], ['x402', 'x402'], ['ap2', 'AP2']]
 const saMap = Object.fromEntries(sa.rows.map(r => [r.check, r.value]))
@@ -318,7 +321,7 @@ mkPage('demand-developers', 'Demand & developers', `
 ${kpis([
   { l: `Inference · ${infDays.length} days`, v: compact(infDays.reduce((s2, r) => s2 + r.tokens, 0)), f: 'OpenRouter, tokenizer-specific' },
   { l: `Daily tokens · ${infDays.at(-1).date.slice(5)}`, v: compact(infDays.at(-1).tokens), f: 'latest full day' },
-  { l: 'SDK downloads / week', v: compact(w.devAdoption.totalWeeklyAvg4w), f: `${w.devAdoption.components.length}-package basket, weekly avg` },
+  { l: 'SDK downloads / week', v: compact(w.devAdoption.totalWeeklyAvg4w), f: sourceStamp('devAdoption') },
 ])}
 ${sec('Demand side', 'Inference volume, day by day.', chartBox('OpenRouter tokens per day', 'Daily demand · OpenRouter', infDays.map(r => ({ l: r.date, v: r.tokens })), { ranges: ['7D', '30D'], def: '30D' }))}
 ${sec('Supply side · developers', 'Payment-SDK adoption.', `<div class="card" style="padding:6px 18px"><table><thead><tr><th>Package</th><th>Registry</th><th style="text-align:right">Weekly avg</th></tr></thead><tbody>
@@ -332,7 +335,7 @@ ${sec('Pipeline', 'From public chains to one file.', `<div class="card pad prose
 <p><b>3 · Aggregate.</b> We use each source’s observation time for daily cutoffs. Cumulative snapshots may include a partial day. Corrections can revise historical values.</p>
 <p><b>4 · Publish.</b> One open file per axis: <code>data.json</code> (measured on-chain) and <code>web-sources.json</code> (sourced off-chain). Free, open, no key required.</p></div>`)}
 ${sec('Reading the numbers', 'How to cite these figures', `<div class="card pad" style="font-size:13px;color:var(--muted);line-height:1.7"><ul style="margin-left:18px">
-<li>Daily figures use the last observed complete UTC day — if our number differs from a live tracker, that is usually why.</li>
+<li>We group daily figures by Coordinated Universal Time (UTC). Each day ends at midnight UTC. The chart excludes the day still in progress, so a live tracker may show a different total.</li>
 <li>Treat transfer activity and registered identities as separate measures. Neither establishes active commercial use. Each section states what its number actually measures.</li>
 <li>The animated total sums different event types that may overlap. Only its moving increment is estimated, using the last full x402 day. ACP V2 jobs are shown separately.</li></ul></div>`)}
 ${sec('Sources & attribution', 'Data sources', `<div class="card pad"><a href="/source-registry.json">Source registry · JSON ↗</a>

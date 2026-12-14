@@ -186,7 +186,15 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
  .card:has(table){padding:4px 9px!important}.path{font-size:11px}.foot{gap:11px;font-size:10.5px}
 }
 @media(max-width:390px){.art{width:29%;top:9px}.context{grid-template-columns:1fr}.ledger-row{padding:11px 8px}.rate span svg{display:none}.headings button{gap:1px}.chartv text{font-size:10px}}
-@media(prefers-reduced-motion:no-preference){.chartv svg{animation:appear .24s ease-out}@keyframes appear{from{opacity:.5}to{opacity:1}}}
+@media(prefers-reduced-motion:no-preference){
+  .chartv .reveal-series .bar.rise{
+    transform-box:fill-box;transform-origin:center bottom;
+    animation:chart-rise 520ms cubic-bezier(.22,1,.36,1) var(--lag) backwards
+  }
+  .chartv .reveal-series .trace{animation:chart-trace 560ms cubic-bezier(.25,.68,.35,1)}
+  @keyframes chart-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @keyframes chart-trace{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .summary {background:var(--paper);border:0;border-radius:0;box-shadow:none}
@@ -360,5 +368,7 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
 
 .news-trigger{display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:36px;font-size:12px;font-weight:540;white-space:nowrap}
 .news-trigger:hover,.news-trigger[aria-expanded=true]{color:var(--brand)}
-@media(max-width:1210px){.news-trigger span{display:none}.news-trigger{width:36px}.tools{gap:12px}}
+@media(max-width:1210px){.tools{gap:12px}.news-trigger svg{display:none}}
+@media(min-width:390px) and (max-width:860px){.topbar .news-trigger svg{display:block}}
+@media(max-width:360px){.topbar .logo img{width:138px}}
 @media(max-width:860px){.tools .news-trigger{display:none}.topbar .news-trigger{margin-left:auto;margin-right:8px}}
