@@ -10,13 +10,13 @@ import { TRACKED_CHAINS_LABEL, TRACKED_PROTOCOLS } from "@/lib/coverage";
 export const metadata: Metadata = {
   title: "Data | agent economy",
   description:
-    "One open dataset for on-chain agentic payments — schema-stable, MCP-native, and free. Everything the site shows, as JSON.",
+    "Public JSON feeds for AI agent payments, registrations, jobs, service listings, web standards, developer activity and markets.",
   alternates: { canonical: "https://agenteconomy.to/data" },
   twitter: {
     card: "summary_large_image",
     title: "Data | agent economy",
     description:
-      "One open dataset for on-chain agentic payments — schema-stable, MCP-native, and free. Everything the site shows, as JSON.",
+      "Public JSON feeds for AI agent payments, registrations, jobs, service listings, web standards, developer activity and markets.",
     creator: "@realdora_eth",
   },
 };
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 // Top-level shape of agenteconomy.to/data.json. Descriptions are the data fields
 // each key holds — what each protocol *is* lives on its own page (linked via href).
 const SCHEMA: { key: string; what: string; href?: string }[] = [
-  { key: "x402", href: "/x402", what: "Transactions, settled volume, facilitators, market share, and monthly / daily / per-chain series." },
+  { key: "x402", href: "/x402", what: "Transactions, gross transfer volume, facilitators, market share, and monthly / daily / per-chain series." },
   { key: "olas", href: "/olas", what: "Total transactions, a per-chain breakdown, and a weekly series." },
   { key: "virtualsAcp", href: "/virtuals-acp", what: "Total memos, plus daily memos and unique senders." },
   { key: "erc8004Registry", href: "/erc-8004", what: "Agents registered — total, per chain, and daily." },
@@ -45,7 +45,7 @@ export default async function DataPage() {
     { value: events, label: "indexed events" },
     { value: String(TRACKED_PROTOCOLS), label: "standards" },
     { value: TRACKED_CHAINS_LABEL, label: "chains" },
-    { value: `$${data.price.volumeM}M`, label: "x402 settled" },
+    { value: data.grossVolumeUsd === null ? "—" : `${(data.grossVolumeUsd / 1e6).toFixed(1)}M`, label: "x402 gross transfer volume" },
   ];
 
   return (
@@ -58,8 +58,7 @@ export default async function DataPage() {
             <div className="ae-route-kicker">/data</div>
             <h1>Data</h1>
             <p>
-              One open dataset for on-chain agentic payments — schema-stable, MCP-native, and free. Everything this
-              site shows, as JSON.
+              Explore protocol activity, service listings, developer usage and markets through free JSON feeds.
             </p>
           </div>
           <Link href="/" className="ae-route-home-link">
@@ -71,7 +70,7 @@ export default async function DataPage() {
         {/* Live coverage stats */}
         <section className="mt-20 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-8">
-            Coverage{updated ? ` · updated ${updated}` : ""}
+            On-chain coverage{updated ? ` · updated ${updated}` : ""}
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10">
             {STATS.map((s) => (
@@ -87,26 +86,29 @@ export default async function DataPage() {
 
         {/* Access */}
         <section className="mt-24 border-t border-[var(--line)] pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">The feed</div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Public feeds</div>
           <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-8">
-            One request. No key, no signup — point an agent at it, or pull it into a sheet.
+            Choose a feed to open the JSON. No API key or signup required.
           </p>
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-5 font-mono text-[13px] leading-relaxed overflow-x-auto">
-            <span className="text-[var(--muted)] select-none">$ </span>
-            <span className="text-[#006f49]">curl</span>{" "}
-            <span className="text-[#3e443c]">https://agenteconomy.to/data.json</span>
+          <div className="divide-y divide-[var(--line)]">
+            {[
+              ["data.json", "Protocol activity, including x402 payments, ERC-8004 registrations and Tempo channels."],
+              ["web-sources.json", "Markets, directories, domain scans, SDK downloads and model usage. Also includes Masumi and Solana records."],
+              ["coverage-extensions.json", "Virtuals ACP V2 jobs and ERC-8004 registration sources, with coverage notes."],
+            ].map(([file, summary]) => (
+              <div key={file} className="grid gap-2 py-5 md:grid-cols-[270px_1fr]">
+                <a className="font-mono text-[15px] text-[#006f49] hover:underline w-fit" href={"/" + file}>{file} ↗</a>
+                <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-2xl">{summary}</p>
+              </div>
+            ))}
           </div>
-          <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-3xl mt-5">
-            Served as a single JSON document with permissive CORS, so it works the same from an agent, a browser, or a
-            spreadsheet. MCP-native — the same shape an agent reads is the shape you read.
-          </p>
         </section>
 
         {/* What's inside */}
         <section className="mt-24 border-t border-[var(--line)] pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">What&apos;s inside</div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Inside data.json</div>
           <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-12">
-            Eight top-level keys — five tracked protocols, Base activity, the sources behind them, and a timestamp.
+            Protocol records, Base activity, sources and the last refresh time.
           </p>
           <div className="flex flex-col">
             {SCHEMA.map((row) => (
@@ -130,10 +132,10 @@ export default async function DataPage() {
         {/* Sources + CTA */}
         <section className="mt-24 border-t border-[var(--line)] pt-12 flex flex-col items-start gap-6">
           <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-2xl">
-            Sourced from public on-chain data through Dune and direct indexing — see exactly how it&apos;s built.
+            Each feed has its own dates and units. Check the methodology before combining figures.
           </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-            <a href="https://agenteconomy.to/data.json" className="ae-hero-cta">
+            <a href="/data.json" className="ae-hero-cta">
               GET data.json
               <ArrowRightIcon />
             </a>

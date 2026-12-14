@@ -9,33 +9,33 @@ import { DASHBOARD_URL } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "Methodology | agent economy",
   description:
-    "How agent economy builds every metric from public on-chain activity — sourced via Dune and direct indexing, traceable and citable.",
+    "How Agent Economy measures protocol activity and reports service listings, web standards, developer activity and market data.",
   alternates: { canonical: "https://agenteconomy.to/methodology" },
   twitter: {
     card: "summary_large_image",
     title: "Methodology | agent economy",
     description:
-      "How agent economy builds every metric from public on-chain activity — sourced via Dune and direct indexing, traceable and citable.",
+      "How Agent Economy measures protocol activity and reports service listings, web standards, developer activity and market data.",
     creator: "@realdora_eth",
   },
 };
 
-const PIPELINE = [
+const MEASURES = [
   {
-    step: "Pull from the chain",
-    body: "Agent-payment events are sourced from public on-chain data — through Dune and direct RPC indexing — across every tracked network.",
+    step: "Measure protocol activity",
+    body: "We read public records through Dune, network nodes and indexers. Each protocol has its own unit, such as a payment, a registration or a channel event. The activity index counts events across those series.",
   },
   {
-    step: "Decode & normalize",
-    body: "Raw events become one consistent shape — protocol, chain, agent, amount, timestamp — and are deduplicated across sources.",
+    step: "Check what agents can use",
+    body: "We track provider domains in x402 Bazaar and server names in the MCP Registry. Directories can overlap, so we show their counts separately. A listing tells us a service is available for discovery.",
   },
   {
-    step: "Aggregate",
-    body: "Totals, daily and monthly series, and market share are computed from those events — not hand-entered or adjusted.",
+    step: "Look for signs of adoption",
+    body: "Cloudflare Radar scans domains weekly for standards such as UCP and x402. These counts describe the sites scanned that week. They cannot tell us how many purchases took place.",
   },
   {
-    step: "Publish",
-    body: "Everything lands in a single schema-stable, MCP-native data.json that refreshes continuously. One source, versioned and citable.",
+    step: "Put activity in context",
+    body: "OpenRouter reports model usage, npm and PyPI report package downloads, and CoinGecko provides prices and trading volume. Automated installs can contribute downloads. We keep all of these figures separate from the on-chain activity index.",
   },
 ];
 
@@ -49,7 +49,7 @@ export default function MethodologyPage() {
           <div>
             <div className="ae-route-kicker">/methodology</div>
             <h1>Methodology</h1>
-            <p>Every metric on agent economy is built from public on-chain activity — here&apos;s exactly how.</p>
+            <p>We measure activity on public blockchains and track adoption through directories, web scans and usage reports.</p>
           </div>
           <Link href="/" className="ae-route-home-link">
             Back to home
@@ -57,14 +57,14 @@ export default function MethodologyPage() {
           </Link>
         </section>
 
-        {/* Pipeline */}
+        {/* Source definitions */}
         <section className="mt-24 border-t border-[var(--line)] pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">From block to number</div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">How we measure</div>
           <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-12">
-            Four steps, run continuously — from public chain data to one clean feed.
+            What each source can tell us.
           </p>
           <ol className="flex flex-col">
-            {PIPELINE.map((s, i) => (
+            {MEASURES.map((s, i) => (
               <li
                 key={s.step}
                 className="grid grid-cols-[auto_1fr] gap-x-6 md:gap-x-10 py-7 border-t border-[var(--line)] first:border-t-0"
@@ -85,7 +85,7 @@ export default function MethodologyPage() {
         <section className="mt-24 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Coverage</div>
           <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-6">
-            6 agent-payment standards plus Base activity, across 12+ chains.
+            Each source has its own reporting period. Check the date on the dashboard before comparing figures.
           </p>
           <Link
             href="/data"
@@ -98,7 +98,7 @@ export default function MethodologyPage() {
         {/* CTA */}
         <section className="mt-24 border-t border-[var(--line)] pt-12 flex flex-col items-start gap-6">
           <p className="font-display italic text-[var(--ink)] text-[28px] leading-snug max-w-2xl">
-            The raw feed behind every figure is public — one request away.
+            Check the source, date and limitations for each metric.
           </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <a href={DASHBOARD_URL} className="ae-hero-cta">
@@ -106,10 +106,10 @@ export default function MethodologyPage() {
               <ArrowRightIcon />
             </a>
             <a
-              href="https://agenteconomy.to/data.json"
+              href={DASHBOARD_URL + "/methodology"}
               className="font-mono text-[13px] uppercase tracking-[0.16em] text-[var(--muted)] hover:text-[var(--green)] transition"
             >
-              View data.json →
+              View source details →
             </a>
           </div>
         </section>

@@ -2,6 +2,8 @@ import { DASHBOARD_URL } from "@/lib/site-data";
 import Script from "next/script";
 import type { Metadata } from "next";
 
+import { SourceWall } from "@/components/landing/SourceWall";
+import { DashboardTopics } from "@/components/landing/DashboardTopics";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { getProtocolIndex } from "@/lib/protocol-index";
@@ -37,7 +39,7 @@ export default async function Home() {
         "@id": `${SITE_URL}/#collection-page`,
         url: SITE_URL,
         name: "agent economy",
-        description: "The data authority for the agent economy, covering tracked agent-payment and agent-infrastructure protocols.",
+        description: "Explore AI agent payments, identities and jobs alongside service directories, adoption of commerce standards, developer activity and token markets.",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         mainEntity: { "@id": `${SITE_URL}/#protocols` },
       },
@@ -53,7 +55,7 @@ export default async function Home() {
       <section className="intro wrap" aria-label="Overview">
       <div className="intro-copy">
       <h1>The agent economy,<br/><em>in motion.</em></h1>
-      <p>See how AI agents make payments, register identities and complete jobs across public blockchains.</p>
+      <p>Track AI agent payments, jobs and identities. See how the web is adapting to agentic commerce.</p>
       <div className="actions">
       <a className="primary" href={DASHBOARD_URL}>Open Dashboard <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a>
       <a className="plain" href="/methodology">How we measure</a></div>
@@ -88,25 +90,11 @@ export default async function Home() {
         </a>
         </div>
       </section>
-      <section id="sources" className="source-wall wrap" aria-labelledby="wall-title">
-      <h2 id="wall-title">The standards, partners and sources <em>behind the data.</em></h2>
-      <dl>
-      <div className="source-row">
-      <dt>Standards by</dt>
-      <dd><span className="source-mark"><img src="/logos/wall/coinbase.svg" alt="" style={{height:26}}/>Coinbase</span><span className="source-mark"><img src="/logos/wall/ethereum.svg" alt="" className="mono" style={{height:28}}/>Ethereum</span><span className="source-mark"><img src="/logos/wall/stripe.svg" alt="" style={{height:26}}/>Stripe</span><span className="source-mark"><img src="/logos/wall/tempo.svg" alt="" className="mono" style={{height:26}}/>Tempo</span><span className="source-mark"><img src="/logos/protocols/virtuals.png" alt="" style={{height:27}}/>Virtuals</span><span className="source-mark"><img src="/logos/protocols/olas.png" alt="" className="mono" style={{height:26}}/>Olas</span></dd></div>
-      <div className="source-row">
-      <dt>x402 partners</dt>
-      <dd><span className="source-mark"><img src="/logos/wall/google.svg" alt="" style={{height:26}}/>Google</span><span className="source-mark"><img src="/logos/wall/visa.svg" alt="" className="mono" style={{height:20}}/>Visa</span><span className="source-mark"><img src="/logos/wall/aws.svg" alt="" className="mono" style={{height:24}}/>AWS</span><span className="source-mark"><img src="/logos/wall/circle.svg" alt="" style={{height:27}}/>Circle</span><span className="source-mark"><img src="/logos/wall/anthropic.svg" alt="" className="mono" style={{height:25}}/>Anthropic</span><span className="source-mark"><img src="/logos/wall/vercel.svg" alt="" className="mono" style={{height:24}}/>Vercel</span><span className="source-mark"><img src="/logos/wall/cloudflare.svg" alt="" style={{height:25}}/>Cloudflare</span></dd></div>
-      <div className="source-row">
-      <dt>On-chain sources</dt>
-      <dd><span className="source-mark"><img src="/logos/wall/dune.svg" alt="" style={{height:28}}/>Dune</span><span className="source-mark"><img src="/logos/wall/base.svg" alt="" style={{height:25}}/>Base</span><span className="source-mark"><img src="/logos/wall/arbitrum.svg" alt="" style={{height:27}}/>Arbitrum</span><span className="source-mark"><img src="/logos/wall/metamask.svg" alt="" style={{height:26}}/>MetaMask</span><span className="source-mark"><img src="/logos/wall/tempo.svg" alt="" className="mono" style={{height:26}}/>Tempo</span></dd></div>
-      <div className="source-row">
-      <dt>Off-chain sources</dt>
-      <dd><span className="source-mark"><img src="/logos/wall/coingecko.png" alt="" style={{height:27}}/>CoinGecko</span><span className="source-mark"><img src="/logos/protocols/x402.png" alt="" style={{height:25}}/>x402 Bazaar</span><span className="source-mark"><img src="/logos/wall/npm.svg" alt="" style={{height:22}}/>npm</span><span className="source-mark"><img src="/logos/wall/pypi.svg" alt="" style={{height:26}}/>PyPI</span><span className="source-mark"><img src="/logos/protocols/virtuals.png" alt="" style={{height:27}}/>Virtuals API</span></dd></div></dl></section>
+      <SourceWall />
       <section id="explore" className="explore wrap">
       <div className="heading">
       <h2>Inside the dashboard</h2>
-      <a className="plain" href={DASHBOARD_URL}>Explore all protocols <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a></div>
+      <a className="plain" href={DASHBOARD_URL}>Open Dashboard <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a></div>
       <div className="art cabinet" aria-label="Protocol explorer" role="group">
 
       <div className="stack-stage">
@@ -160,10 +148,12 @@ export default async function Home() {
       <p>See weekly transaction counts for Olas agents and compare activity across chains.</p></div></div>
 
       <a className="protocol-link" href={DASHBOARD_URL + "/x402"}><span>Explore x402</span><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a></div>
-</div></div></section>
+</div></div>
+      <DashboardTopics />
+      </section>
       <section className="build wrap">
       <h2>Use the data <em>in your own work.</em></h2>
-      <p>Use our public JSON feeds or connect an AI agent via MCP.</p>
+      <p>Get the public data feeds, connect via MCP or read the monthly report.</p>
       <div className="actions">
       <a className="plain" href="/data">Read the API docs <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"></path></svg></a>
       <a className="plain" href="/reports">Monthly reports <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"></path></svg></a></div></section></main>

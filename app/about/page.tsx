@@ -9,13 +9,13 @@ import { DASHBOARD_URL } from "@/lib/site-data";
 export const metadata: Metadata = {
   title: "About | agent economy",
   description:
-    "agent economy is the data authority for on-chain agentic payments — a neutral, open, on-chain reference for how autonomous agents move money.",
+    "Independent data on AI agent payments, jobs, services and the adoption of agent commerce standards.",
   alternates: { canonical: "https://agenteconomy.to/about" },
   twitter: {
     card: "summary_large_image",
     title: "About | agent economy",
     description:
-      "agent economy is the data authority for on-chain agentic payments — a neutral, open, on-chain reference for how autonomous agents move money.",
+      "Independent data on AI agent payments, jobs, services and the adoption of agent commerce standards.",
     creator: "@realdora_eth",
   },
 };
@@ -29,12 +29,12 @@ const PRINCIPLES = [
   {
     n: "02",
     title: "Open by default",
-    body: "The whole dataset is public and free — one JSON file, no key, no gate. Take it, cite it, build on it.",
+    body: "The JSON feeds are free to read without an account or API key. Use them in your research, cite them or build on them.",
   },
   {
     n: "03",
-    title: "One source of truth",
-    body: "Agentic payment data is scattered and inconsistent. We put it in one place, measured the same way across every standard.",
+    title: "Clear definitions",
+    body: "We label each metric by source and unit. A service listing, a software download and a payment each tell you something different.",
   },
 ];
 
@@ -49,8 +49,7 @@ export default function AboutPage() {
             <div className="ae-route-kicker">/about</div>
             <h1>About</h1>
             <p>
-              agent economy is the data authority for on-chain agentic payments — a neutral, open reference for how
-              autonomous agents move money on-chain.
+              Agent Economy tracks what AI agents do and the services, standards and tools people build for them.
             </p>
           </div>
           <Link href="/" className="ae-route-home-link">
@@ -63,13 +62,12 @@ export default function AboutPage() {
         <section className="mt-24 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Why</div>
           <p className="font-display italic text-[var(--ink)] text-[28px] leading-snug max-w-3xl mb-6">
-            AI agents have started paying each other on-chain. Almost nobody has clean numbers on it.
+            How much of agent commerce can we actually see?
           </p>
           <p className="text-[#3e443c] text-[16px] leading-relaxed max-w-3xl">
-            Inference, data, compute, API calls — agents are increasingly settling these in crypto, directly with one
-            another. The activity is real and growing fast, but the numbers behind it are scattered across protocols,
-            often self-reported, and hard to compare. agent economy turns that into a single, neutral, on-chain
-            reference — measured the same way across every standard, and free for anyone to use.
+            Public blockchains show payments, registrations and completed jobs. Service directories show what agents
+            can access. Weekly web scans show which commerce standards sites support. We put those observations
+            side by side so you can compare the availability of tools with recorded activity.
           </p>
         </section>
 
@@ -94,8 +92,8 @@ export default function AboutPage() {
             An independent project — the code and the data are public.
           </p>
           <p className="text-[#3e443c] text-[16px] leading-relaxed max-w-3xl mb-8">
-            agent economy is built and maintained by @realdora_eth. Every figure comes from public on-chain activity —
-            see exactly how on the methodology page, or pull the raw dataset yourself.
+            @realdora_eth builds and maintains Agent Economy. Read how each source contributes to the dashboard or
+            explore the public feeds yourself.
           </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <Link href="/methodology" className="ae-hero-cta">
