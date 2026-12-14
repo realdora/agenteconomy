@@ -1,0 +1,94 @@
+{
+  "window": [
+    "2026-12-14T10:51:15.354Z",
+    "2026-12-14T11:03:35.747Z"
+  ],
+  "usage": [
+    229.815,
+    243.026
+  ],
+  "runs": {
+    "payai": {
+      "executionId": "01M9T2ZH86ED9D4FCMDPG8Z7NZ",
+      "sqlSHA256": "5651e7a4e3b2539ff86842b3378fe97b8486a5f9f5be1a82aa79b25e81219708",
+      "state": "QUERY_STATE_COMPLETED",
+      "checkedAt": "2026-12-14T10:53:35.355Z",
+      "usageBefore": 229.815,
+      "startedAt": "2026-12-14T10:53:38.871925251Z",
+      "executedAt": "2026-12-14T10:54:34.059869537Z",
+      "compute": 5.677794118,
+      "rowCount": 3119,
+      "resultSHA256": "5e63b1ee8a5c103231d10f5d617f15c7a1b38662f6092ccd0f183c2503a4a0fa"
+    },
+    "evm": {
+      "executionId": "01M9T33RK75CJMYSP4E66A46E8",
+      "sqlSHA256": "d2a1fd5fdb15bd46b636e82c016c4572e92923562d9f679959eb3741e01849dc",
+      "state": "QUERY_STATE_CANCELLED",
+      "checkedAt": "2026-12-14T10:55:53.699Z",
+      "usageBefore": 239.505,
+      "startedAt": "2026-12-14T10:55:56.010910831Z",
+      "executedAt": "2026-12-14T10:56:11.017763988Z",
+      "compute": 1.273954546
+    },
+    "polygon": {
+      "executionId": "01M9T36257Q74CJMG7C7GBT479",
+      "sqlSHA256": "57c35ee92a3df6e8cbe710cdd678188dd44f1d86bf6e32c352fcf3a2ce45b5f1",
+      "state": "QUERY_STATE_COMPLETED",
+      "checkedAt": "2026-12-14T10:57:08.909Z",
+      "usageBefore": 240.779,
+      "startedAt": "2026-12-14T10:57:11.733992666Z",
+      "executedAt": "2026-12-14T10:57:12.960212973Z",
+      "compute": 0.073794118,
+      "rowCount": 5,
+      "resultSHA256": "6001125fe2a52b7692497e19fe3c031bdb1e45f4d4c50aecb3b76d15aa789792"
+    },
+    "erc": {
+      "executionId": "01M9T3AG22TN1A6HN180DN2VV7",
+      "sqlSHA256": "31d139e451dc37ea4e6016040658d075e8f2e351bff57178b1721496706503f5",
+      "state": "QUERY_STATE_COMPLETED",
+      "checkedAt": "2026-12-14T10:59:34.723Z",
+      "usageBefore": 240.86,
+      "startedAt": "2026-12-14T10:59:50.066432793Z",
+      "executedAt": "2026-12-14T10:59:58.359044727Z",
+      "compute": 0.600029412,
+      "rowCount": 74,
+      "resultSHA256": "a3500106e9f9840b59b247ba34b43f0189a81b2ab247bde1becc0fb9b7412ddc"
+    },
+    "peers": {
+      "executionId": "01M9T3CCXB3HZF8CFT2JB6QD6N",
+      "sqlSHA256": "dd4204fb6b709454a59e54fdcffdc22f4fdd46bd46c4a686a83bdf61a927d091",
+      "state": "QUERY_STATE_COMPLETED",
+      "checkedAt": "2026-12-14T11:00:36.883Z",
+      "usageBefore": 241.489,
+      "startedAt": "2026-12-14T11:00:40.604719234Z",
+      "executedAt": "2026-12-14T11:00:42.505619765Z",
+      "compute": 0.778970589,
+      "rowCount": 22,
+      "resultSHA256": "5374577bd94357bb168fb6beca26df79814760ee1b34ba985d64a76694444769"
+    },
+    "ultra": {
+      "executionId": "01M9T3EHWX5G0D3T83NW4WPECB",
+      "sqlSHA256": "e1aa734beace5b257ef0aafcb209f3ea9935ffffea0071a7c86dd25dee536634",
+      "state": "QUERY_STATE_COMPLETED",
+      "checkedAt": "2026-12-14T11:01:47.246Z",
+      "usageBefore": 242.294,
+      "startedAt": "2026-12-14T11:01:54.073547025Z",
+      "executedAt": "2026-12-14T11:01:58.813853226Z",
+      "compute": 0.323617649,
+      "rowCount": 17,
+      "resultSHA256": "4c9fc3687dc8b642afa0c5da3600a06f57697310f9846807de26c017049aca52"
+    },
+    "batch": {
+      "executionId": "01M9T3GJMK2SEX0VEBPK0F4RH0",
+      "sqlSHA256": "5e7cb9f808b156d1199057b0fe616e69ea65c86d68466c32ef2d1290a925a94a",
+      "state": "QUERY_STATE_COMPLETED",
+      "checkedAt": "2026-12-14T11:02:53.720Z",
+      "usageBefore": 242.658,
+      "startedAt": "2026-12-14T11:02:57.27904979Z",
+      "executedAt": "2026-12-14T11:03:00.71111554Z",
+      "compute": 0.3445,
+      "rowCount": 11,
+      "resultSHA256": "f201f2b6a298fb2b9931927780d2cd29b66225a2946d5b49c843d509659c6587"
+    }
+  }
+}

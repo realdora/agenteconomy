@@ -1,5 +1,7 @@
 # AgentEconomy 数据源 P0 合并审阅 · 2026 年 12 月 14 日
 
+**后续进展**　[12 月 14 日 Dune 逐笔对账](dune/README.md)已完成独立查询，列出 PayAI 批量转账缺口、Questflow 归属问题、七天注册差异及重复计数风险。以下保留 `74679a1` 查询前的审阅记录。
+
 两个版本都以 `1704fc5` 为共同起点。导入的 `fix/p0-source-integrity-20261214` 原样指向 `93085ea`。独立实现保留在 `design/edition` 的 `d73bdc0`。整合只发生在 `review/p0-reconciled-20261214`。
 
 补丁经独立 Git 索引还原，得到与 bundle 相同的文件树 `afa75ed9cca62bbda6b5add85cd997b5913cbebc`。原提交共改动 26 个文件，其中 9 个路径也被独立实现修改。逐项取用功能，没有直接套用补丁。线上查询、已发布快照、累计值、自动更新工作流均未修改。

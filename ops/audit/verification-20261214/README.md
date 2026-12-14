@@ -1,5 +1,7 @@
 # P0 data review · 14 December 2026
 
+[Follow-up Dune reconciliation](dune/README.md) records the later read-only diagnostics and remaining release decisions. No production query was changed.
+
 [Read the six-part comparison with 93085ea](P0-comparison.md) for the later audit, including the July freeze, the held weekly change and the new pagination checks. The numbers below describe the earlier d73bdc0 snapshot.
 
 This local candidate includes the scheduled updates through Git commit `1704fc5`. The [earlier check](review.json) was captured on 13 December at 23:51 UTC. The measurements below supersede its catalog, download estimate and token precision. The active Dune query definitions, x402 and ERC-8004 cumulative counts, amounts, frozen history and existing update schedules are unchanged. No paid queries were executed for this review.
