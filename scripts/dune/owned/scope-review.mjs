@@ -49,6 +49,31 @@ export function validateRegistry(sql, { frozen=false }={}) {
   return rows
 }
 
+// A shared rule for both PayAI Solana signers. Prior to activation only
+// the legacy signer is in scope, with its original filters and row counts.
+// Do not use USD pricing as a proxy for the presence of a transfer.
+export const usdcMint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+function transferScope(after, prefix='') {
+  const payer = prefix+'tx_signer'
+  return `(${payer} <> '${mainnet}' OR ${prefix}block_time >= ${after})
+    AND (${payer} NOT IN ('${legacy}', '${mainnet}') OR ${prefix}block_time < ${after}
+      OR (${prefix}token_mint_address = '${usdcMint}'
+          AND ${prefix}amount > 0
+          AND ${prefix}from_token_account <> ${prefix}to_token_account
+          AND ${prefix}from_token_account <> '' AND ${prefix}to_token_account <> ''
+          AND ${prefix}tx_id <> ''))`
+}
+
+// One transaction can carry several qualifying legs. Count its signature once
+// in the daily series too. Leave every qualifying USD leg for the gross sum.
+function dailySolanaCounts(after) {
+  const eligible = `st.tx_signer IN ('${legacy}', '${mainnet}') AND st.block_time >= ${after}`
+  return `count_if(NOT (${eligible}))
+           + count(DISTINCT CASE WHEN ${eligible} THEN st.tx_id END) AS txs,
+         count_if(xf.added AND NOT (${eligible}))
+           + count(DISTINCT CASE WHEN xf.added AND ${eligible} THEN st.tx_id END) AS added_txs`
+}
+
 // Build the review copy separately. The earliest release boundary is after
 // the last previously published day. No edits to baselines or old amounts.
 export function candidateSql(name, sql, from) {
@@ -66,8 +91,11 @@ raw_stats AS (`)
       `count_if(xf.added OR xf.address = ${quest}) AS added_txs\n  FROM evms.transactions`)
     sql = once(sql, 'WHERE et.success', `WHERE et.success
     AND (xf.address <> ${quest} OR et.block_time >= ${after})`)
-    sql = once(sql, 'WHERE st.block_time >=', `WHERE (st.tx_signer <> '${mainnet}' OR st.block_time >= ${after})
+    sql = once(sql, 'count(*) AS txs, count_if(xf.added) AS added_txs\n  FROM tokens_solana.transfers st',
+      dailySolanaCounts(after)+'\n  FROM tokens_solana.transfers st')
+    sql = once(sql, 'WHERE st.block_time >=', `WHERE ${transferScope(after,'st.')}
     AND st.block_time >=`)
+    sql = once(sql, 'registry version 2026-12-13-daily-v3.1-celo.', `registry version ${from}-daily-v3.2.`)
     sql = once(sql, "'2026-12-13-daily-v3.1-celo' AS daily_version", `'${from}-daily-v3.2' AS daily_version`)
     const current = dailyMembership(sql)
     const expected = before.map(r=>r.address===quest && r.chain==='polgyon' ? {...r,chain:'polygon'} : r)
@@ -83,6 +111,18 @@ raw_stats AS (`)
     const marker = `('payai',    '${legacy}', 'solana'),`
     sql = once(sql, marker, marker+`\n    ('payai',    '${mainnet}', 'solana'),`)
     if (name==='x402Cumulative') {
+      // Already in the cumulative IN list. Change the label only on Polygon
+      // from the same boundary, without joining the address a second time.
+      const registry = "('questflow', "+quest+", 'polygon')"
+      const original = sql.toLowerCase()
+      // The pinned EVM registry is inlined in three subqueries.
+      if (original.split(registry).length !== 4 || original.replaceAll(registry,'').includes(quest))
+        throw Error('Review cumulative Questflow membership and labels')
+      sql = once(sql, "        ELSE 'Other'\n      END AS facilitator\n  FROM tokens.transfers",
+        `        WHEN tx_from = ${quest} AND blockchain = 'polygon' AND block_time >= ${after} THEN 'Questflow'
+        ELSE 'Other'
+      END AS facilitator
+  FROM tokens.transfers`)
       sql = once(sql, `WHEN tx_signer = '${legacy}' THEN 'PayAI'`,
         `WHEN tx_signer IN ('${legacy}', '${mainnet}') THEN 'PayAI'`)
     }
@@ -90,7 +130,7 @@ raw_stats AS (`)
     if (i<0 || i!==sql.lastIndexOf('FROM tokens_solana.transfers')) throw Error('Unexpected transfer scope')
     const predicate=name==='x402Cumulative' ? 'WHERE tx_signer IN' : 'AND tx_signer IN'
     sql=sql.slice(0,i)+once(sql.slice(i),predicate,
-      predicate.split(' ')[0]+` (tx_signer <> '${mainnet}' OR block_time >= ${after})\n    AND tx_signer IN`)
+      predicate.split(' ')[0]+` ${transferScope(after)}\n    AND tx_signer IN`)
   } else throw Error('Unaffected query '+name)
   return once(sql,'-- Agent Economy owned', `-- REVIEW ONLY. Coverage changes from ${from} UTC. Requires matching receipts and cutover.\n-- Based on the existing Agent Economy owned`)
 }

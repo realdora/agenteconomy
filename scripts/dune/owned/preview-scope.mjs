@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { validDay } from '../x402-contract.mjs'
-import { candidateSql } from './scope-review.mjs'
+import { candidateSql, usdcMint } from './scope-review.mjs'
 import { questflowCandidate } from './questflow.mjs'
 
 const read = f => readFileSync(new URL(f,import.meta.url),'utf8')
@@ -23,7 +23,14 @@ if (!validDay(from) || from <= floor || Object.values(affected).some(key=>from <
 // Validate the existing cumulative Polygon registration before staging changes.
 questflowCandidate(read(manifest.queries.x402Daily.generated),read(manifest.queries.x402Cumulative.generated))
 const dir = mkdtempSync(join(tmpdir(),'ae-scope-'))
-const review = {from,active:false,queries:{}}
+const review = {
+  from,active:false,
+  questflow:{network:'polygon',change:'Other to Questflow from boundary only',cumulativeDelta:0},
+  payaiSolana:{mint:usdcMint,signers:'legacy and mainnet',count:'distinct signatures',
+    legs:'positive USDC between different token accounts',volume:'sum of priced eligible legs',
+    missingBatches:'no inferred rows or backfill'},
+  queries:{}
+}
 for (const name of Object.keys(affected)) {
   const q = manifest.queries[name]
   const current = read(q.generated)

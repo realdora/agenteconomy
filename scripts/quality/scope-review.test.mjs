@@ -2,12 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
-import { candidateSql,validateRegistry,quest,mainnet,legacy } from '../dune/owned/scope-review.mjs'
+import { candidateSql,validateRegistry,quest,mainnet,legacy,usdcMint } from '../dune/owned/scope-review.mjs'
 import { dailyMembership } from '../dune/owned/registry-lib.mjs'
 const read = name => readFileSync(new URL('../dune/owned/'+name,import.meta.url),'utf8')
 const manifest=JSON.parse(read('manifest.json'))
 const query=name=>read(manifest.queries[name].generated)
 const boundary='2026-12-14'
+const disallowed=[
+  ['other-mint',10,'a','b','wrong-token'],[null,10,'a','b','native'],
+  [usdcMint,0,'a','b','zero'],[usdcMint,1,'a','a','self'],
+  [usdcMint,null,'a','b','no-amount'],[usdcMint,5,null,'b','no-source'],
+  [usdcMint,1,'a',null,'no-destination'],[usdcMint,3,'a','b',null],
+  [usdcMint,2,'a','b',''],[usdcMint,2,'','b','blank-source']
+]
 
 test('all four pinned address lists parse and reject new typos or duplicate keys',()=>{
   const sizes={'6054244':96,'6057445':103,'6084776':7,'6148921':9}
@@ -30,6 +37,10 @@ test('only the proposed queries add PayAI mainnet while keeping the legacy signe
     if (name==='x402Cumulative') assert.ok(proposed.includes(`WHEN tx_signer IN ('${legacy}', '${mainnet}') THEN 'PayAI'`))
   }
   assert.throws(()=>candidateSql('x402Daily',query('x402Daily'),'2026-12-11'))
+  const cumulative=query('x402Cumulative')
+  const row="('questflow', "+quest+", 'polygon')"
+  assert.throws(()=>candidateSql('x402Cumulative',cumulative.replace(row,row.replace('polygon','base')),boundary),/Questflow/)
+  assert.throws(()=>candidateSql('x402Cumulative',cumulative.replace("ELSE 'Other'", "WHEN tx_from = "+quest+" THEN 'Questflow' ELSE 'Other'"),boundary),/Questflow/)
 })
 test('review SQL enforces the same start date for both new daily memberships',()=>{
   const sql=candidateSql('x402Daily',query('x402Daily'),boundary)
@@ -41,17 +52,27 @@ test('review SQL enforces the same start date for both new daily memberships',()
     db.function('date_trunc',(_,ts)=>ts.slice(0,10))
     db.exec(`ATTACH ':memory:' AS evms; ATTACH ':memory:' AS tokens_solana;
       CREATE TABLE evms.transactions(block_time TEXT,"from" TEXT,blockchain TEXT,success INT);
-      CREATE TABLE tokens_solana.transfers(block_time TEXT,tx_signer TEXT);`)
+      CREATE TABLE tokens_solana.transfers(block_time TEXT,tx_signer TEXT,tx_id TEXT,
+        token_mint_address TEXT,amount INT,from_token_account TEXT,to_token_account TEXT);`)
     const tx=db.prepare('INSERT INTO evms.transactions VALUES (?,?,?,?)')
-    const sol=db.prepare('INSERT INTO tokens_solana.transfers VALUES (?,?)')
+    const sol=db.prepare('INSERT INTO tokens_solana.transfers VALUES (?,?,?,?,?,?,?)')
     for (const day of ['2026-12-13',boundary,'2026-12-15']) {
       tx.run(day,quest,'polygon',1)
       tx.run(day,quest,'polygon',0)
       tx.run(day,quest,'base',1)
-      sol.run(day,legacy)
-      sol.run(day,mainnet)
-      sol.run(day,mainnet)
+      sol.run(day,legacy,'A',usdcMint,10,'a','b')
+      sol.run(day,legacy,'A',usdcMint,20,'a','c')
+      sol.run(day,mainnet,'B',usdcMint,10,'a','b')
+      sol.run(day,mainnet,'B',usdcMint,10,'a','c')
+      sol.run(day,mainnet,'C',usdcMint,10,'a','b')
+      for (const [mint,amount,src,dst,id] of disallowed) {
+        sol.run(day,legacy,id,mint,amount,src,dst)
+        sol.run(day,mainnet,id,mint,amount,src,dst)
+      }
     }
+    // Control for unrelated Solana scope. Two unpriced native legs still count as two rows.
+    const coinbase=rows.find(r=>r.project==='Coinbase'&&r.chain==='solana').address
+    for(let i=0;i<2;i++)sol.run(boundary,coinbase,'control',null,1,null,null)
     const local=sql.replace(/0x[0-9a-fA-F]{40}/g,a=>"'"+a.toLowerCase()+"'")
       .replace(/\(\s*VALUES(.*?)\)\s+(?:AS )?(?:t|added|additions)\(address, project, blockchain(, added)?\)/gs,
         (_,rows,added)=>'(SELECT column1 address, column2 project, column3 blockchain'+(added?',column4 added':'')+' FROM (VALUES'+rows+'))')
@@ -59,7 +80,7 @@ test('review SQL enforces the same start date for both new daily memberships',()
       .replaceAll('CAST(current_date AS TIMESTAMP)',"'2026-12-15'")
       .replaceAll("TIMESTAMP '","'").replaceAll('count_if(','sum(')
     assert.deepEqual(db.prepare(local).all().map(r=>[r.period,r.project,r.txs,r.added_txs]),
-      [[boundary,'PayAI',3,2],[boundary,'Questflow',1,1],['2026-12-13','PayAI',1,0]])
+      [[boundary,'PayAI',3,2],[boundary,'Coinbase',2,0],[boundary,'Questflow',1,1],['2026-12-13','PayAI',2+disallowed.length,0]])
   } finally { db.close() }
 })
 
@@ -68,13 +89,20 @@ test('cumulative and by-chain candidates count a batch once and keep its volume'
   try {
     db.function('date_trunc',(_,ts)=>ts.slice(0,10))
     db.exec(`ATTACH ':memory:' AS tokens_solana;
-      CREATE TABLE tokens_solana.transfers(block_time TEXT,tx_signer TEXT,tx_id TEXT,amount_usd INT);`)
-    const tx=db.prepare('INSERT INTO tokens_solana.transfers VALUES (?,?,?,?)')
+      CREATE TABLE tokens_solana.transfers(block_time TEXT,tx_signer TEXT,tx_id TEXT,amount_usd INT,
+        token_mint_address TEXT,amount INT,from_token_account TEXT,to_token_account TEXT);`)
+    const insert=db.prepare('INSERT INTO tokens_solana.transfers VALUES (?,?,?,?,?,?,?,?)')
+    const tx=(day,payer,id,usd)=>insert.run(day,payer,id,usd,usdcMint,usd,'a','b')
     for (const day of ['2026-12-13',boundary,'2026-12-15']) {
-      tx.run(day,legacy,'A',1)
-      tx.run(day,mainnet,'B',2)
-      tx.run(day,mainnet,'B',3)
-      tx.run(day,'unrelated','C',5)
+      tx(day,legacy,'A',1)
+      tx(day,mainnet,'B',2)
+      tx(day,mainnet,'B',3)
+      tx(day,'unrelated','C',5)
+      if(day===boundary){
+        for(const [mint,amount,src,dst,id] of disallowed){
+          for(const payer of [mainnet,legacy])insert.run(day,payer,id,91,mint,amount,src,dst)
+        }
+      }
     }
     const local=sql=>sql.replace(/\) AS t\(facilitator, address, chain\)/g,')')
       .replace(/SELECT facilitator, address, chain\s+FROM \(VALUES/g,'SELECT column1 facilitator, column2 address, column3 chain FROM (VALUES')

@@ -1,5 +1,9 @@
 # Owned production queries and registries
 
+## December 14 offline review
+
+`node scripts/dune/owned/preview-scope.mjs YYYY-MM-DD` writes three prospective SQL files and a review manifest in a temporary directory. They share a start date for the Questflow Polygon label and the PayAI Solana transfer rule. See the [replay and rollout notes](../../../ops/audit/verification-20261214/dune/README.md) for exclusions, missing batches, and the required collector changes. Keep the existing saved queries and live manifest together until a coordinated switch.
+
 ## December 13 daily coverage
 
 The [reconciled release](../../../ops/audit/verification-20261213/daily-release.json) uses 8748139 with the reviewed Base and Solana additions from December 5 and the Celo signer from [PR #53](https://github.com/realdora/agenteconomy/pull/53) from December 12 UTC. The saved default starts on December 9. Normal runs continue to override it with the moving daily cutoff. The legacy query is retained in `dailyAlternative` for historical checks. Roll back the saved definition, manifest, verification code, baseline and public feed together if needed.
