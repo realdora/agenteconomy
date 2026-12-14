@@ -1,3 +1,4 @@
+import {lessons,lessonUrl,research} from "@/lib/learn";
 import { dashboardTopics } from "@/lib/dashboard-topics";
 import { getProtocol, PROTOCOL_SLUGS } from "@/lib/protocol-data";
 import { getStatsContext } from "@/lib/stats-data";
@@ -26,6 +27,11 @@ export async function GET() {
     "- [What is the agent economy?](https://agenteconomy.to/stats/what-is-the-agent-economy): The agent economy is the network of people, businesses and software agents that exchange work, services and payments. An AI agent can find a supplier, carry out a task or make a purchase within limits set by the person or organization it represents.",
     "- [Agentic commerce](https://agenteconomy.to/agentic-commerce): Company disclosures on AI shopping, pilots and payments, alongside weekly web adoption. Cite the reporting period, source and limitations.",
     "- [Statistics](https://agenteconomy.to/stats): Research questions with methods and data sources.",
+    "",
+    "## Learn and original research", "",
+    `- [Learn](${BASE}/learn): Guides to agent data, commerce and payments.`,
+    `- [${research.title}](${BASE}${research.path}): ${research.summary} Reviewed ${research.date}.`,
+    ...lessons.map(g=>`- [${g.title}](${BASE}${lessonUrl(g)}): ${g.dek}`),
     "",
     "## Protocols",
     "",

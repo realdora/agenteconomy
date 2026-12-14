@@ -10,6 +10,7 @@ function MainNav(){
   return (<nav aria-label="Main">
       <a href="/#sources" aria-current={active("/#sources")}>Sources</a>
       <a href="/stats" aria-current={active("/stats")}>Stats</a>
+      <a href="/learn" aria-current={active("/learn")||active("/research")}>Learn</a>
       <a href="/reports" aria-current={active("/reports")}>Reports</a>
       <a href="/data" aria-current={active("/data")}>Data API</a>
       <a href="/about" aria-current={active("/about")}>About</a>

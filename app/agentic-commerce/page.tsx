@@ -76,7 +76,7 @@ export default async function Commerce() {
           </div>
         </article>) : <p>Company disclosures are temporarily unavailable. <a href={DASHBOARD_URL + path}>Check the dashboard ↗</a></p>}
       </section>
-      <div className="research-links"><a href="/methodology">How we measure →</a><a href="/data">Explore the data API →</a></div>
+      <div className="research-links"><a href="/research/who-checked-out">Who checked out? Read our study →</a><a href="/methodology">How we measure →</a><a href="/data">Explore the data API →</a></div>
     </main>
     <FooterSection />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(collection) }} />

@@ -1,3 +1,4 @@
+import {lessons, lessonUrl, research, updated as learnUpdated} from "@/lib/learn";
 import type { MetadataRoute } from "next";
 
 import { PROTOCOL_SLUGS } from "@/lib/protocol-data";
@@ -43,6 +44,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: commerceModified(commerceScan(ctx.web?.standardsAdoption)?.date, disclosures?.[0].date),
     changeFrequency: "weekly",
   });
+
+  liveRoutes.push(
+    {url:BASE+"/learn",lastModified:learnUpdated},
+    {url:BASE+research.path,lastModified:research.date},
+    ...lessons.map(g=>({url:BASE+lessonUrl(g),lastModified:g.reviewed}))
+  );
 
   const staticRoutes: MetadataRoute.Sitemap = ["/methodology", "/about"].map((path) => ({
     url: `${BASE}${path}`,

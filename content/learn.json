@@ -1,0 +1,274 @@
+[
+  {
+    "id": "ai-agent-data",
+    "topic": "Essentials",
+    "title": "What is AI agent data?",
+    "dek": "Tell registrations, tasks, payments and adoption signals apart.",
+    "art": "identity",
+    "metric": "agents",
+    "reviewed": "2026-12-14",
+    "reviewDays": 90,
+    "answer": "AI agent data is evidence of what software agents can do, what they have done and how people use them. A registry entry, a finished job and a payment each describe a different part of that story.",
+    "sections": [
+      [
+        "One assistant, several records",
+        "Imagine a travel assistant that registers an identity, checks four fares and books one ride. The registry might show one registration. The fare service could record four requests. The booking system might count one order. Adding those numbers would give you six events, with no way to tell how many people used the service."
+      ],
+      [
+        "Which number answers your question?",
+        "To study supply, look at registered identities and listed services. To study usage, look for completed work over a defined period. To study spending, look for a payment amount and check whether it covers transfers, purchases or fees. Each question needs its own unit."
+      ],
+      [
+        "Check who recorded it",
+        "A blockchain can show that a transfer occurred. A retailer can report where orders came from. A web scan can find a technical capability. None of these observations alone tells you whether a human approved each purchase. Keep the date, population and collection method beside the figure."
+      ]
+    ],
+    "quiz": {
+      "question": "A registry adds 500 entries. How many people started using agents?",
+      "choices": [
+        "500 people",
+        "The registry cannot tell us"
+      ],
+      "correct": 1,
+      "reason": "An operator can register multiple identities and a registration can sit unused."
+    },
+    "sources": [
+      {
+        "name": "ERC-8004 identity registry",
+        "url": "https://eips.ethereum.org/EIPS/eip-8004"
+      },
+      {
+        "name": "AgentEconomy methodology",
+        "url": "/methodology"
+      }
+    ]
+  },
+  {
+    "id": "agent-transactions",
+    "topic": "Payments",
+    "title": "What counts as an agent transaction?",
+    "dek": "Follow a single purchase from request to payment.",
+    "art": "loop",
+    "metric": "x402",
+    "reviewed": "2026-12-14",
+    "reviewDays": 30,
+    "answer": "An agent transaction is an exchange a software agent carries out for someone. A store might count an order, a network might count a settlement, and an API might count paid requests. Always ask which record the number represents.",
+    "sections": [
+      [
+        "One purchase can leave several traces",
+        "Suppose your assistant buys a weather forecast for a trip. It asks for the forecast, reads the price, then sends a signed payment instruction with a second request. That is two requests for one forecast. If the second request succeeds, the seller may have one sale."
+      ],
+      [
+        "Where duplicates enter the count",
+        "A single blockchain transaction can contain several transfers. Counting transfers answers how many movements of funds took place. Counting distinct transaction identifiers answers how many transactions carried those movements. The gross amount can include fees and funds moving more than once."
+      ],
+      [
+        "What the chart lets you say",
+        "AgentEconomy follows known x402 facilitators on supported networks. Its daily series combines EVM activity with Solana transfer records. Test traffic, repeat calls and changes in facilitator coverage can all affect the count. Use it as a measure of tracked activity. A store receipt or order log would be needed to confirm retail purchases."
+      ]
+    ],
+    "quiz": {
+      "question": "One order creates two transfers. What is the confirmed order count?",
+      "choices": [
+        "One",
+        "Two"
+      ],
+      "correct": 0,
+      "reason": "The order is the unit in this example. The two transfers describe how funds moved."
+    },
+    "sources": [
+      {
+        "name": "x402 payment flow",
+        "url": "https://docs.x402.org/core-concepts/http-402"
+      },
+      {
+        "name": "Coverage and counting rules",
+        "url": "https://dashboard.agenteconomy.to/x402#counting"
+      }
+    ]
+  },
+  {
+    "id": "agentic-commerce",
+    "topic": "Commerce",
+    "title": "What is agentic commerce?",
+    "dek": "See where a shopper hands over a decision to software.",
+    "art": "bag",
+    "metric": "ucp",
+    "reviewed": "2026-12-14",
+    "reviewDays": 30,
+    "answer": "Agentic commerce is shopping or purchasing in which software acts on a buyer’s behalf. The buyer can delegate a search, a choice, an order or a payment. Those permissions can stop at different points.",
+    "sections": [
+      [
+        "Find me a ride",
+        "A traveler asks for a car to the airport under a fixed price. One assistant returns a list of options. A second can book the selected car after the traveler approves it. Both help the shopper, but only the second carries out the booking."
+      ],
+      [
+        "Look for the handoff",
+        "In March 2026, Mastercard described an agent completing a live ride booking in Singapore. The company also described how it captured consent and confirmed the payment. Software can carry out the final action while the person retains approval."
+      ],
+      [
+        "Read the evidence in order",
+        "A merchant can publish checkout capabilities before receiving a single order. A shopper can arrive from an AI chat and complete checkout manually. Ask who selected the item, who placed the order and who approved payment. Leave any unanswered step open."
+      ]
+    ],
+    "quiz": {
+      "question": "An order came through an AI referral. Who submitted it?",
+      "choices": [
+        "The agent",
+        "We need more evidence"
+      ],
+      "correct": 1,
+      "reason": "The referral tells us how the buyer arrived. It leaves the checkout step open."
+    },
+    "sources": [
+      {
+        "name": "Mastercard’s Singapore ride booking",
+        "url": "https://www.mastercard.com/news/ap/en/newsroom/press-releases/en/2026/mastercard-delivers-its-first-live-agentic-transaction-in-singapore-with-dbs-and-uob/"
+      },
+      {
+        "name": "Our review of seven disclosures",
+        "url": "/research/who-checked-out"
+      }
+    ]
+  },
+  {
+    "id": "how-x402-works",
+    "topic": "Payments",
+    "title": "What is x402 and how does it work?",
+    "dek": "See how an agent pays for one API call in two requests.",
+    "art": "wave",
+    "metric": "x402",
+    "reviewed": "2026-12-14",
+    "reviewDays": 30,
+    "answer": "x402 is an open payment standard for the web. It lets an API tell software what a request costs and how to pay for it. People and automated clients can both use it.",
+    "sections": [
+      [
+        "The server quotes a price",
+        "Imagine a map service that charges per route. An assistant asks for directions and receives HTTP 402 Payment Required, along with payment terms. The assistant can check the price against the budget its user set."
+      ],
+      [
+        "The client decides whether to pay",
+        "If the terms fit, the client can send a signed payment instruction with its next request. The server can use a facilitator to verify the instruction and handle settlement. The service can then return the route."
+      ],
+      [
+        "Reading activity",
+        "A payment record tells us something different from a directory listing. The same endpoint may serve thousands of paid requests or none at all. The x402 dashboard tracks activity linked to known facilitators."
+      ]
+    ],
+    "quiz": {
+      "question": "What does an HTTP 402 response establish?",
+      "choices": [
+        "The server asked for payment",
+        "Money has settled"
+      ],
+      "correct": 0,
+      "reason": "The response asks for payment. The client can still decline."
+    },
+    "sources": [
+      {
+        "name": "x402 protocol documentation",
+        "url": "https://docs.x402.org/core-concepts/http-402"
+      },
+      {
+        "name": "Facilitator coverage",
+        "url": "/stats/x402-facilitators"
+      },
+      {
+        "name": "x402 protocol guide and statistics",
+        "url": "/x402"
+      }
+    ]
+  },
+  {
+    "id": "agent-adoption",
+    "topic": "Adoption",
+    "title": "How many websites support AI agents?",
+    "dek": "Read a web scan and spot the limits of an adoption claim.",
+    "art": "globe",
+    "metric": "ucp",
+    "reviewed": "2026-12-14",
+    "reviewDays": 30,
+    "answer": "One way to measure adoption is to count websites that publicly advertise a capability an agent can use. The answer depends on which sites were checked, which feature was tested and when the scan ran.",
+    "sections": [
+      [
+        "Read the merchant’s menu",
+        "A merchant can publish a Universal Commerce Protocol (UCP) profile. It describes features such as checkout and fulfillment. Think of it as a menu of actions a service offers. Opening the menu leaves no evidence of an order."
+      ],
+      [
+        "Check the denominator",
+        "A crawler may try to reach more domains than it successfully checks. A signal can also appear alongside several other standards on one domain. You need the relevant tested population to calculate a rate and domain-level data to count unique sites across standards."
+      ],
+      [
+        "A weekly increase needs context",
+        "If the count goes up, check whether the sample changed or a test was revised. A signal can reflect a partial implementation. An actual order would need separate evidence from the retailer or payment network."
+      ]
+    ],
+    "quiz": {
+      "question": "A domain publishes a checkout profile. How many sales can we infer?",
+      "choices": [
+        "At least one",
+        "Unknown"
+      ],
+      "correct": 1,
+      "reason": "A capability can be visible before the first transaction takes place."
+    },
+    "sources": [
+      {
+        "name": "Google’s UCP profiles",
+        "url": "https://developers.google.com/merchant/ucp/guides/overview/ucp-profile"
+      },
+      {
+        "name": "Cloudflare Radar",
+        "url": "https://radar.cloudflare.com/ai-insights"
+      }
+    ]
+  },
+  {
+    "id": "service-listings",
+    "topic": "Adoption",
+    "title": "How do you count paid API listings?",
+    "dek": "What a directory can tell us about the supply of paid APIs.",
+    "art": "layers",
+    "metric": "listings",
+    "reviewed": "2026-12-14",
+    "reviewDays": 30,
+    "answer": "An x402 service directory lists resources that advertise payment terms. A provider can list many resources. To estimate the available supply, count distinct listings and keep the provider count separate.",
+    "sections": [
+      [
+        "Why the last page matters",
+        "The December 14, 2026 Bazaar snapshot returned 50,791 rows. One identical listing appeared at the end of one page and the start of the next. We checked the boundary with two page sizes and counted that listing once, leaving 50,790 listings."
+      ],
+      [
+        "What makes one service distinct?",
+        "A single host might offer a currency quote, a chart and a download at three endpoints. A directory can list all three. Counting the host once answers a different question about how concentrated the supply is."
+      ],
+      [
+        "From listing to usage",
+        "An advertised price is evidence of an offer. To establish demand, look for paid requests over a stated period. Without an identifier connecting a payment to the endpoint, the directory cannot tell you which service earned the money."
+      ]
+    ],
+    "quiz": {
+      "question": "One host lists four different endpoints. What should the directory show?",
+      "choices": [
+        "One listing",
+        "Four listings"
+      ],
+      "correct": 1,
+      "reason": "Distinct endpoints can belong to a single provider. Host counts and listing counts serve different purposes."
+    },
+    "sources": [
+      {
+        "name": "Bazaar counts on December 14, 2026",
+        "url": "/learn/bazaar-2026-12-14.json"
+      },
+      {
+        "name": "AgentEconomy web sources",
+        "url": "/web-sources.json"
+      },
+      {
+        "name": "How we count services",
+        "url": "/stats/how-many-services-accept-x402"
+      }
+    ]
+  }
+]
