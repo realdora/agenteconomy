@@ -29,10 +29,6 @@
 .lab-tabs small{margin-left:auto}
 .lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4.5%}
 .lab-grid a{display:grid;grid-template-columns:27% 1fr;align-items:center;gap:clamp(16px,1.8vw,26px);padding:30px 0;border-bottom:1px solid var(--line)}
-.lab-tile{overflow:hidden;display:grid;place-items:center;border-radius:9px;aspect-ratio:1.32;width:100%}
-.lab-tile svg{width:100%}
-.lab-tile.identity{background:#dcd8f7;color:#504097}.lab-tile.loop{background:#ffdfba;color:#8e411e}.lab-tile.wave{background:#d1ede0;color:#00664c}
-.lab-tile.bag{background:#c9e7ea;color:#155d66}.lab-tile.layers{background:#f7d4cb;color:#9b3925}.lab-tile.globe{background:#dee6c9;color:#435b24}
 .lab-grid h2{font-size:clamp(20px,1.72vw,26px);margin:6px 0;letter-spacing:-.037em}
 .lab-grid p{line-height:1.45;font-size:15px}
 .lab-grid .lab-label{font-size:11px}

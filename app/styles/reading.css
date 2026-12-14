@@ -1,0 +1,152 @@
+/* The home page pairs one study with three short routes into Learn. */
+.edition .reading {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(54px, 5.25vw, 80px) clamp(66px, 7vw, 110px);
+}
+.edition .reading .heading {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: clamp(25px, 2.85vw, 38px);
+}
+.edition .reading .plain { min-height: 44px; margin-block: -8px }
+.reading h2 span { color: var(--green) }
+.reading-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(34px, 4vw, 62px);
+}
+.reading-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 0;
+  color: var(--muted);
+  font: 500 11px/1.45 var(--label);
+  letter-spacing: .062em;
+  text-transform: uppercase;
+}
+.reading-meta :is(time, span)::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 50%;
+  margin: 0 10px 2px;
+}
+.edition .reading-study {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 6px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: clamp(26px, 2.75vw, 40px);
+  color: #fffdf6;
+  background: #005e43;
+}
+.edition .reading-study:hover { color: #fffdf6 }
+.reading-study::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(#a9e3be .76px, transparent .94px) center / 18px 18px;
+  opacity: .24;
+}
+.reading-study .reading-meta { grid-column: 1 / -1; color: #baf2cf }
+.reading-study h3 {
+  grid-column: 1 / -1;
+  margin: clamp(17px, 1.65vw, 26px) 0 9px;
+  font-size: clamp(30px, 3.2vw, 46px);
+  line-height: 1.07;
+  font-weight: 555;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.reading-study h3 em {
+  display: block;
+  color: #c4f7cc;
+  font: italic 400 1.13em/1.06 var(--font-denton);
+  letter-spacing: -.043em;
+}
+.reading-illustration {
+  grid-area: 3 / 2;
+  place-self: end;
+  width: min(100%, 19vw, 257px);
+  margin: 0 -2% -3% 0;
+  color: #b9efc8;
+}
+.reading-illustration svg { width: 100%; display: block }
+.reading-action {
+  grid-area: 3 / 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  letter-spacing: -.015em;
+  font-weight: 525;
+  margin-top: auto;
+}
+.reading-guides {
+  display: grid;
+  grid-auto-rows: 1fr;
+  border-block: 1px solid var(--line);
+}
+.reading-guides li + li { border-top: 1px solid var(--line) }
+.reading-guides a {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 19% 1fr auto;
+  gap: clamp(15px, 1.75vw, 26px);
+  align-items: center;
+  padding-block: 18px;
+  padding-right: 5px;
+}
+.reading-guides h3 {
+  font-size: clamp(20px, 1.72vw, 25px);
+  line-height: 1.16;
+  font-weight: 555;
+  letter-spacing: -.036em;
+  margin-top: 7px;
+  text-wrap: balance;
+}
+.reading-guides a > svg { color: var(--green) }
+@media (prefers-reduced-motion: no-preference) {
+  .reading .plain svg, .reading-action svg, .reading-guides a > svg { transition: transform .24s ease }
+  .reading .lab-tile svg, .reading-illustration { transition: transform .55s cubic-bezier(.22,.7,.25,1) }
+  .reading .plain:is(:hover, :focus-visible) svg,
+  .reading-study:is(:hover, :focus-visible) .reading-action svg,
+  .reading-guides a:is(:hover, :focus-visible) > svg { transform: translateX(4px) }
+  .reading-guides a:is(:hover, :focus-visible) .lab-tile svg { transform: scale(1.09) rotate(-5deg) }
+  .reading-study:is(:hover, :focus-visible) .reading-illustration { transform: translateY(-5px) rotate(-3deg) }
+}
+@media (max-width: 1000px) {
+  .reading-layout { column-gap: 3.5% }
+  .reading-guides a { padding-block: 14px; gap: 14px }
+  .reading-guides h3 { font-size: 19px }
+  .reading-meta { font-size: 10.5px }
+  .reading-study h3 { font-size: 2.95vw }
+  .reading-action { font-size: 14px; gap: 7px }
+}
+@media (max-width: 760px) {
+  .edition .reading { padding: 48px 0 54px }
+  .reading-layout { grid-template-columns: minmax(0,1fr); gap: 12px }
+  .reading-guides { border-top: 0 }
+  .reading-guides a { padding-block: 17px; grid-template-columns: min(21%, 104px) 1fr auto }
+  .reading-guides h3 { font-size: clamp(17px, 3.45vw, 22px); margin-top: 5px }
+  .reading-study h3 { font-size: clamp(24px, 6.7vw, 40px); margin: 16px 0 8px }
+  .reading-illustration { width: min(100%, 41vw, 245px) }
+  .edition .reading-study { padding: clamp(21px, 5.8vw, 34px) }
+}
+@media (max-width: 420px) {
+  .edition .reading .heading { margin-bottom: 20px; gap: 8px }
+  .reading-guides a { column-gap: 11px; padding-right: 2px }
+  .reading-guides a > svg { width: 16px }
+  .reading-meta { font-size: 10px; letter-spacing: .035em }
+  .reading-meta :is(time, span)::before { margin-inline: 7px }
+  .reading-action { font-size: 13px; gap: 5px }
+}

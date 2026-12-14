@@ -104,7 +104,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <h2 id="news-heading">What’s new</h2>
           <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
           <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
-  <a href="/learn"><strong>Learn</strong><span>Explore six short guides to agent data, payments and commerce.</span></a>
+  <a href="/learn"><strong>Learn</strong><span>Explore the full collection of guides and research behind our homepage picks.</span></a>
   <a href="/research/who-checked-out"><strong>Who checked out?</strong><span>What seven company announcements reveal about AI shopping.</span></a>
   <a href={DASHBOARD_URL + "/x402#activity"}><strong>Embed &amp; cite charts</strong><span>Share a chart that updates with the dashboard or keep a fixed copy.</span></a>
           <a href={GUIDE_PATH}><strong>What is the agent economy?</strong><span>Follow an agent from finding a service to paying for it, with links to the data behind each step.</span></a>
