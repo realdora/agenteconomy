@@ -1,0 +1,435 @@
+[
+  {
+    "project": "402104",
+    "url": "https://x402.load.network/supported",
+    "at": "2026-12-14T09:58:44.846Z",
+    "status": 502
+  },
+  {
+    "project": "anyspend",
+    "url": "https://mainnet.anyspend.com/x402/supported",
+    "at": "2026-12-14T09:58:44.858Z",
+    "status": 200,
+    "payloadSHA256": "0f85952c3377794f549e2453fe38ffa2371d8d1aa7d1799cdc5f4551bc822546",
+    "signers": {}
+  },
+  {
+    "project": "aurracloud",
+    "url": "https://x402-facilitator.aurracloud.com/supported",
+    "at": "2026-12-14T09:58:44.859Z",
+    "unverified": true
+  },
+  {
+    "project": "bitrefill",
+    "url": "https://api.bitrefill.com/x402/supported",
+    "at": "2026-12-14T09:58:44.859Z",
+    "status": 404
+  },
+  {
+    "project": "brave",
+    "url": "https://brave.com/search/api/supported",
+    "at": "2026-12-14T09:58:44.969Z",
+    "status": 301
+  },
+  {
+    "project": "cascade",
+    "url": "https://facilitator.cascade.fyi/supported",
+    "at": "2026-12-14T09:58:45.133Z",
+    "unverified": true
+  },
+  {
+    "project": "celo",
+    "url": "https://api.x402.celo.org/supported",
+    "at": "2026-12-14T09:58:49.436Z",
+    "status": 200,
+    "payloadSHA256": "69d07881ecdd21c82500ee497e02db24a1d4f22435ce294153511e166b5e2d87",
+    "signers": {
+      "eip155:42220": [
+        "0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48"
+      ]
+    }
+  },
+  {
+    "project": "codenut",
+    "url": "https://facilitator.codenut.ai/supported",
+    "at": "2026-12-14T09:58:45.174Z",
+    "unverified": true
+  },
+  {
+    "project": "coinbase",
+    "url": "https://api.cdp.coinbase.com/platform/v2/x402/supported",
+    "at": "2026-12-14T09:58:49.649Z",
+    "status": 401
+  },
+  {
+    "project": "corbits",
+    "url": "https://facilitator.corbits.dev/supported",
+    "at": "2026-12-14T09:58:45.244Z",
+    "unverified": true
+  },
+  {
+    "project": "daydreams",
+    "url": "https://facilitator.daydreams.systems/supported",
+    "at": "2026-12-14T09:58:45.271Z",
+    "status": 200,
+    "payloadSHA256": "fab25035ff564d770be586b233de693a9bfa3ab8ccb8b1daaac953094ddb8f2e",
+    "signers": {
+      "eip155:*": [
+        "0x1363c7ff51ccce10258a7f7bddd63baab6aaf678"
+      ],
+      "solana:*": [
+        "DuQ4jFMmVABWGxabYHFkGzdyeJgS1hp4wrRuCtsJgT9a"
+      ]
+    }
+  },
+  {
+    "project": "dexter",
+    "url": "https://facilitator.dexter.cash/supported",
+    "at": "2026-12-14T09:58:45.334Z",
+    "status": 308
+  },
+  {
+    "project": "figment",
+    "url": "https://api.figment.io/x402/supported",
+    "at": "2026-12-14T09:58:45.436Z",
+    "status": 401
+  },
+  {
+    "project": "fluxa",
+    "url": "https://facilitator.fluxapay.xyz/supported",
+    "at": "2026-12-14T09:58:45.705Z",
+    "status": 200,
+    "payloadSHA256": "92ea93295f31ca986032cd399eb7f73e2d21c681553944eaf4eca8f47798e975",
+    "signers": {
+      "eip155:8453": [
+        "0x3be45f576696a2fd5a93c1330cd19f1607ab311d"
+      ]
+    }
+  },
+  {
+    "project": "heurist",
+    "url": "https://facilitator.heurist.xyz/supported",
+    "at": "2026-12-14T09:58:45.739Z",
+    "status": 502
+  },
+  {
+    "project": "meridian",
+    "url": "https://api.mrdn.finance/supported",
+    "at": "2026-12-14T09:58:45.978Z",
+    "status": 404
+  },
+  {
+    "project": "mogami",
+    "url": "https://facilitator.mogami.tech/supported",
+    "at": "2026-12-14T09:58:46.347Z",
+    "status": 200,
+    "payloadSHA256": "43d75a683801f12b12517357e9b24806ec9646109e28146bc87cbb9ca0f9393e",
+    "signers": {}
+  },
+  {
+    "project": "obol",
+    "url": "https://x402.gcp.obol.tech/supported",
+    "at": "2026-12-14T09:58:46.358Z",
+    "status": 200,
+    "payloadSHA256": "f0cd8be3417d1e74f293cfd246abcd52022960b824c2c4117a53a441502afe65",
+    "signers": {
+      "eip155:8453": [
+        "0xd744494e28b01073514ebc89987b305001ed257a"
+      ],
+      "eip155:1": [
+        "0xd744494e28b01073514ebc89987b305001ed257a"
+      ],
+      "eip155:84532": [
+        "0xd744494e28b01073514ebc89987b305001ed257a"
+      ]
+    }
+  },
+  {
+    "project": "openfacilitator",
+    "url": "https://pay.openfacilitator.io/supported",
+    "at": "2026-12-14T09:58:46.602Z",
+    "status": 200,
+    "unverified": true
+  },
+  {
+    "project": "openmid",
+    "url": "https://facilitator.openmid.xyz/supported",
+    "at": "2026-12-14T09:58:46.621Z",
+    "status": 503
+  },
+  {
+    "project": "openx402",
+    "url": "https://open.x402.host/supported",
+    "at": "2026-12-14T09:58:46.701Z",
+    "unverified": true
+  },
+  {
+    "project": "payai",
+    "url": "https://facilitator.payai.network/supported",
+    "at": "2026-12-14T09:58:46.928Z",
+    "status": 200,
+    "payloadSHA256": "226cd03c2f98c5578157ac46eb0d3e51d0c6f1bc2bb9437b6fa2abf1ac3a5d69",
+    "signers": {
+      "eip155:*": [
+        "0x03a3f7ce8e21e6f8d9fa14c67d8876b2470dc2f1",
+        "0x25659315106580ce2a787ceec5efb2d347b539c9",
+        "0x2daaef6f941de214bf7d6daf322bc6bc7406accb",
+        "0x2fae4026a31f19183947f0a6045ef975ebfa9ca8",
+        "0x489c40fc3c2a19ad8cb275b7dd6aa194e9219c4f",
+        "0x675707bc7d03089f820c1b7d49f7480083e8f4df",
+        "0x6ccf245c883f9f3c6caee0687aa61daf7bc96e32",
+        "0x9df61a719ddae27c20a63a417271cc2c704654bd",
+        "0xaf990eef9846b63d896056050fdc0b28bca9c24b",
+        "0xb2bd29925cbbcea7628279c91945ca5b98bf371b",
+        "0xb8f41cb13b1f213da1e94e1b742ec1323235c48f",
+        "0xc6699d2aada6c36dfea5c248dd70f9cb0235cb63",
+        "0xe299c486066739c4a31609e1268d93229632dd47",
+        "0xe575fa51af90957d66fab6d63355f1ed021b887b",
+        "0xf46833d4ac4f0f1405cc05c30edfd86770f721c9"
+      ],
+      "solana:*": [
+        "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4",
+        "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+      ]
+    },
+    "kinds": [
+      {
+        "network": "solana",
+        "extra": {
+          "feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+        }
+      },
+      {
+        "network": "solana-devnet",
+        "extra": {
+          "feePayer": "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+        }
+      },
+      {
+        "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+        "extra": {
+          "feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+        }
+      },
+      {
+        "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+        "extra": {
+          "feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+        }
+      },
+      {
+        "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+        "extra": {
+          "feePayer": "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+        }
+      },
+      {
+        "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+        "extra": {
+          "feePayer": "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+        }
+      }
+    ]
+  },
+  {
+    "project": "pieverse",
+    "url": "https://facilitator.pieverse.io/supported",
+    "at": "2026-12-14T09:58:47.132Z",
+    "status": 200,
+    "payloadSHA256": "da6175489b727f3672de2270ff408d74923eea98e5b0178e40e3f832f46249c3",
+    "signers": {
+      "eip155:*": [
+        "0x12343e649e6b2b2b77649dfab88f103c02f3c78b",
+        "0xfa6b2a1fc2151197ce3242d0ea64327b798dbd4a"
+      ]
+    }
+  },
+  {
+    "project": "polygon",
+    "url": "https://x402.polygon.technology/supported",
+    "at": "2026-12-14T09:58:47.387Z",
+    "status": 200,
+    "payloadSHA256": "145bde8065a50980f6413c03880428a0512a83bf58a118f9c396b49dc3736ab0",
+    "signers": {
+      "eip155:137": [
+        "0x0a8b10fe8bd3072351600adef4796f3f7af72ab0",
+        "0x153f3a70e4400c211d9b482b62ad721bb02f96f6",
+        "0x76fcb8ae3365a487e6ea235386c1cf3abadeda60",
+        "0x9523b120c75640469f1d16490da0388928229452",
+        "0x971b4079a618f72fa0f1792b07ed5923dfbf3500",
+        "0xd5dd012019c58882dd507a8b3fcbb7b62e9a24c3",
+        "0xf744e153ef63f7eee4a58e0f13761d16c2125ee3",
+        "0xfff23108338c218f895d75980e14688218d4e92a"
+      ]
+    }
+  },
+  {
+    "project": "polymer",
+    "url": "https://api.polymer.zone/x402/v1/supported",
+    "at": "2026-12-14T09:58:47.413Z",
+    "status": 400
+  },
+  {
+    "project": "primer",
+    "url": "https://x402.primer.systems/supported",
+    "at": "2026-12-14T09:58:47.567Z",
+    "unverified": true
+  },
+  {
+    "project": "questflow",
+    "url": "https://facilitator.questflow.ai/supported",
+    "at": "2026-12-14T09:58:47.920Z",
+    "status": 302
+  },
+  {
+    "project": "relai",
+    "url": "https://facilitator.x402.fi/supported",
+    "at": "2026-12-14T09:58:48.104Z",
+    "unverified": true
+  },
+  {
+    "project": "thirdweb",
+    "url": "https://api.thirdweb.com/v1/payments/x402/supported",
+    "at": "2026-12-14T09:58:48.109Z",
+    "status": 401
+  },
+  {
+    "project": "threews",
+    "url": "https://three.ws/api/x402-facilitator/supported",
+    "at": "2026-12-14T09:58:48.219Z",
+    "status": 200,
+    "payloadSHA256": "b9414761ff4fa6d1da65ad81144ede995b2b815ae0df40184894838e81848c70",
+    "signers": {}
+  },
+  {
+    "project": "treasure",
+    "url": "https://x402.treasure.lol/facilitator/supported",
+    "at": "2026-12-14T09:58:48.439Z",
+    "status": 200,
+    "payloadSHA256": "9559c4866d135d3d4222d73dda059ee86a9a5ed46d87c11fc1cc6ba760084f82",
+    "signers": {}
+  },
+  {
+    "project": "ultravioletadao",
+    "url": "https://facilitator.ultravioletadao.xyz/supported",
+    "at": "2026-12-14T09:58:48.711Z",
+    "status": 200,
+    "payloadSHA256": "85d0fb0426643340edc3838d8618ac29febb30e045f53567866b18346b6ad732",
+    "signers": {
+      "eip155:46630": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:177": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:1187947933": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:84532": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:11142220": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:80002": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:421614": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:1301": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:8453": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:43114": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:133": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:56": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:1": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:10": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:130": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:999": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:42220": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:4663": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:534352": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp": [
+        "F742C4VfFLQ9zRQyithoj5229ZgtX2WqKCSFKgH2EThq"
+      ],
+      "eip155:5042": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:143": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:42161": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ],
+      "eip155:5042002": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1": [
+        "6xNPewUdKRbEZDReQdpyfNUdgNg8QRc8Mt263T5GZSRv"
+      ],
+      "eip155:11155420": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:998": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:324705682": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:43113": [
+        "0x34033041a5944b8f10f8e4d8496bfb84f1a293a8"
+      ],
+      "eip155:137": [
+        "0x103040545ac5031a11e8c03dd11324c7333a13c7"
+      ]
+    }
+  },
+  {
+    "project": "virtuals",
+    "url": "https://acpx.virtuals.io/supported",
+    "at": "2026-12-14T09:58:48.785Z",
+    "status": 404
+  },
+  {
+    "project": "x402jobs",
+    "url": "https://pay.x402.jobs/supported",
+    "at": "2026-12-14T09:58:48.973Z",
+    "status": 301
+  },
+  {
+    "project": "x402rs",
+    "url": "https://facilitator.x402.rs/supported",
+    "at": "2026-12-14T09:58:49.339Z",
+    "status": 404
+  },
+  {
+    "project": "xecho",
+    "url": "https://www.xechoai.xyz/supported",
+    "at": "2026-12-14T09:58:49.349Z",
+    "unverified": true
+  }
+]

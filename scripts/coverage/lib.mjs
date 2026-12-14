@@ -54,7 +54,8 @@ export function parseAcpRows(rows) {
 }
 
 export function parseSourceRows(rows, testnets = new Set()) {
-  return rows
+  const seen = new Set()
+  const parsed = rows
     .filter(r => !testnets.has(String(r.blockchain)))
     .map(r => ({
       day: dayOf(r.period),
@@ -64,6 +65,14 @@ export function parseSourceRows(rows, testnets = new Set()) {
       registered: int(r.registered),
       owners: int(r.unique_owners),
     }))
+  // The SQL groups by all four fields. A repeated group is not a second event.
+  for (const r of parsed) {
+    const key = JSON.stringify([r.day, r.chain, r.contract, r.source])
+    if (seen.has(key) || !isDay(r.day) || r.owners > r.registered)
+      throw Error('Invalid or repeated ERC-8004 source group on ' + r.day)
+    seen.add(key)
+  }
+  return parsed
 }
 
 // Permanent per-day rollup of the source rows: total, the top named sources,

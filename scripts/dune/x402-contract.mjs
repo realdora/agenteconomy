@@ -86,7 +86,8 @@ export function recoverTokenShare(split, receipt, probe) {
       [split.usdcVol,split.totalVol,split.usdcTxs].some(v=>v!==undefined)) return null
   if (!receipt?.executionId || probe?.execution_id!==receipt.executionId ||
       receipt.queryId!==8748140 || probe.query_id!==receipt.queryId ||
-      probe.state!=='QUERY_STATE_COMPLETED' || probe.error || probe.next_uri ||
+      probe.state!=='QUERY_STATE_COMPLETED' || probe.error || probe.next_uri || probe.is_partial ||
+      probe.next_offset!=null || probe.is_execution_finished===false ||
       !Number.isFinite(Date.parse(split.asOf)) || receipt.executedAt!==split.asOf ||
       probe.execution_ended_at!==split.asOf || probe.result?.metadata?.total_row_count!==1 ||
       !Array.isArray(probe.result.rows) || probe.result.rows.length!==1) return null

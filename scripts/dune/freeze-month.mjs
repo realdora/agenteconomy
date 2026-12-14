@@ -27,6 +27,7 @@ import { readFileSync, writeFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { foldX402Window, foldRegistryWindow } from './baseline-lib.mjs'
+import { checkRegistryFold } from './registry-history.mjs'
 import { getLatestResult, executeOnce } from './dune-api.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -84,7 +85,10 @@ if (baselines.erc8004Registry?.cutoff) {
     if (!qid) throw new Error('DUNE_QID_REGISTRY not set (the registry recent-window query id)')
     const rows = await coveredRows(qid, 'registry window', baselines.erc8004Registry.cutoff)
     const before = baselines.erc8004Registry.totalAgents
-    baselines.erc8004Registry = foldRegistryWindow(baselines.erc8004Registry, rows, NEW_CUTOFF)
+    const folded = foldRegistryWindow(baselines.erc8004Registry, rows, NEW_CUTOFF)
+    const extension = JSON.parse(readFileSync(join(__dirname, '../../public/coverage-extensions.json'), 'utf8'))
+    checkRegistryFold(baselines.erc8004Registry, folded, extension)
+    baselines.erc8004Registry = folded
     console.log(`registry: cutoff → ${NEW_CUTOFF}; agents ${before.toLocaleString()} → ${baselines.erc8004Registry.totalAgents.toLocaleString()}`)
     touched += 1
   }

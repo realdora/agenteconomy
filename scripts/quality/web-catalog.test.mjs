@@ -23,6 +23,28 @@ test('distinct listings can use the same URL. Short middle pages are retried wit
   for(const corrupt of [p=>p.items.pop(),p=>p.pagination.limit--,p=>p.items[0]={},p=>p.items[1]=p.items[0]])
     await assert.rejects(collectCatalog(fixture(pages(1103,1103,corrupt))),/Bazaar/)
 })
+test('one adjacent overlap needs two matching cross-checks, never counts twice and cannot hide a gap',async()=>{
+  const overlap=async (corrupt=-1,actual=1103)=>{
+    const seen=[]
+    const result=await collectCatalog(fixture(pages(actual,1103,(page,limit,offset)=>{
+      if(offset===1000)page.items[0]=listings[999]
+      if(limit===100){
+        seen.push(offset)
+        if(offset===corrupt)page.items[0]=listings[500]
+      }
+    })))
+    assert.deepEqual(seen,[900,1000,1100,1200,0])
+    return result
+  }
+  const x=await overlap()
+  assert.deepEqual([x.totalListings,x.returnedListings,x.reportedTotal,x.unreturnedListings,x.duplicateListings,x.duplicateOffset],
+    [1102,1103,1103,0,1,1000])
+  for(const start of [900,1000,1100,0])await assert.rejects(overlap(start),/boundary/)
+  await assert.rejects(overlap(-1,1102),/gap/)
+  await assert.rejects(collectCatalog(fixture(pages(1103,1103,(page,_,offset)=>{
+    if(offset===1000)page.items[0]=listings[998]
+  }))),/repeated/)
+})
 test('new total restarts from zero once and a moving second revision fails closed',async()=>{
   for(const persistent of [false,true]){
     let starts=0

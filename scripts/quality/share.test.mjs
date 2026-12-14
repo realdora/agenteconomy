@@ -13,7 +13,8 @@ test('only the exact previous aggregate can repair a rounded share without anoth
     {windowDays:7},{...tokenShare([row])},{asOf:'2026-12-12'}])
     assert.equal(recoverTokenShare({...old,...delta},receipt,probe),null)
   for(const delta of [{query_id:1},{execution_id:'other'},{execution_ended_at:asOf.slice(0,-2)+'Z'},
-    {next_uri:'more'},{state:'QUERY_STATE_COMPLETED_PARTIAL'},{error:{}},{result:null},
+    {next_uri:'more'},{next_offset:1},{is_partial:true},{is_execution_finished:false},
+    {state:'QUERY_STATE_COMPLETED_PARTIAL'},{error:{}},{result:null},
     {result:{...probe.result,metadata:{total_row_count:2}}},{result:{...probe.result,rows:[row,row]}},
     {result:{...probe.result,rows:[{...row,usdc_vol:null}]}}])
     assert.equal(recoverTokenShare(old,receipt,{...probe,...delta}),null)

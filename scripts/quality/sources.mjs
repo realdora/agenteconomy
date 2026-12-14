@@ -21,9 +21,13 @@ export function inspect(d,w,e,tempo,today) {
   if(w.x402Services.uniqueProviders>w.x402Services.totalListings) errors.push('Bazaar totals inconsistent')
   const cat=w.x402Services
   if(cat.reportedTotal!==undefined || cat.unreturnedListings!==undefined) {
-    if(!counts([cat.reportedTotal,cat.totalListings,cat.uniqueProviders,cat.unreturnedListings]) ||
-        !cat.uniqueProviders || cat.unreturnedListings>1 ||
-        cat.reportedTotal!==cat.totalListings+cat.unreturnedListings) errors.push('Invalid Bazaar page reconciliation')
+    const duplicates=cat.duplicateListings??0, returned=cat.returnedListings??cat.totalListings
+    if(!counts([cat.reportedTotal,cat.totalListings,cat.uniqueProviders,cat.unreturnedListings,duplicates,returned]) ||
+        !cat.uniqueProviders || duplicates+cat.unreturnedListings>1 ||
+        (duplicates && !(Number.isSafeInteger(cat.duplicateOffset) && cat.duplicateOffset>0 &&
+          cat.duplicateOffset<returned && cat.duplicateOffset%1000===0)) ||
+        cat.reportedTotal!==returned+cat.unreturnedListings || returned!==cat.totalListings+duplicates)
+      errors.push('Invalid Bazaar page reconciliation')
   }
   function check(rows,key,field,name) {
     if(!rows?.length || rows.some((r,i)=>!valid(r[key]) || (i && rows[i-1][key]>=r[key]) || !counts([r[field]])))
@@ -103,7 +107,7 @@ export function inspect(d,w,e,tempo,today) {
   add('tempoMpp','Tempo RPC','Channel events','Off-chain vouchers excluded','Type sum',tempo?.updatedAt)
   for(const [id,src,metric,limit,check,ttl] of [
     ['agentTokens','CoinGecko','Four-token market cap','Curated subset','Basket sum'],
-    ['x402Services','Coinbase Bazaar','Distinct hosts',cat.unreturnedListings?'One unreturned listing excluded':'Listings, not paid services','Page boundaries'],
+    ['x402Services','Coinbase Bazaar','Distinct hosts',cat.duplicateListings?'Repeated page boundary counted once':cat.unreturnedListings?'One unreturned listing excluded':'Listings, not paid services','Page boundaries'],
     ['agentSupply','MCP Registry','Latest listings','All statuses','Terminal cursor'],
     ['agentSupply','Smithery','Server listings','Overlaps MCP','Positive count'],
     ['virtuals','Virtuals API','Listed agents','Platform scope','Reported total'],

@@ -29,6 +29,7 @@ import {
 import { chainWindowTotals, foldChainWindow, selectUsagePeriod } from './dune/x402-chains-lib.mjs'
 import { queryCreditCap } from './dune/credit-policy.mjs'
 import { calendarRefreshDue } from './dune/refresh-policy.mjs'
+import { checkRegistryFold } from './dune/registry-history.mjs'
 import { makeReceiptClient, digest } from './dune/execution-receipts.mjs'
 import { prepareDaily, checkDailyRows, checkDailyResult, dailyVersion } from './dune/daily-revision.mjs'
 import { assertX402Contract, tokenShare, displayTokenShare, recoverTokenShare } from './dune/x402-contract.mjs'
@@ -1296,6 +1297,10 @@ async function main() {
         if (!folded) {
           console.log(`${state.query.label}: self-fold skipped (month-grain rows cannot fold mid-month)`)
           continue
+        }
+        if (key==='erc8004Registry') {
+          const extension=JSON.parse(readFileSync(join(OUT_DIR,'coverage-extensions.json'),'utf8'))
+          checkRegistryFold(base,folded,extension)
         }
         baselines[folder.baselineKey] = folded
         foldedCount += 1

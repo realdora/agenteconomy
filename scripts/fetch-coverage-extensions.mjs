@@ -18,6 +18,7 @@
 // Run: DUNE_API_KEY=xxx node scripts/fetch-coverage-extensions.mjs
 
 import {completeResults,mergeAcp} from './coverage/acp.mjs'
+import {registryHistory,requireReviewedHistory} from './dune/registry-history.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -155,13 +156,16 @@ async function main() {
         const freshRollup = rollupSources(fresh, { registry: REGISTRY })
         const main = readJson(DATA, {})?.erc8004Registry
         const check = reconcileWithRegistry(freshRollup, main?.daily, main?.asOf)
-        // A mismatch is stored, not hidden: the scan is still a direct chain
-        // read, but readers of this file must be able to see the disagreement.
-        if (check.mismatches.length) {
-          failed = true
-          console.error(`${series.key}: does not reconcile with published registry: ${JSON.stringify(check.mismatches.slice(0, 5))}`)
-        }
         const daily = mergeByDay(stored?.daily, freshRollup, window)
+        // Check the whole shared history, including dates outside this query.
+        // A failed check is confined to this section. Preserve the last snapshot.
+        const frozen=readJson(path.join(ROOT,'scripts/dune/baselines.json'),{})?.erc8004Registry
+        const history=registryHistory(frozen,main,{daily,asOf:window.end})
+        requireReviewedHistory(history)
+        if (!daily.length || daily.at(-1).day!==window.end ||
+            freshRollup.some(row=>row.day<window.start || row.day>window.end) ||
+            freshRollup.length!==(Date.parse(window.end)-Date.parse(window.start))/86400000+1)
+          throw Error('Incomplete ERC-8004 source window')
         const recentFloor = daily.length > RECENT_ROW_DAYS ? daily[daily.length - RECENT_ROW_DAYS].day : '0000-00-00'
         const recentRows = mergeByDay(stored?.recentRows, fresh, window).filter(r => r.day >= recentFloor)
         out.erc8004Sources = {
@@ -170,7 +174,7 @@ async function main() {
           method: 'Registered events on every Dune-indexed EVM chain, grouped by the host of the agent-card URI; testnets excluded',
           since: daily[0]?.day || window.start,
           last7: hostWeek(recentRows, REGISTRY, window.end),
-          reconcile: { comparedDays: check.compared, mismatches: check.mismatches },
+          reconcile: { comparedDays: check.compared, mismatches: check.mismatches, history },
           daily,
           recentRows,
         }

@@ -8,7 +8,7 @@ const archived = ['2026-11-28','2026-11-29'].map(day=>({day,executionId:'01M8SHT
 
 export function completeResults(payload, id) {
   const result = payload?.result
-  if (!id || payload?.execution_id!==id || payload.state!=='QUERY_STATE_COMPLETED' ||
+  if (!id || payload?.execution_id!==id || payload.state!=='QUERY_STATE_COMPLETED' || payload.is_partial || payload.error ||
       payload.next_offset!=null || payload.next_uri || !Array.isArray(result?.rows) ||
       result.metadata?.total_row_count!==result.rows.length)
     throw Error('Incomplete coverage result for '+id)

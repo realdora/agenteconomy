@@ -1,0 +1,49 @@
+{
+  "verifiedAt": "2026-12-14T10:03:36.260Z",
+  "r2Files": 3283,
+  "r2Checksums": true,
+  "matchedMiniAndGit": [
+    {
+      "date": "2026-12-13",
+      "commit": "bed580481cbf204e27229de5a2b13500af3dcf3b",
+      "capturedAt": "2026-12-13T10:01:07.137Z",
+      "manifestSha256": "37e349b3cdc2bacee276bb60021ae0f0632f9a39ee45da23f894d411c4aa6b2c",
+      "files": 112,
+      "queries": 8,
+      "feeds": {
+        "data": "12f83dcc1de4f3e4158f490f84cbc20ede8ba9b373f7c81d3a584cc705616549",
+        "tempo-data": "c56ccca96fbe3b1c5e3e70a9912282946d040a4ab76f7f5927d4994a17f7d35a",
+        "web-sources": "47d11a155599825618b52cbd9472bc23db4592812265a447f44b7e96b5cc832b",
+        "coverage-extensions": "12e1b3ed0b1580d52e8ef45c5aea4eef1899a0ca5c5145134043a113f8c6c7d3",
+        "monthly-reports": "c2807d857550646e9fcd6730ab10efc2a52b8d0d22b89085fe3fa74e07c09b23"
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "commit": "1704fc5268212ec28a77e30b2bd6a829a806a579",
+      "capturedAt": "2026-12-14T10:01:34.191Z",
+      "manifestSha256": "56aadc4bace92eca4059b94617e42a355633a14ae76c331f52441e633fe3b676",
+      "files": 134,
+      "queries": 8,
+      "feeds": {
+        "data": "dd7313db630a898d538a55648d388acce8cca2d5dd4c135c57b5ca55801ced01",
+        "tempo-data": "afedf0e566e8d18fea33bbc25546f765f2d9a647e97f8a0a182d28aaf5201ebb",
+        "web-sources": "2b3b40d9252cc2ba2b6034c87bc9656c0f358d5b37e869b1addeaecfa30f3ad5",
+        "coverage-extensions": "02b3084af7af8d3cf8389d9ba78442fa1e4647b42c2a2181049bd3c8d5fb1327",
+        "monthly-reports": "c2807d857550646e9fcd6730ab10efc2a52b8d0d22b89085fe3fa74e07c09b23"
+      }
+    }
+  ],
+  "recoveredTokenShare": {
+    "queryId": 8748140,
+    "executionId": "01M9QFYCKRJBS4M3QQT60ZR9G7",
+    "executedAt": "2026-12-13T10:42:40.039643Z",
+    "lastCostCredits": 1.047205883,
+    "sha256": "f3483ca9917448ff69aa72451853638332326f07c4eb490cccd2e186e89ac458",
+    "usdcVol": 1298493.0841270613,
+    "totalVol": 1298494.3864204413,
+    "usdcTxs": 8044644,
+    "totalPayments": 8044794,
+    "usdcSharePct": 99.99989970743088
+  }
+}

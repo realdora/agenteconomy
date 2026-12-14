@@ -785,9 +785,12 @@
     "tokenSplit": {
       "asOf": "2026-12-13T10:42:40.039643Z",
       "windowDays": 30,
-      "usdcSharePct": 100,
+      "usdcSharePct": 99.99989970743088,
       "totalPayments": 8044794,
-      "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume"
+      "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume",
+      "usdcVol": 1298493.0841270613,
+      "totalVol": 1298494.3864204413,
+      "usdcTxs": 8044644
     }
   },
   "baseAgentic": {

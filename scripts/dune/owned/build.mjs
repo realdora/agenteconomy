@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { extendRegistry, dailyMembership } from './registry-lib.mjs'
+import { questflowCandidate } from './questflow.mjs'
 const root = path.dirname(new URL(import.meta.url).pathname)
 const file = path.join(root, 'manifest.json')
 const manifest = JSON.parse(fs.readFileSync(file))
@@ -72,5 +73,15 @@ for (const [key, query] of Object.entries({...manifest.queries, dailyAlternative
     if (fs.readFileSync(path.join(root, query.generated), 'utf8') !== output) throw Error(`Generated SQL differs: ${key}`)
   } else fs.writeFileSync(path.join(root, query.generated), output)
 }
-if (!process.argv.includes('--check')) fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n')
+// Keep unactivated repairs outside the query manifest consumed by the collector.
+const active = key => fs.readFileSync(path.join(root, manifest.queries[key].generated), 'utf8')
+const repair = questflowCandidate(active('x402Daily'), active('x402Cumulative'))
+const candidateFile = path.join(root, 'candidates/x402DailyQuestflow.sql')
+if (process.argv.includes('--check')) {
+  if (fs.readFileSync(candidateFile, 'utf8') !== repair) throw Error('Questflow candidate differs')
+} else {
+  fs.mkdirSync(path.dirname(candidateFile), {recursive:true})
+  fs.writeFileSync(candidateFile, repair)
+  fs.writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n')
+}
 console.log('Owned queries verified; frozen source registries plus reviewed extensions; no executable external query references')

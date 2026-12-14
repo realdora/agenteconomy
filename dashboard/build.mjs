@@ -1,4 +1,5 @@
 import { displayTokenShare } from '../scripts/dune/x402-contract.mjs'
+import {registryHistory,requireReviewedHistory} from '../scripts/dune/registry-history.mjs'
 // Agent Economy dashboard · static multi-page build
 import {tempoDays} from '../scripts/quality/tempo.mjs'
 import {inspect, complete} from '../scripts/quality/sources.mjs'
@@ -24,7 +25,26 @@ const compact = n => n >= 1e12 ? (n / 1e12).toFixed(2) + 'T' : n >= 1e9 ? (n / 1
 const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const optional = file => existsSync(join(DATA,file)) ? JSON.parse(readFileSync(join(DATA,file),'utf8')) : null
 const tempo=optional('tempo-data.json')
-const quality=inspect(d,w,optional('coverage-extensions.json'),tempo,todayUTC)
+const extensions=optional('coverage-extensions.json')
+const quality=inspect(d,w,extensions,tempo,todayUTC)
+const registryNotes=[]
+if(extensions?.erc8004Sources){
+  try{
+    const frozen=JSON.parse(readFileSync(join(ROOT,'../scripts/dune/baselines.json'))).erc8004Registry
+    const history=registryHistory(frozen,d.erc8004Registry,extensions.erc8004Sources)
+    quality.registryHistory=history
+    requireReviewedHistory(history)
+    if(history.mismatches.length){
+      registryNotes.push(`The card-host scan and the registry differ on ${history.mismatches.length} of ${history.comparedDays} complete days compared through ${history.through}. The registration total uses the registry alone.`)
+      quality.issues.push('ERC-8004 · '+registryNotes[0])
+    }
+  }catch{
+    quality.host=null
+    quality.sources.find(row=>row.id==='erc8004Sources').publication='withheld'
+    registryNotes.push('The card-host comparison is under review. Registration counts come from the registry alone.')
+    quality.issues.push('ERC-8004 · '+registryNotes[0])
+  }
+}
 const tD=tempoDays(d.tempoMpp,tempo||{updatedAt:d.updatedAt},todayUTC,quality.issues)
 const lastActive=tD.findLast(r=>r.events>0)
 if (quality.errors.length) throw Error(quality.errors.join('; '))
@@ -228,7 +248,7 @@ protoPage('erc-8004', {
   ],
   charts: [{ kick: 'Daily', h2: 'Daily registrations.', html: chartBox('New ERC-8004 agents per day', 'Registered events, testnets excluded', regC.slice(-90).map(r => ({ l: r.day, v: r.agents })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
   split: { kick: 'Chains', h2: 'Registrations by chain.', html: (host?`<p class="chart-sub">${esc(host.from)} – ${esc(host.to)} · ${esc(host.largestSource)} hosted at least ${fmt(host.largestRegistered)} of ${fmt(host.total)} registration URIs (${(host.largestShare*100).toFixed(1)}%). Small groups are pooled. A shared host does not establish common ownership.</p>`:'') + hbars(d.erc8004Registry.chains.slice(0, 10).map(c => ({ label: c.name, value: c.agents })), compact) },
-  noteList: ['An identity count, not an activity count: registering is one transaction; a registered agent may be active, dormant, or abandoned.', 'Registration is cheap — one campaign on one chain can move the total quickly; watch the per-chain split.'],
+  noteList: ['Registration events count identities. A registered agent may be active, dormant or abandoned.', 'One campaign on a single chain can move the total quickly.', ...registryNotes],
 })
 protoPage('tempo-mpp', {
   kpiItems: [
@@ -285,7 +305,9 @@ ${w.agentTokens.basket.map(t => `<tr><td class="p">${esc(t.label)} <span class="
 ${fnotes([`Curated basket (FET/KITE/VIRTUAL/OLAS) — deliberately NOT CoinGecko's broad "AI Agents" category ($${compact(w.agentTokens.categories[0]?.mcap || 0)}, memecoin-contaminated), which is shown here only as reference.`, 'Market data is off-chain context, kept apart from measured on-chain activity.'])}`)
 const catalogShare = w.x402Services.top2ListingSharePct ?? w.x402Services.top2SharePct
 const sourceStamp=key=>(w.staleSections?.includes(key)?'Last good · ':'As of ')+(w[key].asOf?.slice(0,10)||'unknown')
-const catalogGap=w.x402Services.unreturnedListings
+const catalogGap=w.x402Services.duplicateListings
+  ? ' The API returned '+fmt(w.x402Services.returnedListings)+' rows. One listing appeared on two pages and was counted once.'
+  : w.x402Services.unreturnedListings
   ? ' The API reported '+fmt(w.x402Services.reportedTotal)+' listings. One entry was absent from both final-page checks and is excluded.' : ''
 mkPage('agent-supply', 'Agent supply', `
 ${kpis([
@@ -303,7 +325,7 @@ ${sec('Supply by source', 'Where agents and services register.', `<div class="ca
   { label: 'x402 provider domains', value: w.x402Services.uniqueProviders },
   ...(w.solanaAgents?.registries ?? []).map(r => ({ label: r.label, value: r.accounts })),
 ], compact)}</div>`)}
-${fnotes(['Directories overlap in unknown proportion — never sum across rows.', 'Solana counts come directly from on-chain registry programs — an upper bound of registrations, not active agents.', `The catalog returned ${fmt(w.x402Services.totalListings)} listings across ${fmt(w.x402Services.uniqueProviders)} provider domains.${catalogGap}${catalogShare == null ? "" : ` The two largest hosts account for about ${fmt(catalogShare)}% of listings.`} Listing counts fluctuate more than the number of providers.`])}`)
+${fnotes(['Directories overlap in unknown proportion — never sum across rows.', 'Solana counts come directly from on-chain registry programs — an upper bound of registrations, not active agents.', `We counted ${fmt(w.x402Services.totalListings)} listings across ${fmt(w.x402Services.uniqueProviders)} provider domains.${catalogGap}${catalogShare == null ? "" : ` The two largest hosts account for about ${fmt(catalogShare)}% of listings.`} Listing counts fluctuate more than the number of providers.`])}`)
 const sa = w.standardsAdoption
 const AGENT_CHECKS = [['ucp', 'UCP'], ['mcpServerCard', 'MCP server card'], ['agentSkills', 'Agent skills'], ['webBotAuth', 'web-bot-auth'], ['a2aAgentCard', 'A2A agent card'], ['acp', 'ACP'], ['mpp', 'MPP'], ['x402', 'x402'], ['ap2', 'AP2']]
 const saMap = Object.fromEntries(sa.rows.map(r => [r.check, r.value]))

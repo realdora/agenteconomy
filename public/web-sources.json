@@ -1,9 +1,7 @@
 {
-  "updatedAt": "2026-12-14T07:26:54.693Z",
+  "updatedAt": "2026-12-14T10:01:05.112Z",
   "schema": 2,
-  "staleSections": [
-    "x402Services"
-  ],
+  "staleSections": [],
   "agentTokens": {
     "asOf": "2026-12-14T07:26:54.964Z",
     "basket": [
@@ -59,13 +57,16 @@
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402Services": {
-    "asOf": "2026-12-13T23:48:19.276Z",
-    "uniqueProviders": 3926,
-    "totalListings": 50732,
-    "reportedTotal": 50733,
-    "unreturnedListings": 1,
+    "asOf": "2026-12-14T10:01:05.112Z",
+    "uniqueProviders": 3932,
+    "totalListings": 50790,
+    "reportedTotal": 50791,
+    "returnedListings": 50791,
+    "unreturnedListings": 0,
+    "duplicateListings": 1,
+    "duplicateOffset": 50000,
     "top2ListingSharePct": 6,
-    "note": "Coinbase x402 Bazaar. Only returned listings and observed hosts are counted. Listings do not prove payments. The API reports one more listing than its verified final page returns."
+    "note": "Coinbase x402 Bazaar. Only returned listings and observed hosts are counted. Listings do not prove payments. One identical listing appeared on both sides of a page boundary at two page sizes and was counted once."
   },
   "agentSupply": {
     "asOf": "2026-12-13T12:16:22.079Z",
@@ -1800,8 +1801,11 @@
   "x402TokenSplit": {
     "asOf": "2026-12-13T10:42:40.039643Z",
     "windowDays": 30,
-    "usdcSharePct": 100,
+    "usdcSharePct": 99.99989970743088,
     "totalPayments": 8044794,
-    "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume"
+    "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume",
+    "usdcVol": 1298493.0841270613,
+    "totalVol": 1298494.3864204413,
+    "usdcTxs": 8044644
   }
 }
