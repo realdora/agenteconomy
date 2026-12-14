@@ -160,7 +160,7 @@ async function main() {
         // Check the whole shared history, including dates outside this query.
         // A failed check is confined to this section. Preserve the last snapshot.
         const frozen=readJson(path.join(ROOT,'scripts/dune/baselines.json'),{})?.erc8004Registry
-        const history=registryHistory(frozen,main,{daily,asOf:window.end})
+        const history=registryHistory(frozen,main,{daily,asOf:window.end},today)
         requireReviewedHistory(history)
         if (!daily.length || daily.at(-1).day!==window.end ||
             freshRollup.some(row=>row.day<window.start || row.day>window.end) ||

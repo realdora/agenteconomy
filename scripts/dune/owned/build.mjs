@@ -3,6 +3,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { extendRegistry, dailyMembership } from './registry-lib.mjs'
 import { questflowCandidate } from './questflow.mjs'
+import { validateRegistry } from './scope-review.mjs'
 const root = path.dirname(new URL(import.meta.url).pathname)
 const file = path.join(root, 'manifest.json')
 const manifest = JSON.parse(fs.readFileSync(file))
@@ -21,6 +22,7 @@ for (const [key, query] of Object.entries({...manifest.queries, dailyAlternative
     const registry = manifest.registries[id]
     const raw = fs.readFileSync(path.join(root, registry.file), 'utf8')
     if (sha(raw) !== registry.sha256) throw Error(`Registry ${id} changed: review and version it before rebuilding`)
+    validateRegistry(raw,{frozen:true})
     const body = extendRegistry(normalize(raw), id, additions)
     if (/\bquery_\d+\b/.test(body)) throw Error(`Nested query dependency: ${id}`)
     sql = sql.replace(new RegExp(`\\bquery_${id}\\b`, 'g'), `(${body})`)

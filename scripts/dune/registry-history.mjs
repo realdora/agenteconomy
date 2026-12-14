@@ -24,13 +24,17 @@ function indexed(rows,field) {
   return values
 }
 
-export function registryHistory(frozen,registry,source) {
-  const cutoff=frozen?.cutoff?.slice(0,10), end=registry?.asOf?.slice(0,10)
+export function registryHistory(frozen,registry,source,today) {
+  const cutoff=frozen?.cutoff?.slice(0,10)
+  const stamp=Date.parse(registry?.asOf)
+  if(!Number.isFinite(stamp) || (today!=null&&!validDay(today)))throw Error('Invalid ERC-8004 observation date')
+  const observed=new Date(stamp).toISOString().slice(0,10)
+  const end=today && today<observed ? today : observed
   if(!validDay(cutoff) || !validDay(end) || !validDay(source?.asOf) || cutoff>end)
     throw Error('Invalid ERC-8004 cutoff')
   const ledger=indexed(frozen.daily,'agents'), recent=indexed(registry.daily,'agents'), totals=indexed(source.daily,'total')
   const from=frozen.daily[0].day
-  if(frozen.daily.at(-1).day>=cutoff || registry.daily.at(-1).day>end || source.daily.at(-1).day>source.asOf)
+  if(frozen.daily.at(-1).day>=cutoff || registry.daily.at(-1).day>observed || source.daily.at(-1).day>source.asOf)
     throw Error('ERC-8004 row outside declared range')
   for(const [date,value] of recent){
     if(date>=end)continue
@@ -52,6 +56,14 @@ export function registryHistory(frozen,registry,source) {
     if(published!==sources)mismatches.push({day,published,sources,reviewed:pair?.[0]===published&&pair[1]===sources})
   }
   return {from,through,comparedDays,matchedDays:comparedDays-mismatches.length,missing,mismatches}
+}
+
+// A 7D percentage compares two complete weeks. Old differences are disclosed
+// but only a gap or conflict inside these 14 days invalidates this comparison.
+export function blocksRegistryChange(history,latest) {
+  if(!history || !validDay(latest) || history.through<latest) return true
+  const from=shift(latest,-13)
+  return history.from>from || [...history.missing,...history.mismatches].some(r=>r.day>=from && r.day<=latest)
 }
 
 export function requireReviewedHistory(history){

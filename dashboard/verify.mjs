@@ -46,6 +46,14 @@ const audit=JSON.parse(read('dist/source-registry.json'))
 const feed=JSON.parse(read('data/data.json'))
 const web=JSON.parse(read('data/web-sources.json'))
 assert.deepEqual(audit.errors,[])
+if(web.staleSections?.includes('x402Services')){
+  assert.ok(pages.get('/agent-supply').includes('Bazaar refresh incomplete.'))
+  assert.ok(pages.get('/agent-supply').includes(web.x402Services.asOf.slice(0,10)))
+}
+if(audit.registryChangeBlocked){
+  assert.ok(overview.includes('7D change under review'))
+  assert.ok(pages.get('/erc-8004').includes('seven-day change is withheld'))
+}
 for (const q of Object.values(feed.meta.queries)) {
   assert.ok(audit.sources.some(s=>s.executionId===q.executionId && s.source==='Dune '+q.queryId))
 }

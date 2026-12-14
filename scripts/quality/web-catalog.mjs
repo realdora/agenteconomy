@@ -37,19 +37,21 @@ async function get(url, {request=fetch, wait=sleep, clock=Date.now}, validate, s
   }
 }
 
-const limit=1000
+const fingerprint=item=>createHash('sha256').update(JSON.stringify(item)).digest('hex')
+export const urlDigest=urls=>fingerprint([...urls].sort())
 function changed(message) { throw Object.assign(Error(message),{restart:true}) }
 async function scan(opts) {
-  let total, offset=0, first, last, overlap
-  const hosts=new Map(), seen=new Set()
+  let total, offset=0, limit=1000, first, last, overlap, pages=0
+  const hosts=new Map(), seen=new Set(), urls=new Map()
   const {wait=sleep,clock=Date.now}=opts
   do {
     const rows=await get(catalog+'?limit='+limit+'&offset='+offset,opts,page=>{
       const p=page?.pagination
-      if(p?.offset!==offset || p?.limit!==limit || !Number.isSafeInteger(p?.total) || p.total<=0 || p.total>200000)
+      if(p?.offset!==offset || !Number.isSafeInteger(p.limit) || p.limit<20 || p.limit>1000 ||
+          p.limit%10 || (pages && p.limit!==limit) || !Number.isSafeInteger(p.total) || p.total<=0 || p.total>200000)
         throw Error('Bazaar invalid pagination at '+offset)
       if (total!=null && total!==p.total) changed('Bazaar total changed at '+offset)
-      const expected=Math.min(limit,p.total-offset)
+      const expected=Math.min(p.limit,p.total-offset)
       const finalShort=offset>0 && expected>1 && offset+expected===p.total && page.items?.length===expected-1
       if(!Array.isArray(page.items) || (!finalShort && page.items.length!==expected))
         throw Error('Bazaar incomplete page at '+offset)
@@ -57,61 +59,76 @@ async function scan(opts) {
         const resource=item?.resource || item?.resourceUrl || item?.url
         let host
         try {host=new URL(resource).host} catch {}
-        if(!host) throw Error('Bazaar missing provider URL at '+offset)
-        // Distinct listings can share a URL. An identical record across pages
-        // may indicate a moved boundary, so restart instead of counting it twice.
-        return [createHash('sha256').update(JSON.stringify(item)).digest('hex'),host]
+        if(typeof resource!=='string' || !host) throw Error('Bazaar missing provider URL at '+offset)
+        return [fingerprint(item),host,resource,item.id]
       })
+      // Never accept the width or total from a failed response.
       total=p.total
+      limit=p.limit
       return batch
     },'Bazaar '+offset)
-    if(offset===0)first=rows.slice(0,100).map(([id])=>id)
-    for (const [index,[id,host]] of rows.entries()) {
+    pages++
+    if(!offset)first=rows.map(([id])=>id)
+    for (const [index,[id,host,url,key]] of rows.entries()) {
       if(seen.has(id)) {
-        // A single repeated boundary record is only admissible after both
-        // adjacent pages independently agree at a second page size.
         if(overlap || index!==0 || id!==last?.at(-1)?.[0])
           changed('Bazaar repeated listing at offset '+offset)
-        overlap={offset,left:last.slice(-100),right:rows.slice(0,100)}
+        overlap={offset,left:last,right:rows}
         continue
       }
+      // A price or timestamp change does not establish a second listing.
+      // Only explicit, distinct listing IDs can disambiguate a reused URL.
+      let keys=urls.get(url)
+      if(!keys)urls.set(url,keys=new Set())
+      const identity=typeof key==='string' && key.trim() || (Number.isSafeInteger(key)?String(key):null)
+      if(keys.size && (!identity || keys.has(null) || keys.has(identity)))
+        changed('Bazaar ambiguous repeated resource at '+offset)
+      keys.add(identity)
       seen.add(id)
       hosts.set(host,(hosts.get(host)||0)+1)
     }
     offset+=rows.length
     last=rows
     if(rows.length<limit)break
-    if(offset<total) await wait(250)
+    if(offset<total)await wait(250)
   } while(offset<total)
-  // The upstream total can exceed the accessible catalog by one. Only accept
-  // that specific terminal condition after independently proving the boundary.
+
+  const verifyPage=async (start,width,expected)=>{
+    await wait(250)
+    await get(catalog+'?limit='+width+'&offset='+start,opts,page=>{
+      const p=page?.pagination
+      if(p?.limit!==width || p.offset!==start || p.total!==total || !Array.isArray(page.items) ||
+          page.items.length!==expected.length || page.items.some((x,i)=>fingerprint(x)!==expected[i]))
+        changed('Bazaar boundary could not be verified at '+start)
+    },'Bazaar verification')
+  }
+  let crossWidth
   if(offset!==total || overlap) {
-    const verifyPage=async (start,expected)=>{
-      await wait(250)
-      await get(catalog+'?limit=100&offset='+start,opts,page=>{
-        const p=page?.pagination
-        if(p?.limit!==100 || p?.offset!==start || p.total!==total || !Array.isArray(page.items) ||
-          page.items.length!==expected.length || page.items.some((x,i)=>createHash('sha256').update(JSON.stringify(x)).digest('hex')!==expected[i]))
-          changed('Bazaar boundary could not be verified at '+start)
-      },'Bazaar verification')
-    }
-    if(total-offset+Number(!!overlap)!==1 || last.length===0)throw Error('Bazaar gap')
+    if(total-offset+Number(!!overlap)!==1 || last.length===0 || limit!==1000)throw Error('Bazaar gap')
     const base=Math.floor((offset-1)/100)*100
     if(overlap){
-      await verifyPage(overlap.offset-100,overlap.left.map(([id])=>id))
-      await verifyPage(overlap.offset,overlap.right.map(([id])=>id))
+      const {left,right,offset:at}=overlap
+      await verifyPage(at-100,100,left.slice(-100).map(([id])=>id))
+      await verifyPage(at,100,right.slice(0,100).map(([id])=>id))
+      // Re-reading on the same boundary cannot exclude a missing resource.
+      // Require a single response that includes BOTH sides of that boundary.
+      crossWidth=[90,110,130,170,190].find(width=>at%width)
+      const n=at%crossWidth
+      await verifyPage(at-n,crossWidth,[...left.slice(-n),...right.slice(0,crossWidth-n)].map(([id])=>id))
     }
-    if(base!==overlap?.offset)await verifyPage(base,last.slice(-(offset-base)).map(([id])=>id))
-    await verifyPage(base+100,[])
-    await verifyPage(0,first)
+    if(base!==overlap?.offset)await verifyPage(base,100,last.slice(-(offset-base)).map(([id])=>id))
+    await verifyPage(base+100,100,[])
   }
+  await verifyPage(0,limit,first)
   const [a,b=0]=[...hosts.values()].sort((a,b)=>b-a)
   return {asOf:new Date(clock()).toISOString(),uniqueProviders:hosts.size,totalListings:seen.size,
     reportedTotal:total,returnedListings:offset,unreturnedListings:total-offset,
     duplicateListings:offset-seen.size,...(overlap?{duplicateOffset:overlap.offset}:{}),
+    walk:{pages,limit,total,headRechecked:true,distinctUrls:urls.size,sha256:urlDigest(urls.keys()),
+      ...(overlap?{crossWidth}:{})},
     top2ListingSharePct:Math.round((a+b)/seen.size*100),
     note:'Coinbase x402 Bazaar. Only returned listings and observed hosts are counted. Listings do not prove payments.'+
-      (overlap?' One identical listing appeared on both sides of a page boundary at two page sizes and was counted once.':'')+
+      (overlap?' One identical listing appeared on both sides of a page boundary and was counted once.':'')+
       (offset!==total?' The API reports one more listing than its verified final page returns.':'')}
 }
 

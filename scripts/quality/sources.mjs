@@ -65,7 +65,7 @@ export function inspect(d,w,e,tempo,today) {
   if(ready('acpV2',a)) acp=acpWindow(a,e.runs.acpV2)
   if(acp && acp.daily.length<28) issues.push('ACP v2 trend has unverified days')
   if(!acp) issues.push('ACP v2 seven-day coverage unverified')
-  if(ready('erc8004Sources',h) && h.reconcile?.mismatches?.length===0){
+  if(ready('erc8004Sources',h) && Array.isArray(h.daily) && Array.isArray(h.recentRows) && h.reconcile?.mismatches?.length===0){
     const rows=h.recentRows.filter(r=>r.day>=addDays(h.asOf,-6) && r.day<=h.asOf)
     const daily=rollupSources(rows,{registry:h.registry})
     const overlap=daily.filter(r=>reg.some(t=>t.day===r.day))
@@ -118,6 +118,19 @@ export function inspect(d,w,e,tempo,today) {
     ['inferenceDemand','OpenRouter','Model tokens','Includes non-agent traffic','Daily sum']
   ]) add(src==='Smithery'?'smithery':id,src,metric,limit,check,id==='standardsAdoption'?w[id]?.meta?.date:w[id]?.asOf,ttl)
   add('virtualsAggregates','Virtuals ACP API','Sum of per-agent jobs','May count both parties','Page count',w.virtuals.aggregates?.asOf,72)
+  const catalogSource=sources.find(r=>r.id==='x402Services')
+  if(catalogSource.publication==='previous snapshot') catalogSource.freshness='review'
+  if(cat.walk!=null){
+    const c=cat.walk
+    if(!counts([c.limit,c.pages,c.total,c.distinctUrls]) || c.limit<20 || c.limit>1000 || c.limit%10 ||
+       c.total!==cat.reportedTotal || c.total>200000 || c.pages!==Math.ceil(c.total/c.limit) ||
+       c.distinctUrls<cat.uniqueProviders || c.distinctUrls>cat.totalListings ||
+       c.headRechecked!==true || !/^[0-9a-f]{64}$/.test(c.sha256) ||
+       (cat.duplicateListings && (c.limit!==1000 || ![90,110,130,170,190].includes(c.crossWidth) || !(cat.duplicateOffset%c.crossWidth))))
+      errors.push('Bazaar catalog evidence inconsistent')
+    catalogSource.check='Listing identities, URL digest, page widths, totals and first-page recheck'
+    catalogSource.walk=c
+  }
   const dailySource=sources.find(s=>s.id==='x402Daily')
   dailySource.registryVersion=d.x402.dailyCoverage?.registryVersion || d.x402.coverage?.registryVersion
   if(d.x402.dailyCoverage) {

@@ -17,29 +17,29 @@ function pages(actual,reported,change=()=>{}) {
 test('distinct listings can use the same URL. Short middle pages are retried without double counting',async()=>{
   let tries=0
   const p=await collectCatalog(fixture(pages(1103,1103,(page,_,offset)=>{
-    if(!offset && !tries++)page.items.pop()
+    if(!offset && tries++===0)page.items.pop()
   })))
-  assert.deepEqual([tries,p.totalListings,p.uniqueProviders,p.unreturnedListings,p.top2ListingSharePct],[2,1103,5,0,40])
+  assert.deepEqual([tries,p.totalListings,p.uniqueProviders,p.unreturnedListings,p.top2ListingSharePct],[3,1103,5,0,40])
   for(const corrupt of [p=>p.items.pop(),p=>p.pagination.limit--,p=>p.items[0]={},p=>p.items[1]=p.items[0]])
     await assert.rejects(collectCatalog(fixture(pages(1103,1103,corrupt))),/Bazaar/)
 })
-test('one adjacent overlap needs two matching cross-checks, never counts twice and cannot hide a gap',async()=>{
+test('one adjacent overlap must also match a page spanning the boundary',async()=>{
   const overlap=async (corrupt=-1,actual=1103)=>{
     const seen=[]
     const result=await collectCatalog(fixture(pages(actual,1103,(page,limit,offset)=>{
-      if(offset===1000)page.items[0]=listings[999]
-      if(limit===100){
+      if(offset<=1000 && offset+page.items.length>1000)page.items[1000-offset]=listings[999]
+      if(limit===100 || limit===90 || (limit===1000 && !offset && seen.at(-1)===1200)){
         seen.push(offset)
         if(offset===corrupt)page.items[0]=listings[500]
       }
     })))
-    assert.deepEqual(seen,[900,1000,1100,1200,0])
+    assert.deepEqual(seen,[900,1000,990,1100,1200,0])
     return result
   }
   const x=await overlap()
   assert.deepEqual([x.totalListings,x.returnedListings,x.reportedTotal,x.unreturnedListings,x.duplicateListings,x.duplicateOffset],
     [1102,1103,1103,0,1,1000])
-  for(const start of [900,1000,1100,0])await assert.rejects(overlap(start),/boundary/)
+  for(const start of [900,1000,990,1100,0])await assert.rejects(overlap(start),/boundary/)
   await assert.rejects(overlap(-1,1102),/gap/)
   await assert.rejects(collectCatalog(fixture(pages(1103,1103,(page,_,offset)=>{
     if(offset===1000)page.items[0]=listings[998]
@@ -54,20 +54,40 @@ test('new total restarts from zero once and a moving second revision fails close
     })))
     if(persistent)await assert.rejects(result,/total changed/)
     else assert.equal((await result).totalListings,1103)
-    assert.equal(starts,2)
+    assert.equal(starts,persistent?2:3)
   }
 })
 test('one unavailable terminal listing is disclosed only with a matching tail, empty next page and stable start',async()=>{
   const seen=[]
   const result=await collectCatalog(fixture(pages(1102,1103,(_,limit,offset)=>seen.push([limit,offset]))))
-  assert.deepEqual(seen,[[1000,0],[1000,1000],[100,1100],[100,1200],[100,0]])
+  assert.deepEqual(seen,[[1000,0],[1000,1000],[100,1100],[100,1200],[1000,0]])
   assert.deepEqual([result.totalListings,result.reportedTotal,result.unreturnedListings],[1102,1103,1])
-  for(const position of [0,1100,1200]){
+  for(const position of [1100,1200]){
     await assert.rejects(collectCatalog(fixture(pages(1102,1103,(p,limit,offset)=>{
       if(limit===100 && offset===position)p.items[0]=listings[200]
     }))),/boundary/)
   }
   await assert.rejects(collectCatalog(fixture(pages(1101,1103))),/incomplete/)
+})
+test('echoed width, whole first page, stable distinct URL digest and ambiguous price changes',async()=>{
+  const read=async mutate=>{
+    const visits=[]
+    const res=await collectCatalog(fixture(async url=>{
+      const params=new URL(url).searchParams, offset=Number(params.get('offset'))
+      visits.push([offset,Number(params.get('limit'))])
+      const items=Array.from({length:Math.min(20,45-offset)},(_,i)=>({resource:'https://demo.example/'+(offset+i)}))
+      mutate?.(items,offset,visits)
+      return Response.json({pagination:{limit:20,total:45,offset},items})
+    }))
+    return {res,visits}
+  }
+  const {res,visits}=await read()
+  assert.deepEqual(visits,[[0,1000],[20,20],[40,20],[0,20]])
+  assert.equal(res.walk.distinctUrls,45)
+  assert.equal(res.walk.pages,3)
+  assert.match(res.walk.sha256,/^[a-f0-9]{64}$/)
+  await assert.rejects(read((rows,n)=>{if(n===20)rows[0]={resource:'https://demo.example/1',price:2}}),/ambiguous/)
+  await assert.rejects(read((rows,n,v)=>{if(!n && v.length%4===0)rows.at(-1).price=1}),/boundary/)
 })
 function downloads(url) {
   const pkg=decodeURIComponent(url.split('/').at(url.includes('npmjs')?-1:-2))

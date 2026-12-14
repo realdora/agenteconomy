@@ -26,7 +26,7 @@
 import { readFileSync, writeFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { foldX402Window, foldRegistryWindow } from './baseline-lib.mjs'
+import { assertFoldCoverage, foldX402Window, foldRegistryWindow } from './baseline-lib.mjs'
 import { checkRegistryFold } from './registry-history.mjs'
 import { getLatestResult, executeOnce } from './dune-api.mjs'
 
@@ -58,6 +58,7 @@ async function coveredRows(qid, label, oldCutoff) {
     res = await executeOnce(qid, { windowStart: oldCutoff })
   }
   console.log(`${label}: using result executed ${res.executedAt} (${res.rows.length} rows)`)
+  assertFoldCoverage(res.payload, NEW_CUTOFF, res.limit)
   return res.rows
 }
 

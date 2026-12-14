@@ -26,9 +26,9 @@ export function extendRegistry(body, id, additions) {
   return `SELECT ${columns} FROM (${body}) legacy\nUNION ALL\nSELECT ${columns} FROM (VALUES\n${rows.join(',\n')}\n) added(${columns})`
 }
 
-// Parse the pinned daily VALUES lists and the single Solana SELECT addition.
+// Parse the pinned daily VALUES lists and the Solana SELECT additions.
 export function dailyMembership(sql) {
-  const pattern = /(?:\(|SELECT)\s*'?(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})'?\s*,\s*'([^']+)',\s*'(\w+)'(, true)?\s*(?=\))/g
+  const pattern = /(?:\(|SELECT)\s*'?(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})'?\s*,\s*'([^']+)',\s*'(\w+)'(, true)?\s*(?=\)|UNION ALL)/g
   const scopedCelo = sql.includes("project = 'Celo' AS added")
   return [...sql.matchAll(pattern)].map(([,a,project,chain,added])=>({
     address:a.startsWith('0x') ? a.toLowerCase() : a, project, chain, added:!!added || (scopedCelo && project==='Celo')

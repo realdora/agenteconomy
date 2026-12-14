@@ -271,6 +271,29 @@ export function foldOlasWindow(baseline, windowRows, targetCutoff) {
   }
 }
 
+// Ending after midnight does not prove that the query scanned a full day.
+// Both scheduled and manual folds must have complete, untruncated evidence.
+export function assertFoldCoverage(payload, cutoff, limit) {
+  const status=payload?._executionStatus || {}
+  const start=payload?.execution_started_at || status.execution_started_at || payload?.submitted_at || status.submitted_at
+  const rows=payload?.result?.rows
+  const state=payload?.state ?? status.state
+  if (state!=='QUERY_STATE_COMPLETED' || (status.state && status.state!==state) ||
+      payload.is_partial || status.is_partial || payload.error || status.error ||
+      (status.execution_id && payload.execution_id!==status.execution_id) ||
+      (status.query_id!=null && payload.query_id!=null && status.query_id!==payload.query_id) ||
+      (status.result_metadata?.total_row_count!=null && status.result_metadata.total_row_count!==rows?.length) ||
+      !Array.isArray(rows) || !Number.isSafeInteger(limit) || rows.length>=limit ||
+      payload.result.metadata?.total_row_count!==rows.length || payload.next_uri || payload.next_offset!=null)
+    throw Error('Cannot freeze a partial, paginated or unverified result')
+  if (payload.execution_started_at && status.execution_started_at &&
+      Date.parse(payload.execution_started_at)!==Date.parse(status.execution_started_at))
+    throw Error('Conflicting execution timestamps')
+  if (typeof start!=='string' || !/(Z|[+-]\d{2}:?\d{2})$/i.test(start) ||
+      !Number.isFinite(Date.parse(start)) || !Number.isFinite(Date.parse(cutoff)) || Date.parse(start)<Date.parse(cutoff))
+    throw Error('Cannot verify a complete UTC window through the freeze boundary')
+}
+
 // Fold window days [baseline.cutoff, newCutoff) into the registry baseline.
 export function foldRegistryWindow(baseline, windowRows, newCutoff) {
   if (!(newCutoff > baseline.cutoff)) throw new Error(`foldRegistryWindow: newCutoff ${newCutoff} must be after current cutoff ${baseline.cutoff}`)

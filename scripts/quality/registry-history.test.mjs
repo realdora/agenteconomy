@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {registryHistory,requireReviewedHistory,checkRegistryFold} from '../dune/registry-history.mjs'
-import {foldRegistryWindow} from '../dune/baseline-lib.mjs'
+import {blocksRegistryChange,registryHistory,requireReviewedHistory,checkRegistryFold} from '../dune/registry-history.mjs'
+import {foldRegistryWindow,assertFoldCoverage} from '../dune/baseline-lib.mjs'
 
 const [d1,d2,d3,d4]=[6,7,8,9].map(n=>'2026-04-0'+n)
 const frozen={cutoff:d2,totalAgents:1,chains:[{name:'Base',agents:1}],daily:[{day:d1,agents:1}]}
@@ -47,4 +47,30 @@ test('only an exact verified increment can move a registry cutoff',()=>{
   assert.throws(()=>checkRegistryFold(frozen,{...folded,daily:folded.daily.slice(1)},ext),/history/)
   ext.runs.erc8004Sources.ok=false
   assert.throws(()=>checkRegistryFold(frozen,folded,ext),/cover/)
+})
+
+test('a late completion, missing timestamp or incomplete result cannot seal a UTC date',()=>{
+  const cutoff='2026-07-05'
+  const sample={execution_started_at:'2026-07-05T00:00:00Z',execution_ended_at:'2026-07-05T00:01:00Z',
+    state:'QUERY_STATE_COMPLETED',result:{rows:[{registered:1}],metadata:{total_row_count:1}}}
+  assert.doesNotThrow(()=>assertFoldCoverage(sample,cutoff,200))
+  for (const patch of [
+    {execution_started_at:'2026-07-04T07:52:43.20555Z'},
+    {execution_started_at:'2026-07-05T00:10:00+01:00'},
+    {execution_started_at:null},{is_partial:true},{error:{}},{_executionStatus:{is_partial:true}},{next_offset:0},{_executionStatus:{execution_started_at:'2026-07-04T10:00:00Z'}},{state:'QUERY_STATE_COMPLETED_PARTIAL'},{next_offset:1},
+    {result:{rows:[{}],metadata:{total_row_count:2}}}
+  ]) assert.throws(()=>assertFoldCoverage({...sample,...patch},cutoff,200))
+  assert.throws(()=>assertFoldCoverage(sample,cutoff,1))
+})
+
+test('only disagreements in the two displayed weeks block the weekly change',()=>{
+  const h={from:'2026-04-06',through:'2026-12-11',missing:[],mismatches:[{day:'2026-11-27'}]}
+  assert.equal(blocksRegistryChange(h,h.through),false)
+  h.mismatches[0].day='2026-11-28'
+  assert.equal(blocksRegistryChange(h,h.through),true)
+  h.mismatches=[]
+  h.missing=[{day:h.through}]
+  assert.equal(blocksRegistryChange(h,h.through),true)
+  assert.equal(blocksRegistryChange(h,'2026-12-12'),true)
+  assert.equal(registryHistory(frozen,registry,source,d3).through,d2)
 })

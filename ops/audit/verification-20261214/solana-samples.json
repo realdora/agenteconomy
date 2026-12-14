@@ -1,0 +1,29 @@
+{
+  "observed": "2026-12-14",
+  "rpc": "https://api.mainnet-beta.solana.com",
+  "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "samples": [
+    {
+      "signature": "kuZiJtn2i151qCnWR8FFn8Zwvf9ezVZ6e5cFjpVn5f2iM8MYuZ2ExWxSHPnp7MiiNdBEAjS4CXo34QWTUnURsCt",
+      "slot": 410689573,
+      "time": 1775194950,
+      "payer": "CoBbwu4mERqqWrYa4yhWwW6C47vpnyF9bMwm7sAuasEE",
+      "signer": true,
+      "success": true,
+      "types": [
+        "transfer"
+      ]
+    },
+    {
+      "signature": "3fURSB6mnNoV9fmJNCsSNTQiMhJ1U8UfNy6MXVEZX6WG5Mcn5rwXidVnDixpKcpsYcSDg8WkxP2wRhUuZSbuViAS",
+      "slot": 467316555,
+      "time": 1794227092,
+      "payer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+      "signer": true,
+      "success": true,
+      "types": [
+        "transferChecked"
+      ]
+    }
+  ]
+}

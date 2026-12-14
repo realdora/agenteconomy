@@ -33,6 +33,7 @@ export async function getLatestResult(queryId, limit = 20000) {
   const payload = await request(`/query/${queryId}/results?limit=${limit}&allow_partial_results=true`)
   if (payload?.error) throw new Error(`query ${queryId} latest result is an error: ${payload.error.message || JSON.stringify(payload.error)}`)
   return {
+    payload, limit,
     rows: payload?.result?.rows || [],
     executionId: payload.execution_id || null,
     executedAt: payload.execution_ended_at || payload.submitted_at || null,
@@ -56,6 +57,7 @@ export async function executeOnce(queryId, { windowStart, limit = 20000, timeout
     if (status.state === 'QUERY_STATE_COMPLETED' || status.state === 'QUERY_STATE_COMPLETED_PARTIAL') {
       const payload = await request(`/execution/${started.execution_id}/results?limit=${limit}&allow_partial_results=true`)
       return {
+        payload: {...payload, _executionStatus: status}, limit,
         rows: payload?.result?.rows || [],
         executionId: started.execution_id,
         executedAt: payload.execution_ended_at || new Date().toISOString(),

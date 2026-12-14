@@ -1,0 +1,516 @@
+{
+  "observed": "2026-12-14",
+  "endpoints": [
+    {
+      "project": "402104",
+      "url": "https://x402.load.network/supported",
+      "http": 502
+    },
+    {
+      "project": "anyspend",
+      "url": "https://mainnet.anyspend.com/x402/supported",
+      "http": 200,
+      "sha256": "0f85952c3377794f549e2453fe38ffa2371d8d1aa7d1799cdc5f4551bc822546",
+      "signers": {},
+      "payers": [
+        [
+          "solana",
+          "CoBbwu4mERqqWrYa4yhWwW6C47vpnyF9bMwm7sAuasEE"
+        ]
+      ]
+    },
+    {
+      "project": "aurracloud",
+      "url": "https://x402-facilitator.aurracloud.com/supported",
+      "http": 503
+    },
+    {
+      "project": "bitrefill",
+      "url": "https://api.bitrefill.com/x402/supported",
+      "http": 404
+    },
+    {
+      "project": "brave",
+      "url": "https://brave.com/search/api/supported",
+      "http": 404
+    },
+    {
+      "project": "cascade",
+      "url": "https://facilitator.cascade.fyi/supported",
+      "http": 503
+    },
+    {
+      "project": "codenut",
+      "url": "https://facilitator.codenut.ai/supported",
+      "http": 503
+    },
+    {
+      "project": "corbits",
+      "url": "https://facilitator.corbits.dev/supported",
+      "http": 503
+    },
+    {
+      "project": "daydreams",
+      "url": "https://facilitator.daydreams.systems/supported",
+      "http": 200,
+      "sha256": "fab25035ff564d770be586b233de693a9bfa3ab8ccb8b1daaac953094ddb8f2e",
+      "signers": {
+        "eip155:*": [
+          "0x1363C7Ff51CcCE10258A7F7bddd63bAaB6aAf678"
+        ],
+        "solana:*": [
+          "DuQ4jFMmVABWGxabYHFkGzdyeJgS1hp4wrRuCtsJgT9a"
+        ]
+      },
+      "payers": [
+        [
+          "solana",
+          "DuQ4jFMmVABWGxabYHFkGzdyeJgS1hp4wrRuCtsJgT9a"
+        ],
+        [
+          "solana-devnet",
+          "DuQ4jFMmVABWGxabYHFkGzdyeJgS1hp4wrRuCtsJgT9a"
+        ],
+        [
+          "solana-testnet",
+          "DuQ4jFMmVABWGxabYHFkGzdyeJgS1hp4wrRuCtsJgT9a"
+        ],
+        [
+          "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "DuQ4jFMmVABWGxabYHFkGzdyeJgS1hp4wrRuCtsJgT9a"
+        ],
+        [
+          "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "DuQ4jFMmVABWGxabYHFkGzdyeJgS1hp4wrRuCtsJgT9a"
+        ]
+      ]
+    },
+    {
+      "project": "dexter",
+      "url": "https://facilitator.dexter.cash/supported",
+      "http": 200,
+      "sha256": "5d853404749d0f0805fee640d76aea6e75d49869671e99b309022104ae8c9fd1",
+      "signers": {
+        "solana:*": [
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ],
+        "eip155:*": [
+          "0x402Feee072D655B85e08f1751AF9ddbCd249521f"
+        ]
+      },
+      "payers": [
+        [
+          "solana",
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ],
+        [
+          "solana-devnet",
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ],
+        [
+          "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ],
+        [
+          "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ]
+      ]
+    },
+    {
+      "project": "figment",
+      "url": "https://api.figment.io/x402/supported",
+      "http": 401
+    },
+    {
+      "project": "fluxa",
+      "url": "https://facilitator.fluxapay.xyz/supported",
+      "http": 200,
+      "sha256": "92ea93295f31ca986032cd399eb7f73e2d21c681553944eaf4eca8f47798e975",
+      "signers": {
+        "eip155:8453": [
+          "0x3be45f576696a2fD5a93C1330cD19F1607ab311D"
+        ]
+      },
+      "payers": []
+    },
+    {
+      "project": "heurist",
+      "url": "https://facilitator.heurist.xyz/supported",
+      "http": 502
+    },
+    {
+      "project": "meridian",
+      "url": "https://api.mrdn.finance/supported",
+      "http": 404
+    },
+    {
+      "project": "mogami",
+      "url": "https://facilitator.mogami.tech/supported",
+      "http": 200,
+      "sha256": "43d75a683801f12b12517357e9b24806ec9646109e28146bc87cbb9ca0f9393e",
+      "signers": {},
+      "payers": []
+    },
+    {
+      "project": "obol",
+      "url": "https://x402.gcp.obol.tech/supported",
+      "http": 200,
+      "sha256": "a7ecd1f5be069259ba8b58d526126a1be2c92d684e91fbb2bdc0ccba2928ac04",
+      "signers": {
+        "eip155:8453": [
+          "0xd744494E28b01073514EBC89987B305001ed257A"
+        ],
+        "eip155:84532": [
+          "0xd744494E28b01073514EBC89987B305001ed257A"
+        ],
+        "eip155:1": [
+          "0xd744494E28b01073514EBC89987B305001ed257A"
+        ]
+      },
+      "payers": []
+    },
+    {
+      "project": "openfacilitator",
+      "url": "https://pay.openfacilitator.io/supported",
+      "http": 200,
+      "sha256": "8603aeda27e4fbd689e80c4de976153fe5fa0e3dda0fd56c1564380d8dd20411",
+      "signers": {
+        "eip155:*": [
+          "xtxevom2ilvyhefehkz5rc2vcijrztol"
+        ],
+        "solana:*": [
+          "Hbe1vdFs4EQVVAzcV12muHhr6DEKwrT9roMXGPLxLBLP"
+        ]
+      },
+      "payers": [
+        [
+          "solana",
+          "Hbe1vdFs4EQVVAzcV12muHhr6DEKwrT9roMXGPLxLBLP"
+        ],
+        [
+          "solana-devnet",
+          "Hbe1vdFs4EQVVAzcV12muHhr6DEKwrT9roMXGPLxLBLP"
+        ],
+        [
+          "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "Hbe1vdFs4EQVVAzcV12muHhr6DEKwrT9roMXGPLxLBLP"
+        ],
+        [
+          "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "Hbe1vdFs4EQVVAzcV12muHhr6DEKwrT9roMXGPLxLBLP"
+        ]
+      ]
+    },
+    {
+      "project": "openmid",
+      "url": "https://facilitator.openmid.xyz/supported",
+      "http": 503
+    },
+    {
+      "project": "openx402",
+      "url": "https://open.x402.host/supported",
+      "http": 503
+    },
+    {
+      "project": "payai",
+      "url": "https://facilitator.payai.network/supported",
+      "http": 200,
+      "sha256": "cdadf5945ec5a06f217ecc7c221d7694449808887cf203888287ce014479e522",
+      "signers": {
+        "eip155:*": [
+          "0xc6699d2aadA6c36Dfea5C248DD70f9CB0235cB63",
+          "0xB2Bd29925CBbCEA7628279c91945Ca5B98bf371B",
+          "0x25659315106580ce2A787CeeC5efB2d347B539C9",
+          "0xB8F41cB13b1f213da1E94E1b742ec1323235C48F",
+          "0xe575fA51af90957d66FaB6d63355F1eD021b887b",
+          "0x03a3F7CE8e21E6F8D9fa14C67d8876b2470Dc2F1",
+          "0x675707bc7D03089f820c1B7D49F7480083e8F4Df",
+          "0xF46833D4ac4f0f1405CC05c30EdFd86770f721C9",
+          "0x2dAAEF6F941De214Bf7d6daf322BC6BC7406Accb",
+          "0x2Fae4026a31F19183947f0A6045ef975EBFA9cA8",
+          "0xe299C486066739c4a31609e1268d93229632DD47",
+          "0x6CCf245C883F9f3c6cAEe0687aa61DAF7bc96e32",
+          "0xAf990eEf9846B63d896056050FDc0b28BCA9c24b",
+          "0x489C40fC3c2a19AD8cB275B7DD6AA194E9219C4F",
+          "0x9Df61A719ddaE27C20a63A417271CC2c704654bD"
+        ],
+        "solana:*": [
+          "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww",
+          "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+        ]
+      },
+      "payers": [
+        [
+          "solana",
+          "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+        ],
+        [
+          "solana-devnet",
+          "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+        ],
+        [
+          "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+        ],
+        [
+          "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+        ]
+      ]
+    },
+    {
+      "project": "pieverse",
+      "url": "https://facilitator.pieverse.io/supported",
+      "http": 200,
+      "sha256": "da6175489b727f3672de2270ff408d74923eea98e5b0178e40e3f832f46249c3",
+      "signers": {
+        "eip155:*": [
+          "0x12343e649e6b2b2b77649DFAb88f103c02F3C78b",
+          "0xfa6b2a1FC2151197cE3242D0Ea64327b798Dbd4a"
+        ]
+      },
+      "payers": []
+    },
+    {
+      "project": "polygon",
+      "url": "https://x402.polygon.technology/supported",
+      "http": 200,
+      "sha256": "4aa60e2b7143f0873e14598f4dd21a682122218dd8883df25f550bbf5bb65097",
+      "signers": {
+        "eip155:137": [
+          "0x99EFc08BB42282716fB59D221792f5207f714C9d",
+          "0xF09A94831C18566781f70937f0996B96EfE691C8",
+          "0xDcb0Ac359025dC0DB1e22e6d33F404e5c92A1564",
+          "0x42618f623Ec19beFf78dE9DbBFB653BfEaC05D09",
+          "0x3202643514D128FF0B4625D2682c0244CF58131c",
+          "0x11DA3fe5ADA6f5382Ebe972f14C3585DA4E65AeA",
+          "0x135DfE729F9bbd7F88181E1B708d7506fd499140",
+          "0x29df60c005506AA325d7179F6e09eB4b4875dAde"
+        ]
+      },
+      "payers": []
+    },
+    {
+      "project": "polymer",
+      "url": "https://api.polymer.zone/x402/v1/supported",
+      "http": 400
+    },
+    {
+      "project": "primer",
+      "url": "https://x402.primer.systems/supported",
+      "http": 503
+    },
+    {
+      "project": "questflow",
+      "url": "https://facilitator.questflow.ai/supported",
+      "http": 200
+    },
+    {
+      "project": "relai",
+      "url": "https://facilitator.x402.fi/supported",
+      "http": 503
+    },
+    {
+      "project": "thirdweb",
+      "url": "https://api.thirdweb.com/v1/payments/x402/supported",
+      "http": 401
+    },
+    {
+      "project": "threews",
+      "url": "https://three.ws/api/x402-facilitator/supported",
+      "http": 200,
+      "sha256": "b9414761ff4fa6d1da65ad81144ede995b2b815ae0df40184894838e81848c70",
+      "signers": {},
+      "payers": []
+    },
+    {
+      "project": "treasure",
+      "url": "https://x402.treasure.lol/facilitator/supported",
+      "http": 200,
+      "sha256": "9559c4866d135d3d4222d73dda059ee86a9a5ed46d87c11fc1cc6ba760084f82",
+      "signers": {},
+      "payers": []
+    },
+    {
+      "project": "ultravioletadao",
+      "url": "https://facilitator.ultravioletadao.xyz/supported",
+      "http": 200,
+      "sha256": "9e371c900c422ad440791a3cd2efb32e100ecd38b44ab76d21b8a4b6846ae403",
+      "signers": {
+        "eip155:80002": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:42161": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:534352": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1": [
+          "6xNPewUdKRbEZDReQdpyfNUdgNg8QRc8Mt263T5GZSRv"
+        ],
+        "eip155:1301": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:5042": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:133": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:8453": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:143": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:177": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:11155420": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:130": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:137": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:4663": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:56": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:46630": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:999": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:998": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:10": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:43113": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:84532": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:11142220": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:43114": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp": [
+          "F742C4VfFLQ9zRQyithoj5229ZgtX2WqKCSFKgH2EThq"
+        ],
+        "eip155:421614": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:1187947933": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:5042002": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:324705682": [
+          "0x34033041a5944B8F10f8E4D8496Bfb84f1A293A8"
+        ],
+        "eip155:1": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ],
+        "eip155:42220": [
+          "0x103040545AC5031A11E8C03dd11324C7333a13C7"
+        ]
+      },
+      "payers": [
+        [
+          "solana",
+          "F742C4VfFLQ9zRQyithoj5229ZgtX2WqKCSFKgH2EThq"
+        ],
+        [
+          "solana-devnet",
+          "6xNPewUdKRbEZDReQdpyfNUdgNg8QRc8Mt263T5GZSRv"
+        ],
+        [
+          "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "F742C4VfFLQ9zRQyithoj5229ZgtX2WqKCSFKgH2EThq"
+        ],
+        [
+          "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "6xNPewUdKRbEZDReQdpyfNUdgNg8QRc8Mt263T5GZSRv"
+        ]
+      ]
+    },
+    {
+      "project": "virtuals",
+      "url": "https://acpx.virtuals.io/supported",
+      "http": 404
+    },
+    {
+      "project": "x402jobs",
+      "url": "https://pay.x402.jobs/supported",
+      "http": 301
+    },
+    {
+      "project": "x402rs",
+      "url": "https://facilitator.x402.rs/supported",
+      "http": 404
+    },
+    {
+      "project": "xecho",
+      "url": "https://www.xechoai.xyz/supported",
+      "http": 503
+    },
+    {
+      "project": "celo",
+      "url": "https://api.x402.celo.org/supported",
+      "http": 200,
+      "sha256": "69d07881ecdd21c82500ee497e02db24a1d4f22435ce294153511e166b5e2d87",
+      "signers": {
+        "eip155:42220": [
+          "0x0d74D5Cefd2e7F24E623330ebE3d8D4cB45fFB48"
+        ]
+      },
+      "payers": []
+    },
+    {
+      "project": "dexter",
+      "url": "https://x402.dexter.cash/supported",
+      "http": 200,
+      "sha256": "5d853404749d0f0805fee640d76aea6e75d49869671e99b309022104ae8c9fd1",
+      "signers": {
+        "solana:*": [
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ],
+        "eip155:*": [
+          "0x402Feee072D655B85e08f1751AF9ddbCd249521f"
+        ]
+      },
+      "payers": [
+        [
+          "solana",
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ],
+        [
+          "solana-devnet",
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ],
+        [
+          "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ],
+        [
+          "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8"
+        ]
+      ]
+    }
+  ]
+}

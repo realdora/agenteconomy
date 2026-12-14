@@ -45,7 +45,7 @@ function series(rows,key,weekly=false) {
   return {last,delta,period:weekly?'WoW':'7D',plot:trendBars(recent,last,weekly)}
 }
 
-export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD,xDaily,masumiW,closed,IDX,OFFCHAIN,PROTO_NAMES,esc,compact,fmt,chartBox }) {
+export function overviewPage({ registryChangeBlocked,d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD,xDaily,masumiW,closed,IDX,OFFCHAIN,PROTO_NAMES,esc,compact,fmt,chartBox }) {
   const olas = d.olas.weekly.filter(r=>Date.parse(r.week)+7*dayMs<=Date.parse(d.olas.asOf))
   const metrics = {
     x402:series(xDaily,'txs'),olas:series(olas,'txs',true),
@@ -59,6 +59,7 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD
   const changedScope = [coverage?.expandedCoverageFrom,coverage?.celoFrom].some(
     day=>day && xDaily.slice(-14)[0].day < day && lastDay.day >= day)
   if (changedScope) metrics.x402.delta = '—'
+  if (registryChangeBlocked) metrics['erc-8004'].delta = '—'
   const sorted = [...IDX].sort((a,b)=>b.ev-a.ev)
   const totalName = r=>r.slug==='virtuals-acp'?'Virtuals · legacy memos':PROTO_NAMES[r.slug]
   const parts = sorted.slice(0,5).map(r=>[totalName(r),r.ev])
@@ -77,7 +78,7 @@ export function overviewPage({ d,w,acp,shares,totalEvents,perSec,lastDay,regC,tD
   const weekChange = metric => metric.delta+'<span class="metric-period">7D</span>'
   const readings = [
     ['x402','Tracked activity',fmt(lastDay.txs),lastDay.day,changedScope?'Coverage changed':weekChange(metrics.x402)],
-    ['erc-8004','New registrations',fmt(regC.at(-1).agents),regC.at(-1).day,weekChange(metrics['erc-8004'])],
+    ['erc-8004','New registrations',fmt(regC.at(-1).agents),regC.at(-1).day,registryChangeBlocked?'7D change under review':weekChange(metrics['erc-8004'])],
     ['virtuals-acp','Completed jobs · 7D',acp?fmt(acp.completed):'—',acp?.to,'ACP V2 · EVM'],
     ['tempo-mpp','Channel events',tempo?fmt(tempo.value):'—',tempo?.date,'']
   ]

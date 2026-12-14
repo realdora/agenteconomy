@@ -1,0 +1,88 @@
+{
+  "algorithm": "SHA-256 of JSON.stringify([...new Set(rawResourceURLs)].sort())",
+  "imported": {
+    "commit": "93085ea3e72314e3927b9d2da693662b000e9c79",
+    "rawAvailable": false,
+    "reportedDistinct": 50791,
+    "hosts": 3932,
+    "sha256": "7fcc09c0cd0ff51144080ef6d16b419c3cbdd79b5d03c2e834a71c54953075c3"
+  },
+  "earlier": {
+    "asOf": "2026-12-14T10:01:05.112Z",
+    "raw": 50791,
+    "urlCount": 50790,
+    "hostCount": 3932,
+    "rawHash": "ec785e620763dbd18b2b2b8a57059afc18a6245387ccc63ef51759a48a94c5c2",
+    "uniqueHash": "3042e0a358232011cdebd6ab77cc75b2c9aeb3a1181e48892fd22946d1ed5d4e",
+    "duplicates": 1,
+    "repeatExamples": [
+      {
+        "positions": [
+          50000,
+          50001
+        ],
+        "host": "datenvertrag.halowerk.com",
+        "urlHash": "0ddaf6b0041bca114f8ac345b4375f11620a5cf1cdf1cb8245c9df84edf6b3cc",
+        "same": true,
+        "hash": "5910a4aff3ffb48908b7458dcbe9dc92f1cda172b86981c26cd662af2a4855e2"
+      }
+    ],
+    "imported": {
+      "error": "duplicate resource at offset 50000",
+      "calls": 102
+    },
+    "current": 50790
+  },
+  "later": {
+    "rows": 50793,
+    "distinct": 50788,
+    "hosts": 3932,
+    "uniqueSHA256": "6a403f1ca265a06ba9bb0b558a9ccc46804c3bf047145d8caf982875c400c094",
+    "missingOld": 10,
+    "extra": 8,
+    "totals": [
+      50793
+    ],
+    "headMatched": true,
+    "from": "2026-12-14T10:36:47.893Z",
+    "through": "2026-12-14T10:38:20.013Z",
+    "duplicates": [
+      {
+        "positions": [
+          2795,
+          3043
+        ],
+        "identical": false
+      },
+      {
+        "positions": [
+          4000,
+          4001
+        ],
+        "identical": true
+      },
+      {
+        "positions": [
+          15000,
+          15001
+        ],
+        "identical": true
+      },
+      {
+        "positions": [
+          23000,
+          23001
+        ],
+        "identical": true
+      },
+      {
+        "positions": [
+          12657,
+          50702
+        ],
+        "identical": false
+      }
+    ],
+    "published": false
+  }
+}

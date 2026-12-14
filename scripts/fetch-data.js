@@ -23,7 +23,7 @@ import {
   foldX402DailySeries,
   foldVirtualsWindow,
   foldOlasWindow,
-  foldRegistryWindow,
+  foldRegistryWindow, assertFoldCoverage,
 } from './dune/baseline-lib.mjs'
 
 import { chainWindowTotals, foldChainWindow, selectUsagePeriod } from './dune/x402-chains-lib.mjs'
@@ -1293,6 +1293,7 @@ async function main() {
       if (!(cutoffAgeDays > FOLD_TRIGGER_DAYS)) continue
       if (!(newCutoffTarget > base.cutoff.slice(0, 10))) continue
       try {
+        if (key==='erc8004Registry') assertFoldCoverage(state.execResult,newCutoffTarget,state.query.limit)
         const folded = folder.fold(base, state.freshRows, newCutoffTarget)
         if (!folded) {
           console.log(`${state.query.label}: self-fold skipped (month-grain rows cannot fold mid-month)`)

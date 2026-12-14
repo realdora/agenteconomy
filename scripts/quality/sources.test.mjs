@@ -64,3 +64,21 @@ test('MCP must have a plausible page count, a digest and a terminal page',()=>{
   assert.equal(verify({...walk,sha256:undefined}),false)
   assert.equal(verify({...walk,exhausted:false}),false)
 })
+
+test('Bazaar evidence ties raw pagination and distinct URLs to publication status',()=>{
+  const d=read('data'), w=read('web-sources'), e=read('coverage-extensions'), t=read('tempo-data')
+  const cat=w.x402Services, today=cat.asOf.slice(0,10)
+  Object.assign(cat,{reportedTotal:50791,returnedListings:50791,totalListings:50790,uniqueProviders:3932,duplicateListings:1,duplicateOffset:50000,unreturnedListings:0})
+  const proof={limit:1000,pages:Math.ceil(cat.reportedTotal/1000),total:cat.reportedTotal,
+    headRechecked:true,distinctUrls:cat.totalListings,sha256:'f'.repeat(64),crossWidth:90}
+  const verify=patch=>{
+    cat.walk={...proof,...patch}
+    return inspect(d,w,e,t,today)
+  }
+  w.staleSections=['x402Services']
+  const result=verify({})
+  assert.deepEqual(result.errors,[])
+  assert.equal(result.sources.find(r=>r.id==='x402Services').freshness,'review')
+  for(const broken of [{pages:0},{crossWidth:100},{total:0},{distinctUrls:0},{headRechecked:false},{sha256:''}])
+    assert.ok(verify(broken).errors.includes('Bazaar catalog evidence inconsistent'))
+})
