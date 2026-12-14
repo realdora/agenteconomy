@@ -31,11 +31,11 @@ const buffer=scratch.getContext('2d')
 function ink(x,y){
  const color=g.createLinearGradient(-x,-y,x,y)
  const shade=[[0,'#005139'],[.2,'#008956'],[.43,'#007750'],[.65,'#005033'],[.86,'#00875a'],[1,'#00a96d']]
- if(y===0)shade.push([.078,'#00623f'],[.92,'#009f65'])
  shade.forEach(([stop,colorValue])=>color.addColorStop(stop,colorValue))
  return color
 }
-const yarn=ink(92,54),wave=ink(168,0)
+const yarn=ink(92,54),wave=g.createLinearGradient(-302,-56,310,96)
+;[[0,'#006044'],[.18,'#009866'],[.43,'#00734d'],[.65,'#004832'],[.87,'#008358'],[1,'#00a16b']].forEach(([p,c])=>wave.addColorStop(p,c))
 function strand(k,t,width,opacity){
  const glow=cos(k*tau-t*.89)
  g.globalAlpha=opacity+.11*glow
@@ -56,51 +56,36 @@ function olas(t){
   strand(k,t,.71,.76)
  }
 }
-// Sample a cubic and one third of its derivative. Restricting the original
-// curve to [edge, 1-edge] leaves the crossing and its velocity intact.
-const edge=.18, middle=1-2*edge
+// Open ribbon. Trim the ends of each strand along its original cubic.
 function sample(a,b,c,d,p,out,index){
- const q=1-p,ab=q*a+p*b,bc=q*b+p*c,cd=q*c+p*d
- const l=q*ab+p*bc,r=q*bc+p*cd
+ const q=1-p,l=a*q*q+2*b*q*p+c*p*p,r=b*q*q+2*c*q*p+d*p*p
  out[index]=q*l+p*r
  out[index+1]=r-l
 }
-function trim(a,b,c,d,out){
- sample(a,b,c,d,edge,out,0)
- sample(a,b,c,d,1-edge,out,2)
-}
-const axis=new Float64Array(4)
-const threads=Array.from({length:56},()=>new Float64Array(6))
+const axis=new Float64Array(8)
 function payments(t){
  const phase=.26*sin(.47*t)+.095*sin(.81*t)+xx*.32-yy*.1+.44*sin(twist)
  g.scale(1.875,1.84)
  g.strokeStyle=wave
  g.lineCap='round'
- trim(-168,-68+xx*12,56+xx*14,168,axis)
- const [u,ux,v,vx]=axis
+ g.lineJoin='round'
  for(let i=0;i<56;i++){
-  const f=i/55,y=f*139-69,eddy=sin(t*.72+f*tau)-sin(f*tau)
-  const row=threads[i]
-  row[4]=y+25*cos(5*f+phase)
-  row[5]=65-124*f+6*sin(phase)
-  trim(row[4],y-141*cos(3*f+phase)+eddy*3+12*yy,
-       -y+145*sin(5*f+phase)-eddy*3+12*yy,row[5],row)
- }
- // Only the tips turn back. Each strand keeps its own moving highlight.
- for(let i=0;i<56;i++){
-  const f=i/55,z=1-2*f,w=abs(z)
-  const row=threads[i],pair=threads[55-i]
-  const [h,hy,j,jy]=row
-  const left=(w*(row[4]+pair[4])+(1-w)*(h+pair[0]))/2
-  const right=(w*(row[5]+pair[5])+(1-w)*(j+pair[2]))/2
-  const x=131+37*w,bend=94*(.95*z+.05*Math.sign(z))
-  const l=min(edge,(x+u)*.67/ux),r=min(edge,(x-v)*.67/vx)
+  const f=i/55,Y=f*139-69,eddy=sin(t*.72+f*tau)-sin(f*tau)
+  const bx=-68+xx*12,cx=56+xx*14
+  const ay=Y+25*cos(5*f+phase),by=Y-141*cos(3*f+phase)+eddy*3+12*yy
+  const cy=-Y+145*sin(5*f+phase)-eddy*3+12*yy,dy=65-124*f+6*sin(phase)
+  const a=.012+.061*(2*f-1)**2,b=.988-.061*(2*f-1)**2,k=b-a
+  sample(-168,bx,cx,168,a,axis,0)
+  sample(-168,bx,cx,168,b,axis,2)
+  sample(ay,by,cy,dy,a,axis,4)
+  sample(ay,by,cy,dy,b,axis,6)
   g.beginPath()
-  g.moveTo(-x,left)
-  g.bezierCurveTo(-x,left-bend,u-l*ux,h-l*hy,u,h)
-  g.bezierCurveTo(u+middle*ux,h+middle*hy,v-middle*vx,j-middle*jy,v,j)
-  g.bezierCurveTo(v+r*vx,j+r*jy,x,right+bend,x,right)
-  strand(f,t,.70,.79)
+  g.moveTo(axis[0],axis[4])
+  g.bezierCurveTo(axis[0]+k*axis[1],axis[4]+k*axis[5],axis[2]-k*axis[3],axis[6]-k*axis[7],axis[2],axis[6])
+  const light=cos(f*tau-.89*t)
+  g.globalAlpha=.8+.105*light
+  g.lineWidth=.69*(1+.1*light)
+  g.stroke()
  }
 }
 function tempo(t){
