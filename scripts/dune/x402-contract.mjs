@@ -77,6 +77,27 @@ export function checkedTokenSplit(split) {
   return split
 }
 
+// The routine freshness request already fetches one row. This query has exactly
+// one aggregate, so its original inputs can repair a rounded legacy result
+// without a second request, a different execution, or a new charge.
+export function recoverTokenShare(split, receipt, probe) {
+  if (!split || !Number.isFinite(split.usdcSharePct) || split.usdcSharePct<0 || split.usdcSharePct>100 ||
+      (split.windowDays!==undefined && split.windowDays!==30) ||
+      [split.usdcVol,split.totalVol,split.usdcTxs].some(v=>v!==undefined)) return null
+  if (!receipt?.executionId || probe?.execution_id!==receipt.executionId ||
+      receipt.queryId!==8748140 || probe.query_id!==receipt.queryId ||
+      probe.state!=='QUERY_STATE_COMPLETED' || probe.error || probe.next_uri ||
+      !Number.isFinite(Date.parse(split.asOf)) || receipt.executedAt!==split.asOf ||
+      probe.execution_ended_at!==split.asOf || probe.result?.metadata?.total_row_count!==1 ||
+      !Array.isArray(probe.result.rows) || probe.result.rows.length!==1) return null
+  try {
+    const raw=tokenShare(probe.result.rows)
+    if (raw.totalPayments!==split.totalPayments ||
+        Math.abs(raw.usdcSharePct-split.usdcSharePct)>0.0050000001) return null
+    return raw
+  } catch {return null}
+}
+
 export function displayShare(n) {
   if (!Number.isFinite(n) || n < 0 || n > 100) return '—'
   if (n > 99.99 && n < 100) return '>99.99%'

@@ -1,0 +1,33 @@
+name: Check agentic commerce announcements
+on:
+  schedule:
+    # Monday discovery and Tuesday retry. The script skips healthy sources on retry.
+    - cron: '27 6 * * 1,2'
+permissions:
+  contents: read
+jobs:
+  commerce-discovery:
+    if: github.repository == 'realdora/agenteconomy' && github.ref == 'refs/heads/main' && vars.AGENTIC_COMMERCE_WATCH == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: commerce-discovery
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check weekly archive and discovery rules offline
+        run: node --test scripts/commerce/*.test.mjs
+      - name: Check official sources weekly and retry only failed reads
+        run: node scripts/commerce/watch.mjs --workflow
+      - name: Save editorial candidates outside the public feed
+        uses: ./.github/actions/commit-push
+        with:
+          paths: ops/commerce-watch.json
+          message: "chore: record agentic commerce discovery"

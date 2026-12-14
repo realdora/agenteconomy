@@ -17,3 +17,6 @@ yarn-error.log*
 
 # Local monitor runtime state
 .wrangler/
+
+# Local-only discovery and audit snapshots
+.commerce-local.json*

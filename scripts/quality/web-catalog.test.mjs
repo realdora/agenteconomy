@@ -1,0 +1,90 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {collectCatalog,collectDownloads,retryDelay} from './web-catalog.mjs'
+
+const now=Date.parse('2026-12-14T09:00:00Z')
+const fixture=(request,delays=[])=>({request,clock:()=>now,wait:async ms=>delays.push(ms)})
+const listings=Array.from({length:1103},(_,id)=>({resource:'https://h'+(id%5)+'.example/x',id}))
+function pages(actual,reported,change=()=>{}) {
+  return async url=>{
+    const params=new URL(url).searchParams
+    const limit=Number(params.get('limit')),offset=Number(params.get('offset'))
+    const page={pagination:{limit,offset,total:reported},items:listings.slice(offset,Math.min(actual,offset+limit))}
+    change(page,limit,offset)
+    return Response.json(page)
+  }
+}
+test('distinct listings can use the same URL. Short middle pages are retried without double counting',async()=>{
+  let tries=0
+  const p=await collectCatalog(fixture(pages(1103,1103,(page,_,offset)=>{
+    if(!offset && !tries++)page.items.pop()
+  })))
+  assert.deepEqual([tries,p.totalListings,p.uniqueProviders,p.unreturnedListings,p.top2ListingSharePct],[2,1103,5,0,40])
+  for(const corrupt of [p=>p.items.pop(),p=>p.pagination.limit--,p=>p.items[0]={},p=>p.items[1]=p.items[0]])
+    await assert.rejects(collectCatalog(fixture(pages(1103,1103,corrupt))),/Bazaar/)
+})
+test('new total restarts from zero once and a moving second revision fails closed',async()=>{
+  for(const persistent of [false,true]){
+    let starts=0
+    const result=collectCatalog(fixture(pages(1103,1103,(page,_,offset)=>{
+      if(!offset)starts++
+      else if(starts===1 || persistent)page.pagination.total--
+    })))
+    if(persistent)await assert.rejects(result,/total changed/)
+    else assert.equal((await result).totalListings,1103)
+    assert.equal(starts,2)
+  }
+})
+test('one unavailable terminal listing is disclosed only with a matching tail, empty next page and stable start',async()=>{
+  const seen=[]
+  const result=await collectCatalog(fixture(pages(1102,1103,(_,limit,offset)=>seen.push([limit,offset]))))
+  assert.deepEqual(seen,[[1000,0],[1000,1000],[100,1100],[100,1200],[100,0]])
+  assert.deepEqual([result.totalListings,result.reportedTotal,result.unreturnedListings],[1102,1103,1])
+  for(const position of [0,1100,1200]){
+    await assert.rejects(collectCatalog(fixture(pages(1102,1103,(p,limit,offset)=>{
+      if(limit===100 && offset===position)p.items[0]=listings[200]
+    }))),/boundary/)
+  }
+  await assert.rejects(collectCatalog(fixture(pages(1101,1103))),/incomplete/)
+})
+function downloads(url) {
+  const pkg=decodeURIComponent(url.split('/').at(url.includes('npmjs')?-1:-2))
+  if(url.includes('npmjs')){
+    const days=Array.from({length:28},(_,i)=>({day:new Date(now-(29-i)*86400000).toISOString().slice(0,10),downloads:100}))
+    return {package:pkg,downloads:days}
+  }
+  return {package:pkg,type:'recent_downloads',data:{last_month:3000}}
+}
+test('fixed nine-package estimate, daily cache, PyPI pacing and bounded retry after throttling',async()=>{
+  let requests=0, python=0
+  const delays=[]
+  const opts=fixture(async url=>{
+    requests++
+    if(url.includes('pypi') && !python++)return new Response('',{status:429,headers:{'retry-after':'90'}})
+    return Response.json(downloads(url))
+  },delays)
+  const snapshot=await collectDownloads(null,opts)
+  assert.deepEqual([requests,python,snapshot.components.length,snapshot.totalWeeklyAvg4w],[10,4,9,6300])
+  assert.deepEqual(delays.slice(-3),[90000,60000,60000])
+  assert.equal(await collectDownloads(snapshot,opts),snapshot)
+  assert.equal(requests,10)
+  const broken=structuredClone(snapshot)
+  broken.components[0]=broken.components[1]
+  assert.deepEqual(await collectDownloads(broken,opts),snapshot)
+  assert.equal(requests,19)
+  assert.equal(retryDelay('Mon, 14 Dec 2026 09:00:03 GMT',now),3000)
+  assert.equal(retryDelay('30',now),30000)
+})
+test('long cooldown, gaps in npm days and invalid PyPI counts reject the section for fallback',async()=>{
+  for(const reason of ['cooldown','npm','PyPI']){
+    await assert.rejects(collectDownloads(null,fixture(async url=>{
+      const data=downloads(url)
+      if(reason==='npm')data.downloads[10].day=data.downloads[9].day
+      if(url.includes('pypi')){
+        if(reason==='cooldown')return new Response('',{status:429,headers:{'Retry-After':'500'}})
+        data.data.last_month=-1
+      }
+      return Response.json(data)
+    })),new RegExp(reason))
+  }
+})

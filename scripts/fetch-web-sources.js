@@ -18,6 +18,8 @@
 // Run: node scripts/fetch-web-sources.js   (no API key needed)
 
 import { checkedTokenSplit, displayTokenShare } from './dune/x402-contract.mjs'
+import { collectRadar } from './commerce/radar.mjs'
+import { collectCatalog, collectDownloads } from './quality/web-catalog.mjs'
 import { walkMcp } from './quality/registry-walk.mjs'
 import { writeFileSync, readFileSync } from 'fs'
 import { join, dirname } from 'path'
@@ -41,7 +43,6 @@ const BASKET = [
 const CATEGORIES = ['ai-agents', 'ai-agent-launchpad'] // category totals (with caveat)
 
 const CG = process.env.COINGECKO_BASE || 'https://api.coingecko.com/api/v3'
-const BAZAAR = 'https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources'
 const MCP_REGISTRY = 'https://registry.modelcontextprotocol.io/v0/servers'
 const SMITHERY = 'https://registry.smithery.ai/servers?pageSize=1'
 const VIRTUALS_APP = 'https://api.virtuals.io/api/virtuals'
@@ -56,13 +57,6 @@ const KOIOS = 'https://api.koios.rest/api/v1/address_txs'
 // Masumi Network mainnet payment (escrow) contract — cross-verified against
 // their public explorer (31,022 txs matched exactly on 2026-06-10).
 const MASUMI_CONTRACT = 'addr1wx7j4kmg2cs7yf92uat3ed4a3u97kr7axxr4avaz0lhwdsq87ujx7'
-
-// Developer-adoption basket: agent-PAYMENT SDKs only. MCP/A2A SDKs are general
-// agent infra with 100x the volume — they'd swamp the payment signal, so they
-// are deliberately excluded. Never sum @x402/core together with its leaf
-// packages (@x402/fetch etc.) — leaves depend on core (double count).
-const NPM_BASKET = ['x402', '@x402/core', '@coinbase/x402', 'agent0-sdk', '@virtuals-protocol/acp-node', '@virtuals-protocol/acp-node-v2']
-const PYPI_BASKET = ['x402', 'cdp-sdk', 'virtuals-acp']
 
 // Sections with heavy/rate-limited upstreams refresh at most once per ~20h.
 const HEAVY_TTL_HOURS = 20
@@ -116,56 +110,6 @@ async function fetchAgentTokens() {
     basket, basketMcap, basketVol24h: Math.round(basketVol),
     categories,
     note: 'Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins.',
-  }
-}
-
-async function fetchX402Services() {
-  // Full catalog enumeration (~270 light pages, ~2 min). The raw listing count
-  // is dominated by a couple of bulk-listing hosts (verified 2026-06-10: top-2
-  // domains ≈ 80% of all listings, and the catalog shrank 9% in a day), so the
-  // defensible headline is UNIQUE PROVIDER DOMAINS; listings are context only.
-  // Any page failing after 3 attempts aborts the whole section (a partial scan
-  // would under-report providers); the caller then reuses the previous values.
-  const PAGE = 100
-  const first = await getJson(`${BAZAAR}?limit=${PAGE}`, { timeout: 30000 })
-  const total = num(first?.pagination?.total)
-  if (total <= 0) throw new Error('Bazaar returned no total count')
-  if (total > 200000) throw new Error(`Bazaar total ${total} implausibly large; refusing full enumeration`)
-
-  const hosts = new Map()
-  let listings = 0
-  const tally = items => {
-    if (!Array.isArray(items) || items.length !== Math.min(PAGE, total - listings)) throw Error('Bazaar incomplete page')
-    for (const it of items) {
-      listings += 1
-      let host
-      try { host = new URL(it.resource || it.resourceUrl || it.url || '').host } catch { throw Error('Bazaar missing provider URL') }
-      if (!host) throw Error('Bazaar missing host')
-      hosts.set(host, (hosts.get(host) || 0) + 1)
-    }
-  }
-  tally(first.items)
-  for (let offset = PAGE; offset < total; offset += PAGE) {
-    let page = null, lastErr = null
-    for (let attempt = 1; attempt <= 3 && !page; attempt++) {
-      try { page = await getJson(`${BAZAAR}?limit=${PAGE}&offset=${offset}`, { timeout: 30000 }) }
-      catch (e) { lastErr = e; await sleep(1500 * attempt) }
-    }
-    if (!page) throw new Error(`Bazaar enumeration failed at offset ${offset}: ${lastErr?.message}`)
-    tally(page.items)
-    await sleep(120)
-  }
-
-  const counts = [...hosts.values()].sort((a, b) => b - a)
-  const top2ListingSharePct = listings > 0
-    ? Math.round(((counts[0] || 0) + (counts[1] || 0)) / listings * 100)
-    : 0
-  return {
-    asOf: new Date().toISOString(),
-    uniqueProviders: hosts.size,
-    totalListings: listings,
-    top2ListingSharePct,
-    note: 'Coinbase x402 Bazaar discovery, full enumeration. Headline = unique provider domains; raw listing count is concentration-skewed (a few hosts bulk-list thousands of endpoints) and churns daily.',
   }
 }
 
@@ -260,48 +204,6 @@ async function fetchVirtualsEcosystem(prev) {
   return { asOf: new Date().toISOString(), launchedAgents, acpRegisteredAgents, aggregates }
 }
 
-// 5. Developer adoption index — fixed basket, 4-week averages (raw weekly
-// download counts swing ±40% on CI traffic; a trailing average is the honest
-// line). npm via range API; PyPI via pypistats /recent (hard rate limit —
-// 30s+ between calls).
-async function fetchDevAdoption(prev) {
-  if (isFresh(prev)) { console.log('  devAdoption: fresh (<20h), reusing'); return prev }
-  const day = d => d.toISOString().slice(0, 10)
-  const end = new Date(Date.now() - 2 * 864e5) // npm data lags ~1 day; stay safe
-  const start = new Date(end.getTime() - 27 * 864e5)
-  const components = []
-  for (const pkg of NPM_BASKET) {
-    const data = await getJsonRetry(`https://api.npmjs.org/downloads/range/${day(start)}:${day(end)}/${encodeURIComponent(pkg)}`)
-    if (data?.downloads?.length!==28 || data.downloads.some((r,i)=>r.day!==day(new Date(start.getTime()+i*864e5)) || !Number.isSafeInteger(r.downloads) || r.downloads<0)) throw Error('Incomplete npm window for '+pkg)
-    const total = data.downloads.reduce((s, d) => s + num(d.downloads), 0)
-    components.push({ registry: 'npm', pkg, weeklyAvg4w: Math.round(total / 4) })
-    await sleep(300)
-  }
-  for (const pkg of PYPI_BASKET) {
-    // pypistats rate limit is aggressive and budget-like — 429s need a long
-    // backoff (observed: 31s gaps still tripped it). 75s between retries.
-    let data = null, lastErr = null
-    for (let attempt = 1; attempt <= 3 && !data; attempt++) {
-      try { data = await getJson(`https://pypistats.org/api/packages/${pkg}/recent`) }
-      catch (e) { lastErr = e; await sleep(75000) }
-    }
-    if (!data) throw new Error(`pypistats failed for ${pkg}: ${lastErr?.message}`)
-    if (!Number.isSafeInteger(data?.data?.last_month) || data.data.last_month<0) throw Error('Invalid PyPI count for '+pkg)
-    // last_month ≈ 30 days → weekly average
-    components.push({ registry: 'pypi', pkg, weeklyAvg4w: Math.round(num(data?.data?.last_month) * 7 / 30) })
-    await sleep(45000)
-  }
-  const totalWeekly = components.reduce((s, c) => s + c.weeklyAvg4w, 0)
-  if (totalWeekly < 1000) throw new Error(`dev adoption index implausibly low (${totalWeekly}/wk)`)
-  return {
-    asOf: new Date().toISOString(),
-    totalWeeklyAvg4w: totalWeekly,
-    components: components.sort((a, b) => b.weeklyAvg4w - a.weeklyAvg4w),
-    basketVersion: 1,
-    note: 'Weekly downloads, 4-week trailing average, fixed basket of agent-payment SDKs (npm + PyPI). Download counts include CI/mirror traffic — an activity proxy, not a human-developer count. MCP/A2A SDKs excluded (general agent infra, 100x volume would swamp the payment signal).',
-  }
-}
-
 // 6. Masumi Network (Cardano) — exact tx count + weekly history on the
 // mainnet payment contract via Koios. The weekly series is reconstructed from
 // the contract's on-chain transaction list (block_time per tx, aggregated into
@@ -392,7 +294,6 @@ async function fetchMasumi(prev) {
 
 // ── 2026-07-06 additions — deep-research 3-round verified sources.
 // Full provenance, endpoints and the never-cite list: scripts/research/DATA-RADAR-2026-07.md
-const RADAR_CHECK = 'https://api.cloudflare.com/client/v4/radar/agent_readiness/summary/CHECK'
 const CF_RADAR_TOKEN = process.env.CLOUDFLARE_RADAR_TOKEN
 const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY
 const OPENROUTER_DATASETS = 'https://openrouter.ai/api/v1/datasets'
@@ -404,40 +305,12 @@ const SOLANA_AGENT_REGISTRIES = [
   { key: 'sati', label: 'SATI / 8004-solana (QuantuLabs)', program: '8oo4dC4JvBLwy5tGgiH3WwK4B9PWxL9Z4XjA2jzkQMbQ' },
 ]
 
-// 7. Cloudflare Radar agent-standards adoption — upstream is a WEEKLY bulk
-// scan (~110k of top-200k domains), so refresh at most every 6 days and pin a
-// ~28-days-back snapshot via the `date` param for the MoM column. Values are
-// stored as returned (raw counts or shares — normalize at page layer once the
-// first real response is inspected). Cross-standard comparisons need the
-// denominator footnote; UCP's high share is a suspected loose heuristic.
-const RADAR_TTL_HOURS = 6 * 24
-async function fetchStandardsAdoption(prev) {
-  if (prev?.asOf && (Date.now() - Date.parse(prev.asOf)) < RADAR_TTL_HOURS * 36e5) {
-    console.log('  standardsAdoption: fresh (<6d), reusing'); return prev
-  }
-  if (!CF_RADAR_TOKEN) throw new Error('CLOUDFLARE_RADAR_TOKEN not set (run ~/setup-agenteconomy-keys.sh)')
-  const headers = { Authorization: `Bearer ${CF_RADAR_TOKEN}` }
-  const parse = data => {
-    const s = data?.result?.summary_0
-    if (!s || typeof s !== 'object') throw new Error('Radar response missing result.summary_0')
-    const rows = Object.entries(s).map(([check, v]) => {
-      if (!/^\d+$/.test(String(v)) || !Number.isSafeInteger(Number(v))) throw Error('Expected domain count for '+check)
-      return {check,value:Number(v)}
-    })
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.result.meta?.date) || !(data.result.meta.successfulDomains>0)) throw Error('Missing Radar scan metadata')
-    if (rows.length < 5) throw new Error(`Radar returned only ${rows.length} checks (<5)`)
-    return { rows, meta: data?.result?.meta ?? null }
-  }
-  const now = parse(await getJson(RADAR_CHECK, { headers }))
-  const back = new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10)
-  let prevMonth = null
-  try { prevMonth = { date: back, rows: parse(await getJson(`${RADAR_CHECK}?date=${back}`, { headers })).rows } }
-  catch (e) { console.warn('  standardsAdoption: MoM baseline fetch failed:', e.message) }
-  return {
-    asOf: new Date().toISOString(),
-    rows: now.rows, meta: now.meta, prevMonth,
-    note: 'Cloudflare Radar agent-readiness WEEKLY scan; as-of must be labelled by data week, not day. Denominators differ per check (x402 only meaningful for paid-content sites) — never compare shares across standards without the footnote. UCP share suspected over-detection.',
-  }
+// 7. Weekly domain detections. No Dune calls, including gap repair.
+function fetchStandardsAdoption(prev) {
+  return collectRadar(prev, url => {
+    if (!CF_RADAR_TOKEN) throw Error('CLOUDFLARE_RADAR_TOKEN not set')
+    return getJson(url, {headers:{Authorization:'Bearer '+CF_RADAR_TOKEN}})
+  })
 }
 
 // 8. Demand-side inference telemetry — OpenRouter datasets API (free key).
@@ -521,14 +394,15 @@ async function main() {
 
   // Reuse previous values on transient failure rather than dropping a section.
   let prev = {}
-  try { prev = JSON.parse(readFileSync(OUT, 'utf8')) } catch {}
+  try { prev = JSON.parse(readFileSync(OUT, 'utf8')) }
+  catch (error) { if (error.code !== 'ENOENT') throw error }
 
   const sections = [
     ['agentTokens', () => fetchAgentTokens()],
-    ['x402Services', () => fetchX402Services()],
+    ['x402Services', () => collectCatalog()],
     ['agentSupply', () => fetchAgentSupply(prev.agentSupply)],
     ['virtuals', () => fetchVirtualsEcosystem(prev.virtuals)],
-    ['devAdoption', () => fetchDevAdoption(prev.devAdoption)],
+    ['devAdoption', () => collectDownloads(prev.devAdoption)],
     ['masumi', () => fetchMasumi(prev.masumi)],
     ['solanaAgents', () => fetchSolanaAgents(prev.solanaAgents)],
     ['standardsAdoption', () => fetchStandardsAdoption(prev.standardsAdoption)],
@@ -550,6 +424,19 @@ async function main() {
   })
 
   if (fulfilled === 0) throw new Error('all web sources failed and no prior data to reuse')
+
+  // Read only a summary of the last independently committed editorial check.
+  // Never run discovery here or make the feed depend on the optional archive.
+  try {
+    const state=JSON.parse(readFileSync(join(__dirname,'..','ops','commerce-watch.json'),'utf8'))
+    const {health}=await import('./commerce/watch.mjs')
+    out.commerceMonitor=health(state)
+  } catch (error) {
+    if(error.code!=='ENOENT') {
+      console.warn('::warning::Could not read optional commerce status')
+      out.commerceMonitor=prev.commerceMonitor ?? {date:null,total:0,failed:[]}
+    }
+  }
 
   writeFileSync(OUT, JSON.stringify(out, null, 2))
   console.log('✓ web-sources.json written')

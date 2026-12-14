@@ -624,7 +624,7 @@
     ],
     "coverage": {
       "registryVersion": "2026-10-22-coinbase-base-v2",
-      "reviewedAt": "2026-10-22",
+      "reviewedAt": "2026-12-13",
       "expandedCoverageFrom": "2026-09-16",
       "coinbaseBaseAddresses": [
         "0x8f5cb67b49555e614892b7233cfddebfb746e531",
@@ -648,8 +648,9 @@
         "0x93f6601151ccb08f333ab4b1cccfb1e188c0be44",
         "0x772003a2e9c2ccc8af956870a37a66f64f8cec38"
       ],
-      "reference": "https://github.com/Merit-Systems/x402scan/blob/5732bb83c8c4290f413f24318a838e3fee4ed2bf/packages/external/facilitators/src/facilitators/coinbase.ts",
-      "note": "Coinbase Base coverage expanded and backfilled from 2026-09-16. Earlier frozen aggregates retain their historical scope; this is tracked-address activity, not an exhaustive payment census."
+      "reference": "https://github.com/Merit-Systems/x402scan/blob/6bfa17380221172426f5169cc5fa15beea370f5d/packages/external/facilitators/src/facilitators/coinbase.ts",
+      "note": "Coinbase Base coverage expanded and backfilled from 2026-09-16. Earlier frozen aggregates retain their historical scope; this is tracked-address activity, not an exhaustive payment census.",
+      "reviewNote": "Reviewed all 20 listed Coinbase Base addresses and the Celo daily signer. PayAI reports an additional Solana mainnet fee payer outside the daily scope. No historical or address membership changes."
     },
     "dailyCoverage": {
       "registryVersion": "2026-12-13-daily-v3.1-celo",

@@ -1,3 +1,4 @@
+import {radarIssues} from '../commerce/radar-state.mjs'
 import {acpWindow} from '../coverage/acp.mjs'
 import {x402ContractIssues} from '../dune/x402-contract.mjs'
 import {addDays, hostWeek, rollupSources} from '../coverage/lib.mjs'
@@ -15,9 +16,15 @@ export function inspect(d,w,e,tempo,today) {
   const issues=[], errors=x402ContractIssues(d).map(r=>r.id)
   if(w.agentTokens.basket.length!==4 || sum(w.agentTokens.basket,'mcap')!==w.agentTokens.basketMcap) errors.push('Token basket mismatch')
   if(!w.devAdoption.components.length || sum(w.devAdoption.components,'weeklyAvg4w')!==w.devAdoption.totalWeeklyAvg4w) errors.push('Package sum mismatch')
-  if(w.standardsAdoption.meta.date<addDays(today,-16)) issues.push('Radar scan week stale')
+  for(const key of radarIssues(w.standardsAdoption,Date.parse(today))) issues.push('Radar review: '+key)
   if(w.agentSupply.smitheryMcpServers<=0) errors.push('Invalid Smithery count')
   if(w.x402Services.uniqueProviders>w.x402Services.totalListings) errors.push('Bazaar totals inconsistent')
+  const cat=w.x402Services
+  if(cat.reportedTotal!==undefined || cat.unreturnedListings!==undefined) {
+    if(!counts([cat.reportedTotal,cat.totalListings,cat.uniqueProviders,cat.unreturnedListings]) ||
+        !cat.uniqueProviders || cat.unreturnedListings>1 ||
+        cat.reportedTotal!==cat.totalListings+cat.unreturnedListings) errors.push('Invalid Bazaar page reconciliation')
+  }
   function check(rows,key,field,name) {
     if(!rows?.length || rows.some((r,i)=>!valid(r[key]) || (i && rows[i-1][key]>=r[key]) || !counts([r[field]])))
       errors.push(name+' invalid, unordered or duplicate observations')
@@ -96,16 +103,16 @@ export function inspect(d,w,e,tempo,today) {
   add('tempoMpp','Tempo RPC','Channel events','Off-chain vouchers excluded','Type sum',tempo?.updatedAt)
   for(const [id,src,metric,limit,check,ttl] of [
     ['agentTokens','CoinGecko','Four-token market cap','Curated subset','Basket sum'],
-    ['x402Services','Coinbase Bazaar','Distinct hosts','Listings, not paid services','Page size'],
+    ['x402Services','Coinbase Bazaar','Distinct hosts',cat.unreturnedListings?'One unreturned listing excluded':'Listings, not paid services','Page boundaries'],
     ['agentSupply','MCP Registry','Latest listings','All statuses','Terminal cursor'],
     ['agentSupply','Smithery','Server listings','Overlaps MCP','Positive count'],
     ['virtuals','Virtuals API','Listed agents','Platform scope','Reported total'],
     ['devAdoption','npm + PyPI','Weekly downloads','Not unique developers','Package basket'],
     ['masumi','Koios','Escrow transactions','Not completed sales','Weekly sum'],
     ['solanaAgents','Solana RPC','Registry accounts','Upper bound','Registry sum'],
-    ['standardsAdoption','Cloudflare Radar','Domain detections','Differing denominators','Scan date',216],
+    ['standardsAdoption','Cloudflare Radar','Domain detections','Differing denominators','Scan date',240],
     ['inferenceDemand','OpenRouter','Model tokens','Includes non-agent traffic','Daily sum']
-  ]) add(src==='Smithery'?'smithery':id,src,metric,limit,check,w[id]?.asOf,ttl)
+  ]) add(src==='Smithery'?'smithery':id,src,metric,limit,check,id==='standardsAdoption'?w[id]?.meta?.date:w[id]?.asOf,ttl)
   add('virtualsAggregates','Virtuals ACP API','Sum of per-agent jobs','May count both parties','Page count',w.virtuals.aggregates?.asOf,72)
   const dailySource=sources.find(s=>s.id==='x402Daily')
   dailySource.registryVersion=d.x402.dailyCoverage?.registryVersion || d.x402.coverage?.registryVersion

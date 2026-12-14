@@ -31,7 +31,7 @@ import { queryCreditCap } from './dune/credit-policy.mjs'
 import { calendarRefreshDue } from './dune/refresh-policy.mjs'
 import { makeReceiptClient, digest } from './dune/execution-receipts.mjs'
 import { prepareDaily, checkDailyRows, checkDailyResult, dailyVersion } from './dune/daily-revision.mjs'
-import { assertX402Contract, tokenShare, displayTokenShare } from './dune/x402-contract.mjs'
+import { assertX402Contract, tokenShare, displayTokenShare, recoverTokenShare } from './dune/x402-contract.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const OWNED_DEFINITIONS = JSON.parse(readFileSync(join(__dirname, 'dune/owned/manifest.json'), 'utf8'))
@@ -1121,7 +1121,10 @@ async function main() {
         state.freshComplete =
           state.execResult._executionStatus?.state === 'QUERY_STATE_COMPLETED' && rows.length < query.limit
       } else if (state.probe && prev && state.latestId && prev.executionId === state.latestId) {
-        const fragment = REUSERS[query.key](existing)
+        const precision = query.key==='x402TokenSplit' && query.id===prev.queryId
+          ? recoverTokenShare(existing?.x402?.tokenSplit,prev,state.probe) : null
+        const fragment = precision ?? REUSERS[query.key](existing)
+        if (precision) console.log('Recovered unrounded token inputs from the matching freshness response')
         if (fragment) {
           fragments[query.key] = fragment
           metaOut[query.key] = { queryId: query.id, executionId: prev.executionId, executedAt: prev.executedAt, lastCostCredits: prev.lastCostCredits, lastWindowStart: prev.lastWindowStart }

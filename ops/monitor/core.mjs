@@ -1,3 +1,4 @@
+import {radarIssues} from '../../scripts/commerce/radar-state.mjs'
 import { validDay } from '../../scripts/dune/x402-contract.mjs'
 import { completeX402Days, inspectX402Coverage, inspectX402Page, inspectPayaiSolana } from './coverage.mjs'
 export const WORKFLOWS = ['Update Dune Data', 'Update Tempo Data', 'Update Web Sources', 'Update Dashboard']
@@ -104,6 +105,23 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     const days=feeds.web.inferenceDemand?.days
     const inferenceEnd=Array.isArray(days)?days.filter(r=>validDay(r?.date)&&r.date<today).at(-1)?.date:null
     through('inferenceDemand',inferenceEnd,utc(now-72*HOUR))
+    const watch=feeds.web.commerceMonitor
+    if (watch) {
+      if (!validDay(watch.date) || watch.date>today || watch.date<utc(now-7*86400000) ||
+          !Number.isInteger(watch.total) || watch.total<1 || !Array.isArray(watch.failed))
+        add('commerce.watch','官方公告超过 7 天未完成周检，或状态格式异常。')
+      if (Array.isArray(watch.failed)) for(const failure of watch.failed) {
+        if (failure?.failures>=2 && /^[a-z0-9-]{1,48}$/.test(failure.id))
+          add('commerce.source.'+failure.id, failure.id+' 连续两次检查失败，请核对来源及格式。旧披露保留。')
+      }
+    }
+    const radar = feeds.web.standardsAdoption
+    const descriptions = {scan:'实际扫描日期缺失、无效或已超过 10 天', gap:'周度归档有缺口，采集器将按日期重试', latest:'最新统计与周度归档不一致', archive:'周度归档缺失或格式无效', comparison:'对比周与实际扫描周未对齐', revision:'同一周的数字发生变化，已保留原始值，待核实'}
+    for(const key of radarIssues(radar,now)) add('radar.'+key, 'Cloudflare Radar '+descriptions[key]+'。')
+    if(validDay(radar?.meta?.date)) {
+      if(previous.radarWeek && radar.meta.date<previous.radarWeek) add('radar.regression','Radar 数据回退到 '+radar.meta.date+'。')
+      else if(radar.meta.date<=today) observations.radarWeek=radar.meta.date
+    }
     if(Array.isArray(feeds.web.staleSections)) for(const key of feeds.web.staleSections)
       add('fallback.'+key,key+' 本轮采集失败，仍在使用旧快照。')
     for (const key of ['agentTokens', 'x402Services', 'agentSupply', 'virtuals', 'devAdoption', 'masumi', 'solanaAgents', 'standardsAdoption', 'inferenceDemand', 'x402TokenSplit']) freshness(`web.${key}`, feeds.web[key]?.asOf, key === 'standardsAdoption' ? 192 : 54)

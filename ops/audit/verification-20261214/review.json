@@ -1,0 +1,89 @@
+{
+  "checkedAt": "2026-12-13T23:51:44.113Z",
+  "upstream": "6bfa17380221172426f5169cc5fa15beea370f5d",
+  "comparedAgainst": "../verification-20261212/candidates.json",
+  "unchangedFiles": 35,
+  "coinbaseFile": "918fb703732896e579a894ec07167ee4f628e916",
+  "coinbaseBase": 20,
+  "orderedAddressDigest": "5e4f58ef3cbcb85e0d3bdd94bea54085d71d90a93ef3f0187e641f37d7720926",
+  "celo": {
+    "source": "https://api.x402.celo.org/supported",
+    "signers": [
+      "0x0d74d5cefd2e7f24e623330ebe3d8d4cb45ffb48"
+    ]
+  },
+  "payai": {
+    "source": "https://facilitator.payai.network/supported",
+    "mainnetFeePayers": [
+      "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+    ],
+    "unresolved": true
+  },
+  "rawExecution": {
+    "asOf": "2026-12-12T12:54:24.340698Z",
+    "alreadyArchived": true,
+    "usedForCurrentResult": false
+  },
+  "catalog": {
+    "asOf": "2026-12-13T23:48:19.276Z",
+    "uniqueProviders": 3926,
+    "totalListings": 50732,
+    "reportedTotal": 50733,
+    "unreturnedListings": 1,
+    "top2ListingSharePct": 6,
+    "note": "Coinbase x402 Bazaar. Only returned listings and observed hosts are counted. Listings do not prove payments. The API reports one more listing than its verified final page returns."
+  },
+  "downloads": {
+    "asOf": "2026-12-13T23:46:45.313Z",
+    "totalWeeklyAvg4w": 1529828,
+    "components": [
+      {
+        "registry": "npm",
+        "pkg": "@x402/core",
+        "weeklyAvg4w": 712144
+      },
+      {
+        "registry": "npm",
+        "pkg": "x402",
+        "weeklyAvg4w": 604327
+      },
+      {
+        "registry": "npm",
+        "pkg": "@coinbase/x402",
+        "weeklyAvg4w": 80765
+      },
+      {
+        "registry": "pypi",
+        "pkg": "x402",
+        "weeklyAvg4w": 75838
+      },
+      {
+        "registry": "pypi",
+        "pkg": "cdp-sdk",
+        "weeklyAvg4w": 47809
+      },
+      {
+        "registry": "npm",
+        "pkg": "@virtuals-protocol/acp-node-v2",
+        "weeklyAvg4w": 4206
+      },
+      {
+        "registry": "npm",
+        "pkg": "agent0-sdk",
+        "weeklyAvg4w": 2759
+      },
+      {
+        "registry": "npm",
+        "pkg": "@virtuals-protocol/acp-node",
+        "weeklyAvg4w": 1858
+      },
+      {
+        "registry": "pypi",
+        "pkg": "virtuals-acp",
+        "weeklyAvg4w": 122
+      }
+    ],
+    "basketVersion": 1,
+    "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
+  }
+}

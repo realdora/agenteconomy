@@ -14,6 +14,11 @@ export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
     baseAgentic:{totalTxs:10000},virtualsAcp:{totalMemos:10000},erc8004Registry:{totalAgents:10000},olas:{totalTxs:10000}
   }
   const web=Object.fromEntries(['agentTokens','x402Services','agentSupply','virtuals','devAdoption','masumi','solanaAgents','standardsAdoption','inferenceDemand','x402TokenSplit'].map(key=>[key,{asOf:iso}]))
+  const weeks=[]
+  for(let n=Date.parse('2026-07-06');n<=Date.parse(iso);n+=7*864e5)
+    weeks.push({date:new Date(n).toISOString().slice(0,10),scanned:100,attempted:110,counts:{ucp:12,acp:2,ap2:0,x402:2,mpp:4}})
+  web.standardsAdoption={asOf:iso,weekly:weeks,meta:{date:weeks.at(-1).date,successfulDomains:100,totalDomains:110},
+    rows:Object.entries(weeks.at(-1).counts).map(([check,value])=>({check,value}))}
   web.virtuals.aggregates={asOf:iso}
   const end=daily.at(-1).day
   web.inferenceDemand.days=[{date:end}]

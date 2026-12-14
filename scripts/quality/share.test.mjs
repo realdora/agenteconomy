@@ -1,7 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {checkedTokenSplit,displayShare,displayTokenShare,tokenShare} from '../dune/x402-contract.mjs'
+import {checkedTokenSplit,displayShare,displayTokenShare,tokenShare,recoverTokenShare} from '../dune/x402-contract.mjs'
 const row={usdc_vol:999999,total_vol:1000000,usdc_txs:9,total_txs:10}
+test('only the exact previous aggregate can repair a rounded share without another download',()=>{
+  const asOf='2026-12-13T12:52:50.441233Z'
+  const old={asOf,totalPayments:10,usdcSharePct:100,windowDays:30}
+  const receipt={queryId:8748140,executionId:'example',executedAt:asOf}
+  const probe={query_id:8748140,execution_id:'example',execution_ended_at:asOf,state:'QUERY_STATE_COMPLETED',
+    result:{metadata:{total_row_count:1},rows:[row]}}
+  assert.deepEqual(recoverTokenShare(old,receipt,probe),tokenShare([row]))
+  for(const delta of [{totalPayments:9},{usdcSharePct:99},{usdcSharePct:null},{usdcVol:0},
+    {windowDays:7},{...tokenShare([row])},{asOf:'2026-12-12'}])
+    assert.equal(recoverTokenShare({...old,...delta},receipt,probe),null)
+  for(const delta of [{query_id:1},{execution_id:'other'},{execution_ended_at:asOf.slice(0,-2)+'Z'},
+    {next_uri:'more'},{state:'QUERY_STATE_COMPLETED_PARTIAL'},{error:{}},{result:null},
+    {result:{...probe.result,metadata:{total_row_count:2}}},{result:{...probe.result,rows:[row,row]}},
+    {result:{...probe.result,rows:[{...row,usdc_vol:null}]}}])
+    assert.equal(recoverTokenShare(old,receipt,{...probe,...delta}),null)
+  for(const delta of [{queryId:0},{executionId:'other'},{executedAt:'2026-12-12'}])
+    assert.equal(recoverTokenShare(old,{...receipt,...delta},probe),null)
+  assert.equal(old.usdcSharePct,100)
+})
 test('rounded shares do not imply exclusivity or absence',()=>{
   assert.equal(tokenShare([row]).usdcSharePct,99.9999)
   assert.deepEqual([0,0.001,0.01,12.3456,99.99,99.9999,100,null].map(displayShare),
