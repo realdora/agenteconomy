@@ -7,10 +7,8 @@ function animate(canvas,paint){
  function frame(now){
   raf=0
   if(!inView||document.hidden)return;
-  if(now-last>=15||!last){
-   const dt=last&&!motion.matches?min(.06,(now-last)/1000):0;
-   last=now;t+=dt;paint(t,dt)
-  }
+  const dt=last&&!motion.matches?min(.06,(now-last)/1000):0
+  last=now;t+=dt;paint(t,dt)
   if(!motion.matches)raf=requestAnimationFrame(frame)
  }
  function update(){
@@ -30,17 +28,14 @@ let chosen=topics.findIndex(b=>b.getAttribute('aria-pressed')==='true'),active=c
 const scratch=document.createElement('canvas')
 scratch.width=c.width;scratch.height=c.height
 const buffer=scratch.getContext('2d')
-function ink(x,y,soft){
+function ink(x,y){
  const color=g.createLinearGradient(-x,-y,x,y)
  const shade=[[0,'#005139'],[.2,'#008956'],[.43,'#007750'],[.65,'#005033'],[.86,'#00875a'],[1,'#00a96d']]
- if(soft){
-  shade[0]=[0,'rgba(0,81,57,0)'];shade[5]=[1,'rgba(0,169,109,0)']
-  shade.push([.078,'#00623f'],[.92,'#009f65'])
- }
+ if(y===0)shade.push([.078,'#00623f'],[.92,'#009f65'])
  shade.forEach(([stop,colorValue])=>color.addColorStop(stop,colorValue))
  return color
 }
-const yarn=ink(92,54,false),wave=ink(168,0,true)
+const yarn=ink(92,54),wave=ink(168,0)
 function strand(k,t,width,opacity){
  const glow=cos(k*tau-t*.89)
  g.globalAlpha=opacity+.11*glow
@@ -61,17 +56,50 @@ function olas(t){
   strand(k,t,.71,.76)
  }
 }
+// Sample a cubic and one third of its derivative. Restricting the original
+// curve to [edge, 1-edge] leaves the crossing and its velocity intact.
+const edge=.18, middle=1-2*edge
+function sample(a,b,c,d,p,out,index){
+ const q=1-p,ab=q*a+p*b,bc=q*b+p*c,cd=q*c+p*d
+ const l=q*ab+p*bc,r=q*bc+p*cd
+ out[index]=q*l+p*r
+ out[index+1]=r-l
+}
+function trim(a,b,c,d,out){
+ sample(a,b,c,d,edge,out,0)
+ sample(a,b,c,d,1-edge,out,2)
+}
+const axis=new Float64Array(4)
+const threads=Array.from({length:56},()=>new Float64Array(6))
 function payments(t){
  const phase=.26*sin(.47*t)+.095*sin(.81*t)+xx*.32-yy*.1+.44*sin(twist)
  g.scale(1.875,1.84)
  g.strokeStyle=wave
+ g.lineCap='round'
+ trim(-168,-68+xx*12,56+xx*14,168,axis)
+ const [u,ux,v,vx]=axis
  for(let i=0;i<56;i++){
   const f=i/55,y=f*139-69,eddy=sin(t*.72+f*tau)-sin(f*tau)
+  const row=threads[i]
+  row[4]=y+25*cos(5*f+phase)
+  row[5]=65-124*f+6*sin(phase)
+  trim(row[4],y-141*cos(3*f+phase)+eddy*3+12*yy,
+       -y+145*sin(5*f+phase)-eddy*3+12*yy,row[5],row)
+ }
+ // Only the tips turn back. Each strand keeps its own moving highlight.
+ for(let i=0;i<56;i++){
+  const f=i/55,z=1-2*f,w=abs(z)
+  const row=threads[i],pair=threads[55-i]
+  const [h,hy,j,jy]=row
+  const left=(w*(row[4]+pair[4])+(1-w)*(h+pair[0]))/2
+  const right=(w*(row[5]+pair[5])+(1-w)*(j+pair[2]))/2
+  const x=131+37*w,bend=94*(.95*z+.05*Math.sign(z))
+  const l=min(edge,(x+u)*.67/ux),r=min(edge,(x-v)*.67/vx)
   g.beginPath()
-  g.moveTo(-168,y+25*cos(5*f+phase))
-  g.bezierCurveTo(-68+xx*12,y-141*cos(3*f+phase)+eddy*3+12*yy,
-                    56+xx*14,-y+145*sin(5*f+phase)-eddy*3+12*yy,
-                    168,65-124*f+6*sin(phase))
+  g.moveTo(-x,left)
+  g.bezierCurveTo(-x,left-bend,u-l*ux,h-l*hy,u,h)
+  g.bezierCurveTo(u+middle*ux,h+middle*hy,v-middle*vx,j-middle*jy,v,j)
+  g.bezierCurveTo(v+r*vx,j+r*jy,x,right+bend,x,right)
   strand(f,t,.70,.79)
  }
 }
@@ -365,7 +393,7 @@ for(const card of sheets){
 }
 const parts=Array.from(holder.querySelectorAll('.half'))
 const wrap=i=>(i+sheets.length)%sheets.length
-let front=0,press=null,busy=false,pending=0,serial=0
+let front=0,press=null,busy=false,pending=0,finishMotion=null
 const choices=Array.from(document.querySelectorAll('#explore .jump')),descriptions=Array.from(document.querySelectorAll('.caption-copy'))
 const link=$('.protocol-link'),count=$('.folio-number')
 function sync(){
@@ -383,7 +411,7 @@ function sync(){
  sheets.forEach((s,i)=>s.dataset.layer=wrap(i-front))
 }
 function offset(dx,dy=0){
- const x=clamp(dx,-.58,.58),y=clamp(dy,-.06,.06)
+ const x=clamp(dx,-1.25,1.25),y=clamp(dy,-.06,.06)
  return 'translate3d('+(100*x)+'%,'+(100*y-abs(x)*9)+'%,0) rotate('+(-4+x*19)+'deg) rotateY('+(-x*10)+'deg)'
 }
 function releaseDrag(){
@@ -396,18 +424,25 @@ function change(dir,drag=0,y=0){
  if(busy){pending=(pending+dir)%sheets.length;return}
  const old=sheets[front],incoming=sheets[wrap(front+dir)]
  const from=getComputedStyle(old).transform,behind=getComputedStyle(incoming).transform
+ if(!motion.matches){
+  // The outgoing sheet changes layers too. Disable its CSS transition while
+  // the keyframes own its transform, including on the way to hidden layer 5.
+  old.setAttribute('data-flight','')
+  holder.setAttribute('data-moving','')
+ }
  releaseDrag()
  front=wrap(front+dir);sync()
  if(motion.matches)return
- const sign=-Math.sign(dir),seq=++serial
+ const sign=-Math.sign(dir)
  descriptions[front].animate([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:225,easing:'cubic-bezier(.19,.83,.31,1)'})
- busy=true;holder.setAttribute('data-moving','')
- const duration=clamp(420-abs(drag)*310,270,420)
- const timing={duration,fill:'both',easing:'cubic-bezier(.24,.74,.27,1)'}
+ busy=true
+ const duration=clamp(390-abs(drag)*230,235,390)
+ const timing={duration,fill:'both',easing:'cubic-bezier(.22,.68,.26,1)'}
+ const distance=abs(drag)
  const flip=old.animate([
-  {transform:from,zIndex:9,opacity:1},
-  {transform:offset(sign*max(.31,abs(drag)+.09),y*.4),zIndex:9,opacity:.97,offset:.46},
-  {transform:offset(sign*max(.48,abs(drag)+.17),-.018),zIndex:9,opacity:0}
+  {transform:drag?offset(drag,y):from,zIndex:9,opacity:1},
+  {transform:offset(sign*(distance+.20),y*.55),zIndex:9,opacity:.8,offset:.46},
+  {transform:offset(sign*(distance+.48),-.018),zIndex:9,opacity:0}
  ],timing)
  const behindPose=dir===1?behind:'translate(-3%,1%) rotate(-7deg) scale(.96)'
  const arrive=incoming.animate([
@@ -415,11 +450,19 @@ function change(dir,drag=0,y=0){
   {transform:offset(0),zIndex:7,opacity:1}
  ],timing)
  // A single owner of completion keeps fast repeated taps in order.
- flip.onfinish=()=>{
-  if(serial!==seq)return
-  flip.cancel();arrive.cancel();busy=false;holder.removeAttribute('data-moving')
+ finishMotion=flip.onfinish=()=>{
+  flip.onfinish=null;finishMotion=null
+  flip.cancel();arrive.cancel()
+  old.removeAttribute('data-flight')
+  busy=false;holder.removeAttribute('data-moving')
   if(pending){const d=pending;pending=0;change(d)}
  }
+}
+function takeOver(){
+ // A new horizontal drag takes precedence over queued taps. Merely touching
+ // the card (including scrolling vertically) leaves the animation running.
+ pending=0
+ finishMotion?.()
 }
 sync()
 for(const button of parts){
@@ -430,14 +473,14 @@ for(const button of parts){
  button.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary)return
   delete button.dataset.swipe
-  if(busy)return
   press={x:e.clientX,y:e.clientY,id:e.pointerId,el:button,t:e.timeStamp}
   button.setPointerCapture(e.pointerId)
  }
  button.onpointermove=e=>{
-  if(!press||e.pointerId!==press.id||busy)return
+  if(!press||e.pointerId!==press.id)return
   const dx=e.clientX-press.x,dy=e.clientY-press.y
   if(!press.drag&&(abs(dx)<6||abs(dx)<=abs(dy)))return
+  if(!press.drag)takeOver()
   press.drag=true;holder.setAttribute('data-drag','')
   if(!motion.matches)sheets[front].style.transform=offset(dx/holder.clientWidth,dy/holder.clientHeight*.28)
  }
@@ -448,6 +491,7 @@ for(const button of parts){
   if(press.drag||Math.hypot(dx,dy)>9){
    button.dataset.swipe='true'
    if((swift||abs(dx)>holder.clientWidth*.14)&&abs(dx)>abs(dy)){
+    if(busy)takeOver()
     change(dx<0?1:-1,dx/holder.clientWidth,dy/holder.clientHeight*.28)
     return
    }

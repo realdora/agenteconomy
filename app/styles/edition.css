@@ -318,7 +318,7 @@
 .edition .cabinet{gap:54px}
 .edition .cabinet .deck{touch-action:pan-y pinch-zoom}
 .edition .deck .sheet{pointer-events:none;transition:opacity .28s ease-out,transform .33s cubic-bezier(.22,.75,.22,1);backface-visibility:hidden}
-.edition .deck[data-moving] .sheet[data-layer="0"],.edition .deck[data-drag] .sheet[data-layer="0"]{transition:none}
+.edition .deck .sheet[data-flight],.edition .deck[data-moving] .sheet[data-layer="0"],.edition .deck[data-drag] .sheet[data-layer="0"]{transition:none}
 .edition .deck .half{appearance:none;display:block;position:absolute;z-index:11;top:-3%;bottom:-5%;background:transparent;border:none;transform:none;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .edition .deck .half[data-dir="-1"]{left:-7%;right:50%}
 .edition .deck .half[data-dir="1"]{left:50%;right:-26%}
