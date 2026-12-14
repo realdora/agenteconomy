@@ -4,30 +4,56 @@
   if (!panel) return
   const key = 'ae_updates'
   const version = panel.dataset.version
+  const visit = 'visit.' + version
+  const untilUpdate = panel.querySelector('[data-until-update]')
+  const list = panel.querySelector('.news-entries')
   const triggers = () => document.querySelectorAll('[data-updates]')
   const close = panel.querySelector('[data-dismiss]')
-  let opener, timer
-  function seen() {
+  let opener, cancelAuto
+  // Keep the existing release marker for readers who have already seen it.
+  // An unchecked box replaces it with a session cookie on the same hosts.
+  function cookie() {
     try {
-      if (document.cookie.split('; ').includes(key+'='+version)) return true
+      return document.cookie.split(/;\s*/).find(s=>s.startsWith(key+'='))?.slice(key.length+1)
     } catch {}
-    try { return localStorage.getItem(key) === version } catch { return false }
+  }
+  function preference() {
+    const saved = cookie()
+    if (saved) return saved
+    try { if (localStorage.getItem(key) === version) return version } catch {}
+    try { if (sessionStorage.getItem(key) === visit) return visit } catch {}
+  }
+  function seen(saved = preference()) {
+    return saved === version || saved === visit
   }
   function remember() {
     const shared = ['agenteconomy.to','dashboard.agenteconomy.to'].includes(location.hostname)
+    const value = untilUpdate.checked ? version : visit
     try {
-      document.cookie = key+'='+version+'; Max-Age=31536000; Path=/; SameSite=Lax'+
+      document.cookie = key+'='+value+'; Path=/; SameSite=Lax'+
+        (untilUpdate.checked ? '; Max-Age=31536000' : '')+
         (shared ? '; Domain=agenteconomy.to' : '')+(location.protocol==='https:' ? '; Secure' : '')
     } catch {}
-    if (!seen()) { try { localStorage.setItem(key,version) } catch {} }
+    const stored = cookie() === value
+    try {
+      if (!stored && untilUpdate.checked) localStorage.setItem(key,version)
+      else localStorage.removeItem(key)
+    } catch {}
+    try {
+      if (!stored && !untilUpdate.checked) sessionStorage.setItem(key,visit)
+      else sessionStorage.removeItem(key)
+    } catch {}
   }
+  untilUpdate.addEventListener('change',remember)
   function toggle(open, by) {
-    clearTimeout(timer)
+    cancelAuto?.()
     panel.hidden = !open
     triggers().forEach(b=>b.setAttribute('aria-expanded',String(open)))
     if (open) {
-      panel.scrollTop = 0
-      remember()
+      list.scrollTop = 0
+      const saved = preference()
+      untilUpdate.checked = saved !== visit
+      if (!seen(saved)) remember()
       opener = by
       if (by) close.focus({preventScroll:true})
     }
@@ -54,14 +80,32 @@
   document.addEventListener('focusin', e => {
     if (!panel.hidden && !panel.contains(e.target) && !e.target.closest('[data-updates]')) toggle(false)
   })
-  // Auto-open only on an undisturbed first visit. Never steal the reader's focus.
+  // Count only time in the foreground. An initial scroll event at the top
+  // (e.g. when mobile browser chrome settles) isn't a reader scrolling away.
   if (!seen() && location.pathname==='/' && !location.hash) {
-    const cancel = () => clearTimeout(timer)
-    for (const event of ['pointerdown','keydown','scroll','pagehide'])
-      window.addEventListener(event,cancel,{once:true,passive:true})
-    timer = setTimeout(() => {
-      if (!seen() && !document.hidden && !window.scrollY && location.pathname==='/' &&
-          !location.hash && document.activeElement===document.body && !document.querySelector('dialog[open],details[open]')) toggle(true)
-    },2200)
+    let timer
+    const listeners = new AbortController()
+    const options = { passive:true, signal:listeners.signal }
+    const stop = () => {
+      clearTimeout(timer)
+      listeners.abort()
+      cancelAuto = undefined
+    }
+    function schedule() {
+      clearTimeout(timer)
+      if (document.hidden) return
+      timer = setTimeout(() => {
+        if (document.hidden) return
+        stop()
+        if (!seen() && window.scrollY <= 0 && location.pathname==='/' && !location.hash &&
+            document.activeElement===document.body && !document.querySelector('dialog[open],details[open]')) toggle(true)
+      },2200)
+    }
+    cancelAuto = stop
+    for (const event of ['pointerdown','keydown','pagehide'])
+      window.addEventListener(event,stop,options)
+    window.addEventListener('scroll',() => { if (window.scrollY > 0) stop() },options)
+    document.addEventListener('visibilitychange',schedule,options)
+    schedule()
   }
 })()
