@@ -842,7 +842,7 @@ const standardsAdoption: StatDoc = {
   question: "Which AI agent standards are actually adopted on the web?",
   shortTitle: "Agent-standard web adoption",
   seoDescription:
-    "How many top web domains serve each AI-agent standard — x402, AP2, UCP, MCP, A2A, ACP — from Cloudflare Radar's weekly scan, with counts and MoM change.",
+    "See weekly Cloudflare Radar domain counts for x402, AP2, UCP, MCP, A2A and ACP and compare them with the scan four weeks earlier.",
   related: ["how-many-mcp-servers-are-there", "how-many-ai-agents-are-onchain", "x402-transactions"],
   sources: [
     { label: "agent economy web-sources.json (live feed)", url: "https://agenteconomy.to/web-sources.json" },
@@ -875,7 +875,8 @@ const standardsAdoption: StatDoc = {
     const denom = num(s.meta?.successfulDomains);
     if (!denom) return null;
     const cur = new Map(s.rows.map((r): [string, number] => [String(r.check), num(r.value)]));
-    const prev = s.prevMonth && Array.isArray(s.prevMonth.rows)
+    const aligned = s.prevMonth && Date.parse(s.meta.date) - Date.parse(s.prevMonth.date) === 28 * 86400000;
+    const prev = aligned && s.prevMonth && Array.isArray(s.prevMonth.rows)
       ? new Map(s.prevMonth.rows.map((r): [string, number] => [String(r.check), num(r.value)]))
       : null;
 
@@ -886,7 +887,7 @@ const standardsAdoption: StatDoc = {
       if (p >= 0.01) return `${p.toFixed(3)}%`;
       return `${p.toFixed(4)}%`;
     };
-    const momStr = (key: string): string => {
+    const fourWeekChange = (key: string): string => {
       // A key missing from the prior-month scan is not zero — coercing it to 0
       // fabricates growth. Render "—" (not measurable) instead.
       if (!prev || !prev.has(key)) return "—";
@@ -896,20 +897,21 @@ const standardsAdoption: StatDoc = {
     };
 
     const stdRows = AGENT_STANDARDS.map(({ key, label }) => {
+      if (!cur.has(key)) return { label, value: "—", note: "Check unavailable this week" };
       const count = num(cur.get(key));
-      return { label, value: fmt(count), note: `${pct(count / denom)} of domains · MoM ${momStr(key)}` };
+      return { label, value: fmt(count), note: `${pct(count / denom)} of domains · 4-week change ${fourWeekChange(key)}` };
     });
 
-    const x402c = num(cur.get("x402"));
-    const ap2c = num(cur.get("ap2"));
-    const ucpc = num(cur.get("ucp"));
-    const mcpc = num(cur.get("mcpServerCard"));
-    const a2ac = num(cur.get("a2aAgentCard"));
+    const detected = (key: string) => cur.has(key) ? fmt(num(cur.get(key))) : "unavailable";
+    const x402c = detected("x402");
+    const ap2c = detected("ap2");
+    const ucpc = detected("ucp");
+    const mcpc = detected("mcpServerCard"), a2ac = detected("a2aAgentCard");
     const week = asOfLabel(s.meta?.date) ?? asOfLabel(s.asOf) ?? "the latest scan";
 
     return {
-      answer: `In the week of ${week}, of the ${fmt(denom)} top web domains a Cloudflare Radar agent-readiness scan successfully crawled, only ${fmt(x402c)} serve x402 payments and exactly ${fmt(ap2c)} advertises an AP2 agent-payment endpoint — the two most-hyped agent-commerce standards are, in raw web adoption, effectively at zero. The broadest signal, UCP, matches ${fmt(ucpc)} domains (a suspected over-detection), while ${fmt(mcpc)} publish an MCP server card and ${fmt(a2ac)} an A2A agent card.`,
-      asOf: s.asOf ?? null,
+      answer: `In the week of ${week}, Cloudflare Radar scanned ${fmt(denom)} domains. Reported domain counts included x402 (${x402c}), AP2 (${ap2c}), UCP (${ucpc}), MCP server cards (${mcpc}) and A2A agent cards (${a2ac}). These checks measure visible web signals. They cannot establish how many purchases took place.`,
+      asOf: s.meta?.date ?? null,
       rows: [
         { label: "Top domains scanned", value: fmt(denom), note: `of ${fmt(num(s.meta?.totalDomains))} crawled · data week ${String(s.meta?.date ?? "")}` },
         ...stdRows,
@@ -1523,7 +1525,7 @@ const x402Services: StatDoc = {
   question: "How many services accept x402 payments?",
   shortTitle: "x402 service supply",
   seoDescription:
-    "How many services accept x402: unique provider domains an agent can actually pay, versus raw catalog listings — and why the smaller number is the honest one.",
+    "Count distinct hosts in the Coinbase x402 catalog and compare them with the number of listings returned by its public API.",
   protocolSlug: "x402",
   related: ["x402-transactions", "x402-facilitators", "how-many-mcp-servers-are-there"],
   sources: [
@@ -1531,16 +1533,16 @@ const x402Services: StatDoc = {
   ],
   sections: [
     {
-      heading: "Providers, not listings",
+      heading: "How the catalog is counted",
       body: [
-        "A public catalog of x402-payable resources exists, and its raw listing count is the number usually quoted. It is the wrong unit: a single provider can publish hundreds of endpoints, so listings measure how prolific the largest publishers are rather than how many independent services accept the standard. Listings also churn heavily as providers add and retire endpoints.",
-        "The defensible headline is unique provider domains — how many distinct operators an agent could actually pay. It is a much smaller number and a far more stable one, and it is what this page leads with.",
+        "The Coinbase x402 Bazaar lists individual resources. A provider can publish many endpoints on one host. The same URL can also appear in more than one listing.",
+        "We count each observed host once. A single operator can control several hosts and multiple operators can share one host.",
       ],
     },
     {
       heading: "The supply side of the payment rail",
       body: [
-        "Transaction counts measure demand: agents paying. Provider counts measure supply: things worth paying for. A payment standard needs both, and the ratio between them is informative — a rail with heavy traffic across few providers is concentrated infrastructure, while one with many providers and thin traffic is early and unproven.",
+        "Catalog listings describe the supply of advertised endpoints. An entry alone cannot establish that the endpoint works, receives payments or serves an independent business.",
       ],
     },
   ],
@@ -1550,21 +1552,23 @@ const x402Services: StatDoc = {
     const providers = num(s?.uniqueProviders);
     if (!providers) return null;
     const listings = num(s?.totalListings);
-    const top2 = num(s?.top2SharePct);
+    const top2 = num(s?.top2ListingSharePct ?? s?.top2SharePct);
+    const reported = num(s?.reportedTotal);
+    const gap = reported > listings ? ` The API reported ${fmt(reported)} listings. Only returned entries are counted.` : "";
     const stamp = asOfLabel((s?.asOf as string) ?? ((web as Record<string, unknown>)?.updatedAt as string)) ?? "the latest refresh";
     return {
-      answer: `As of ${stamp}, ${fmt(providers)} unique provider domains publish resources payable over x402.${listings ? ` The underlying catalog carries ${fmt(listings)} raw listings, but listings are the wrong unit — one provider can publish hundreds of endpoints${top2 ? `, and the two largest hosts alone account for roughly ${top2}% of them` : ""}.` : ""} Provider domains are the stable measure of how many independent services an agent can actually pay.`,
+      answer: `As of ${stamp}, the Coinbase x402 Bazaar returned ${fmt(listings)} listings across ${fmt(providers)} distinct provider hosts.${gap} These counts describe advertised resources. They do not measure paid usage.`,
       asOf: (s?.asOf as string) ?? null,
       rows: [
-        { label: "Unique provider domains", value: fmt(providers), note: "the defensible headline" },
-        ...(listings ? [{ label: "Raw catalog listings", value: fmt(listings), note: "churns; not a service count" }] : []),
+        { label: "Unique provider domains", value: fmt(providers), note: "distinct observed hosts" },
+        ...(listings ? [{ label: "Returned listings", value: fmt(listings), note: "multiple endpoints per host" }] : []),
         ...(top2 ? [{ label: "Top-2 host share of listings", value: `${top2}%`, note: "concentration check" }] : []),
         ...(listings && providers ? [{ label: "Listings per provider", value: (listings / providers).toFixed(1) }] : []),
       ],
       extraFaq: [
         {
           q: "Why is this number smaller than the x402 directory count I saw?",
-          a: "Directory counts are listings, not services. A single provider publishing hundreds of endpoints adds hundreds of listings but one provider. This page counts unique provider domains because that is what actually answers how many services an agent can pay.",
+          a: "One provider may publish hundreds of endpoints. Each returned entry counts as a listing, while we count the host only once.",
         },
       ],
     };
@@ -1645,14 +1649,14 @@ const devAdoption: StatDoc = {
     {
       heading: "Downloads are not developers",
       body: [
-        "Nobody can count developers building agents, and any published headcount is a guess. What is countable is how often the tooling is installed: weekly download volume across a named basket of agent-payment SDKs. CI pipelines, mirrors and container rebuilds all inflate downloads, so this is a directional indicator of momentum rather than a population estimate.",
-        "It is still the most useful leading signal available. Tooling installs move before on-chain activity does — someone integrates the SDK weeks before their agent settles its first payment — so a sustained rise here tends to precede a rise in the measured figures elsewhere on this site.",
+        "The registries count downloads across a fixed basket of packages. One person can install several packages, and automated builds can download the same package repeatedly.",
+        "These estimates track changes in demand for tooling. They do not measure unique developers or prove that applications are processing payments.",
       ],
     },
     {
       heading: "Why the basket is named and small",
       body: [
-        "The basket is listed explicitly so the figure can be recomputed and so its limits are visible. Packages that depend on one another are not summed into a single headline where that would double-count an install, and the per-package table below is the honest view. A broader basket would produce a larger number and a less meaningful one.",
+        "We add the weekly estimates for the nine packages shown below. A package and its dependencies can contribute several downloads for one installation. We keep the basket fixed so changes in coverage do not distort comparisons.",
       ],
     },
   ],
@@ -1667,10 +1671,10 @@ const devAdoption: StatDoc = {
       .sort((a, b) => b.v - a.v);
     const stamp = asOfLabel((d?.asOf as string) ?? ((web as Record<string, unknown>)?.updatedAt as string)) ?? "the latest refresh";
     return {
-      answer: `There is no honest headcount, but the tooling can be counted: as of ${stamp}, a named basket of ${fmt(comps.length)} agent-payment SDKs averages ${fmt(total)} downloads per week over a trailing four-week window${comps.length ? `, led by ${comps[0].pkg} at ${fmt(comps[0].v)}` : ""}. Downloads include CI and mirror traffic, so read this as a directional adoption signal for agent-payment tooling, not as a number of people.`,
+      answer: `As of ${stamp}, ${fmt(comps.length)} agent-payment SDKs averaged an estimated ${fmt(total)} downloads per week. We use 28 days of npm downloads and convert PyPI’s monthly totals to a weekly estimate. Downloads include automated builds and repeat installations.`,
       asOf: (d?.asOf as string) ?? null,
       rows: [
-        { label: "Weekly downloads (4-week average)", value: fmt(total), note: `${fmt(comps.length)}-package basket` },
+        { label: "Estimated weekly downloads", value: fmt(total), note: `${fmt(comps.length)}-package basket` },
         ...comps.map((c) => ({ label: `— ${c.pkg}`, value: fmt(c.v), note: c.reg })),
       ],
       extraFaq: [

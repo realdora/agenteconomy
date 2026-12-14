@@ -66,6 +66,9 @@ export default async function StatPage({ params }: StatPageProps) {
   const ctx = await getStatsContext();
   if (!isStatDocAvailable(doc, ctx)) notFound();
   const computed = doc.build(ctx);
+  const webOnly = doc.sources.some(s => s.url === `${SITE}/web-sources.json`) &&
+    !doc.sources.some(s => s.url === `${SITE}/data.json`);
+  const feed = webOnly ? "/web-sources.json" : "/data.json";
   const stamp = computed ? asOfLabel(computed.asOf) : null;
   const protocol = doc.protocolSlug ? getProtocol(doc.protocolSlug) : null;
   // Related links are bidirectional at render time: the authored list plus any
@@ -108,7 +111,7 @@ export default async function StatPage({ params }: StatPageProps) {
         description: doc.seoDescription,
         isPartOf: { "@id": `${SITE}/#website` },
         about: { "@id": `${SITE}/#dataset` },
-        isBasedOn: `${SITE}/data.json`,
+        isBasedOn: `${SITE}${feed}`,
         ...(computed?.asOf ? { dateModified: computed.asOf } : {}),
         author: { "@id": `${SITE}/#founder` },
         publisher: { "@id": `${SITE}/#organization` },
@@ -163,8 +166,8 @@ export default async function StatPage({ params }: StatPageProps) {
               {stamp ? (
                 <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
                   Updated as of <time dateTime={computed.asOf ?? undefined}>{stamp}</time> (UTC) · source:{" "}
-                  <a href="/data.json" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
-                    agenteconomy.to/data.json
+                  <a href={feed} className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
+                    agenteconomy.to{feed}
                   </a>
                   {computed.usesMasumi && <> · <a className="underline underline-offset-4" href="/web-sources.json">web-sources.json (Masumi)</a></>}
                 </p>
@@ -246,10 +249,10 @@ export default async function StatPage({ params }: StatPageProps) {
             agent economy, “{doc.question}”, agenteconomy.to/stats/{doc.slug}
             {stamp ? <>, figures as of {stamp} (UTC)</> : null}. Recomputable from{" "}
             <a
-              href="/data.json"
+              href={feed}
               className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition"
             >
-              agenteconomy.to/data.json
+              agenteconomy.to{feed}
             </a>
             .
           </p>
