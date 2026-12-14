@@ -8,6 +8,7 @@
     "start": "next start -H 127.0.0.1 -p 5174",
     "start:lan": "next start -H 0.0.0.0 -p 5174",
     "typecheck": "tsc --noEmit",
+    "learn:review": "node scripts/review-learn.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "deploy": "vercel --prod --yes && node scripts/indexnow.mjs"
   },

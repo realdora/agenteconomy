@@ -24,6 +24,8 @@ export function FooterSection(){
       {dashboardTopics.map(({ path, name }) => <a key={path} href={DASHBOARD_URL + path}>{name}</a>)}
       </div>
       <div className="end-col"><strong>Research</strong>
+      <a href="/learn">Learn</a>
+      <a href="/research/who-checked-out">Who checked out?</a>
       <a href="/stats/what-is-the-agent-economy">What is the agent economy?</a>
       <a href="/agentic-commerce">Commerce data</a>
       <a href="/stats">Stats</a>
