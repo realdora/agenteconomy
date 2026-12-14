@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -6,21 +7,16 @@ import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { DASHBOARD_URL } from "@/lib/site-data";
 
-export const metadata: Metadata = {
-  title: "Methodology | agent economy",
-  description:
-    "How Agent Economy measures protocol activity and reports service listings, web standards, developer activity and market data.",
-  alternates: { canonical: "https://agenteconomy.to/methodology" },
-  twitter: {
-    card: "summary_large_image",
-    title: "Methodology | agent economy",
-    description:
-      "How Agent Economy measures protocol activity and reports service listings, web standards, developer activity and market data.",
-    creator: "@realdora_eth",
-  },
-};
+export const metadata: Metadata = pageMetadata(
+  "/methodology", "How We Measure the Agent Economy | AgentEconomy",
+  "See how we check company disclosures, web adoption, AI model use and blockchain data. Learn what each source covers and how often it changes.",
+);
 
 const MEASURES = [
+  {
+    step: "Review company disclosures",
+    body: "We check announcements from merchants and payment providers against the original publication. We record when it appeared and which period it covers. Companies publish irregularly. A gap means we have no new disclosure for that period.",
+  },
   {
     step: "Measure protocol activity",
     body: "We read public records through Dune, network nodes and indexers. Each protocol has its own unit, such as a payment, a registration or a channel event. The activity index counts events across those series.",
@@ -49,7 +45,7 @@ export default function MethodologyPage() {
           <div>
             <div className="ae-route-kicker">/methodology</div>
             <h1>Methodology</h1>
-            <p>We measure activity on public blockchains and track adoption through directories, web scans and usage reports.</p>
+            <p>We compare public records, web scans and company reports. Each source answers a different question about how people use AI agents.</p>
           </div>
           <Link href="/" className="ae-route-home-link">
             Back to home
@@ -85,7 +81,7 @@ export default function MethodologyPage() {
         <section className="mt-24 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Coverage</div>
           <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-6">
-            Each source has its own reporting period. Check the date on the dashboard before comparing figures.
+            Protocol series use daily or weekly observations. Domain scans are weekly. <Link className="underline underline-offset-4" href="/agentic-commerce">Company figures</Link> retain their original reporting periods.
           </p>
           <Link
             href="/data"

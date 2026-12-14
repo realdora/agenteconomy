@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -6,19 +7,10 @@ import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { DASHBOARD_URL } from "@/lib/site-data";
 
-export const metadata: Metadata = {
-  title: "About | agent economy",
-  description:
-    "Independent data on AI agent payments, jobs, services and the adoption of agent commerce standards.",
-  alternates: { canonical: "https://agenteconomy.to/about" },
-  twitter: {
-    card: "summary_large_image",
-    title: "About | agent economy",
-    description:
-      "Independent data on AI agent payments, jobs, services and the adoption of agent commerce standards.",
-    creator: "@realdora_eth",
-  },
-};
+export const metadata: Metadata = pageMetadata(
+  "/about", "About AgentEconomy | AgentEconomy",
+  "Independent research on AI agent commerce, services, work and payments. Learn how AgentEconomy reports evidence from businesses, web scans and public protocols.",
+);
 
 const PRINCIPLES = [
   {
@@ -49,7 +41,7 @@ export default function AboutPage() {
             <div className="ae-route-kicker">/about</div>
             <h1>About</h1>
             <p>
-              Agent Economy tracks what AI agents do and the services, standards and tools people build for them.
+              AgentEconomy is an independent data and research project tracking how AI agents find services, perform work and make payments.
             </p>
           </div>
           <Link href="/" className="ae-route-home-link">
@@ -62,12 +54,10 @@ export default function AboutPage() {
         <section className="mt-24 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Why</div>
           <p className="font-display italic text-[var(--ink)] text-[28px] leading-snug max-w-3xl mb-6">
-            How much of agent commerce can we actually see?
+            How can we tell when people use agents?
           </p>
           <p className="text-[#3e443c] text-[16px] leading-relaxed max-w-3xl">
-            Public blockchains show payments, registrations and completed jobs. Service directories show what agents
-            can access. Weekly web scans show which commerce standards sites support. We put those observations
-            side by side so you can compare the availability of tools with recorded activity.
+            A retailer can count orders that started in an AI service. A payment network might report a pilot or the number of participating banks. We publish those <Link href="/agentic-commerce" className="underline underline-offset-4">company disclosures</Link> alongside weekly web scans, service directories, model usage and public blockchain records. Each measure captures a different part of <Link href="/stats/what-is-the-agent-economy" className="underline underline-offset-4">the agent economy</Link>.
           </p>
         </section>
 

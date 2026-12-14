@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -10,23 +11,14 @@ import { availableStatDocs } from "@/lib/stats-registry";
 
 const SITE = "https://agenteconomy.to";
 
-export const metadata: Metadata = {
-  title: "Agent economy stats — live answers | agent economy",
-  description:
-    "Live, dated answers to the agent economy's most-asked questions — x402 counts, agent census, ERC-8004 registrations — measured on-chain, refreshed hourly.",
-  alternates: { canonical: `${SITE}/stats` },
-  twitter: {
-    card: "summary_large_image",
-    title: "Agent economy stats — live answers",
-    description:
-      "Live, dated answers to the agent economy's most-asked questions, every number measured on-chain and refreshed hourly.",
-    creator: "@realdora_eth",
-  },
-};
+export const metadata: Metadata = pageMetadata(
+  "/stats", "Agent Economy Statistics | AgentEconomy",
+  "Explore AI agent statistics across commerce, service directories, model use, developer tools, payments and jobs. Check each observation against its source.",
+);
 
 export default async function StatsHub() {
   const ctx = await getStatsContext();
-  const docs = availableStatDocs(ctx);
+  const docs = availableStatDocs(ctx).sort((a,b) => Number(b.slug === "what-is-the-agent-economy") - Number(a.slug === "what-is-the-agent-economy"));
   const entries = docs.map((doc) => ({ doc, computed: doc.build(ctx) }));
 
   const jsonLd = {
@@ -64,7 +56,7 @@ export default async function StatsHub() {
           <div>
             <div className="ae-route-kicker">/stats</div>
             <h1>Stats</h1>
-            <p>Live, dated answers to the questions this sector keeps asking — measured on-chain, refreshed hourly.</p>
+            <p>Explore agent payments, jobs, software use and adoption. For web scans and company reports, see <Link className="underline underline-offset-4" href="/agentic-commerce">agentic commerce data</Link>.</p>
           </div>
           <Link href="/" className="ae-route-home-link">
             Back to home
@@ -74,8 +66,8 @@ export default async function StatsHub() {
 
         <section className="mt-20 space-y-0">
           {entries.map(({ doc, computed }) => {
-            const stamp = computed ? asOfLabel(computed.asOf) : null;
-            const headline = computed?.rows?.[0];
+            const stamp = !doc.definition && computed ? asOfLabel(computed.asOf) : null;
+            const headline = !doc.definition && computed?.rows?.[0];
             return (
               <Link
                 key={doc.slug}
@@ -89,6 +81,7 @@ export default async function StatsHub() {
                   <p className="text-[var(--muted)] text-[14px] leading-relaxed mt-2 max-w-xl">{doc.seoDescription}</p>
                 </div>
                 <div className="md:text-right">
+                  {doc.definition && <span className="text-[var(--green)]">Read the guide →</span>}
                   {headline ? (
                     <div className="text-[var(--ink)] font-medium text-[24px] tabular-nums tracking-tight">{headline.value}</div>
                   ) : null}
@@ -103,8 +96,7 @@ export default async function StatsHub() {
 
         <section className="mt-16 pb-4">
           <p className="text-[var(--muted)] text-[14px] leading-relaxed max-w-2xl">
-            Every answer on these pages is computed from the open feeds at render time — nothing is hand-entered. Recompute
-            any of them yourself from{" "}
+            Each topic has its own sources and reporting dates. Explore the underlying observations in{" "}
             <a href="/data.json" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
               data.json
             </a>{" "}

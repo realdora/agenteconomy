@@ -24,14 +24,14 @@ export async function generateMetadata({ params }: ProtocolPageProps): Promise<M
   const doc = getProtocol(protocol);
   if (!doc) return {};
   const canonical = `https://agenteconomy.to/${doc.slug}`;
-  // Lead with the live figure. "x402 | agent economy" told a searcher nothing the
+  // Lead with the live figure. "x402 | AgentEconomy" told a searcher nothing the
   // result snippet didn't, and measured 0.2–0.4% CTR on the two highest-impression
   // protocol pages while question-titled stat pages hit 9%. The count is the one
   // thing only this site can put in a SERP, and hourly ISR keeps it honest.
   const stats = await getProtocolStats(doc.slug);
   const title = stats?.headline
-    ? `${doc.name} — ${stats.headline.value} ${stats.headline.noun} | agent economy`
-    : `${doc.name} | agent economy`;
+    ? `${doc.name} — ${stats.headline.value} ${stats.headline.noun} | AgentEconomy`
+    : `${doc.name} | AgentEconomy`;
 
   return {
     title,
@@ -42,16 +42,16 @@ export async function generateMetadata({ params }: ProtocolPageProps): Promise<M
     openGraph: {
       type: "article",
       url: canonical,
-      siteName: "agent economy",
+      siteName: "AgentEconomy",
       title,
       description: doc.seoDescription,
-      images: [{ url: "/og.png?v=paper1", width: 1200, height: 630, alt: title }],
+      images: [{ url: "/og.png?v=research1", width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: doc.seoDescription,
-      images: ["/og.png?v=paper1"],
+      images: ["/og.png?v=research1"],
       creator: "@realdora_eth",
     },
   };
@@ -113,7 +113,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
           {stats ? (
             <>
               <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-3xl mb-8">
-                Live figures from the agent economy dataset
+                Latest observations from AgentEconomy
                 {asOfLabel ? (
                   <>
                     , updated as of <time dateTime={stats.asOf ?? undefined}>{asOfLabel}</time> (UTC)
@@ -151,7 +151,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
             </>
           ) : (
             <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-3xl">
-              The live figures were unavailable at render time — the always-current numbers live in{" "}
+              The figures are temporarily unavailable. Check the latest published data in{" "}
               <Link href="/data" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
                 the dataset
               </Link>

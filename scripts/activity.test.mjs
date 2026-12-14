@@ -139,3 +139,39 @@ test('Bazaar explains repeated records separately from provider hosts',()=>{
   assert.match(page.answer,/6 listings across 2 distinct provider hosts/);
   assert.match(page.answer,/7 rows.*counted once/);
 });
+
+test('the definition describes the whole sector independently of the on-chain example', () => {
+  const guide = getStatDoc('what-is-the-agent-economy');
+  assert.match(guide.definition, /work, services and payments/);
+  assert.match(guide.sources.map(r=>r.url).join(' '), /\/agentic-commerce/);
+  assert.match(guide.build({data: main, index: activityIndex(main,web)}).answer, /only public blockchain activity/);
+});
+
+test('commerce scans retain the observation date, real zeros and missing checks', () => {
+  const {commerceScan} = load('./commerce');
+  const source = { asOf: '2026-12-13', meta: {date: '2026-12-07'},
+    rows: [{check:'ucp',value:5}, {check:'x402',value:0}] };
+  assert.deepEqual(commerceScan(source), {date:'2026-12-07', checks:[{name:'UCP',value:5},{name:'x402',value:0}]});
+  for (const bad of [null, {}, {...source,meta:{date:'2026-02-31'}}, {...source,rows:[]},
+    {...source,rows:[...source.rows,source.rows[0]]}, {...source,rows:[{check:'acp',value:-1}]}]) {
+    assert.equal(commerceScan(bad),null);
+  }
+});
+
+test('company reports preserve qualifiers and reject unsafe links, duplicates and missing limits', async () => {
+  const {getDisclosures} = load('./commerce');
+  const row = {id:'demo',company:'Test',date:'2026-04-04',period:'March 2026',
+    type:'Pilot',value:'',label:'Trial',title:'Pilot',fact:'Trial launched',
+    limit:'Count undisclosed',url:'https://example.org/report'};
+  const feeds = load('./feed-fetch'), original = feeds.fetchFeed;
+  try {
+    feeds.fetchFeed = async () => Response.json([row]);
+    assert.deepEqual(await getDisclosures(),[row]);
+    for (const body of [[],[row,row],[{...row,url:'javascript:alert(1)'}],[{...row,limit:''}]]) {
+      feeds.fetchFeed = async () => Response.json(body);
+      assert.equal(await getDisclosures(), null);
+    }
+    feeds.fetchFeed = async () => { throw Error('unavailable'); };
+    assert.equal(await getDisclosures(), null);
+  } finally { feeds.fetchFeed = original; }
+});

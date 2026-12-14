@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 
-// A paired Preview stages the five public JSON files from the exact dashboard
+// A paired Preview stages the six public JSON files from the exact dashboard
 // build under public/. Keep those build artifacts out of both production and Git.
 const paired = process.env.VERCEL_ENV === "preview" && process.env.AE_PREVIEW_FEEDS === "1";
-const snapshots = ["data", "coverage-extensions", "monthly-reports", "tempo-data", "web-sources"]
+const snapshots = ["data", "coverage-extensions", "monthly-reports", "tempo-data", "web-sources", "commerce-disclosures"]
   .map(name => "public/" + name + ".json");
 if (paired && snapshots.some(file => !existsSync(file))) {
   throw new Error("Missing dashboard snapshot for paired Preview");
@@ -81,6 +81,7 @@ const nextConfig = {
     return [
       { source: "/monthly-reports.json", destination: "https://dashboard.agenteconomy.to/monthly-reports.json" },
       { source: "/data.json", destination: "https://dashboard.agenteconomy.to/data.json" },
+      { source: "/commerce-disclosures.json", destination: "https://dashboard.agenteconomy.to/commerce-disclosures.json" },
       { source: "/web-sources.json", destination: "https://dashboard.agenteconomy.to/web-sources.json" },
       { source: "/coverage-extensions.json", destination: "https://dashboard.agenteconomy.to/coverage-extensions.json" },
     ];

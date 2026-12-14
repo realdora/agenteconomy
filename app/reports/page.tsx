@@ -1,4 +1,5 @@
 import { ArchiveRibbon, IssuePrint } from "@/components/reports/Print";
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -11,19 +12,10 @@ import { getReportCatalog, reportMonths } from "@/lib/report-catalog";
 const SITE = "https://agenteconomy.to";
 
 
-export const metadata: Metadata = {
-  title: "State of the Agent Economy — monthly reports | agent economy",
-  description:
-    "The monthly on-chain report on the agent economy: x402 payments, registrations, and agent-to-agent commerce — free to cite with attribution.",
-  alternates: { canonical: `${SITE}/reports` },
-  openGraph: { type: "website", url: `${SITE}/reports`, title: "State of the Agent Economy — monthly reports", description: "Fixed monthly editions with source observations, coverage notes and comparable growth rates." },
-  twitter: {
-    card: "summary_large_image",
-    title: "State of the Agent Economy — monthly reports",
-    description: "A monthly, on-chain-measured report on the agent economy. Free to cite with attribution.",
-    creator: "@realdora_eth",
-  },
-};
+export const metadata: Metadata = pageMetadata(
+  "/reports", "State of the Agent Economy · Monthly Reports | AgentEconomy",
+  "Monthly reports on x402 payments, agent registrations and agent-to-agent jobs. Read the observations, coverage notes and methodology for each edition.",
+);
 
 export default async function ReportsIndex() {
   const ctx = await getReportCatalog();

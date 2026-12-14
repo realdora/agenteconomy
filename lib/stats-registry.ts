@@ -34,6 +34,7 @@ export type StatComputed = {
 
 export type StatDoc = {
   slug: string;
+  definition?: string; // editorial introduction, independent of the numerical example
   question: string; // h1 + <title>
   shortTitle: string; // cards, nav, related links
   seoDescription: string;
@@ -84,11 +85,11 @@ const x402Transactions: StatDoc = {
   question: "How many x402 transactions have been processed?",
   shortTitle: "x402 transaction count",
   seoDescription:
-    "The live cumulative x402 transaction count and settled USD volume, measured from public on-chain settlement activity, with methodology and caveats.",
+    "The latest cumulative x402 transaction count and settled USD volume, measured from public on-chain settlement activity, with methodology and caveats.",
   protocolSlug: "x402",
   related: ["average-x402-transaction-size", "how-many-ai-agents-are-onchain", "erc-8004-agents"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     { label: "Dune · x402 Payment Analytics (@thechriscen)", url: "https://dune.com/thechriscen/x402" },
     { label: "Dune · x402 Analytics (@hashed_official)", url: "https://dune.com/hashed_official/x402-analytics" },
     {
@@ -100,7 +101,7 @@ const x402Transactions: StatDoc = {
     {
       heading: "Why published x402 counts disagree",
       body: [
-        "News coverage quotes x402 milestones as point-in-time snapshots — 100 million cumulative transactions in Q1 2026, various 30-day windows since — and those snapshots age immediately. Different trackers also count different things: some count only Base, some include Solana and the other settlement chains, some count facilitator-routed settlements only. The figure on this page is cumulative across every chain and facilitator the agent economy pipeline can observe, and it refreshes from the live dataset on an hourly cycle, so it does not freeze the way a news number does.",
+        "News coverage quotes x402 milestones as point-in-time snapshots — 100 million cumulative transactions in Q1 2026, various 30-day windows since — and those snapshots age immediately. Different trackers also count different things: some count only Base, some include Solana and the other settlement chains, some count facilitator-routed settlements only. This page covers the chains and facilitators listed in our latest published snapshot.",
         "The count is built from public on-chain settlement activity: transfers initiated by known facilitator addresses across EVM chains and Solana, aggregated by day and by month. The facilitator registry is community-maintained upstream, so new facilitators flow into the measurement as they appear.",
       ],
     },
@@ -121,7 +122,7 @@ const x402Transactions: StatDoc = {
     const daily = arr(x.daily).at(-1) ?? {};
     const stamp = asOfLabel(x.asOf ?? data?.updatedAt) ?? "the latest pipeline run";
     return {
-      answer: `As of ${stamp}, ${fmt(x.totalTxs)} cumulative x402 transactions have settled on-chain, moving ${usd(x.totalVolume)} in stablecoin volume across ${fmt(x.chainsTracked)} chains and ${fmt(x.facilitatorsTracked)} tracked facilitators. The count is measured from public on-chain settlement activity and refreshes hourly.`,
+      answer: `As of ${stamp}, ${fmt(x.totalTxs)} cumulative x402 transactions have settled on-chain, moving ${usd(x.totalVolume)} in stablecoin volume across ${fmt(x.chainsTracked)} chains and ${fmt(x.facilitatorsTracked)} tracked facilitators. The count is measured from public on-chain settlement activity.`,
       asOf: x.asOf ?? data?.updatedAt ?? null,
       rows: [
         { label: "Cumulative transactions", value: fmt(x.totalTxs) },
@@ -134,7 +135,7 @@ const x402Transactions: StatDoc = {
       extraFaq: [
         {
           q: "When did x402 pass 100 million transactions?",
-          a: "x402 crossed 100 million cumulative transactions in Q1 2026, as reported by Crypto Briefing. The live cumulative count on this page shows how far past that milestone the protocol has moved since.",
+          a: "x402 crossed 100 million cumulative transactions in Q1 2026, as reported by Crypto Briefing. The latest cumulative count on this page shows how far past that milestone the protocol has moved since.",
         },
       ],
     };
@@ -151,7 +152,7 @@ const avgX402Size: StatDoc = {
   protocolSlug: "x402",
   related: ["x402-transactions", "how-many-ai-agents-are-onchain"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     {
       label: "CoinDesk — micropayment demand skepticism (Mar 2026)",
       url: "https://www.coindesk.com/markets/2026/03/11/coinbase-backed-ai-payments-protocol-wants-to-fix-micropayment-but-demand-is-just-not-there-yet",
@@ -161,7 +162,7 @@ const avgX402Size: StatDoc = {
     {
       heading: "Why quoted averages range from $0.20 to $0.48",
       body: [
-        "Published figures for x402 payment size disagree because they are computed over different windows and different chain subsets — a 24-hour average on one chain is not the same statistic as an all-time average across every chain. The figure on this page is the simplest and most reproducible version: cumulative settled USD volume divided by cumulative transaction count, both from the same live dataset, both cited on this page. Anyone can recompute it from data.json.",
+        "Published figures for x402 payment size disagree because they are computed over different windows and different chain subsets — a 24-hour average on one chain is not the same statistic as an all-time average across every chain. The figure on this page is the simplest and most reproducible version: cumulative settled USD volume divided by cumulative transaction count, both from the same published dataset, both cited on this page. Anyone can recompute it from data.json.",
         "The monthly series below shows how the average has moved over time. A falling average is consistent with the micropayment thesis (more, smaller machine-to-machine calls); a rising average suggests larger settlements are entering the mix.",
       ],
     },
@@ -182,7 +183,7 @@ const avgX402Size: StatDoc = {
       .map((m) => ({ label: String(m.month ?? ""), value: Math.round((num(m.vol) / num(m.txs)) * 100) / 100 }));
     const stamp = asOfLabel(x.asOf ?? data?.updatedAt) ?? "the latest pipeline run";
     return {
-      answer: `As of ${stamp}, the average x402 transaction is ${usd(Math.round(avg * 100) / 100)} — ${fmt(x.totalTxs)} cumulative transactions have settled ${usd(x.totalVolume)} of stablecoin volume, an all-time average across every tracked chain. The figure is recomputed hourly from the live dataset.`,
+      answer: `As of ${stamp}, the average x402 transaction is ${usd(Math.round(avg * 100) / 100)} — ${fmt(x.totalTxs)} cumulative transactions have settled ${usd(x.totalVolume)} of stablecoin volume, an all-time average across every tracked chain.`,
       asOf: x.asOf ?? data?.updatedAt ?? null,
       rows: [
         { label: "Average transaction size (all-time)", value: usd(Math.round(avg * 100) / 100) },
@@ -204,8 +205,8 @@ const agentCensus: StatDoc = {
   protocolSlug: "erc-8004",
   related: ["erc-8004-agents", "x402-transactions"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
-    { label: "agent economy web-sources.json (live feed)", url: "https://agenteconomy.to/web-sources.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · web and network sources", url: "https://agenteconomy.to/web-sources.json" },
     { label: "ERC-8004 · Trustless Agents standard", url: "https://eips.ethereum.org/EIPS/eip-8004" },
     { label: "Virtuals Protocol API (launched agents)", url: "https://api.virtuals.io/" },
     { label: "Solana getProgramAccounts (agent registries · public RPC)", url: "https://solana.com/docs/rpc/http/getprogramaccounts" },
@@ -300,11 +301,11 @@ const erc8004Agents: StatDoc = {
   question: "How many ERC-8004 agents are registered?",
   shortTitle: "ERC-8004 agent registrations",
   seoDescription:
-    "The live count of agents registered in ERC-8004 identity registries, broken down by chain, measured from on-chain Registered events with testnets excluded.",
+    "The latest count of agents registered in ERC-8004 identity registries, broken down by chain, measured from on-chain Registered events with testnets excluded.",
   protocolSlug: "erc-8004",
   related: ["how-many-ai-agents-are-onchain", "how-concentrated-is-the-agent-economy"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     { label: "agent economy coverage-extensions.json (scope checks)", url: "https://agenteconomy.to/coverage-extensions.json" },
     { label: "ERC-8004 · Trustless Agents standard", url: "https://eips.ethereum.org/EIPS/eip-8004" },
   ],
@@ -374,7 +375,7 @@ const concentration: StatDoc = {
       heading: "What a source is in each series",
       body: [
         "ERC-8004: the host of the agent-card URL written into each Registered event, across every chain the pipeline scans, testnets excluded. Registrations sharing a host come from one application, whatever the number of owner addresses behind them.",
-        "x402: the facilitator that submitted the settlement, attributed through this site's reviewed address registry. The window is the set of complete days carried in the live feed, which is shorter than a week.",
+        "x402: the facilitator that submitted the settlement, attributed through this site's reviewed address registry. The window is the set of complete days in the published dataset, which is shorter than a week.",
         "Virtuals ACP: jobs on Virtuals' current contract on EVM chains. There is no single-source split here yet, so the page reports how many jobs complete and how many distinct buyers and sellers appear instead. ACP on Solana is not covered.",
       ],
     },
@@ -446,7 +447,7 @@ const agentEconomySize: StatDoc = {
   related: ["x402-transactions", "how-many-ai-agents-are-onchain", "virtuals-acp-activity"],
   sources: [
     { label: "Masumi escrow transactions (Cardano)", url: "https://agenteconomy.to/web-sources.json" },
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     {
       label: "McKinsey — the agentic commerce opportunity (forecast, for contrast)",
       url: "https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-agentic-commerce-opportunity-how-ai-agents-are-ushering-in-a-new-era-for-consumers-and-merchants",
@@ -506,11 +507,11 @@ const x402Daily: StatDoc = {
   question: "How many x402 transactions happen per day?",
   shortTitle: "x402 daily transactions",
   seoDescription:
-    "The current daily x402 transaction rate with a 60-day trend, measured from public on-chain settlement activity and refreshed hourly.",
+    "The current daily x402 transaction rate with a 60-day trend, measured from public on-chain settlement activity.",
   protocolSlug: "x402",
   related: ["x402-transactions", "average-x402-transaction-size"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     {
       label: "CoinDesk — micropayment demand skepticism (Mar 2026)",
       url: "https://www.coindesk.com/markets/2026/03/11/coinbase-backed-ai-payments-protocol-wants-to-fix-micropayment-but-demand-is-just-not-there-yet",
@@ -560,14 +561,14 @@ const x402Facilitators: StatDoc = {
   protocolSlug: "x402",
   related: ["x402-transactions", "x402-daily-transactions"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     { label: "Dune · x402 facilitator registry (community-maintained)", url: "https://dune.com/queries/6054244" },
   ],
   sections: [
     {
       heading: "Why facilitator concentration matters",
       body: [
-        "A facilitator verifies x402 payment payloads and settles them on-chain, so resource servers don't have to run blockchain infrastructure. That convenience creates a structural question: if most settlements route through one or two facilitators, the 'open' payment standard has a de-facto gatekeeper layer. The share table on this page is the live answer, measured from which facilitator addresses actually initiate settlements.",
+        "A facilitator verifies x402 payment payloads and settles them on-chain, so resource servers don't have to run blockchain infrastructure. That convenience creates a structural question: if most settlements route through one or two facilitators, the 'open' payment standard has a de-facto gatekeeper layer. The share table on this page is based on which facilitator addresses actually initiate settlements.",
         "Facilitator identity comes from a community-maintained on-chain registry, so new entrants appear in the measurement as they start settling. Share is computed over transaction counts; a facilitator specializing in fewer, larger payments will rank lower here than by volume.",
       ],
     },
@@ -606,11 +607,11 @@ const virtualsActivity: StatDoc = {
   question: "How much agent-to-agent commerce happens on Virtuals ACP?",
   shortTitle: "Virtuals ACP activity",
   seoDescription:
-    "Live Virtuals ACP activity: cumulative on-chain commerce memos, daily trend, and how to read agent-to-agent commerce honestly — independently measured.",
+    "Virtuals ACP activity: cumulative on-chain commerce memos, daily trend, and how to read agent-to-agent commerce honestly — independently measured.",
   protocolSlug: "virtuals-acp",
   related: ["how-many-ai-agents-are-onchain", "how-big-is-the-agent-economy"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     { label: "agent economy coverage-extensions.json (scope checks)", url: "https://agenteconomy.to/coverage-extensions.json" },
     { label: "Virtuals Protocol — ACP whitepaper", url: "https://whitepaper.virtuals.io/about-virtuals/agent-commerce-protocol-acp" },
   ],
@@ -658,11 +659,11 @@ const olasTransactions: StatDoc = {
   question: "How many transactions have Olas agents made?",
   shortTitle: "Olas transaction count",
   seoDescription:
-    "The live cumulative Olas autonomous-agent transaction count, weekly trend, and chain distribution — with the Gnosis-concentration caveat made explicit.",
+    "The latest cumulative Olas autonomous-agent transaction count, weekly trend, and chain distribution — with the Gnosis-concentration caveat made explicit.",
   protocolSlug: "olas",
   related: ["how-big-is-the-agent-economy", "how-many-ai-agents-are-onchain"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     { label: "Dune · Olas ecosystem activity (@adrian0x)", url: "https://dune.com/adrian0x/autonolas-activity" },
   ],
   sections: [
@@ -704,11 +705,11 @@ const tempoStats: StatDoc = {
   question: "How much activity does Tempo's Machine Payments Protocol have?",
   shortTitle: "Tempo MPP activity",
   seoDescription:
-    "Live Tempo MPP statistics — indexed channel events, unique payers and payees, and the daily trend — from a direct Tempo RPC indexer, honestly scoped.",
+    "Tempo MPP statistics — indexed channel events, unique payers and payees, and the daily trend — from a direct Tempo RPC indexer, honestly scoped.",
   protocolSlug: "tempo-mpp",
   related: ["x402-transactions", "how-big-is-the-agent-economy"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     { label: "Fortune — Stripe, Tempo, Paradigm launch MPP (Mar 2026)", url: "https://fortune.com/2026/03/18/stripe-tempo-paradigm-mpp-ai-payments-protocol/" },
   ],
   sections: [
@@ -747,10 +748,10 @@ const baseAgentic: StatDoc = {
   question: "How active is Base's agentic ecosystem?",
   shortTitle: "Base agentic activity",
   seoDescription:
-    "Live Base agentic-ecosystem activity: daily consumer and infrastructure transactions from agent-related contracts, measured on-chain.",
+    "Base agentic-ecosystem activity: daily consumer and infrastructure transactions from agent-related contracts, measured on-chain.",
   related: ["x402-transactions", "virtuals-acp-activity", "how-big-is-the-agent-economy"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     { label: "Dune · BASE agentic ecosystem (@ax1research)", url: "https://dune.com/ax1research" },
   ],
   sections: [
@@ -792,7 +793,7 @@ const mcpServers: StatDoc = {
     "The current count of MCP (Model Context Protocol) servers in the official registry and on Smithery, tracked as the supply side of the agent economy.",
   related: ["how-many-ai-agents-are-onchain", "how-big-is-the-agent-economy"],
   sources: [
-    { label: "agent economy web-sources.json (live feed)", url: "https://agenteconomy.to/web-sources.json" },
+    { label: "AgentEconomy · web and network sources", url: "https://agenteconomy.to/web-sources.json" },
     { label: "Official MCP registry", url: "https://registry.modelcontextprotocol.io/" },
     { label: "Smithery", url: "https://smithery.ai/" },
   ],
@@ -845,7 +846,7 @@ const standardsAdoption: StatDoc = {
     "See weekly Cloudflare Radar domain counts for x402, AP2, UCP, MCP, A2A and ACP and compare them with the scan four weeks earlier.",
   related: ["how-many-mcp-servers-are-there", "how-many-ai-agents-are-onchain", "x402-transactions"],
   sources: [
-    { label: "agent economy web-sources.json (live feed)", url: "https://agenteconomy.to/web-sources.json" },
+    { label: "AgentEconomy · web and network sources", url: "https://agenteconomy.to/web-sources.json" },
     { label: "Cloudflare Radar — AI Insights (agent readiness)", url: "https://radar.cloudflare.com/ai-insights" },
     { label: "Is It Agent Ready?", url: "https://isitagentready.com" },
   ],
@@ -863,9 +864,9 @@ const standardsAdoption: StatDoc = {
       ],
     },
     {
-      heading: "The UCP number to distrust",
+      heading: "What does a UCP detection mean?",
       body: [
-        "UCP's count sits an order of magnitude above every other agent standard, and that gap is most likely a detection artifact rather than real adoption. The scan's UCP check reads as a loose heuristic that over-matches domains which do not actually implement the Universal Commerce Protocol. Treat the UCP row as a suspected over-count, and weight the smaller, stricter checks — MCP server cards, A2A agent cards, x402 — more heavily when reading genuine adoption.",
+        "Cloudflare Radar can detect a signal for the Universal Commerce Protocol (UCP) on a site with a partial implementation. A detection does not tell us whether an agent can complete checkout or whether anyone has placed an order.",
       ],
     },
   ],
@@ -931,7 +932,7 @@ const standardsAdoption: StatDoc = {
         },
         {
           q: "Why is the UCP number so much higher than the others?",
-          a: "It is almost certainly a detection artifact. The scan's UCP check reads as a loose heuristic that over-matches domains, so the UCP row should be treated as a suspected over-count rather than real adoption of the Universal Commerce Protocol.",
+          a: "Checks look for different signals and can detect partial implementations. The scan does not establish why counts differ or which standard processes the most purchases.",
         },
       ],
     };
@@ -947,7 +948,7 @@ const inferenceDemand: StatDoc = {
     "How much LLM inference the agent era is buying: daily token volume across OpenRouter's public models over a trailing window — a demand-side context signal.",
   related: ["how-many-mcp-servers-are-there", "how-big-is-the-agent-economy", "which-agent-standards-are-actually-adopted"],
   sources: [
-    { label: "agent economy web-sources.json (live feed)", url: "https://agenteconomy.to/web-sources.json" },
+    { label: "AgentEconomy · web and network sources", url: "https://agenteconomy.to/web-sources.json" },
     { label: "OpenRouter — model rankings", url: "https://openrouter.ai/rankings" },
   ],
   sections: [
@@ -1030,7 +1031,7 @@ const usdcShare: StatDoc = {
     {
       heading: "Why token concentration is the number to watch",
       body: [
-        "If agent payments settle overwhelmingly in one stablecoin, that token becomes critical infrastructure for the whole agent economy — an outage, a de-peg, or a compliance freeze would propagate straight into agent commerce. Concentration is a systemic fact worth measuring directly rather than assuming. This page reports the live token split of the x402 settlements agent economy observes on-chain, recomputed from the settlement data rather than taken from any issuer's reporting.",
+        "If agent payments settle overwhelmingly in one stablecoin, that token becomes critical infrastructure for the whole agent economy — an outage, a de-peg, or a compliance freeze would propagate straight into agent commerce. Concentration is a systemic fact worth measuring directly rather than assuming. This page reports the latest available token split of the x402 settlements agent economy observes on-chain, recomputed from the settlement data rather than taken from any issuer's reporting.",
       ],
     },
     {
@@ -1086,65 +1087,59 @@ const usdcShare: StatDoc = {
 };
 
 // ─── what is the agent economy (definitional) ────────────────────────────────
-// The top-of-funnel question an assistant is asked before any number question.
-// It lived only as prose on /about, so the site had no citable definition —
-// which is the one answer worth owning, since it frames every figure below it.
+// The definition stands on its own when a numerical feed is unavailable.
 const whatIsAgentEconomy: StatDoc = {
   slug: "what-is-the-agent-economy",
   question: "What is the agent economy?",
-  shortTitle: "What the agent economy is",
-  seoDescription:
-    "What the agent economy is, defined by measurement: autonomous agents paying, registering and transacting on public blockchains — with its current observed size.",
-  related: ["how-big-is-the-agent-economy", "how-many-ai-agents-are-onchain", "x402-transactions"],
+  shortTitle: "The agent economy explained",
+  definition: "The agent economy is the network of people, businesses and software agents that exchange work, services and payments. An AI agent can find a supplier, carry out a task or make a purchase within limits set by the person or organization it represents.",
+  seoDescription: "How AI agents find services, perform work and pay for purchases. See examples from online retail, financial services and public blockchains.",
+  related: ["which-agent-standards-are-actually-adopted", "how-many-mcp-servers-are-there", "how-much-ai-inference-demand-is-there", "how-many-developers-are-building-ai-agents", "how-big-is-the-agent-economy", "x402-transactions"],
   sources: [
-    { label: "Masumi escrow transactions (Cardano)", url: "https://agenteconomy.to/web-sources.json" },
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
-    { label: "x402 — HTTP 402 payment standard", url: "https://www.x402.org/" },
-    { label: "ERC-8004 — trustless agents registry", url: "https://eips.ethereum.org/EIPS/eip-8004" },
+    { label: "Company announcements and their reporting periods", url: "https://agenteconomy.to/agentic-commerce" },
+    { label: "Cloudflare Radar · AI Insights", url: "https://radar.cloudflare.com/ai-insights" },
+    { label: "MCP Registry · available servers", url: "https://registry.modelcontextprotocol.io/" },
+    { label: "AgentEconomy · web scans, usage and directories", url: "https://agenteconomy.to/web-sources.json" },
+    { label: "AgentEconomy · protocol activity", url: "https://agenteconomy.to/data.json" },
   ],
   sections: [
     {
-      heading: "A definition you can check",
+      heading: "How does an agent complete a purchase?",
       body: [
-        "The agent economy is the set of economic actions that autonomous software agents perform on their own account — paying for a resource, registering an identity, hiring another agent, settling a job — rather than a human clicking through a checkout. The phrase is used loosely enough to mean almost anything, so this site pins it to something falsifiable: activity emitted by agent-specific protocols onto public blockchains, where anyone can recount it from the raw chain data.",
-        "That definition deliberately excludes a great deal. It excludes agents that merely read or summarise, because reading leaves no economic trace. It excludes agentic checkout flows that settle on private card rails, because those are not publicly measurable. And it excludes forecasts of what agents will spend, because a projection is a thesis, not an observation. What remains is narrower than the headlines and has the advantage of being verifiable.",
+        "Imagine a shop authorizes an agent to replenish packaging when supplies run low. The agent checks inventory, compares offers and places an order on the company card. If the price exceeds its limit, it asks the buyer to approve the order.",
+        "The supplier might see a referral, the store an order and the card issuer a payment. Adding those three records would count parts of the same purchase several times.",
       ],
     },
     {
-      heading: "The four things agents actually do on-chain",
+      heading: "What can we measure?",
       body: [
-        "Measured activity falls into four kinds, and blending them produces nonsense. Payment: an agent pays per request over HTTP, which is what the x402 standard encodes and where stablecoin volume is observable. Identity: an agent registers itself in a public registry such as ERC-8004, which is a one-time act, not ongoing usage. Commerce: agents negotiate and settle jobs with each other, which Virtuals ACP records as lifecycle memos. Autonomous operation: agent services transact continuously on their own, which is most of what Olas activity represents.",
-        "Each kind has its own unit — settlements, registrations, memos, transactions — and this site keeps them separate for that reason. A registry with a large agent count is not a busy economy, and a busy payment rail is not proof of end-user demand. Reading the four together, and watching which one grows, is more informative than any single headline number.",
+        "Service directories such as the MCP Registry show what tools an agent can discover. Weekly Cloudflare Radar scans show which web standards a site exposes. Both describe availability. A completed order requires separate evidence.",
+        "Retailers and payment networks sometimes disclose referrals, orders, pilots or payment counts. We record the period, the company’s wording and the limits of each claim. Many transactions on private networks remain undisclosed.",
+        "Public blockchain records let us count events such as x402 transfers and ERC-8004 registrations. A single user can register many agents, and a transfer alone cannot tell us how much approval a person provided.",
       ],
     },
     {
-      heading: "Why the measured number is smaller than the ones you have read",
+      heading: "How do we track use beyond payments?",
       body: [
-        "Published agent-economy figures are usually market forecasts running to trillions by 2030. The number on this page is orders of magnitude smaller because it counts what has already happened on public chains. Both are legitimate; they answer different questions. The gap between them is the distance between thesis and adoption, and that gap — tracked month over month — is the actual signal.",
+        "An agent can complete a job, call a tool or use a model without making a separate payment. We track job records where available. OpenRouter token counts and software downloads provide context about demand and development, but include activity unrelated to agents.",
       ],
     },
   ],
-  build: ({ data, index }) => {
+  build: ({data, index}) => {
     if (!data || !index) return null;
-    const { parts, total } = index;
-    const stamp = asOfLabel(data.updatedAt) ?? "the latest pipeline run";
     return {
       usesMasumi: true,
-      answer: `The agent economy is the activity of software agents that pay for resources, register identities and complete jobs. As of ${stamp}, we indexed ${fmt(total)} events across seven series. These include ${fmt(data.x402.totalTxs)} tracked x402 transactions with ${usd(data.x402.totalVolume)} in gross transfer volume. Multiple series may include the same transaction.`,
+      answer: `The on-chain activity index records ${fmt(index.total)} events across seven series. A transaction can appear in more than one series. This index covers only public blockchain activity.`,
       asOf: data.updatedAt ?? null,
-      rows: [
-        ...parts.map(p => ({ label: p.label, value: fmt(p.value) })),
-        { label: "Total tracked events", value: fmt(total), note: "activity index, mixed units" },
-        { label: "x402 gross transfer volume", value: usd(data.x402.totalVolume) },
-      ],
+      rows: index.parts.map(p => ({label: p.label, value: fmt(p.value)})),
       extraFaq: [
         {
-          q: "Is the agent economy the same as agentic commerce?",
-          a: "Not quite. Agentic commerce usually describes an agent buying on a human's behalf, often settling on conventional card rails. The agent economy as measured here is broader and stricter at once: it includes agent-to-agent activity that has no human buyer, and it counts only what settles on public chains where the figure can be independently recomputed.",
+          q: "How does agentic commerce fit in?",
+          a: "Agentic commerce is the part of the agent economy where agents help people or businesses shop, order and pay. The wider economy also includes the work agents perform and the services and infrastructure they use.",
         },
         {
-          q: "Who measures the agent economy?",
-          a: "This site does, from public sources: open Dune queries over facilitator and registry contracts, a first-hand indexer for Tempo MPP, and public APIs for the off-chain context. Every figure is recomputable from the open feeds at agenteconomy.to/data.json and agenteconomy.to/web-sources.json, and the method is documented at agenteconomy.to/methodology.",
+          q: "Can we measure the whole agent economy in dollars?",
+          a: "No single public dataset covers all agent spending. The AgentEconomy activity index counts events across selected blockchain protocols. Its scope excludes private card payments and it cannot be converted into a global market size.",
         },
       ],
     };
@@ -1163,7 +1158,7 @@ const x402VsAcp: StatDoc = {
     "x402 vs Virtuals ACP: per-request settlement versus job lifecycle memos — why the counts aren't comparable, with current measured figures for each.",
   related: ["x402-transactions", "virtuals-acp-activity", "how-big-is-the-agent-economy"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     { label: "x402 — HTTP 402 payment standard", url: "https://www.x402.org/" },
     { label: "Virtuals Protocol — Agent Commerce Protocol", url: "https://whitepaper.virtuals.io/" },
   ],
@@ -1238,7 +1233,7 @@ const isX402Growing: StatDoc = {
     "Is x402 growing? The full monthly series: transaction counts, settled volume and average payment size — where each peaked and where it stands now.",
   protocolSlug: "x402",
   related: ["x402-transactions", "x402-daily-transactions", "average-x402-transaction-size"],
-  sources: [{ label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" }],
+  sources: [{ label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" }],
   sections: [
     { heading: "What changed in December 2026", body: [X402_POLYGON_NOTE] },
     {
@@ -1313,7 +1308,7 @@ const moneyMoved: StatDoc = {
     "How much money AI agents actually move: x402 stablecoin settlement plus Virtuals ACP gross agentic value — two measured figures that must not be summed.",
   related: ["how-big-is-the-agent-economy", "x402-transactions", "virtuals-acp-activity"],
   sources: [
-    { label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" },
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
     { label: "agent economy web-sources.json (off-chain feed)", url: "https://agenteconomy.to/web-sources.json" },
   ],
   sections: [
@@ -1366,7 +1361,7 @@ const chainLeaderboard: StatDoc = {
   seoDescription:
     "Which blockchain has the most AI agents? Registered identities and payment settlements produce different winners — both rankings, measured on-chain.",
   related: ["how-many-ai-agents-are-onchain", "erc-8004-agents", "x402-transactions"],
-  sources: [{ label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" }],
+  sources: [{ label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" }],
   sections: [
     {
       heading: "The answer depends on what you count",
@@ -1697,7 +1692,7 @@ const x402VsTempo: StatDoc = {
   seoDescription:
     "x402 vs Tempo MPP: both build on HTTP 402, but one settles per request and the other opens payment channels — with current measured figures for each.",
   related: ["x402-transactions", "tempo-mpp-stats", "x402-vs-virtuals-acp"],
-  sources: [{ label: "agent economy data.json (live feed)", url: "https://agenteconomy.to/data.json" }],
+  sources: [{ label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" }],
   sections: [
     {
       heading: "Per-request settlement versus payment channels",

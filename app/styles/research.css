@@ -1,0 +1,32 @@
+.research-links { display:flex; flex-wrap:wrap; gap:10px 32px; margin-top:26px }
+.research-links a,.commerce-research :is(.research-scan,.research-records) a {
+  font-size:14px; color:var(--green); font-weight:530; line-height:1.55;
+}
+.research-links a:hover,.commerce-research :is(.research-scan,.research-records) a:hover {
+  text-decoration:underline; text-underline-offset:4px;
+}
+.commerce-research h2 { font-size:clamp(25px,2.4vw,36px); letter-spacing:-.043em; line-height:1.18; font-weight:570 }
+.commerce-research :is(.research-scan,.research-records) p {
+  font-size:16px; color:#50554d; max-width:76ch; line-height:1.58; margin-top:10px;
+}
+.research-scan,.research-records article { display:grid; grid-template-columns: minmax(210px,26%) minmax(0,1fr); gap:28px; padding:34px 0 }
+.research-scan { border-block:1px solid var(--ink); align-items:start }
+.research-scan dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:14px; margin-bottom:18px }
+.research-scan dt,.source-period { font:500 13px/1.5 var(--font-geist-mono),monospace; color:var(--green) }
+.research-scan dd { font-size:clamp(26px,3vw,44px); font-weight:560; letter-spacing:-.05em; font-variant-numeric:tabular-nums }
+.research-heading { display:flex; align-items:baseline; gap:14px; justify-content:space-between; margin:clamp(44px,5vw,68px) 0 28px }
+.research-heading>a { flex-shrink:0 }
+.research-records article { border-top:1px solid var(--line); scroll-margin-top:16px }
+.research-records { border-bottom:1px solid var(--line) }
+.source-label { display:flex; align-items:baseline; flex-direction:column; gap:5px }
+.source-label strong { font-size:22px; font-weight:580; letter-spacing:-.04em }
+.source-label span { font-size:14px; color:var(--muted) }
+.source-detail h3 { font-weight:550; letter-spacing:-.032em; font-size:clamp(21px,1.9vw,27px); line-height:1.25; margin:10px 0 }
+.commerce-research .research-records .source-limit { font-size:15px; color:var(--muted); border-left:2px solid #afc8b9; padding-left:14px; margin-block:17px }
+@media (max-width:760px) {
+  .research-scan,.research-records article { grid-template-columns:1fr; gap:18px; padding:26px 0 }
+  .source-label,.research-heading { flex-direction:row; flex-wrap:wrap; justify-content:space-between }
+  .research-scan dl { grid-template-columns:1.35fr repeat(4,1fr); gap:8px }
+  .research-scan dt,.source-period { font-size:12px }
+  .research-scan dd { font-size:clamp(18px,5.7vw,25px) }
+}

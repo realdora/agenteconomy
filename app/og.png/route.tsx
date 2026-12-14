@@ -1,170 +1,70 @@
-// The share card, rendered live. /og.png used to be a static PNG whose baked
-// figures (180M events, 5 protocols, a $1.2B token market) drifted further from
-// the site's own headline every day — the one surface where this project's
-// data-honesty rule was structurally impossible to keep. Now every crawler
-// fetch renders the card from the same feeds the pages use, so a card shared
-// next month carries next month's numbers with no deploy and nothing to
-// remember. Platform caches still apply (X holds a card image for up to about
-// a week), so "live" means "current at every re-scrape", not retroactive.
-//
-// Design: the "paper ledger" direction (approved 2026-08-18) — cream paper,
-// the measured event count as the hero in ink-black, hairline rules, mono
-// small-caps labels, one deep-teal accent. Deliberately inverts the dark-neon
-// crypto-card cliché. Satori cannot use the site's variable woff2 fonts, so
-// the co-located TTFs are static instances cut from them (fonttools).
-
 import { readFile } from "fs/promises";
 import { fileURLToPath } from "url";
-
 import { ImageResponse } from "next/og";
-import { getActivityFeed, getActivityWeb } from "@/lib/activity-feed";
-import { activityIndex } from "@/lib/activity";
 
-export const revalidate = 3600;
+// A site-wide card should stay accurate in long-lived social caches.
+export const dynamic = "force-static";
+const ink = "#1c1b19", green = "#006c4c", line = "#d1d2c7";
+const font = (url: URL) => readFile(fileURLToPath(url));
 
-const INK = "#161310";
-const PAPER = "#FAF6EF";
-const TEAL = "#0E6E5C";
-const MUTED = "#8a8378";
-
-const fmt = (v: number | null) => v == null ? "—" : v.toLocaleString("en-US");
-
-async function loadNumbers() {
-  const [d, web] = await Promise.all([getActivityFeed().catch(() => null), getActivityWeb()]);
-  const stamp = new Date(d?.updatedAt);
-  return {
-    events: activityIndex(d, web)?.total ?? null,
-    volume: Number.isFinite(d?.x402?.totalVolume) ? d.x402.totalVolume : null,
-    agents: Number.isSafeInteger(d?.erc8004Registry?.totalAgents) ? d.erc8004Registry.totalAgents : null,
-    month: Number.isFinite(stamp.getTime()) ? stamp.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).toUpperCase() : "UNAVAILABLE",
-  };
+// The first frame of Payments (A · Open ribbon) in public/edition/home.js.
+// Keep both ends open. Clip each cubic by its own parameter, never close the path.
+function openRibbon(i: number) {
+  const f = i / 55, y = f * 139 - 69, cut = .061 * (2 * f - 1) ** 2;
+  const a = .012 + cut, b = .988 - cut;
+  function trim(A: number, B: number, C: number, D: number) {
+    function sample(u: number) {
+      const v = 1-u, l = A*v*v + 2*B*v*u + C*u*u, r = B*v*v + 2*C*v*u + D*u*u;
+      return [v*l+u*r, (b-a)*(r-l)];
+    }
+    const [start, left] = sample(a), [end, right] = sample(b);
+    return [start, start+left, end-right, end];
+  }
+  const x = trim(-168, -68, 56, 168);
+  const h = trim(y+25*Math.cos(5*f), y-141*Math.cos(3*f), -y+145*Math.sin(5*f), 65-124*f);
+  const p = x.map((n,j) => [330+1.875*n, 220+1.84*h[j]].join(" "));
+  return "M" + p[0] + " C" + p.slice(1).join(" ");
 }
 
-// fs 而非 fetch:Node 运行时的 fetch 不支持 file:// URL(edge 运行时才支持)。
-// 每个 new URL 必须是静态字符串字面量 —— webpack 的资源识别不展开模板变量,
-// 动态写法会让全部五个引用解析到同一个产物(实测五个字体全变成了 Denton)。
-const FONT_URLS = {
-  geist640: new URL("./Geist-640.ttf", import.meta.url),
-  geist600: new URL("./Geist-600.ttf", import.meta.url),
-  mono560: new URL("./GeistMono-560.ttf", import.meta.url),
-  mono430: new URL("./GeistMono-430.ttf", import.meta.url),
-  denton: new URL("./Denton-Regular.ttf", import.meta.url),
-} as const;
-const font = (u: URL) => readFile(fileURLToPath(u));
-
 export async function GET() {
-  const [n, geist640, geist600, mono560, mono430, denton] = await Promise.all([
-    loadNumbers(),
-    font(FONT_URLS.geist640),
-    font(FONT_URLS.geist600),
-    font(FONT_URLS.mono560),
-    font(FONT_URLS.mono430),
-    font(FONT_URLS.denton),
+  const [geist, mono, denton] = await Promise.all([
+    font(new URL("./Geist-640.ttf", import.meta.url)),
+    font(new URL("./GeistMono-560.ttf", import.meta.url)),
+    font(new URL("./Denton-Regular.ttf", import.meta.url)),
   ]);
-
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          background: PAPER,
-          color: INK,
-          padding: "58px 72px 52px",
-          fontFamily: "Geist",
-        }}
-      >
-        {/* 顶栏:品牌 + 时间戳 */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div
-              style={{
-                width: 46,
-                height: 46,
-                background: INK,
-                borderRadius: 10,
-                color: PAPER,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontFamily: "GeistMono",
-                fontSize: 27,
-                paddingBottom: 4,
-              }}
-            >
-              a
-            </div>
-            <div style={{ display: "flex", fontFamily: "GeistMono", fontSize: 21 }}>
-              <span>agenteconomy</span>
-              <span style={{ color: TEAL }}>.to</span>
-            </div>
-          </div>
-          <div style={{ fontFamily: "GeistMono", fontSize: 12.5, letterSpacing: "0.22em", color: MUTED, fontWeight: 400 }}>
-            {`MEASURED ON-CHAIN · ${n.month}`}
-          </div>
-        </div>
-        <div style={{ height: 1, background: INK, opacity: 0.16, marginTop: 26 }} />
-
-        {/* 主体:数字即主角 */}
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", paddingTop: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: "GeistMono", fontSize: 14, letterSpacing: "0.24em", color: "#5e574c", fontWeight: 400 }}>
-            <div style={{ width: 9, height: 9, background: TEAL }} />
-            <span>INDEXED EVENTS · SEVEN ACTIVITY SERIES</span>
-          </div>
-          <div style={{ display: "flex", fontSize: 158, lineHeight: 1, letterSpacing: "-0.035em", margin: "16px 0 18px -6px", fontFamily: "GeistHeavy" }}>
-            {fmt(n.events)}
-          </div>
-          <div style={{ display: "flex", fontFamily: "Denton", fontSize: 31, color: "#3d382f" }}>
-            <span>The data authority for the&nbsp;</span>
-            <span style={{ color: TEAL }}>agent economy.</span>
-          </div>
-        </div>
-
-        {/* 底栏:三格数据 */}
-        <div style={{ display: "flex", borderTop: `1px solid rgba(22,19,16,0.16)`, paddingTop: 26 }}>
-          {[
-            { v: n.volume === null ? "—" : `$${fmt(n.volume)}`, l: "X402 GROSS TRANSFER VOLUME", border: false },
-            { v: "6 · 12+", l: "PROTOCOLS · CHAINS", border: true },
-            { v: fmt(n.agents), l: "AGENTS REGISTERED", border: false },
-          ].map((c) => (
-            <div
-              key={c.l}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                flex: 1,
-                paddingLeft: c.border ? 40 : 0,
-                paddingRight: c.border ? 40 : 0,
-                borderLeft: c.border ? "1px solid rgba(22,19,16,0.14)" : "none",
-                borderRight: c.border ? "1px solid rgba(22,19,16,0.14)" : "none",
-                marginLeft: c.border ? 40 : 0,
-                marginRight: c.border ? 40 : 0,
-              }}
-            >
-              <div style={{ fontSize: 29, letterSpacing: "-0.015em", fontFamily: "Geist" }}>{c.v}</div>
-              <div style={{ fontFamily: "GeistMono", fontSize: 12, letterSpacing: "0.18em", color: MUTED, marginTop: 9, fontWeight: 400 }}>{c.l}</div>
-            </div>
-          ))}
-        </div>
+    <div style={{
+      width: "100%", height: "100%", background: "#faf8f4", color: ink, display: "flex",
+      flexDirection: "column", padding: "42px 60px", fontFamily: "Geist",
+    }}>
+      <div style={{ display: "flex", alignItems: "center", borderBottom: "2px solid " + line, paddingBottom: 26 }}>
+        <svg width="40" height="40" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="15" fill="#009d6b"/>
+          <path stroke="#faf8f4" strokeWidth="4" strokeLinecap="round" d="M12 13v6M20 13v6"/>
+        </svg>
+        <span style={{ fontSize: 36, letterSpacing: "-.05em", marginLeft: 10 }}>agenteconomy.to</span>
       </div>
-    ),
+      <div style={{ display: "flex", flex: 1, flexDirection: "column", justifyContent: "center" }}>
+        <span style={{ fontSize: 79, letterSpacing: "-.067em", lineHeight: 1.05 }}>The agent economy</span>
+        <span style={{ fontSize: 83, fontFamily: "Denton", letterSpacing: "-.022em", color: green, lineHeight: 1.12 }}>Data &amp; research</span>
+      </div>
+      <svg width="435" height="290" viewBox="0 0 660 440" style={{ position: "absolute", right: 27, top: 170 }}>
+        {Array.from({ length: 56 }, (_,i) => {
+          const light = Math.cos(2*Math.PI*i/55);
+          return <path key={i} d={openRibbon(i)} fill="none" stroke={green} strokeLinecap="round" strokeWidth={1.28*(1+.1*light)} opacity={.8+.105*light}/>;
+        })}
+      </svg>
+      <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 26, borderTop: "2px solid " + line, fontSize: 20, fontFamily: "Mono", color: "#52594e", letterSpacing: ".035em" }}>
+        <span>COMMERCE &amp; PAYMENTS</span><span>AGENT SERVICES</span><span>USAGE &amp; ADOPTION</span>
+      </div>
+    </div>,
     {
-      width: 1200,
-      height: 630,
+      width: 1200, height: 630,
       fonts: [
-        { name: "Geist", data: geist600, weight: 600 },
-        { name: "GeistHeavy", data: geist640, weight: 700 },
-        { name: "GeistMono", data: mono560, weight: 500 },
-        { name: "GeistMono", data: mono430, weight: 400 },
+        { name: "Geist", data: geist, weight: 600 },
+        { name: "Mono", data: mono, weight: 500 },
         { name: "Denton", data: denton, weight: 400 },
       ],
-      headers: {
-        // 平台抓取端的缓存窗口;数据侧由 fetchFeed 的 revalidate 控制
-        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        "Content-Type": "image/png",
-      },
     },
   );
 }

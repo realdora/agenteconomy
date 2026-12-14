@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: StatPageProps): Promise<Metad
   const doc = getStatDoc(stat);
   if (!doc) return {};
   const canonical = `${SITE}/stats/${doc.slug}`;
-  const title = `${doc.question} | agent economy`;
+  const title = `${doc.question} | AgentEconomy`;
   return {
     title,
     description: doc.seoDescription,
@@ -43,16 +43,16 @@ export async function generateMetadata({ params }: StatPageProps): Promise<Metad
     openGraph: {
       type: "article",
       url: canonical,
-      siteName: "agent economy",
+      siteName: "AgentEconomy",
       title,
       description: doc.seoDescription,
-      images: [{ url: "/og.png?v=paper1", width: 1200, height: 630, alt: title }],
+      images: [{ url: "/og.png?v=research1", width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: doc.seoDescription,
-      images: ["/og.png?v=paper1"],
+      images: ["/og.png?v=research1"],
       creator: "@realdora_eth",
     },
   };
@@ -66,6 +66,7 @@ export default async function StatPage({ params }: StatPageProps) {
   const ctx = await getStatsContext();
   if (!isStatDocAvailable(doc, ctx)) notFound();
   const computed = doc.build(ctx);
+  const guide = doc.definition;
   const webOnly = doc.sources.some(s => s.url === `${SITE}/web-sources.json`) &&
     !doc.sources.some(s => s.url === `${SITE}/data.json`);
   const feed = webOnly ? "/web-sources.json" : "/data.json";
@@ -88,12 +89,12 @@ export default async function StatPage({ params }: StatPageProps) {
     .slice(0, 6);
 
   const faq = [
-    { q: doc.question, a: computed?.answer ?? doc.seoDescription },
+    { q: doc.question, a: guide ?? computed?.answer ?? doc.seoDescription },
     ...(computed?.extraFaq ?? []),
-    {
-      q: "Where does this number come from?",
-      a: "It is computed at page-render time from agent economy's open feeds (data.json and web-sources.json), which aggregate public on-chain activity with per-source provenance. The feeds are free, CORS-open, and documented in the OpenAPI contract at agenteconomy.to/openapi.json.",
-    },
+    ...(guide ? [] : [{
+      q: "Where do the figures come from?",
+      a: "AgentEconomy publishes open data with sources and observation dates. Follow the links on this page to check the reporting period, units and coverage for each figure.",
+    }]),
   ];
 
   const jsonLd = {
@@ -110,8 +111,9 @@ export default async function StatPage({ params }: StatPageProps) {
         name: doc.question,
         description: doc.seoDescription,
         isPartOf: { "@id": `${SITE}/#website` },
-        about: { "@id": `${SITE}/#dataset` },
-        isBasedOn: `${SITE}${feed}`,
+        about: guide ? { "@type": "DefinedTerm", name: "Agent economy", description: guide }
+          : { "@id": `${SITE}/data#catalog` },
+        isBasedOn: doc.sources.map(source => source.url),
         ...(computed?.asOf ? { dateModified: computed.asOf } : {}),
         author: { "@id": `${SITE}/#founder` },
         publisher: { "@id": `${SITE}/#organization` },
@@ -131,7 +133,7 @@ export default async function StatPage({ params }: StatPageProps) {
         "@type": "BreadcrumbList",
         "@id": `${SITE}/stats/${doc.slug}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "agent economy", item: `${SITE}/` },
+          { "@type": "ListItem", position: 1, name: "AgentEconomy", item: `${SITE}/` },
           { "@type": "ListItem", position: 2, name: "Stats", item: `${SITE}/stats` },
           { "@type": "ListItem", position: 3, name: doc.shortTitle, item: `${SITE}/stats/${doc.slug}` },
         ],
@@ -139,11 +141,30 @@ export default async function StatPage({ params }: StatPageProps) {
     ],
   };
 
+  const context = (
+    <section className="mt-20 space-y-14 max-w-3xl">
+      {[...doc.sections, ...(computed?.sections ?? [])].map((section) => (
+        <article key={section.heading} className="border-t border-[var(--line)] pt-9">
+          <h2 className="font-display italic text-[var(--ink)] text-[26px] md:text-[30px] leading-[1.15] tracking-tight mb-6">
+            {section.heading}
+          </h2>
+          <div className="space-y-5">
+            {section.body.map((paragraph) => (
+              <p key={paragraph} className="text-[#3e443c] text-[16.5px] leading-relaxed">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+
   return (
     <>
       <HeaderSection />
       <main id="overview" className="ae-route-page reading">
-        {/* Hero: the question, then the answer — number first. */}
+        {/* Keep the definition independent of its narrower numerical example. */}
         <section className="ae-route-hero">
           <div>
             <div className="ae-route-kicker">
@@ -157,7 +178,15 @@ export default async function StatPage({ params }: StatPageProps) {
           </Link>
         </section>
 
+        {guide && <>
+          <section className="mt-16 border-t border-[var(--line)] pt-12">
+            <p className="text-[var(--ink)] text-[22px] leading-relaxed">{guide}</p>
+            <Link className="inline-block mt-6 text-[#006f49] underline underline-offset-4" href="/agentic-commerce">Explore agentic commerce data →</Link>
+          </section>
+          {context}
+        </>}
         <section className="mt-16 border-t border-[var(--line)] pt-12">
+          {guide && <h2 className="text-2xl font-medium mb-5">One example from public blockchains</h2>}
           {computed ? (
             <>
               <p className="text-[var(--ink)] text-[22px] md:text-[26px] leading-relaxed max-w-4xl font-medium">
@@ -175,7 +204,7 @@ export default async function StatPage({ params }: StatPageProps) {
             </>
           ) : (
             <p className="text-[#3e443c] text-[17px] leading-relaxed max-w-3xl">
-              The live figure was unavailable at render time. The always-current value is in{" "}
+              This figure is currently unavailable. Check the latest published observation in{" "}
               <Link href="/data" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
                 the open dataset
               </Link>
@@ -207,23 +236,7 @@ export default async function StatPage({ params }: StatPageProps) {
 
         {computed?.chart ? <StatChart chart={computed.chart} /> : null}
 
-        {/* Context + methodology prose */}
-        <section className="mt-20 space-y-14 max-w-3xl">
-          {[...doc.sections, ...(computed?.sections ?? [])].map((section) => (
-            <article key={section.heading} className="border-t border-[var(--line)] pt-9">
-              <h2 className="font-display italic text-[var(--ink)] text-[26px] md:text-[30px] leading-[1.15] tracking-tight mb-6">
-                {section.heading}
-              </h2>
-              <div className="space-y-5">
-                {section.body.map((paragraph) => (
-                  <p key={paragraph} className="text-[#3e443c] text-[16.5px] leading-relaxed">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </article>
-          ))}
-        </section>
+        {!guide && context}
 
         {/* Extra FAQ (visible mirror of the JSON-LD beyond the headline answer) */}
         {computed?.extraFaq?.length ? (
@@ -246,17 +259,16 @@ export default async function StatPage({ params }: StatPageProps) {
         <section className="mt-20 border-t border-[var(--line)] pt-12 max-w-3xl">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-6">Cite this page</div>
           <p className="text-[#3e443c] text-[14.5px] leading-relaxed">
-            agent economy, “{doc.question}”, agenteconomy.to/stats/{doc.slug}
-            {stamp ? <>, figures as of {stamp} (UTC)</> : null}. Recomputable from{" "}
+            AgentEconomy, “{doc.question}”, agenteconomy.to/stats/{doc.slug}
+            {stamp ? <>, figures as of {stamp} (UTC)</> : null}. {guide ? <Link className="underline underline-offset-4" href="/methodology">How we measure</Link> : <>Data from{" "}
             <a
               href={feed}
               className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition"
             >
               agenteconomy.to{feed}
-            </a>
-            .
+            </a>.</>}
           </p>
-        <CitationButton text={`agent economy, “${doc.question}”, https://agenteconomy.to/stats/${doc.slug}${stamp ? `, figures as of ${stamp} (UTC)` : ''}.`} />
+        <CitationButton text={`AgentEconomy, “${doc.question}”, https://agenteconomy.to/stats/${doc.slug}${stamp ? `, figures as of ${stamp} (UTC)` : ''}.`} />
         </section>
 
         {/* Sources */}

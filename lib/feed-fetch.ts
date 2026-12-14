@@ -25,7 +25,7 @@ export function fetchFeed(url: string, revalidate: number = FEED_REVALIDATE_SECO
   // the JSON endpoints, without forwarding Preview credentials to other hosts.
   if (process.env.AE_USE_STAGED_FEEDS === "1") {
     const { pathname } = new URL(url);
-    if (!/^\/(data|monthly-reports|web-sources|tempo-data|coverage-extensions)\.json$/.test(pathname)) {
+    if (!/^\/(data|monthly-reports|web-sources|tempo-data|commerce-disclosures|coverage-extensions)\.json$/.test(pathname)) {
       return Promise.reject(new Error("Unknown snapshot"));
     }
     return import("node:fs/promises")

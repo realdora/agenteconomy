@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: ReportPageProps): Promise<Met
     openGraph: {
       type: "article",
       url: canonical,
-      siteName: "agent economy",
+      siteName: "AgentEconomy",
       title,
       description,
       images: [image],

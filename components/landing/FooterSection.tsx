@@ -19,10 +19,13 @@ export function FooterSection(){
       <a href="/masumi">Masumi</a></div>
       <div className="end-col"><strong>Dashboard</strong>
       <a href="/#explore">Protocol activity</a>
+      <a href={DASHBOARD_URL + "/agentic-commerce"}>Agentic commerce</a>
       <a href={DASHBOARD_URL + "/base-agentic"}>Base agentic</a>
       {dashboardTopics.map(({ path, name }) => <a key={path} href={DASHBOARD_URL + path}>{name}</a>)}
       </div>
       <div className="end-col"><strong>Research</strong>
+      <a href="/stats/what-is-the-agent-economy">What is the agent economy?</a>
+      <a href="/agentic-commerce">Commerce data</a>
       <a href="/stats">Stats</a>
       <a href="/stats/x402-transactions">x402 transactions</a>
       <a href="/stats/is-x402-growing">x402 growth</a>
