@@ -4,7 +4,7 @@
   <img src="dashboard/assets/transfer-light-static.svg" width="320" alt="AgentEconomy">
 </picture>
 
-AgentEconomy tracks how AI agents make payments, register identities and complete jobs. It also follows adoption on the web, from commerce standards to developer tools.
+AgentEconomy tracks how AI agents find services, work and pay. Explore company disclosures, web adoption, developer activity and public blockchain data.
 
 **[Open the dashboard](https://dashboard.agenteconomy.to/)** · [Monthly reports](https://agenteconomy.to/reports) · [Data API](https://dashboard.agenteconomy.to/data-api) · [Methodology](https://dashboard.agenteconomy.to/methodology) · [Website](https://agenteconomy.to/)
 
@@ -19,6 +19,7 @@ curl -fsSL https://agenteconomy.to/data.json | jq '.x402.daily[-1] | {day, txs}'
 | Feed | What it contains |
 | --- | --- |
 | [data.json](https://agenteconomy.to/data.json) | Protocol activity, x402 transfer volume, facilitator breakdowns and ERC-8004 registrations |
+| [commerce-disclosures.json](https://dashboard.agenteconomy.to/commerce-disclosures.json) | Reviewed public announcements with reporting periods, sources and limitations |
 | [web-sources.json](https://dashboard.agenteconomy.to/web-sources.json) | Cloudflare Radar scans, software adoption, service directories, AI demand and token markets |
 | [coverage-extensions.json](https://dashboard.agenteconomy.to/coverage-extensions.json) | Virtuals ACP V2 job events and ERC-8004 registration sources |
 | [tempo-data.json](https://dashboard.agenteconomy.to/tempo-data.json) | Tempo MPP channel activity |

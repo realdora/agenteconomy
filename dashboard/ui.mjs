@@ -41,11 +41,12 @@ const website = /^https:\/\/agenteconomy-v4-[a-z0-9-]+\.vercel\.app$/.test(previ
   ? previewSite : 'https://agenteconomy.to'
 const newsButton = `<button class="news-trigger" type="button" aria-controls="whats-new" aria-expanded="false" aria-label="What’s new" title="What’s new" data-updates><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6M4 15l2 6h4l-2-6"/></svg><span>What’s new</span></button>`
 // Keep Support the creator first. Update the entries and release version on both hosts for every product release.
-const newsPanel = `<aside id="whats-new" data-version="edition-commerce-charts-1214" aria-labelledby="news-heading" hidden>
+const newsPanel = `<aside id="whats-new" data-version="edition-research-1214" aria-labelledby="news-heading" hidden>
   <div class="news-date">December 2026</div>
   <h2 id="news-heading">What’s new</h2>
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <a class="support-pin" data-creator-link href="${website}/#support" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></a>
+  <a href="${website}/stats/what-is-the-agent-economy"><strong>What is the agent economy?</strong><span>Follow an agent from finding a service to paying for it, with links to the data behind each step.</span></a>
   <a href="#submit-source"><strong>Submit a source</strong><span>Suggest a dataset, report or protocol directly from the dashboard.</span></a>
   <a href="/agentic-commerce"><strong>Agentic commerce</strong><span>Follow weekly web signals and read dated disclosures from Visa, Shopify and other companies.</span></a>
   <a href="/x402#activity"><strong>Share a single chart</strong><span>Choose your dates, switch to weekly totals and save a snapshot in light or dark mode.</span></a>
