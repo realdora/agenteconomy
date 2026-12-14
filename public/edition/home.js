@@ -7,10 +7,8 @@ function animate(canvas,paint){
  function frame(now){
   raf=0
   if(!inView||document.hidden)return;
-  if(now-last>=15||!last){
-   const dt=last&&!motion.matches?min(.06,(now-last)/1000):0;
-   last=now;t+=dt;paint(t,dt)
-  }
+  const dt=last&&!motion.matches?min(.06,(now-last)/1000):0
+  last=now;t+=dt;paint(t,dt)
   if(!motion.matches)raf=requestAnimationFrame(frame)
  }
  function update(){
@@ -33,6 +31,7 @@ const buffer=scratch.getContext('2d')
 function ink(x,y){
  const color=g.createLinearGradient(-x,-y,x,y)
  const shade=[[0,'#005139'],[.2,'#008956'],[.43,'#007750'],[.65,'#005033'],[.86,'#00875a'],[1,'#00a96d']]
+ if(y===0)shade.push([.078,'#00623f'],[.92,'#009f65'])
  shade.forEach(([stop,colorValue])=>color.addColorStop(stop,colorValue))
  return color
 }
@@ -57,33 +56,50 @@ function olas(t){
   strand(k,t,.71,.76)
  }
 }
+// Sample a cubic and one third of its derivative. Restricting the original
+// curve to [edge, 1-edge] leaves the crossing and its velocity intact.
+const edge=.18, middle=1-2*edge
+function sample(a,b,c,d,p,out,index){
+ const q=1-p,ab=q*a+p*b,bc=q*b+p*c,cd=q*c+p*d
+ const l=q*ab+p*bc,r=q*bc+p*cd
+ out[index]=q*l+p*r
+ out[index+1]=r-l
+}
+function trim(a,b,c,d,out){
+ sample(a,b,c,d,edge,out,0)
+ sample(a,b,c,d,1-edge,out,2)
+}
+const axis=new Float64Array(4)
+const threads=Array.from({length:56},()=>new Float64Array(6))
 function payments(t){
  const phase=.26*sin(.47*t)+.095*sin(.81*t)+xx*.32-yy*.1+.44*sin(twist)
- g.scale(1.875,1.65)
+ g.scale(1.875,1.84)
  g.strokeStyle=wave
- // Split the original cubic at the crossing. Keep its midpoint and tangent,
- // then turn each pair of strands back into each other at the two edges.
- const l=-68+xx*12,r=56+xx*14
- const lx=(-168+2*l+r)/4,rx=(l+2*r+168)/4,mx=(lx+rx)/2
- const strandAt=f=>{
-  const y=f*139-69,eddy=sin(t*.72+f*tau)-sin(f*tau)
-  const a=y+25*cos(5*f+phase),d=65-124*f+6*sin(phase)
-  const b=y-141*cos(3*f+phase)+eddy*3+12*yy
-  const c=-y+145*sin(5*f+phase)-eddy*3+12*yy
-  const ly=(a+2*b+c)/4,ry=(b+2*c+d)/4
-  return {a,d,ly,ry,my:(ly+ry)/2}
+ g.lineCap='round'
+ trim(-168,-68+xx*12,56+xx*14,168,axis)
+ const [u,ux,v,vx]=axis
+ for(let i=0;i<56;i++){
+  const f=i/55,y=f*139-69,eddy=sin(t*.72+f*tau)-sin(f*tau)
+  const row=threads[i]
+  row[4]=y+25*cos(5*f+phase)
+  row[5]=65-124*f+6*sin(phase)
+  trim(row[4],y-141*cos(3*f+phase)+eddy*3+12*yy,
+       -y+145*sin(5*f+phase)-eddy*3+12*yy,row[5],row)
  }
- for(let i=0;i<28;i++){
-  const f=i/55,u=strandAt(f),v=strandAt(1-f),w=1-2*f
-  const x=106+62*w,left=(u.a+v.a)/2,right=(u.d+v.d)/2
-  const lh=17+(163-20*sin(phase))*w,rh=17+(147-22*sin(phase))*w
+ // Only the tips turn back. Each strand keeps its own moving highlight.
+ for(let i=0;i<56;i++){
+  const f=i/55,z=1-2*f,w=abs(z)
+  const row=threads[i],pair=threads[55-i]
+  const [h,hy,j,jy]=row
+  const left=(w*(row[4]+pair[4])+(1-w)*(h+pair[0]))/2
+  const right=(w*(row[5]+pair[5])+(1-w)*(j+pair[2]))/2
+  const x=131+37*w,bend=94*(.95*z+.05*Math.sign(z))
+  const l=min(edge,(x+u)*.67/ux),r=min(edge,(x-v)*.67/vx)
   g.beginPath()
   g.moveTo(-x,left)
-  g.bezierCurveTo(-x,left-lh,lx,u.ly,mx,u.my)
-  g.bezierCurveTo(rx,u.ry,x,right+rh,x,right)
-  g.bezierCurveTo(x,right-rh,rx,v.ry,mx,v.my)
-  g.bezierCurveTo(lx,v.ly,-x,left+lh,-x,left)
-  g.closePath()
+  g.bezierCurveTo(-x,left-bend,u-l*ux,h-l*hy,u,h)
+  g.bezierCurveTo(u+middle*ux,h+middle*hy,v-middle*vx,j-middle*jy,v,j)
+  g.bezierCurveTo(v+r*vx,j+r*jy,x,right+bend,x,right)
   strand(f,t,.70,.79)
  }
 }
