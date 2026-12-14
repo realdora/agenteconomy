@@ -6,7 +6,7 @@ import { Script } from 'node:vm'
 const local = f => new URL('./'+f, import.meta.url)
 const read = f => readFileSync(local(f), 'utf8')
 const files = readdirSync(local('dist/')).filter(name=>name.endsWith('.html'))
-assert.equal(files.length,14)
+assert.equal(files.length,15)
 const pages = new Map(files.map(f=>[f==='index.html'?'/':'/'+f.slice(0,-5),read('dist/'+f)]))
 for (const [url,html] of pages) {
   assert.ok(html.includes('name="robots" content="noindex,follow"'),url)
@@ -92,3 +92,17 @@ if (feed.x402.dailyCoverage) {
 }
 if (feed.x402.tokenSplit?.usdcSharePct===100 && feed.x402.tokenSplit.totalVol==null)
   assert.ok(pages.get('/x402').includes('≈100%'))
+
+for(const [url,html] of pages){
+  const body=html.split('<body>')[1].split('<script>')[0]
+  assert.equal((body.match(/class="capture"/g)||[]).length,(body.match(/class="chartv"/g)||[]).length)
+  assert.ok(body.includes('class="theme-switch"')&&body.includes('data-open="suggest"'),url)
+  assert.ok(body.indexOf('class="export"')>body.indexOf('<footer'),url)
+  assert.ok(body.indexOf('class="support-pin"')<body.indexOf('<strong>Agentic commerce</strong>'),url)
+}
+const news=pages.get('/agentic-commerce')
+assert.ok(news.includes('Cloudflare Radar') && news.includes('data-company="Visa"'))
+for(const e of JSON.parse(read('disclosures.json'))){
+  assert.ok(news.includes('datetime="'+e.date+'"')&&news.includes(e.url.replaceAll('&','&amp;')))
+  assert.equal(new URL(e.url).protocol,'https:')
+}
