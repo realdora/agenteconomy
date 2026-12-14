@@ -26,11 +26,15 @@
     panel.hidden = !open
     triggers().forEach(b=>b.setAttribute('aria-expanded',String(open)))
     if (open) {
+      panel.scrollTop = 0
       remember()
       opener = by
       if (by) close.focus({preventScroll:true})
     }
   }
+  // A support dialog opened from this panel returns here on close.
+  panel.addEventListener("support:return", () => toggle(true,opener))
+  panel.addEventListener("support:open", () => toggle(false))
   function dismiss() {
     toggle(false)
     if (opener?.isConnected) opener.focus({preventScroll:true})

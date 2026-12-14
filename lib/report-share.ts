@@ -24,7 +24,7 @@ export function shareDetails(edition: ReportEdition) {
   const summary = highlights.map(h => `${h.label}: ${h.value}`).join(" · ");
   const text = summary ? `${title}\n${summary}` : title;
   const image = `/reports/${month}/share/${revision}.png`;
-  return { month, name, revision, title, highlights, text, image, alt: `${text} · Edition ${revision}`,
+  return { month, name, revision, title, highlights, text, image, alt: text,
     url: `https://agenteconomy.to/reports/${month}` };
 }
 

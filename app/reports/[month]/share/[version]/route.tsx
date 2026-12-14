@@ -28,7 +28,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ month: str
   const [word, year] = name.split(" ");
   return new ImageResponse(
     <div style={{ display:"flex", flexDirection:"column", color:ink, background:"#faf8f4", width:1200,
-      height:630, padding:"40px 58px 36px", fontFamily:"Geist" }}>
+      height:630, padding:"44px 58px 48px", fontFamily:"Geist" }}>
       <div style={{...row, borderBottom:"2px solid #d5dad1", paddingBottom:24}}>
         <div style={{display:"flex", alignItems:"center", fontSize:33, letterSpacing:-1.6}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"center",background:"#009e67",width:32,height:32,borderRadius:18,marginRight:10}}>
@@ -37,9 +37,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ month: str
           </div>
           agenteconomy.to
         </div>
-        <div style={small}>MONTHLY REPORT · EDITION {String(revision).padStart(2,"0")}</div>
+        <div style={small}>MONTHLY REPORT</div>
       </div>
-      <div style={{...row,height:286}}>
+      <div style={{...row,height:316}}>
         <div style={{display:"flex",flexDirection:"column"}}>
           <div style={{fontSize:34,letterSpacing:-1.4,color:green}}>State of the Agent Economy</div>
           <div style={{display:"flex",fontSize:word.length>8 ? 77 : 87,letterSpacing:-5,marginTop:4,alignItems:"baseline"}}>
@@ -57,16 +57,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ month: str
             fontFamily:"Denton",fontSize:138,letterSpacing:-6,color:green,transform:"skewX(-11deg)"}}>{month.slice(5)}</div>
         </div>
       </div>
-      <div style={{...row,borderTop:"2px solid #29332d",paddingTop:28}}>
+      <div style={{...row,borderTop:"2px solid #29332d",paddingTop:38}}>
         {highlights.map((m,i)=><div key={m.label} style={{display:"flex",flexDirection:"column",width:360,
           borderLeft:i?"2px solid #d7dcd3":"none",paddingLeft:i?28:0}}>
-          <div style={{fontSize:m.value.length>11?39:51,letterSpacing:-2.3}}>{m.value}</div>
-          <div style={{fontSize:m.label.length>28?17:21,letterSpacing:-.45,color:muted,marginTop:6}}>{m.label}</div>
+          <div style={{fontSize:m.value.length>11?39:53,letterSpacing:-2.3}}>{m.value}</div>
+          <div style={{fontSize:m.label.length>28?17:22,letterSpacing:-.45,color:muted,marginTop:6}}>{m.label}</div>
         </div>)}
-      </div>
-      <div style={{...row,...small,marginTop:"auto",paddingTop:19,borderTop:"2px solid #d5dad1"}}>
-        <div style={{display:"flex",color:green}}>agenteconomy.to/reports/{month}</div>
-        <div>On-chain observations · UTC</div>
       </div>
     </div>,
     { width:1200,height:630,fonts:[{name:"Geist",data:geist},{name:"Mono",data:mono},{name:"Denton",data:denton}],

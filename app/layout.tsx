@@ -1,3 +1,5 @@
+import { CreatorSupport } from "@/components/CreatorSupport";
+import "./styles/creator.css";
 import Script from "next/script";
 import { DASHBOARD_URL } from "@/lib/site-data";
 import type { Metadata } from "next";
@@ -172,14 +174,19 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body>
         {children}
-        <aside id="whats-new" data-version="edition-2026-12" aria-labelledby="news-heading" hidden>
+        {/* Keep Support the creator first. Update the entries and release version on both hosts for every product release. */}
+        <aside id="whats-new" data-version="edition-2026-12-14" aria-labelledby="news-heading" hidden>
           <div className="news-date">December 2026</div>
           <h2 id="news-heading">What’s new</h2>
           <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+          <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+          <a href={DASHBOARD_URL}><strong>Explore the new dashboard</strong><span>Compare activity across protocols and see how we count x402 listings and SDK downloads.</span></a>
           <a href="/reports"><strong>Share a monthly report</strong><span>Copy the highlights or download a card with the month’s figures.</span></a>
           <a href={DASHBOARD_URL + "/x402"}><strong>Celo joins the x402 daily breakdown</strong><span>Daily activity includes the Celo facilitator signer from December 12.</span></a>
           <a href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"><strong>In the press</strong><span>See how Fireblocks used our x402 data in its research on agent payments.</span></a>
         </aside>
+        <CreatorSupport />
+        <Script src="/edition/creator.js" strategy="afterInteractive" integrity="sha384-TzXR60Nx+0CEFzObnuw7Xvzb7ZTxT4PyGC0rCip1EtYKEUkXZeAkOEhEP3vi+7uU" />
         <Script src="/edition/updates.js" strategy="afterInteractive" />
         <UsageAnalytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(siteJsonLd) }} />

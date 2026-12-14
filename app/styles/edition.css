@@ -158,7 +158,7 @@
 .edition .intro-copy .actions{flex-direction:column;align-items:flex-start;gap:10px;width:fit-content}
 .edition .intro-copy .primary{padding:16px 23px;font-size:16px;gap:19px;letter-spacing:-.018em;border-radius:8px;line-height:1.4}
 .edition .intro-copy .primary svg{width:19px;height:19px}
-.edition .intro-copy .plain{color:#65695f;align-self:center;font-size:12.5px;line-height:1.4;padding:5px 0;font-weight:470;text-decoration:underline;text-decoration-color:#c3c4bd;text-underline-offset:4px}
+.edition .intro-copy .plain{color:#65695f;font-size:12.5px;line-height:1.4;padding:5px 0;font-weight:470;text-decoration:underline;text-decoration-color:#c3c4bd;text-underline-offset:4px}
 .edition .intro-copy .plain:hover{color:var(--green);text-decoration-color:var(--green)}
 .edition .intro-copy>p{max-width:458px;line-height:1.55;text-wrap:pretty}
 .edition .intro-copy>h1{margin-bottom:20px;text-wrap:balance}
@@ -227,7 +227,7 @@
 @media(max-width:900px){
  .edition .intro.wrap{gap:6px;padding:45px 0 38px;min-height:0}
  .edition .intro-copy>p{max-width:470px;margin:auto;text-wrap:balance}
- .edition .intro-copy .actions{margin:21px auto 0;gap:6px}
+ .edition .intro-copy .actions{margin:21px auto 0;gap:6px;align-items:center}
  .edition .art{margin:0 auto;width:min(100%,520px)}
  .edition .intro-copy h1{font-size:clamp(40px,7.85vw,58px)}
  .look-C .intro-copy h1 em{display:block}
