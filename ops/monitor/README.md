@@ -158,9 +158,10 @@ nothing by default. It checks for a missing trigger, never retries a failed or
 partly paid run. The guard has a separate Durable Object and no public dispatch
 endpoint. It needs no Dune key.
 
-1. With approval, deploy in `DUNE_RECOVERY=observe` with a separate Worker
-   secret `DUNE_RECOVERY_GITHUB_TOKEN` limited to this repository. Read access
-   to Contents and Actions is sufficient for observation. Review the daily
+1. With approval, deploy in `DUNE_RECOVERY=observe`. The public repository
+   supports unauthenticated GETs. Rate limits fail closed. For private access
+   use a separate Worker secret `DUNE_RECOVERY_GITHUB_TOKEN` limited to this
+   repository with read access to Contents and Actions. Review the daily
    monitor's recovery record, the run list and the ledger together.
 2. Only after explicit approval, grant Actions write on this repository and
    select `active`. This may start the ordinary paid collection. Do not reuse

@@ -38,6 +38,20 @@ test('the recovery target is the reviewed, unmodified workflow',()=>{
   assert.equal(sha,reviewedWorkflow)
 })
 
+test('public observation sends only GET without credentials and stops on rate limiting',async()=>{
+  for(const limited of [false,true]){
+    const f=setup(),get=f.inputs.fetcher
+    f.inputs.env={DUNE_RECOVERY:'observe'}
+    f.inputs.fetcher=async(url,params)=>{
+      assert.equal(params.method,'GET')
+      assert.equal('Authorization' in params.headers,false)
+      return limited?new Response(null,{status:403}):get(url,params)
+    }
+    assert.equal((await recover(f.inputs)).status,limited?'check-failed':'would-dispatch')
+    assert.equal(f.posts.length,0)
+  }
+})
+
 test('one dispatch from main without overrides, durable intent before network',async()=>{
   const f=setup(),result=await recover(f.inputs)
   assert.equal(result.status,'sent')

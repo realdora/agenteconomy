@@ -83,7 +83,7 @@ export async function recover({env,storage,scheduledTime,receipts,fetcher=fetch,
       method:post?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(4500),
       headers:{'User-Agent':'AgentEconomy daily monitor','X-GitHub-Api-Version':'2026-03-10',
         Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',
-        Authorization:'Bearer '+env.DUNE_RECOVERY_GITHUB_TOKEN,
+        ...(env.DUNE_RECOVERY_GITHUB_TOKEN?{Authorization:'Bearer '+env.DUNE_RECOVERY_GITHUB_TOKEN}:{}),
         'Cache-Control':'no-cache',...(post?{'Content-Type':'application/json'}:{})},
       ...(post?{body:JSON.stringify({ref:'main'})}:{})
     })
@@ -92,7 +92,7 @@ export async function recover({env,storage,scheduledTime,receipts,fetcher=fetch,
     return r.json()
   }
   try{
-    requireEvidence(env.DUNE_RECOVERY_GITHUB_TOKEN)
+    requireEvidence(env.DUNE_RECOVERY==='observe' || env.DUNE_RECOVERY_GITHUB_TOKEN)
     const data=await request('/contents/public/data.json?ref=main',false,true)
     const health=feedStatus(data,clock())
     if(health!=='late')return save(health)
