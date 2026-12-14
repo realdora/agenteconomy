@@ -3880,7 +3880,17 @@
         "payers": 1,
         "payees": 1
       }
-    ]
+    ],
+    "coverage": {
+      "chain": 4217,
+      "contract": "0x33b901018174ddabe4841042ab76ba85d4e24f25",
+      "firstBlock": "9764000",
+      "headBlock": "53740252",
+      "headTs": 1797216847,
+      "from": "2026-11-09",
+      "through": "2026-12-13",
+      "logs": 48679
+    }
   },
   "erc8004Registry": {
     "asOf": "2026-12-12T12:53:08.74845Z",

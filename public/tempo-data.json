@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T10:49:21.655Z",
+  "updatedAt": "2026-12-14T02:58:41.593Z",
   "totalEvents": 48679,
   "uniquePayers": 1876,
   "uniquePayees": 92,
@@ -1440,5 +1440,15 @@
       "payers": 1,
       "payees": 1
     }
-  ]
+  ],
+  "coverage": {
+    "chain": 4217,
+    "contract": "0x33b901018174ddabe4841042ab76ba85d4e24f25",
+    "firstBlock": "9764000",
+    "headBlock": "53740252",
+    "headTs": 1797216847,
+    "from": "2026-11-09",
+    "through": "2026-12-13",
+    "logs": 48679
+  }
 }
