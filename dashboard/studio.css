@@ -41,7 +41,7 @@ dialog::backdrop{background:#0d211d73;backdrop-filter:blur(4px)}
 body:has(dialog[open]){overflow:hidden}
 .dialog-top{justify-content:space-between;margin-bottom:18px}
 .dialog-top button{display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
-.dialog-top button:hover,#suggest a:hover{background:var(--hover)}
+.dialog-top button:hover{background:var(--hover)}
 #snapshot{width:min(850px,94vw)}
 #snapshot canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px}
 .action-row{margin-top:18px;gap:10px;flex-wrap:wrap}
@@ -49,9 +49,47 @@ body:has(dialog[open]){overflow:hidden}
 .action-row button:hover{border-color:var(--brand)}
 #dates label{display:grid;gap:5px;margin-bottom:12px}
 #dates input{appearance:none;display:block;color:inherit;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font:14px var(--mono)}
-#suggest a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px;margin:15px 0;padding:16px;border:1px solid var(--line);border-radius:10px}
 #suggest small,dialog p,.action-row small{color:var(--muted)}
-#suggest a small{grid-column:1/-1}
+#suggest{width:min(624px,94vw);padding:30px;overscroll-behavior:contain}
+#suggest .dialog-top{margin:0 0 6px}
+#suggest .dialog-top button{margin:-6px -6px 0 0;color:var(--muted)}
+#suggest-heading{font-size:27px;font-weight:600;letter-spacing:-.045em;line-height:1.2;outline:0}
+.source-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;margin:24px 0}
+.source-fields label{font-size:13.5px;font-weight:540;min-width:0}
+.source-fields label small{margin-left:5px;font-size:12px;font-weight:410}
+.source-fields .wide{grid-column:1/-1}
+.source-fields :is(input,textarea){display:block;font:400 14px/1.5 Geist,system-ui,sans-serif;color:var(--ink);background:var(--choice);border:1px solid color-mix(in srgb,var(--ink) 11%,var(--line));border-radius:8px;width:100%;margin-top:7px;padding:11px 13px}
+.source-fields :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+.source-fields :is(input,textarea):focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 13%,transparent)}
+.source-fields [aria-invalid=true]{border-color:var(--down)}
+.source-fields textarea{resize:vertical;min-height:88px;max-height:30dvh}
+.source-url{position:relative;display:block}
+.source-url .icon{position:absolute;top:50%;left:13px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.source-fields .source-url input{padding-left:39px}
+.source-error:not(:empty){color:var(--down);font-size:13px;margin:-8px 0 16px}
+.source-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:20px;border-top:1px solid var(--line)}
+.source-actions :is(small,button){display:flex;align-items:center;gap:7px}
+.source-actions small{font-size:12.5px}
+.source-actions button{margin-left:auto;justify-content:center;gap:14px;background:var(--button);color:white;padding:11px 18px;font-size:14px;font-weight:550;border-radius:8px;min-height:44px}
+.source-actions button:hover{background:#005e41}
+.source-actions button:disabled{opacity:.7;cursor:progress}
+.source-result .source-actions{margin-top:24px}
+@media(max-width:600px){
+ #suggest{padding:21px 18px}
+ #suggest-heading{font-size:24px}
+ #suggest-copy{font-size:13px}
+ .source-fields{grid-template-columns:minmax(0,1fr);gap:13px;margin:18px 0}
+ .source-fields :is(input,textarea){font-size:16px;padding:9px 11px;margin-top:5px}
+ .source-fields :is(input,textarea)::placeholder{font-size:14px}
+ .source-fields textarea{height:92px}
+ .source-actions{flex-direction:column-reverse;gap:10px;padding-top:15px}
+ .source-actions button{width:100%;margin:0}
+}
+@media(max-width:600px) and (max-height:680px){
+ #suggest{padding-block:14px}
+ .source-fields{margin:13px 0;gap:10px}
+ .source-fields textarea{height:74px;min-height:74px}
+}
 .news-list{margin-top:38px}
 .news-list .card{margin-top:15px}
 .disclosure+.disclosure{border-top:1px solid var(--line)}

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 const asset = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const wordmark=mode=>'data:image/svg+xml;base64,'+Buffer.from(asset('assets/transfer-'+mode+'-static.svg')).toString('base64')
 const CSS = asset('dashboard.css') + '\n' + asset('updates.css') + '\n' + asset('studio.css')
-const JS = asset('dashboard.js') + '\n' + asset('updates.js') + '\n' + asset('studio.js')
+const JS = asset('dashboard.js') + '\n' + asset('updates.js') + '\n' + asset('studio.js') + '\n' + asset('source-form.js')
 const paths = {
   moon:'M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z',
   plus:'M12 5v14M5 12h14', camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0',
@@ -29,6 +29,7 @@ const paths = {
   open:'M5 19 19 5M6 5h13v13', pause:'M8 5v14M16 5v14', play:'M7 4l12 8-12 8z',
   bars:'M4 20v-6m5 6V7m5 13V3m5 17V9', line:'M2 17l6-8 4 4 4-7 6 4',
   dollar:'M17 7c-1-4-11-4-11 1s12 3 12 8-11 6-12 1M12 2v20',
+  lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
   chains:'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
   sort:'M8 20V4L4 8m12-4v16l4-4', info:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 12v4M12 8v.3'
 }
@@ -45,6 +46,7 @@ const newsPanel = `<aside id="whats-new" data-version="edition-commerce-charts-1
   <h2 id="news-heading">What’s new</h2>
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <a class="support-pin" data-creator-link href="${website}/#support" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></a>
+  <a href="#submit-source"><strong>Submit a source</strong><span>Suggest a dataset, report or protocol directly from the dashboard.</span></a>
   <a href="/agentic-commerce"><strong>Agentic commerce</strong><span>Follow weekly web signals and read dated disclosures from Visa, Shopify and other companies.</span></a>
   <a href="/x402#activity"><strong>Share a single chart</strong><span>Choose your dates, switch to weekly totals and save a snapshot in light or dark mode.</span></a>
   <a href="/standards-adoption"><strong>Agentic commerce on the web</strong><span>See how many sites Cloudflare Radar detects with UCP, x402 and other standards each week.</span></a>
@@ -91,18 +93,33 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
 <main id="main" class="main">
 <header class="pagebar"><div>${group.group?`<a class="crumb" href="/">Overview ${icon('next',12)} ${group.group}</a>`:''}<h1>${protocolMark(slug)}${overview?'Overview':title}</h1></div>
 <div class="tools"><span class="stamp"><span class="dot"></span>Updated ${date}</span>${newsButton}
-<button class="submit-source" data-open="suggest">${icon("plus",15)} Submit<span> a source</span></button></div></header>
+<button id="submit-source" class="submit-source" aria-haspopup="dialog" aria-controls="suggest" aria-label="Submit a source" data-open="suggest">${icon("plus",15)} Submit<span> a source</span></button></div></header>
 ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}
 ${content}
 <footer class="foot"><a href="${website}">agenteconomy.to ${icon('open',13)}</a><a href="/methodology">Methodology</a><a href="/data-api">Data API</a><details class="export"><summary>${icon('download',16)} Export<span> data</span>${icon('down',13)}</summary>
 <div class="menu"><a href="/data.json" download>On-chain JSON ${icon('download')}</a><a href="/web-sources.json" download>Web sources JSON ${icon('download')}</a><a href="/monthly-reports.json" download>Monthly reports JSON ${icon('download')}</a><a href="/data-api">Data API ${icon('arrow')}</a></div></details></footer>
 </main>${newsPanel}
-<dialog id="suggest" aria-labelledby="suggest-heading">
- <div class="dialog-top"><h2 id="suggest-heading">Submit a source</h2><button aria-label="Close" data-close>${icon('close')}</button></div>
- <p>Suggest a public data source for review. Choose a category to open a draft on GitHub.</p>
- <a href="https://github.com/realdora/agenteconomy/issues/new?template=data-source.yml" target="_blank" rel="noopener noreferrer"><b>On-chain protocol</b> ${icon('open',16)}<small>Contracts, networks and verifiable activity</small></a>
- <a href="https://github.com/realdora/agenteconomy/issues/new?title=Data%20source%20suggestion&amp;body=Company%20or%20standard%3A%20%0APublic%20URL%3A%20%0AMetric%20and%20unit%3A%20%0AReporting%20period%3A%20%0AMethodology%3A%20" target="_blank" rel="noopener noreferrer"><b>Web data or company report</b> ${icon('open',16)}<small>Commerce announcements, surveys and public datasets</small></a>
- <small>Submissions are public once posted. Leave out personal information and credentials.</small>
+<dialog id="suggest" aria-labelledby="suggest-heading" aria-describedby="suggest-copy">
+ <div class="dialog-top"><h2 id="suggest-heading" tabindex="-1" autofocus>Submit a source</h2><button aria-label="Close" data-close>${icon('close',19)}</button></div>
+ <p id="suggest-copy">Share a public dataset, company report or on-chain protocol.</p>
+ <form method="dialog" novalidate>
+  <div class="source-fields">
+   <label>Source name<input name="source" placeholder="e.g. Visa Intelligent Commerce" required maxlength="120" autocomplete="off"></label>
+   <label>Your email <small>Optional</small><input type="email" name="email" placeholder="you@company.com" maxlength="254" autocomplete="email"></label>
+   <label class="wide">Public link<span class="source-url">${icon('chains',17)}<input name="url" inputmode="url" placeholder="https://" required maxlength="2048" autocapitalize="off" spellcheck="false" autocomplete="off"></span></label>
+   <label class="wide">What should we track? <small>Optional</small><textarea name="notes" placeholder="Which metric, network or trend matters?" maxlength="1500" rows="4"></textarea></label>
+   <input type="text" name="fax" autocomplete="off" tabindex="-1" aria-hidden="true" hidden>
+  </div>
+  <p class="source-error" id="source-error" role="alert"></p>
+  <div class="source-actions">
+   <small>${icon('lock',15)}<span>Sent privately for review</span></small>
+   <button type="submit"><span>Send suggestion</span> ${icon('arrow',17)}</button>
+  </div>
+ </form>
+ <div class="source-result" hidden>
+  <p role="status"></p>
+  <div class="source-actions"><button type="button" data-close>Done</button></div>
+ </div>
 </dialog>
 <dialog id="snapshot" aria-labelledby="shot-heading">
  <div class="dialog-top"><h2 id="shot-heading">Chart snapshot</h2><button aria-label="Close" data-close>${icon('close')}</button></div>

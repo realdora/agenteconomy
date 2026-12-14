@@ -438,7 +438,7 @@ writeFileSync(join(DIST, 'vercel.json'), JSON.stringify({
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com",
             "font-src 'self'",
-            "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
+            "connect-src 'self' https://agenteconomy.to/api/sources https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
             'upgrade-insecure-requests',
           ].join('; '),
         },
