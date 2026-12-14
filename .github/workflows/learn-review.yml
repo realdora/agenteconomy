@@ -1,0 +1,72 @@
+name: Learn editorial review
+on:
+  push:
+    branches: [feat/learn-research-dash-1214]
+  schedule:
+    # Tuesday review, Thursday catch-up. Separate from all collectors.
+    - cron: '37 9 * * 2,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: learn-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      github.repository == 'realdora/agenteconomy' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/feat/learn-research-dash-1214') ||
+       (github.event_name != 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ops/learn
+            ops/commerce-watch.json
+            scripts/commerce
+            dashboard/disclosures.json
+            public/web-sources.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && 'feat/learn-research-web-1214' || 'v4-nextjs-redesign' }}
+          persist-credentials: false
+          path: _website
+          sparse-checkout: |
+            scripts
+            content
+            public/learn
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate the two editorial inputs
+        run: |
+          npm ci --prefix _website --omit=dev --ignore-scripts --no-audit --no-fund
+          node --test ops/learn/desk.test.mjs scripts/commerce/watch.test.mjs _website/scripts/learn.test.mjs
+      - name: Restore only the last successful scheduled review on main
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/learn-review.yml/runs?branch=main&event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [[ "$prior" =~ ^[0-9]+$ ]]; then
+            gh run download "$prior" -R "$GITHUB_REPOSITORY" -n learn-desk -D previous || echo "::warning::Previous issue unavailable. Rebuild a baseline."
+          fi
+      - name: Produce a review queue without modifying feeds
+        env:
+          EXISTING_DISCOVERY: ${{ vars.AGENTIC_COMMERCE_WATCH }}
+        run: node ops/learn/desk.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learn-desk
+          path: desk/
+          if-no-files-found: error
+          retention-days: 60

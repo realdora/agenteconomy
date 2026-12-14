@@ -1,11 +1,13 @@
+import { chartTools } from './chart-tools.mjs'
 import { protocolMark } from './marks.mjs'
 // Shared visual language and application shell
 import { readFileSync } from 'node:fs'
 const asset = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const wordmark=mode=>'data:image/svg+xml;base64,'+Buffer.from(asset('assets/transfer-'+mode+'-static.svg')).toString('base64')
 const CSS = asset('dashboard.css') + '\n' + asset('updates.css') + '\n' + asset('studio.css')
-const JS = asset('dashboard.js') + '\n' + asset('updates.js') + '\n' + asset('studio.js') + '\n' + asset('source-form.js')
+const JS = asset('dashboard.js') + '\n' + asset('updates.js') + '\n' + chartTools.toString() + '\n' + asset('studio.js') + '\n' + asset('source-form.js')
 const paths = {
+  code:'M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16',
   moon:'M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z',
   plus:'M12 5v14M5 12h14', camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0',
   calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2',
@@ -37,15 +39,19 @@ export const icon = (id, size=17) => `<svg class="icon" aria-hidden="true" width
 
 // Only the paired Preview is allowed to override website navigation.
 const previewSite = process.env.AE_PREVIEW_WEBSITE || ''
-const website = /^https:\/\/agenteconomy-v4-[a-z0-9-]+\.vercel\.app$/.test(previewSite)
+const website = previewSite === 'http://127.0.0.1:5188' && process.env.AE_LOCAL_REVIEW==='1'
+  ? previewSite : /^https:\/\/agenteconomy-v4-[a-z0-9-]+\.vercel\.app$/.test(previewSite)
   ? previewSite : 'https://agenteconomy.to'
 const newsButton = `<button class="news-trigger" type="button" aria-controls="whats-new" aria-expanded="false" aria-label="What’s new" title="What’s new" data-updates><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6M4 15l2 6h4l-2-6"/></svg><span>What’s new</span></button>`
 // Keep Support the creator first. Update the entries and release version on both hosts for every product release.
-const newsPanel = `<aside id="whats-new" data-version="edition-research-1214" aria-labelledby="news-heading" hidden>
+const newsPanel = `<aside id="whats-new" data-version="edition-learn-1214" aria-labelledby="news-heading" hidden>
   <div class="news-date">December 2026</div>
   <h2 id="news-heading">What’s new</h2>
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <a class="support-pin" data-creator-link href="${website}/#support" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></a>
+  <a href="${website}/learn"><strong>Learn</strong><span>Explore six short guides to agent data, payments and commerce.</span></a>
+  <a href="${website}/research/who-checked-out"><strong>Who checked out?</strong><span>What seven company announcements reveal about AI shopping.</span></a>
+  <a href="/x402#activity"><strong>Embed &amp; cite charts</strong><span>Share a chart that updates with the dashboard or keep a fixed copy.</span></a>
   <a href="${website}/stats/what-is-the-agent-economy"><strong>What is the agent economy?</strong><span>Follow an agent from finding a service to paying for it, with links to the data behind each step.</span></a>
   <a href="#submit-source"><strong>Submit a source</strong><span>Suggest a dataset, report or protocol directly from the dashboard.</span></a>
   <a href="/agentic-commerce"><strong>Agentic commerce</strong><span>Follow weekly web signals and read dated disclosures from Visa, Shopify and other companies.</span></a>
@@ -121,6 +127,13 @@ ${content}
   <p role="status"></p>
   <div class="source-actions"><button type="button" data-close>Done</button></div>
  </div>
+</dialog>
+<dialog id="reuse" aria-labelledby="reuse-heading">
+ <div class="dialog-top"><h2 id="reuse-heading">Embed &amp; cite</h2><button aria-label="Close" data-close>${icon('close')}</button></div>
+ <div class="share-modes" role="group" aria-label="Sharing format"><button data-kind="live">Auto-update</button><button data-kind="fixed">Fixed image</button><button data-kind="cite">Citation</button></div>
+ <img class="figure-preview" alt="" width="730" height="400">
+ <p></p><textarea readonly spellcheck="false" rows="3" wrap="soft"></textarea>
+ <div class="action-row"><button data-copy-text>Copy HTML</button><a data-vector download>Save SVG</a><small role="status"></small></div>
 </dialog>
 <dialog id="snapshot" aria-labelledby="shot-heading">
  <div class="dialog-top"><h2 id="shot-heading">Chart snapshot</h2><button aria-label="Close" data-close>${icon('close')}</button></div>

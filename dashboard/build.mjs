@@ -1,3 +1,4 @@
+import { publishFigures } from './figures.mjs'
 import { displayTokenShare } from '../scripts/dune/x402-contract.mjs'
 import {blocksRegistryChange,registryHistory,requireReviewedHistory} from '../scripts/dune/registry-history.mjs'
 // Agent Economy dashboard · static multi-page build
@@ -15,6 +16,7 @@ const DATA = join(ROOT, 'data')
 const DIST = join(ROOT, 'dist')
 const d = JSON.parse(readFileSync(join(DATA, 'data.json'), 'utf8'))
 const w = JSON.parse(readFileSync(join(DATA, 'web-sources.json'), 'utf8'))
+mkdirSync(join(DIST, 'assets'), {recursive:true})
 mkdirSync(join(DIST, 'fonts'), { recursive: true })
 
 const todayUTC = new Date().toISOString().slice(0, 10)
@@ -121,7 +123,8 @@ function chartBox(title, sub, series, {unit='compact',unit2,ranges,fields,def,li
   const selected=available?.includes(def)?def:available?.at(-1)||'ALL'
   const byDay=ranges?.some(r=>r.endsWith('D')) && !stack
   const dated=series.length>1 && series.every(r=>/^\d{4}-\d\d-\d\d$/.test(r.l))
-  return `<article class="chart card"${title==='Daily x402 activity'?' id="activity"':''}>
+  const figure = publishFigures(DIST,{title,data:series,stack,config:{unit,unit2,subtitle:sub},ranges,fields,byDay})
+  return `<article class="chart card"${figure?' id="'+figure+'"':''}>
   <div class="chart-top"><h2>${title}</h2><div class="controls">
     ${fields?group(fields.map((f,i)=>button('field',f.field,f.label,!i))):''}
     ${byDay?'<select class="grain" aria-label="Group observations"><option>Daily</option><option>Weekly</option><option>Monthly</option></select>':''}
@@ -131,9 +134,9 @@ function chartBox(title, sub, series, {unit='compact',unit2,ranges,fields,def,li
   </div></div>
   ${sub ? `<div class="chart-sub">${sub}</div>` : ''}
   <div class="readout"><strong></strong><span></span><small></small></div>
-  <div class="chartv" data-stack="${esc(JSON.stringify(stack))}" id="${id}" tabindex="0" role="group" aria-label="${title}. Use arrow keys to explore values." data-series="${esc(JSON.stringify(series))}" data-unit="${unit}" data-unit2="${unit2||'compact'}" data-default="${selected}" data-style="${line?'line':'bars'}"></div>
+  <div class="chartv" data-figure="${figure||''}" data-stack="${esc(JSON.stringify(stack))}" id="${id}" tabindex="0" role="group" aria-label="${title}. Use arrow keys to explore values." data-series="${esc(JSON.stringify(series))}" data-unit="${unit}" data-unit2="${unit2||'compact'}" data-default="${selected}" data-style="${line?'line':'bars'}"></div>
   ${stack?'<div class="stack-key"></div>':''}
-  <div class="chart-bottom"><span class="timeframe"></span><button class="capture">${icon('camera',16)} Snapshot</button></div>
+  <div class="chart-bottom"><span class="timeframe"></span><div class="chart-actions"><button type="button" class="reuse" aria-haspopup="dialog">${icon('code',16)} Embed &amp; cite</button><button class="capture">${icon('camera',16)} Snapshot</button></div></div>
   </article>`
 }
 const hbars = (rows, unit = fmt) => rows.map(r => {
@@ -403,7 +406,6 @@ ${sec('Feeds', 'Everything the dashboard shows, as JSON.', `<div class="card" st
 <pre>curl -s https://agenteconomy.to/data.json | jq '.x402.totalTxs'</pre>`)}
 ${fnotes(['Suggested citation: "…according to agenteconomy.to (agenteconomy.to/data.json)."', 'Monthly State of the Agent Economy reports live on the apex site: agenteconomy.to/reports.', 'Pipeline and site are built in the open: github.com/realdora/agenteconomy.'])}`)
 for (const f of readdirSync(join(ROOT, 'fonts'))) copyFileSync(join(ROOT, 'fonts', f), join(DIST, 'fonts', f))
-mkdirSync(join(DIST, 'assets'), { recursive: true })
 for (const f of readdirSync(join(ROOT, 'assets')).filter(f=>/\.(png|svg)$/.test(f))) copyFileSync(join(ROOT,'assets',f),join(DIST,'assets',f))
 writeFileSync(join(DIST, 'commerce-disclosures.json'), JSON.stringify(commerceFeed(), null, 2) + '\n')
 // The apex site proxies /data.json + /web-sources.json from this domain — the

@@ -181,3 +181,23 @@ body:has(dialog[open]){overflow:hidden}
 
 [data-theme=dark] :is(.key,code){color:var(--brand)}
 @media(min-width:380px) and (max-width:720px){.submit-source span{display:inline}}
+
+.chart-actions{display:flex;align-items:center;gap:12px}
+.chart-bottom{flex-wrap:wrap}
+.chart-actions button{white-space:nowrap}
+.chart-actions .reuse{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:540;min-height:32px}
+.chart-actions .reuse:hover,#reuse a:hover{color:var(--brand)}
+#reuse{width:min(660px,94vw);padding:clamp(16px,3vw,26px);overscroll-behavior:contain}
+#reuse .dialog-top{margin-bottom:13px}
+#reuse h2{font-size:23px}
+#reuse .share-modes{display:flex;gap:19px;border-bottom:1px solid var(--line);margin-bottom:16px}
+#reuse .share-modes button{padding:8px 0 11px;font-size:14px;font-weight:520;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+#reuse .share-modes button[aria-pressed=true]{color:var(--brand);border-color:currentColor}
+#reuse .share-modes button:disabled{opacity:.55;cursor:default}
+#reuse .figure-preview{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+#reuse p{font-size:13px;margin:14px 0 10px}
+#reuse textarea{resize:vertical;font:12px/1.5 var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:100%;padding:10px 12px;overflow-wrap:anywhere;word-break:break-all;display:block}
+#reuse textarea[aria-label=Citation]{font:14px/1.5 Geist,sans-serif;word-break:normal;min-height:102px}
+#reuse .action-row{gap:15px;margin-top:14px}
+#reuse a{font-size:13px;font-weight:540}
+@media(max-width:570px){#reuse .share-modes{justify-content:space-between;gap:6px}#reuse .share-modes button{font-size:12px}.chart-actions{width:100%;justify-content:space-between}.chart-actions button{min-height:38px}}
