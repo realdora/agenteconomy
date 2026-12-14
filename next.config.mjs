@@ -1,10 +1,10 @@
+import { feeds } from "./lib/public-feeds.mjs";
 import { existsSync } from "node:fs";
 
 // A paired Preview stages the six public JSON files from the exact dashboard
 // build under public/. Keep those build artifacts out of both production and Git.
 const paired = process.env.VERCEL_ENV === "preview" && process.env.AE_PREVIEW_FEEDS === "1";
-const snapshots = ["data", "coverage-extensions", "monthly-reports", "tempo-data", "web-sources", "commerce-disclosures"]
-  .map(name => "public/" + name + ".json");
+const snapshots = [...feeds.keys(), "tempo-data.json"].map(file => "public/" + file);
 if (paired && snapshots.some(file => !existsSync(file))) {
   throw new Error("Missing dashboard snapshot for paired Preview");
 }
@@ -72,19 +72,14 @@ const nextConfig = {
       },
     ];
   },
-  // After the apex cutover (v4 becomes agenteconomy.to), keep the public data API
-  // at apex (decision A) by proxying to the dashboard project, where the pipeline
-  // keeps these files fresh. The advertised agenteconomy.to/data.json URL is
-  // preserved and v4's own DATA_URL fetches keep resolving — no DATA_URL change.
+  // Keep the public URLs and the separate, staged Preview snapshots. A direct
+  // external rewrite could replay the origin's Brotli bytes to plain curl.
   async rewrites() {
     if (paired) return [];
-    return [
-      { source: "/monthly-reports.json", destination: "https://dashboard.agenteconomy.to/monthly-reports.json" },
-      { source: "/data.json", destination: "https://dashboard.agenteconomy.to/data.json" },
-      { source: "/commerce-disclosures.json", destination: "https://dashboard.agenteconomy.to/commerce-disclosures.json" },
-      { source: "/web-sources.json", destination: "https://dashboard.agenteconomy.to/web-sources.json" },
-      { source: "/coverage-extensions.json", destination: "https://dashboard.agenteconomy.to/coverage-extensions.json" },
-    ];
+    return Array.from(feeds.keys(), file => ({
+      source: "/" + file,
+      destination: "/api/feeds/" + file,
+    }));
   },
 };
 
