@@ -181,6 +181,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <h2 id="news-heading">What’s new</h2>
           <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
           <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+          <a href={DASHBOARD_URL + "/#submit-source"}><strong>Submit a source</strong><span>Suggest a dataset, report or protocol directly from the dashboard.</span></a>
           <a href={DASHBOARD_URL + "/agentic-commerce"}><strong>Agentic commerce</strong><span>Follow weekly web signals and read dated disclosures from Visa, Shopify and other companies.</span></a>
           <a href={DASHBOARD_URL + "/x402#activity"}><strong>Share a single chart</strong><span>Choose your dates, switch to weekly totals and save a snapshot in light or dark mode.</span></a>
           <a href={DASHBOARD_URL + "/standards-adoption"}><strong>Agentic commerce on the web</strong><span>See how many sites Cloudflare Radar detects with UCP, x402 and other standards each week.</span></a>
