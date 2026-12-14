@@ -20,7 +20,8 @@ test('registry refresh advances only on a complete, matching scan and keeps unre
   const days=Array.from({length:7},(_,i)=>'2026-03-0'+(i+1))
   const daily=days.map(day=>({day,agents:5}))
   write('scripts/dune/baselines.json',{erc8004Registry:{cutoff:days[1],daily:daily.slice(0,1)}})
-  write('public/data.json',{erc8004Registry:{daily,asOf:'2026-03-08T02:00:00Z'}})
+  const recentByChain=days.slice(1).map(day=>({day,chain:'base',registered:5}))
+  write('public/data.json',{erc8004Registry:{daily,asOf:'2026-03-08T02:00:00Z',recentByChain}})
   const prior={erc8004Sources:{daily:[],asOf:'2026-02-28'},acpV2:{sentinel:42},runs:{acpV2:{ok:true}}}
   const file='public/coverage-extensions.json'
   writeFileSync(local('mock.mjs'),[
@@ -35,12 +36,13 @@ test('registry refresh advances only on a complete, matching scan and keeps unre
     '}',
     'await import("./scripts/fetch-coverage-extensions.mjs")',
   ].join('\n'))
-  for(const problem of ['none','partial','missing','duplicate','changed']){
+  for(const problem of ['none','partial','missing','duplicate','changed','wrong-chain']){
     write(file,prior)
     const rows=days.map(period=>({period,blockchain:'base',contract_address:'0x123',source:'example.com',registered:5,unique_owners:1}))
     if(problem==='missing')rows.splice(1,1)
     if(problem==='duplicate')rows.push(rows[1])
     if(problem==='changed')rows[2].registered++
+    if(problem==='wrong-chain')rows[2].blockchain='elysium'
     const fixture={execution_id:'offline',state:'QUERY_STATE_COMPLETED',is_partial:problem==='partial',result:{rows,metadata:{total_row_count:rows.length}}}
     execFileSync(process.execPath,['mock.mjs'],{cwd:dir,stdio:'pipe',env:{DUNE_API_KEY:'synthetic',DUNE_API_BASE:'https://offline.invalid',
       FIXTURE:JSON.stringify(fixture),COVERAGE_WINDOW_START:days[0],COVERAGE_SERIES:'erc8004Sources'}})
@@ -50,6 +52,7 @@ test('registry refresh advances only on a complete, matching scan and keeps unre
     assert.equal(out.runs.erc8004Sources.ok,problem==='none',out.runs.erc8004Sources.lastError)
     if(problem==='none'){
       assert.equal(out.erc8004Sources.reconcile.history.matchedDays,7)
+      assert.deepEqual(out.erc8004Sources.reconcile.byChain,{verified:days.slice(1),pending:[days[0]]})
       assert.equal(out.erc8004Sources.last7.total,35)
     }else assert.deepEqual(out.erc8004Sources,prior.erc8004Sources)
   }

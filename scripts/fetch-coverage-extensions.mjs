@@ -22,7 +22,7 @@ import {registryHistory,requireReviewedHistory} from './dune/registry-history.mj
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chooseWindow, mergeByDay, parseAcpRows, parseSourceRows, rollupSources, hostWeek, reconcileWithRegistry } from './coverage/lib.mjs'
+import { chooseWindow, mergeByDay, parseAcpRows, parseSourceRows, rollupSources, hostWeek, reconcileWithRegistry, checkSourceChains } from './coverage/lib.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(ROOT, 'public/coverage-extensions.json')
@@ -155,6 +155,7 @@ async function main() {
         const fresh = parseSourceRows(rows, TESTNETS)
         const freshRollup = rollupSources(fresh, { registry: REGISTRY })
         const main = readJson(DATA, {})?.erc8004Registry
+        const byChain = checkSourceChains(stored?.recentRows, fresh, main, window)
         const check = reconcileWithRegistry(freshRollup, main?.daily, main?.asOf)
         const daily = mergeByDay(stored?.daily, freshRollup, window)
         // Check the whole shared history, including dates outside this query.
@@ -174,7 +175,7 @@ async function main() {
           method: 'Registered events on every Dune-indexed EVM chain, grouped by the host of the agent-card URI; testnets excluded',
           since: daily[0]?.day || window.start,
           last7: hostWeek(recentRows, REGISTRY, window.end),
-          reconcile: { comparedDays: check.compared, mismatches: check.mismatches, history },
+          reconcile: { comparedDays: check.compared, mismatches: check.mismatches, history, byChain },
           daily,
           recentRows,
         }
