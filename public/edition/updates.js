@@ -4,30 +4,56 @@
   if (!panel) return
   const key = 'ae_updates'
   const version = panel.dataset.version
+  const visit = 'visit.' + version
+  const untilUpdate = panel.querySelector('[data-until-update]')
+  const list = panel.querySelector('.news-entries')
   const triggers = () => document.querySelectorAll('[data-updates]')
   const close = panel.querySelector('[data-dismiss]')
   let opener, cancelAuto
-  function seen() {
+  // Keep the existing release marker for readers who have already seen it.
+  // An unchecked box replaces it with a session cookie on the same hosts.
+  function cookie() {
     try {
-      if (document.cookie.split('; ').includes(key+'='+version)) return true
+      return document.cookie.split(/;\s*/).find(s=>s.startsWith(key+'='))?.slice(key.length+1)
     } catch {}
-    try { return localStorage.getItem(key) === version } catch { return false }
+  }
+  function preference() {
+    const saved = cookie()
+    if (saved) return saved
+    try { if (localStorage.getItem(key) === version) return version } catch {}
+    try { if (sessionStorage.getItem(key) === visit) return visit } catch {}
+  }
+  function seen(saved = preference()) {
+    return saved === version || saved === visit
   }
   function remember() {
     const shared = ['agenteconomy.to','dashboard.agenteconomy.to'].includes(location.hostname)
+    const value = untilUpdate.checked ? version : visit
     try {
-      document.cookie = key+'='+version+'; Max-Age=31536000; Path=/; SameSite=Lax'+
+      document.cookie = key+'='+value+'; Path=/; SameSite=Lax'+
+        (untilUpdate.checked ? '; Max-Age=31536000' : '')+
         (shared ? '; Domain=agenteconomy.to' : '')+(location.protocol==='https:' ? '; Secure' : '')
     } catch {}
-    if (!seen()) { try { localStorage.setItem(key,version) } catch {} }
+    const stored = cookie() === value
+    try {
+      if (!stored && untilUpdate.checked) localStorage.setItem(key,version)
+      else localStorage.removeItem(key)
+    } catch {}
+    try {
+      if (!stored && !untilUpdate.checked) sessionStorage.setItem(key,visit)
+      else sessionStorage.removeItem(key)
+    } catch {}
   }
+  untilUpdate.addEventListener('change',remember)
   function toggle(open, by) {
     cancelAuto?.()
     panel.hidden = !open
     triggers().forEach(b=>b.setAttribute('aria-expanded',String(open)))
     if (open) {
-      panel.scrollTop = 0
-      remember()
+      list.scrollTop = 0
+      const saved = preference()
+      untilUpdate.checked = saved !== visit
+      if (!seen(saved)) remember()
       opener = by
       if (by) close.focus({preventScroll:true})
     }

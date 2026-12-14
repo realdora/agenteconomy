@@ -101,3 +101,38 @@ test("reading or opening another section cancels the reminder", async ({ page })
   await expect(page.locator("#whats-new")).toBeHidden();
   await openFromMenu(page);
 });
+
+test("the reminder stays accessible, remembers the choice and resets for a new edition", async ({ page, context }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await page.clock.fastForward(3000);
+  const panel = page.locator("#whats-new");
+  const checkbox = panel.getByRole("checkbox", { name: "Don’t show again until the next update" });
+  const marker = async () => (await context.cookies(site)).find(c => c.name === "ae_updates");
+  await expect(checkbox).toBeChecked();
+  const version = await panel.getAttribute("data-version");
+  expect((await marker()).value).toBe(version);
+  const list = panel.locator(".news-entries");
+  await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect(checkbox).toBeInViewport({ ratio: 1 });
+  await panel.locator(".news-preference").tap();
+  await expect(checkbox).not.toBeChecked();
+  expect((await marker()).expires).toBe(-1);
+  await page.reload();
+  await page.clock.fastForward(3000);
+  await expect(panel).toBeHidden();
+  await openFromMenu(page);
+  await expect(checkbox).not.toBeChecked();
+  await expect(panel.locator(".support-pin")).toBeInViewport();
+  await checkbox.tap();
+  expect((await marker()).expires).toBeGreaterThan(0);
+  await page.reload();
+  await page.clock.fastForward(3000);
+  await expect(panel).toBeHidden();
+  await context.addCookies([{ name: "ae_updates", value: "previous-release", url: site }]);
+  await page.reload();
+  await page.clock.fastForward(3000);
+  await expect(panel).toBeVisible();
+  await expect(checkbox).toBeChecked();
+  expect((await marker()).value).toBe(version);
+});
