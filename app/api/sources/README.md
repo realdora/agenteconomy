@@ -1,6 +1,6 @@
 # Dashboard source suggestions
 
-The dashboard posts a public link and a source name to `https://agenteconomy.to/api/sources`. Email and notes are optional. A reviewer decides whether to add the source. The handler never fetches the link or updates any feeds.
+The dashboard posts a source name to `https://agenteconomy.to/api/sources` for private review by the site owner. The public link, contact email and notes are optional. Empty fields are omitted from the email. The handler never fetches submitted links or updates any feeds.
 
 ## Before enabling delivery
 

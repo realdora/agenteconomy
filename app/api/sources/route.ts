@@ -23,13 +23,14 @@ export function OPTIONS(request: Request) {
 // Treat the URL only as text for human review. Never fetch a submitted page.
 const suggestion = z.object({
   source: z.string().trim().min(1).max(120).regex(/^[^\r\n\0]+$/),
-  url: z.string().max(2048).url().refine(value => {
+  url: z.string().trim().max(2048).refine(value => {
+    if (!value) return true;
     try {
       const link = new URL(value);
       return ["https:", "http:"].includes(link.protocol) && link.hostname.includes(".")
         && !link.username && !link.password && !/\s/.test(value);
     } catch { return false; }
-  }),
+  }).default(""),
   email: z.string().trim().max(254).email().or(z.literal("")).default(""),
   notes: z.string().trim().max(1500).default(""),
   fax: z.literal("").optional(), // Hidden field for automated form spam.
@@ -84,8 +85,10 @@ export async function POST(request: Request) {
 
   const { source, url, notes, email } = data.data;
   const text = [
-    "New source submitted for review", "", "Source: " + source, "Public link: " + url,
-    "Contact: " + (email || "Not supplied"), "", notes,
+    "New source submitted for review", "", "Source: " + source,
+    ...(url ? ["Public link: " + url] : []),
+    ...(email ? ["Contact: " + email] : []),
+    ...(notes ? ["", notes] : []),
   ].join("\n");
   const key = createHash("sha256").update(text).digest("hex");
   try {

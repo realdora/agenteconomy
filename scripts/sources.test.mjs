@@ -71,4 +71,19 @@ test("only the dashboard can submit a checked suggestion to the fixed inbox", as
   assert.equal((await POST(request())).status, 429);
   assert.equal((await POST(request())).status, 429);
   assert.equal(calls.length, 5);
+
+  // Use a separate limiter bucket. A name alone should always produce the
+  // same review email, whether optional fields were omitted or left blank.
+  provider = () => Response.json({ id: "local-name-only" });
+  const headers = { "x-real-ip": "192.0.2.1" };
+  for (const extra of [{}, { url: "", email: "", notes: "" }, { url: "   " }]) {
+    const response = await POST(request({ source: "  Example  ", ...extra }, headers));
+    assert.equal(response.status, 202);
+    const message = JSON.parse(calls.at(-1).body);
+    assert.deepEqual(message.to, [env.SOURCE_INBOX]);
+    assert.equal(message.text, "New source submitted for review\n\nSource: Example");
+    assert.equal(calls.at(-1).headers["Idempotency-Key"], calls[5].headers["Idempotency-Key"]);
+  }
+  assert.equal((await POST(request({ source: "  " }, headers))).status, 400);
+  assert.equal(calls.length, 8);
 });
