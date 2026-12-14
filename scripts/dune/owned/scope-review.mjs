@@ -53,7 +53,7 @@ export function validateRegistry(sql, { frozen=false }={}) {
 // the legacy signer is in scope, with its original filters and row counts.
 // Do not use USD pricing as a proxy for the presence of a transfer.
 export const usdcMint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
-function transferScope(after, prefix='') {
+export function transferScope(after, prefix='') {
   const payer = prefix+'tx_signer'
   return `(${payer} <> '${mainnet}' OR ${prefix}block_time >= ${after})
     AND (${payer} NOT IN ('${legacy}', '${mainnet}') OR ${prefix}block_time < ${after}

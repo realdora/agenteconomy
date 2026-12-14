@@ -1,4 +1,4 @@
-// Usage: node scripts/dune/owned/preview-scope.mjs YYYY-MM-DD
+// Usage: node scripts/dune/owned/preview-scope.mjs YYYY-MM-DD [last-closed-audit-day]
 // Output goes to a new temporary directory only. Never patches or runs SQL.
 import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto'
 import { validDay } from '../x402-contract.mjs'
 import { candidateSql, usdcMint } from './scope-review.mjs'
 import { questflowCandidate } from './questflow.mjs'
+import { impactSql } from './scope-impact.mjs'
 
 const read = f => readFileSync(new URL(f,import.meta.url),'utf8')
 const hash = text => createHash('sha256').update(text).digest('hex')
@@ -22,6 +23,8 @@ if (!validDay(from) || from <= floor || Object.values(affected).some(key=>from <
   throw Error('A prospective boundary must follow all previously counted days')
 // Validate the existing cumulative Polygon registration before staging changes.
 questflowCandidate(read(manifest.queries.x402Daily.generated),read(manifest.queries.x402Cumulative.generated))
+const through=process.argv[3]
+const diagnostics=through ? impactSql(through,new Date().toISOString().slice(0,10),from) : {}
 const dir = mkdtempSync(join(tmpdir(),'ae-scope-'))
 const review = {
   from,active:false,
@@ -38,6 +41,13 @@ for (const name of Object.keys(affected)) {
   const sql = candidateSql(name,current,from)
   writeFileSync(join(dir,name+'.sql'),sql)
   review.queries[name]={queryId:q.queryId, current:q.sqlSha256, candidate:hash(sql)}
+}
+if(through){
+  review.diagnostics={through,executed:false,files:{}}
+  for(const [name,sql] of Object.entries(diagnostics)){
+    writeFileSync(join(dir,name+'.sql'),sql)
+    review.diagnostics.files[name]=hash(sql)
+  }
 }
 writeFileSync(join(dir,'review.json'),JSON.stringify(review,null,2)+'\n')
 console.log(dir)
