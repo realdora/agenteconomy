@@ -2,9 +2,13 @@ import { protocolMark } from './marks.mjs'
 // Shared visual language and application shell
 import { readFileSync } from 'node:fs'
 const asset = path => readFileSync(new URL(path, import.meta.url), 'utf8')
-const CSS = asset('dashboard.css') + '\n' + asset('updates.css')
-const JS = asset('dashboard.js') + '\n' + asset('updates.js')
+const wordmark=mode=>'data:image/svg+xml;base64,'+Buffer.from(asset('assets/transfer-'+mode+'-static.svg')).toString('base64')
+const CSS = asset('dashboard.css') + '\n' + asset('updates.css') + '\n' + asset('studio.css')
+const JS = asset('dashboard.js') + '\n' + asset('updates.js') + '\n' + asset('studio.js') + '\n' + asset('source-form.js')
 const paths = {
+  moon:'M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z',
+  plus:'M12 5v14M5 12h14', camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0',
+  calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2',
   index: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   'x402':'M3 8h17l-4-4M21 16H4l4 4',
   olas:'M2 12c3-10 7-10 10 0s7 10 10 0M2 12c3 10 7 10 10 0s7-10 10 0',
@@ -25,6 +29,7 @@ const paths = {
   open:'M5 19 19 5M6 5h13v13', pause:'M8 5v14M16 5v14', play:'M7 4l12 8-12 8z',
   bars:'M4 20v-6m5 6V7m5 13V3m5 17V9', line:'M2 17l6-8 4 4 4-7 6 4',
   dollar:'M17 7c-1-4-11-4-11 1s12 3 12 8-11 6-12 1M12 2v20',
+  lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
   chains:'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
   sort:'M8 20V4L4 8m12-4v16l4-4', info:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 12v4M12 8v.3'
 }
@@ -36,12 +41,14 @@ const website = /^https:\/\/agenteconomy-v4-[a-z0-9-]+\.vercel\.app$/.test(previ
   ? previewSite : 'https://agenteconomy.to'
 const newsButton = `<button class="news-trigger" type="button" aria-controls="whats-new" aria-expanded="false" aria-label="What’s new" title="What’s new" data-updates><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6M4 15l2 6h4l-2-6"/></svg><span>What’s new</span></button>`
 // Keep Support the creator first. Update the entries and release version on both hosts for every product release.
-const newsPanel = `<aside id="whats-new" data-version="edition-2026-12-14-cards" aria-labelledby="news-heading" hidden>
+const newsPanel = `<aside id="whats-new" data-version="edition-commerce-charts-1214" aria-labelledby="news-heading" hidden>
   <div class="news-date">December 2026</div>
   <h2 id="news-heading">What’s new</h2>
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <a class="support-pin" data-creator-link href="${website}/#support" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></a>
-  <a href="${website}/#explore"><strong>Six views inside the dashboard</strong><span>Explore web adoption, SDK downloads and AI demand alongside payments, jobs and identities.</span></a>
+  <a href="#submit-source"><strong>Submit a source</strong><span>Suggest a dataset, report or protocol directly from the dashboard.</span></a>
+  <a href="/agentic-commerce"><strong>Agentic commerce</strong><span>Follow weekly web signals and read dated disclosures from Visa, Shopify and other companies.</span></a>
+  <a href="/x402#activity"><strong>Share a single chart</strong><span>Choose your dates, switch to weekly totals and save a snapshot in light or dark mode.</span></a>
   <a href="/standards-adoption"><strong>Agentic commerce on the web</strong><span>See how many sites Cloudflare Radar detects with UCP, x402 and other standards each week.</span></a>
   <a href="${website}/reports"><strong>Share a monthly report</strong><span>Copy the highlights or download a card with the month’s figures.</span></a>
   <a href="/x402"><strong>Celo joins the x402 daily breakdown</strong><span>Daily activity includes the Celo facilitator signer from December 12.</span></a>
@@ -52,8 +59,9 @@ const logo = '<a class="logo" href="/" aria-label="Agent Economy home"><picture>
 export function page(slug, title, content, nav, analytics, date, subtitle) {
   const overview=slug==='index'
   const group=nav.find(g=>g.items.some(([s])=>s===slug))
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">
+  return `<!doctype html><html lang="en" data-dark-mark="${wordmark('dark')}" data-light-mark="${wordmark('light')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">
 <link rel="icon" href="/assets/agent.svg"><link rel="canonical" href="https://dashboard.agenteconomy.to/${overview?'':slug}">
+<script>try{if(localStorage.getItem('ae.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <title>${title} · Agent Economy Dashboard</title><style>${CSS}</style>${analytics}</head><body>
 <a class="skip" href="#main">Skip to data</a><div class="scrim"></div>
 <aside class="side" id="sidebar"><div class="brand">${logo}<button class="close" aria-label="Close navigation">${icon('close')}</button></div>
@@ -80,15 +88,47 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
           <img src="/assets/eco.svg" alt="Eco" width="67" height="22">
         </a>
   </div>
-</section></aside>
+</section><button class="theme-switch" role="switch" aria-checked="false">${icon('moon',17)} Dark mode<i></i></button></aside>
 <div class="topbar"><button class="burger" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">${icon('menu',21)}</button>${newsButton}${logo}</div>
 <main id="main" class="main">
 <header class="pagebar"><div>${group.group?`<a class="crumb" href="/">Overview ${icon('next',12)} ${group.group}</a>`:''}<h1>${protocolMark(slug)}${overview?'Overview':title}</h1></div>
 <div class="tools"><span class="stamp"><span class="dot"></span>Updated ${date}</span>${newsButton}
-<details class="export"><summary>${icon('download',16)} Export<span> data</span>${icon('down',13)}</summary>
-<div class="menu"><a href="/data.json" download>On-chain JSON ${icon('download')}</a><a href="/web-sources.json" download>Web sources JSON ${icon('download')}</a><a href="/monthly-reports.json" download>Monthly reports JSON ${icon('download')}</a><a href="/data-api">Data API ${icon('arrow')}</a></div></details></div></header>
+<button id="submit-source" class="submit-source" aria-haspopup="dialog" aria-controls="suggest" aria-label="Submit a source" data-open="suggest">${icon("plus",15)} Submit<span> a source</span></button></div></header>
 ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}
 ${content}
-<footer class="foot"><a href="${website}">agenteconomy.to ${icon('open',13)}</a><a href="/methodology">Methodology</a><a href="/data-api">Data API</a></footer>
-</main>${newsPanel}<script>${JS}</script></body></html>`
+<footer class="foot"><a href="${website}">agenteconomy.to ${icon('open',13)}</a><a href="/methodology">Methodology</a><a href="/data-api">Data API</a><details class="export"><summary>${icon('download',16)} Export<span> data</span>${icon('down',13)}</summary>
+<div class="menu"><a href="/data.json" download>On-chain JSON ${icon('download')}</a><a href="/web-sources.json" download>Web sources JSON ${icon('download')}</a><a href="/monthly-reports.json" download>Monthly reports JSON ${icon('download')}</a><a href="/data-api">Data API ${icon('arrow')}</a></div></details></footer>
+</main>${newsPanel}
+<dialog id="suggest" aria-labelledby="suggest-heading" aria-describedby="suggest-copy">
+ <div class="dialog-top"><h2 id="suggest-heading" tabindex="-1" autofocus>Submit a source</h2><button aria-label="Close" data-close>${icon('close',19)}</button></div>
+ <p id="suggest-copy">Suggest a dataset, report or protocol. A name is enough.</p>
+ <form method="dialog" novalidate>
+  <div class="source-fields">
+   <label>Source name<input name="source" placeholder="e.g. Visa Intelligent Commerce" required maxlength="120" autocomplete="off"></label>
+   <label>Your email <small>Optional</small><input type="email" name="email" placeholder="you@company.com" maxlength="254" autocomplete="email"></label>
+   <label class="wide">Public link <small>Optional</small><span class="source-url">${icon('chains',17)}<input name="url" inputmode="url" placeholder="https://" maxlength="2048" autocapitalize="off" spellcheck="false" autocomplete="off"></span></label>
+   <label class="wide">What should we track? <small>Optional</small><textarea name="notes" placeholder="Which metric, network or trend matters?" maxlength="1500" rows="4"></textarea></label>
+   <input type="text" name="fax" autocomplete="off" tabindex="-1" aria-hidden="true" hidden>
+  </div>
+  <p class="source-error" id="source-error" role="alert"></p>
+  <div class="source-actions">
+   <small>${icon('lock',15)}<span>Sent privately for review</span></small>
+   <button type="submit"><span>Send suggestion</span> ${icon('arrow',17)}</button>
+  </div>
+ </form>
+ <div class="source-result" hidden>
+  <p role="status"></p>
+  <div class="source-actions"><button type="button" data-close>Done</button></div>
+ </div>
+</dialog>
+<dialog id="snapshot" aria-labelledby="shot-heading">
+ <div class="dialog-top"><h2 id="shot-heading">Chart snapshot</h2><button aria-label="Close" data-close>${icon('close')}</button></div>
+ <canvas width="1600" height="900" aria-label="Chart preview"></canvas>
+ <div class="action-row"><button data-save>${icon('download',16)} Save PNG</button><button data-copy>Copy image</button><button data-share hidden>Share</button><small role="status"></small></div>
+</dialog>
+<dialog id="dates" aria-labelledby="dates-heading">
+ <form><div class="dialog-top"><h2 id="dates-heading">Date range</h2><button type="button" aria-label="Close" data-close>${icon('close')}</button></div>
+ <label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label>
+ <div class="action-row"><button>Apply range</button><button type="button" data-close>Cancel</button></div></form>
+</dialog><script>${JS}</script></body></html>`
 }

@@ -4,6 +4,7 @@ import {blocksRegistryChange,registryHistory,requireReviewedHistory} from '../sc
 import {tempoDays} from '../scripts/quality/tempo.mjs'
 import {inspect, complete} from '../scripts/quality/sources.mjs'
 import { page, icon } from './ui.mjs'
+import { commercePage, breakdown } from './commerce.mjs'
 import { overviewPage } from './overview.mjs'
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from 'fs'
 import { join, dirname } from 'path'
@@ -68,14 +69,14 @@ const infDays=complete(w.inferenceDemand.days,w.inferenceDemand.asOf,todayUTC,'d
 const mcpText=mcp?fmt(w.agentSupply.officialMcpServers):'—'
 const pageDate={'x402':d.x402.asOf,'erc-8004':d.erc8004Registry.asOf,'virtuals-acp':acp?.to||d.virtualsAcp.asOf,
  'base-agentic':d.baseAgentic.asOf,'olas':d.olas.asOf,'tempo-mpp':tempo?.updatedAt,'masumi':w.masumi.asOf,
- market:w.agentTokens.asOf,'standards-adoption':w.standardsAdoption.meta.date,'agent-supply':w.agentSupply.asOf,
+ 'agentic-commerce':w.standardsAdoption.meta.date, market:w.agentTokens.asOf,'standards-adoption':w.standardsAdoption.meta.date,'agent-supply':w.agentSupply.asOf,
  'demand-developers':w.inferenceDemand.asOf}
 
 // ── nav ──────────────────────────────────────────────────────────────────────
 const NAV = [
   { group: null, items: [['index', 'Overview']] },
   { group: 'Measured on-chain', items: [['x402', 'x402'], ['olas', 'Olas'], ['virtuals-acp', 'Virtuals ACP'], ['erc-8004', 'ERC-8004'], ['tempo-mpp', 'Tempo MPP'], ['base-agentic', 'Base agentic'], ['masumi', 'Masumi']] },
-  { group: 'Sourced off-chain', items: [['market', 'Market'], ['agent-supply', 'Agent supply'], ['standards-adoption', 'Standards adoption'], ['demand-developers', 'Demand & developers']] },
+  { group: 'Sourced off-chain', items: [['agentic-commerce','Agentic commerce'], ['market', 'Market'], ['agent-supply', 'Agent supply'], ['standards-adoption', 'Standards adoption'], ['demand-developers', 'Demand & developers']] },
   { group: 'About the data', items: [['methodology', 'Methodology'], ['data-api', 'Data API']] },
 ]
 
@@ -108,7 +109,7 @@ function calendar(rows,key,n) {
   })
 }
 let chartSeq = 0
-function chartBox(title, sub, series, {unit='compact',unit2,ranges,fields,def,line=false}={}) {
+function chartBox(title, sub, series, {unit='compact',unit2,ranges,fields,def,line=false,stack=null}={}) {
   const id = 'ch' + (++chartSeq)
   const button = (key,v,label,on,name) => `<button type="button" class="pill${on?' on':''}" data-${key}="${v}" aria-pressed="${on}" aria-controls="${id}"${name?' aria-label="'+name+'" title="'+name+'"':''}>${label}</button>`
   const group = buttons => `<div class="pills" data-for="${id}">${buttons.join('')}</div>`
@@ -118,22 +119,28 @@ function chartBox(title, sub, series, {unit='compact',unit2,ranges,fields,def,li
     : series.length
   const available=ranges?.filter((range,i)=>!i||range==='ALL'||parseInt(ranges[i-1])<span)
   const selected=available?.includes(def)?def:available?.at(-1)||'ALL'
-  return `<article class="chart card">
+  const byDay=ranges?.some(r=>r.endsWith('D')) && !stack
+  const dated=series.length>1 && series.every(r=>/^\d{4}-\d\d-\d\d$/.test(r.l))
+  return `<article class="chart card"${title==='Daily x402 activity'?' id="activity"':''}>
   <div class="chart-top"><h2>${title}</h2><div class="controls">
     ${fields?group(fields.map((f,i)=>button('field',f.field,f.label,!i))):''}
+    ${byDay?'<select class="grain" aria-label="Group observations"><option>Daily</option><option>Weekly</option><option>Monthly</option></select>':''}
     ${available?.length>1?group(available.map(r=>button('range',r,r,r===selected))):''}
-    ${group(['line','bars'].map((type,i)=>button('style',type,icon(type,15),i===Number(!line),i?'Bar chart':'Line chart')))}
+    ${dated?`<button class="date-choice" title="Date range" aria-label="Date range">${icon('calendar',15)}</button>`:''}
+    ${stack?group([button('scale','count','#',true,'Counts'),button('scale','share','%',false,'Share')]):group(['line','bars'].map((type,i)=>button('style',type,icon(type,15),i===Number(!line),i?'Bar chart':'Line chart')))}
   </div></div>
   ${sub ? `<div class="chart-sub">${sub}</div>` : ''}
   <div class="readout"><strong></strong><span></span><small></small></div>
-  <div class="chartv" id="${id}" tabindex="0" role="group" aria-label="${title}. Use arrow keys to explore values." data-series="${esc(JSON.stringify(series))}" data-unit="${unit}" data-unit2="${unit2||'compact'}" data-default="${selected}" data-style="${line?'line':'bars'}"></div>
+  <div class="chartv" data-stack="${esc(JSON.stringify(stack))}" id="${id}" tabindex="0" role="group" aria-label="${title}. Use arrow keys to explore values." data-series="${esc(JSON.stringify(series))}" data-unit="${unit}" data-unit2="${unit2||'compact'}" data-default="${selected}" data-style="${line?'line':'bars'}"></div>
+  ${stack?'<div class="stack-key"></div>':''}
+  <div class="chart-bottom"><span class="timeframe"></span><button class="capture">${icon('camera',16)} Snapshot</button></div>
   </article>`
 }
 const hbars = (rows, unit = fmt) => rows.map(r => {
   const max = Math.max(...rows.map(x => x.value))
   return `<div class="hbar"><div class="lbl">${esc(r.label)}</div><div class="track"><div class="fill" style="width:${max ? (r.value / max) * 100 : 0}%"></div></div><div class="val">${unit(r.value)}${r.note ? ` · ${esc(r.note)}` : ''}</div></div>`
 }).join('')
-const kpis = (items, {highlightFirst=false}={}) => `<div class="kpis${highlightFirst?' highlight-first':''}" style="--n:${items.length}">${items.map(k => `<div class="kpi"><div class="l">${esc(k.l)}</div><div class="v">${k.v}</div>${k.f ? `<div class="f">${esc(k.f)}</div>` : ''}</div>`).join('')}</div>`
+const kpis = items => `<div class="kpis" style="--n:${items.length}">${items.map(k => `<div class="kpi"><div class="l">${esc(k.l)}</div><div class="v">${k.v}</div>${k.f ? `<div class="f">${esc(k.f)}</div>` : ''}</div>`).join('')}</div>`
 const sec = (kick, h, inner, id) => `<div class="sec"${id ? ` id="${esc(id)}"` : ''}><div class="section-title"><h2>${h.replace(/\.$/, "")}</h2><span>${kick}</span></div>${inner}</div>`
 const fnotes = list => `<div class="sec"><div class="fnote"><div class="fnote-h">Reading the data</div><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`
 const PROTO_ORDER = ['x402', 'olas', 'virtuals-acp', 'erc-8004', 'tempo-mpp', 'base-agentic', 'masumi']
@@ -174,7 +181,7 @@ writeFileSync(join(DIST, 'index.html'), shell('index', 'Agent economy overview',
 // ── protocol pages ───────────────────────────────────────────────────────────
 function protoPage(slug, { kpiItems, charts = [], split, noteList }) {
   const body = `
-${kpis(kpiItems,{highlightFirst:true})}
+${kpis(kpiItems)}
 ${charts.map(c => c.html).join('')}
 ${split ? sec(split.kick || 'Split', split.h2, `<div class="card pad" id="distribution">${split.html}</div>`) : ''}
 ${fnotes(noteList)}
@@ -202,6 +209,7 @@ protoPage('x402', {
   ],
   charts: [
     { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers', xDaily.slice(-60).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D'], def: '60D' }) },
+    { html: breakdown(d.x402,chartBox) },
     { html: flowAudit },
     { kick: 'Monthly', h2: 'Monthly transactions and gross transfer volume.', html: chartBox('x402 by month', 'Monthly totals · current month in progress', d.x402.monthly.map(m => ({ l: m.month, v: m.txs, v2: m.vol })), { fields: [{ label: 'Transactions', field: 'v' }, { label: 'Gross volume ($)', field: 'v2' }], ranges: ['6M', 'ALL'], def: '6M', unit: 'compact', unit2: 'usd' }) },
   ],
@@ -338,6 +346,7 @@ ${fnotes([...(catalogStale?['Bazaar refresh incomplete. Provider and listing cou
 const sa = w.standardsAdoption
 const AGENT_CHECKS = [['ucp', 'UCP'], ['mcpServerCard', 'MCP server card'], ['agentSkills', 'Agent skills'], ['webBotAuth', 'web-bot-auth'], ['a2aAgentCard', 'A2A agent card'], ['acp', 'ACP'], ['mpp', 'MPP'], ['x402', 'x402'], ['ap2', 'AP2']]
 const saMap = Object.fromEntries(sa.rows.map(r => [r.check, r.value]))
+mkPage('agentic-commerce', 'Agentic commerce', commercePage(sa,chartBox,esc))
 mkPage('standards-adoption', 'Standards adoption', `
 ${kpis([
   { l: 'Domains scanned', v: compact(sa.meta.successfulDomains), f: `of ${compact(sa.meta.totalDomains)} attempted` },
@@ -429,7 +438,7 @@ writeFileSync(join(DIST, 'vercel.json'), JSON.stringify({
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com",
             "font-src 'self'",
-            "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
+            "connect-src 'self' https://agenteconomy.to/api/sources https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
             'upgrade-insecure-requests',
           ].join('; '),
         },
@@ -439,4 +448,4 @@ writeFileSync(join(DIST, 'vercel.json'), JSON.stringify({
     { source: '/fonts/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
 }, null, 2))
-console.log('dashboard build: 14 pages + feeds + robots + vercel.json -> dist/')
+console.log('dashboard build: 15 pages + feeds + robots + vercel.json -> dist/')

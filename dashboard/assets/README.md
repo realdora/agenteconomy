@@ -17,3 +17,10 @@ Use these marks only to identify the sources linked in the citation list.
 - Fireblocks, digital lockup in Network Navy from https://www.fireblocks.com/brandkit (Logo.zip, Digital/Lockup/SVG/Lockup-Network_Navy.svg).
 - Stablecoin Insider, square publication mark from https://storage.ghost.io/c/73/6a/736af0e4-2274-4543-a329-2952b2b52abc/content/images/2025/10/seocore-logo-3-1.png (official site icon, matching the article masthead).
 - Eco, navigation logo from https://eco.com/ at https://framerusercontent.com/assets/fBGAohoxMyIiHDzaUoQMxHSp6Ig.svg.
+
+## Company disclosures
+
+The five `org-*.svg` files come from the project's earlier commerce prototype.
+It uses the Iconify Logos collection for Shopify, Visa, Mastercard and Adobe
+and the Alipay glyph from the local icon set. Use each mark only to identify
+the reporting organization. Source links are in `dashboard/disclosures.json`.
