@@ -1,0 +1,92 @@
+name: Check creator destinations
+
+on:
+  schedule:
+    - cron: '0 10 * * 1'
+      timezone: Europe/Madrid
+  workflow_dispatch:
+
+# Independent of all data collectors, deployments and their concurrency groups.
+permissions:
+  contents: read
+concurrency:
+  group: creator-monitor-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: >-
+      github.repository == 'realdora/agenteconomy' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'schedule' && vars.CREATOR_MONITOR_ENABLED == '1') ||
+       (github.event_name == 'workflow_dispatch' && github.actor == 'realdora' && github.triggering_actor == 'realdora'))
+    runs-on: macos-15
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.check.outputs.code }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: ops/creator-monitor
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install only the locked browser driver
+        working-directory: ops/creator-monitor
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check both production sites and decode 11 QRs
+        id: check
+        continue-on-error: ${{ github.event_name == 'schedule' }}
+        run: node ops/creator-monitor/probe.mjs
+
+  # Manual runs are always dry runs. No secret is available in the browser job.
+  report:
+    needs: probe
+    if: >-
+      !cancelled() && needs.probe.result != 'skipped' && github.event_name == 'schedule' &&
+      github.repository == 'realdora/agenteconomy' && github.ref == 'refs/heads/main' &&
+      vars.CREATOR_MONITOR_ENABLED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: ops/creator-monitor
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Read last scheduled result from this workflow only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/creator-monitor.yml/runs?branch=main&event=schedule&per_page=10" \
+            --jq '[.workflow_runs[] | select(.conclusion=="success" or .conclusion=="failure") | .id] | .[0] // empty') || {
+              echo "::warning::Could not read previous run. Treat any issue as new."
+              prior=""
+            }
+          if [[ "$prior" =~ ^[0-9]+$ ]]; then
+            gh run download "$prior" --name creator-status --dir previous || echo "::warning::Prior state unavailable. Treat any issue as new."
+          fi
+      - name: Notify only on a new incident
+        env:
+          RESULT: ${{ needs.probe.outputs.code }}
+          RESEND_API_KEY: ${{ secrets.DATA_MONITOR_RESEND_KEY }}
+          ALERT_TO: ${{ secrets.DATA_MONITOR_ALERT_TO }}
+          ALERT_FROM: ${{ secrets.DATA_MONITOR_ALERT_FROM }}
+        run: node ops/creator-monitor/notify.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: creator-status
+          overwrite: true
+          path: code.txt
+          retention-days: 30
+          if-no-files-found: error
+      - name: Flag an unresolved issue in Actions
+        run: grep -qx ok code.txt
