@@ -18,9 +18,9 @@ export type SourceWindow = { from: string; to: string; total: number; largestSou
 export type CoverageSummary = {
   erc: {
     asOf: string;
+    historyNote?: string;
     last7: SourceWindow;
-    // Every day the series holds. It starts when the registry went live, so this
-    // is the lifetime split; `from` states the first day either way.
+    // Recorded host-scan days only. Never substitute this for registry totals.
     allTime: SourceWindow;
     month: (ym: string) => SourceWindow | null;
     exLargestDaily: { day: string; value: number }[];
@@ -38,7 +38,10 @@ export type CoverageSummary = {
 };
 
 const n = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)
+  && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+const count = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
+const span = (start: string, end: string) => (Date.parse(end) - Date.parse(start)) / 86400000 + 1;
 
 function windowOf(days: SourceDay[]): SourceWindow | null {
   if (!days.length) return null;
@@ -55,7 +58,10 @@ export function summarizeCoverage(raw: any): CoverageSummary {
   let erc: CoverageSummary["erc"] = null;
   const sourceDays: SourceDay[] = (Array.isArray(raw?.erc8004Sources?.daily) ? raw.erc8004Sources.daily : [])
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .filter((d: any) => isDay(d?.day) && Array.isArray(d?.topSources))
+    .filter((d: any) => isDay(d?.day) && count(d.total) && count(d.exLargestSource)
+      && Array.isArray(d.topSources) && d.topSources.every((s: {source: string; registered: number}) =>
+        typeof s?.source === "string" && s.source && count(s.registered))
+      && d.total === d.exLargestSource + (d.topSources[0]?.registered ?? 0))
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .map((d: any) => ({
       day: d.day,
@@ -66,10 +72,33 @@ export function summarizeCoverage(raw: any): CoverageSummary {
     }));
   const last7 = windowOf(sourceDays.slice(-7));
   const allTime = windowOf(sourceDays);
-  if (last7 && allTime && sourceDays.length >= 7) {
+  const section = raw?.erc8004Sources;
+  const history = section?.reconcile?.history;
+  const mismatches = history?.mismatches;
+  const reviewed = history && isDay(history.from) && isDay(history.through) && history.through <= section.asOf
+    && count(history.comparedDays) && history.comparedDays > 0 && count(history.matchedDays)
+    && span(history.from, history.through) === history.comparedDays
+    && Array.isArray(history.missing) && !history.missing.length && Array.isArray(mismatches)
+    && history.matchedDays + mismatches.length === history.comparedDays
+    && mismatches.every((m: {reviewed: boolean; day: string; sources: number}) =>
+      m?.reviewed === true && isDay(m.day) && m.day >= history.from && m.day <= history.through
+      && sourceDays.some(d => d.day === m.day && d.total === m.sources));
+  const week = section?.last7;
+  if (last7 && allTime && sourceDays.length >= 7 && sourceDays.length === section.daily.length
+      && sourceDays.every((d,i) => !i || d.day > sourceDays[i-1].day)
+      && span(last7.from, last7.to) === 7 && last7.to === section.asOf
+      && raw?.runs?.erc8004Sources?.ok === true && section.reconcile?.mismatches?.length === 0
+      && (reviewed || history === undefined)
+      && week?.from === last7.from && week.to === last7.to && week.total === last7.total
+      && count(week.largestRegistered) && week.largestRegistered > 0 && typeof week.largestSource === "string"
+      && week.largestSource && count(week.exLargest) && week.exLargest + week.largestRegistered === week.total) {
     erc = {
       asOf: last7.to,
-      last7,
+      historyNote: reviewed
+        ? `Card-host counts differ from the registry on ${mismatches.length} of ${history.comparedDays} complete days through ${history.through}.`
+        : "The card-host scan is separate from the registry total.",
+      // Weekly rollup uses every host. The per-day export lists only the top five.
+      last7: { ...last7, largestSource: week.largestSource, largestShare: week.largestRegistered / week.total, exLargest: week.exLargest },
       allTime,
       // Only a month the series covers from its first to its last day.
       month: (ym) => {

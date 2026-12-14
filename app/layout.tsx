@@ -180,7 +180,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <h2 id="news-heading">What’s new</h2>
           <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
           <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
-          <a href={DASHBOARD_URL}><strong>Explore the new dashboard</strong><span>Compare activity across protocols and see how we count x402 listings and SDK downloads.</span></a>
+          <a href={DASHBOARD_URL}><strong>Explore the new dashboard</strong><span>See how we count x402 listings, check registration totals and track SDK downloads.</span></a>
           <a href="/reports"><strong>Share a monthly report</strong><span>Copy the highlights or download a card with the month’s figures.</span></a>
           <a href={DASHBOARD_URL + "/x402"}><strong>Celo joins the x402 daily breakdown</strong><span>Daily activity includes the Celo facilitator signer from December 12.</span></a>
           <a href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"><strong>In the press</strong><span>See how Fireblocks used our x402 data in its research on agent payments.</span></a>

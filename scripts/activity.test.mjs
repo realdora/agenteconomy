@@ -109,3 +109,33 @@ test('no rounded boundary implies exact 0 or 100 without both inputs',()=>{
   assert.equal(answer.rows[0].value,'≈100%');
   assert.equal(answer.chart.points[0].display,'≈100%');
 });
+
+test('card hosts are a separate scan, with a reconciled week and a dated discrepancy note',()=>{
+  const {summarizeCoverage}=load('./coverage-feed');
+  const daily=Array.from({length:7},(_,i)=>({day:'2026-03-0'+(i+1),total:6,exLargestSource:3,topSources:[{source:'example.org',registered:3}]}));
+  const history={from:daily[0].day,through:daily[5].day,comparedDays:6,matchedDays:5,missing:[],mismatches:[{day:daily[2].day,sources:6,published:4,reviewed:true}]};
+  const section={asOf:daily[6].day,daily,reconcile:{mismatches:[],history},last7:{from:daily[0].day,to:daily[6].day,total:42,largestSource:'example.org',largestRegistered:21,exLargest:21}};
+  const input={erc8004Sources:section,runs:{erc8004Sources:{ok:true}},acpV2:{daily:[{day:daily[1].day,created:9}],asOf:daily[1].day}};
+  const c=summarizeCoverage(input);
+  assert.match(c.erc.historyNote,/1 of 6 complete days/);
+  const registry={asOf:'2026-03-07T10:00:00Z',daily:daily.map(d=>({day:d.day,agents:6})),chains:[]};
+  const doc=getStatDoc('erc-8004-agents').build({coverage:c,data:{erc8004Registry:registry}});
+  assert.equal(doc.chart.points.length,6);
+  assert.ok(doc.rows.some(row=>row.note?.includes('1 of 6')));
+  for(const mutate of [s=>s.daily.splice(1,1),s=>s.last7.total++,s=>s.daily[1].total=null,s=>s.daily[2].day=s.daily[1].day,
+    s=>s.reconcile.history.mismatches[0].reviewed=false,s=>s.reconcile.history.missing.push({day:daily[2].day}),s=>s.reconcile.mismatches.push({})]){
+    const copy=structuredClone(input);
+    mutate(copy.erc8004Sources);
+    const checked=summarizeCoverage(copy);
+    assert.equal(checked.erc,null);
+    assert.equal(checked.acp.total,9);
+  }
+  input.runs.erc8004Sources.ok=false;
+  assert.equal(summarizeCoverage(input).erc,null);
+});
+test('Bazaar explains repeated records separately from provider hosts',()=>{
+  const web={x402Services:{uniqueProviders:2,totalListings:6,returnedListings:7,reportedTotal:7,duplicateListings:1}};
+  const page=getStatDoc('how-many-services-accept-x402').build({web});
+  assert.match(page.answer,/6 listings across 2 distinct provider hosts/);
+  assert.match(page.answer,/7 rows.*counted once/);
+});

@@ -10,7 +10,7 @@
 
 import { asOfLabel, fmt, usd, type StatsContext } from "./stats-data";
 import { facilitatorShares, tokenShareLabel } from "./activity";
-import { x402DailyExecution } from "./complete-days";
+import { completeDays, x402DailyExecution } from "./complete-days";
 import { acpNote, erc8004Note, X402_POLYGON_NOTE } from "./coverage-notes";
 import { erc8004Concentration, pct, x402Concentration } from "./concentration";
 
@@ -321,7 +321,7 @@ const erc8004Agents: StatDoc = {
     const r = data?.erc8004Registry;
     if (!r) return null;
     const e = coverage?.erc;
-    const daily = arr(r.daily).slice(-60);
+    const daily = completeDays(arr(r.daily), r.asOf ?? data?.updatedAt).slice(-60);
     const points = daily.map((d) => ({ label: String(d.day ?? "").slice(5), value: num(d.agents) }));
     const chains = arr(r.chains).slice(0, 8);
     const stamp = asOfLabel(r.asOf ?? data?.updatedAt) ?? "the latest pipeline run";
@@ -338,9 +338,9 @@ const erc8004Agents: StatDoc = {
               { label: "Registrations, last 7 days", value: fmt(e.last7.total), note: `${e.last7.from} to ${e.last7.to}` },
               { label: "— from the largest single source", value: `${Math.round(e.last7.largestShare * 1000) / 10}%`, note: e.last7.largestSource },
               { label: "— excluding that source", value: fmt(e.last7.exLargest) },
-              { label: `Registrations since ${e.allTime.from}`, value: fmt(e.allTime.total), note: `through ${e.allTime.to}` },
-              { label: "— from the largest single source", value: `${Math.round(e.allTime.largestShare * 1000) / 10}%`, note: e.allTime.largestSource },
-              { label: "— excluding that source", value: fmt(e.allTime.exLargest) },
+              { label: `Card-host records since ${e.allTime.from}`, value: fmt(e.allTime.total), note: [`through ${e.allTime.to}`, e.historyNote].filter(Boolean).join(" · ") },
+              { label: "— leading host in daily top-five lists", value: `${Math.round(e.allTime.largestShare * 1000) / 10}%`, note: e.allTime.largestSource },
+              { label: "— excluding those listed records", value: fmt(e.allTime.exLargest) },
             ]
           : []),
       ],
@@ -402,9 +402,9 @@ const concentration: StatDoc = {
         { label: "ERC-8004 registrations, last 7 days", value: fmt(e.total), note: `${e.from} to ${e.to}` },
         { label: "— from the largest single source", value: pct(e.share), note: e.largest },
         { label: "— excluding that source", value: fmt(e.exLargest) },
-        { label: `ERC-8004 registrations since ${coverage.erc.allTime.from}`, value: fmt(coverage.erc.allTime.total), note: `through ${coverage.erc.allTime.to}` },
-        { label: "— from the largest single source", value: pct(coverage.erc.allTime.largestShare), note: coverage.erc.allTime.largestSource },
-        { label: "— excluding that source", value: fmt(coverage.erc.allTime.exLargest) },
+        { label: `ERC-8004 card-host records since ${coverage.erc.allTime.from}`, value: fmt(coverage.erc.allTime.total), note: [`through ${coverage.erc.allTime.to}`, coverage.erc.historyNote].filter(Boolean).join(" · ") },
+        { label: "— leading host in daily top-five lists", value: pct(coverage.erc.allTime.largestShare), note: coverage.erc.allTime.largestSource },
+        { label: "— excluding those listed records", value: fmt(coverage.erc.allTime.exLargest) },
         ...(x
           ? [
               { label: `x402 transactions, last ${x.days} days`, value: fmt(x.total), note: `${x.from} to ${x.to}` },
@@ -1554,14 +1554,16 @@ const x402Services: StatDoc = {
     const listings = num(s?.totalListings);
     const top2 = num(s?.top2ListingSharePct ?? s?.top2SharePct);
     const reported = num(s?.reportedTotal);
-    const gap = reported > listings ? ` The API reported ${fmt(reported)} listings. Only returned entries are counted.` : "";
+    const gap = num(s?.duplicateListings) === 1
+      ? ` The API returned ${fmt(num(s?.returnedListings))} rows. One listing appeared on two pages and was counted once.`
+      : reported > listings ? ` The API reported ${fmt(reported)} listings. Only returned entries are counted.` : "";
     const stamp = asOfLabel((s?.asOf as string) ?? ((web as Record<string, unknown>)?.updatedAt as string)) ?? "the latest refresh";
     return {
-      answer: `As of ${stamp}, the Coinbase x402 Bazaar returned ${fmt(listings)} listings across ${fmt(providers)} distinct provider hosts.${gap} These counts describe advertised resources. They do not measure paid usage.`,
+      answer: `As of ${stamp}, we counted ${fmt(listings)} listings across ${fmt(providers)} distinct provider hosts in the Coinbase x402 Bazaar.${gap} These counts describe advertised resources. They do not measure paid usage.`,
       asOf: (s?.asOf as string) ?? null,
       rows: [
         { label: "Unique provider domains", value: fmt(providers), note: "distinct observed hosts" },
-        ...(listings ? [{ label: "Returned listings", value: fmt(listings), note: "multiple endpoints per host" }] : []),
+        ...(listings ? [{ label: "Listings counted", value: fmt(listings), note: "multiple endpoints per host" }] : []),
         ...(top2 ? [{ label: "Top-2 host share of listings", value: `${top2}%`, note: "concentration check" }] : []),
         ...(listings && providers ? [{ label: "Listings per provider", value: (listings / providers).toFixed(1) }] : []),
       ],
