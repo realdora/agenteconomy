@@ -11,8 +11,8 @@ on:
         type: boolean
         default: false
       commit:
-        description: 'Reviewed full commit SHA from the apex branch'
-        required: true
+        description: 'Deploy only with the full 40-character SHA currently at the protected v4-nextjs-redesign tip'
+        required: false
         type: string
 permissions:
   contents: read
@@ -20,15 +20,59 @@ concurrency:
   group: deploy-apex
   cancel-in-progress: false
 jobs:
-  deploy:
+  validate:
+    # Manual website releases only. The scheduled data jobs are separate workflows.
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'realdora/agenteconomy' &&
+      github.ref == 'refs/heads/main' && github.actor == 'realdora' && github.triggering_actor == 'realdora'
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v6
+      - name: Confirm website release scope
+        run: echo 'Authorized manual website operation'
+      - &verify_release
+        name: Require current protected website commit
+        if: inputs.deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_SHA: ${{ inputs.commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Full lowercase commit SHA required"; exit 1; }
+          repo=realdora/agenteconomy
+          branch=v4-nextjs-redesign
+          rules=$(gh api "repos/$repo/rules/branches/$branch" --jq '[.[] | select(.ruleset_id == 29436680) | .type] | sort | join(",")')
+          [[ "$rules" == deletion,non_fast_forward,pull_request ]] || { echo "Website protection changed"; exit 1; }
+          tip=$(gh api "repos/$repo/branches/$branch" --jq 'select(.protected == true) | .commit.sha')
+          [[ "$tip" == "$REQUESTED_SHA" ]] || { echo "Website tip changed or unprotected"; exit 1; }
+      - &checkout_release
+        uses: actions/checkout@v6
+        if: inputs.deploy
         with:
           ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        if: inputs.deploy
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate on a disposable runner without publishing credentials
+        if: inputs.deploy
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts
+          npm run typecheck
+          node --test scripts/complete-days.test.mjs
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+          package-manager-cache: false
       - name: Inspect existing apex project
         id: project
         env:
@@ -40,30 +84,45 @@ jobs:
           if(!r.ok) throw Error(`Vercel project HTTP ${r.status}`);
           const p=await r.json();
           if(p.name!=='agenteconomy-v4'||p.accountId!=='team_fFSVN6tRoGVgunTP7gDNa5g3')throw Error('Unexpected project');
-          console.log(JSON.stringify({id:p.id,name:p.name,framework:p.framework,production:p.targets?.production},null,2));
+          if(!/^prj_[A-Za-z0-9]+$/.test(p.id))throw Error('Invalid project ID');
+          console.log(JSON.stringify({id:p.id,name:p.name,framework:p.framework,production:p.targets?.production?.url},null,2));
           fs.appendFileSync(process.env.GITHUB_OUTPUT,`project_id=${p.id}\n`);
           JS
-      - name: Validate and deploy reviewed apex
+      - name: Install pinned release CLI outside the checkout
+        if: inputs.deploy || inputs.purge
+        working-directory: ${{ runner.temp }}
+        run: npm install --prefix "$RUNNER_TEMP/apex-cli" --no-audit --no-fund --ignore-scripts vercel@50.4.0
+      - *checkout_release
+      - name: Verify clean release checkout
+        if: inputs.deploy
+        env:
+          REQUESTED_SHA: ${{ inputs.commit }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$REQUESTED_SHA"
+          test -z "$(git status --porcelain)"
+          test ! -e .vercel && test ! -L .vercel
+      - *verify_release
+      - name: Deploy reviewed website
         if: inputs.deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: team_fFSVN6tRoGVgunTP7gDNa5g3
           VERCEL_PROJECT_ID: ${{ steps.project.outputs.project_id }}
         run: |
-          npm ci --no-audit --no-fund
-          npm run typecheck
-          node --test scripts/complete-days.test.mjs
-          npx -y vercel@50.4.0 deploy --prod --yes --token="$VERCEL_TOKEN"
+          "$RUNNER_TEMP/apex-cli/node_modules/.bin/vercel" deploy --prod --yes --token="$VERCEL_TOKEN"
       - name: Purge apex caches
         if: inputs.purge
+        working-directory: ${{ runner.temp }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: team_fFSVN6tRoGVgunTP7gDNa5g3
           VERCEL_PROJECT_ID: ${{ steps.project.outputs.project_id }}
         run: |
+          mkdir -p "$RUNNER_TEMP/apex-cache"
+          cd "$RUNNER_TEMP/apex-cache"
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           fs.mkdirSync('.vercel',{recursive:true});
           fs.writeFileSync('.vercel/project.json',JSON.stringify({orgId:process.env.VERCEL_ORG_ID,projectId:process.env.VERCEL_PROJECT_ID}));
           JS
-          npx -y vercel@50.4.0 cache purge --yes --token="$VERCEL_TOKEN"
+          "$RUNNER_TEMP/apex-cli/node_modules/.bin/vercel" cache purge --yes --token="$VERCEL_TOKEN"
