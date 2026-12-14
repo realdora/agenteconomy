@@ -1,0 +1,103 @@
+// Run against a local build with "playwright test scripts/updates.spec.mjs --browser=webkit".
+import { expect, test } from "@playwright/test";
+
+const source = process.env.AE_TEST_URL || "http://127.0.0.1:5174";
+const site = "https://agenteconomy.test";
+test.use({
+  baseURL: site,
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+});
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ae.analytics.disabled", "1"));
+  // Use the production HTTPS policy even when the local build serves HTTP.
+  // WebKit upgrades loopback asset URLs too, so serve the same origin throughout.
+  await page.route(site + "/**", async route => {
+    const url = route.request().url().replace(site, source);
+    await route.fulfill({ response: await route.fetch({ url }) });
+  });
+});
+
+async function openFromMenu(page) {
+  await page.locator(".mobile-nav summary").tap();
+  await page.locator(".mobile-nav [data-updates]").tap();
+  await expect(page.locator(".mobile-nav")).not.toHaveAttribute("open");
+  await expect(page.locator("#whats-new")).toBeVisible();
+  await expect(page.locator("#whats-new [data-dismiss]")).toBeInViewport();
+}
+
+test("the first tap still works when the framework is slow to load", async ({ page }) => {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route("**/_next/static/**/*.js*", async route => {
+    await pending;
+    await route.fallback();
+  });
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await page.locator("#whats-new").waitFor({ state: "attached" });
+    await openFromMenu(page);
+  } finally {
+    release();
+  }
+  await page.waitForLoadState("load");
+  await expect(page.locator("#whats-new")).toBeVisible();
+});
+
+test("an already seen release reopens from the menu and footer", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.locator("#whats-new");
+  await expect(panel).toBeVisible({ timeout: 8000 });
+  await panel.locator("[data-dismiss]").tap();
+  await page.reload();
+  await page.waitForFunction(() => typeof document.querySelector("#creator")?.onclose === "function");
+  await expect(panel).toBeHidden();
+  await openFromMenu(page);
+  const pin = panel.locator("a, button:not([data-dismiss])").first();
+  await expect(pin).toHaveText("Support the creator");
+  await pin.tap();
+  await expect(page.locator("#creator")).toBeVisible();
+  await page.locator(".dismiss-support").tap();
+  await expect(panel).toBeVisible();
+  await panel.locator("[data-dismiss]").tap();
+  await expect(page.locator(".mobile-nav summary")).toBeFocused();
+  await page.locator("footer [data-updates]").tap();
+  await expect(panel).toBeVisible();
+});
+
+test("a background tab and a scroll event at the top do not consume the reminder", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  const panel = page.locator("#whats-new");
+  await page.clock.fastForward(3000);
+  await expect(panel).toBeHidden();
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("scroll"));
+  });
+  await page.clock.fastForward(3000);
+  await expect(panel).toBeVisible();
+  await page.reload();
+  await page.clock.fastForward(3000);
+  await expect(panel).toBeHidden();
+});
+
+test("reading or opening another section cancels the reminder", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, 250));
+  await page.waitForFunction(() => window.scrollY > 0);
+  await page.clock.fastForward(3000);
+  await expect(page.locator("#whats-new")).toBeHidden();
+  await page.goto("/learn");
+  await page.clock.fastForward(3000);
+  await expect(page.locator("#whats-new")).toBeHidden();
+  await openFromMenu(page);
+});

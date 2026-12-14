@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { CreatorSupport } from "@/components/CreatorSupport";
 import "./styles/creator.css";
 import Script from "next/script";
@@ -12,6 +13,10 @@ import "./styles/reports.css";
 import "./styles/updates.css";
 
 export const viewport = { colorScheme: "light", themeColor: "#faf8f4" };
+
+// The native mobile menu accepts taps before React starts. Ship its updates
+// handler with the panel, using only this static, first-party script.
+const updatesScript = readFileSync(process.cwd() + "/public/edition/updates.js", "utf8");
 
 function buildSiteJsonLd() {
   return {
@@ -118,7 +123,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </aside>
         <CreatorSupport />
         <Script src="/edition/creator.js" strategy="afterInteractive" integrity="sha384-TzXR60Nx+0CEFzObnuw7Xvzb7ZTxT4PyGC0rCip1EtYKEUkXZeAkOEhEP3vi+7uU" />
-        <Script src="/edition/updates.js" strategy="afterInteractive" />
+        <script dangerouslySetInnerHTML={{ __html: updatesScript }} />
         <UsageAnalytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(siteJsonLd) }} />
       </body>

@@ -6,7 +6,7 @@
   const version = panel.dataset.version
   const triggers = () => document.querySelectorAll('[data-updates]')
   const close = panel.querySelector('[data-dismiss]')
-  let opener, timer
+  let opener, cancelAuto
   function seen() {
     try {
       if (document.cookie.split('; ').includes(key+'='+version)) return true
@@ -22,7 +22,7 @@
     if (!seen()) { try { localStorage.setItem(key,version) } catch {} }
   }
   function toggle(open, by) {
-    clearTimeout(timer)
+    cancelAuto?.()
     panel.hidden = !open
     triggers().forEach(b=>b.setAttribute('aria-expanded',String(open)))
     if (open) {
@@ -54,14 +54,32 @@
   document.addEventListener('focusin', e => {
     if (!panel.hidden && !panel.contains(e.target) && !e.target.closest('[data-updates]')) toggle(false)
   })
-  // Auto-open only on an undisturbed first visit. Never steal the reader's focus.
+  // Count only time in the foreground. An initial scroll event at the top
+  // (e.g. when mobile browser chrome settles) isn't a reader scrolling away.
   if (!seen() && location.pathname==='/' && !location.hash) {
-    const cancel = () => clearTimeout(timer)
-    for (const event of ['pointerdown','keydown','scroll','pagehide'])
-      window.addEventListener(event,cancel,{once:true,passive:true})
-    timer = setTimeout(() => {
-      if (!seen() && !document.hidden && !window.scrollY && location.pathname==='/' &&
-          !location.hash && document.activeElement===document.body && !document.querySelector('dialog[open],details[open]')) toggle(true)
-    },2200)
+    let timer
+    const listeners = new AbortController()
+    const options = { passive:true, signal:listeners.signal }
+    const stop = () => {
+      clearTimeout(timer)
+      listeners.abort()
+      cancelAuto = undefined
+    }
+    function schedule() {
+      clearTimeout(timer)
+      if (document.hidden) return
+      timer = setTimeout(() => {
+        if (document.hidden) return
+        stop()
+        if (!seen() && window.scrollY <= 0 && location.pathname==='/' && !location.hash &&
+            document.activeElement===document.body && !document.querySelector('dialog[open],details[open]')) toggle(true)
+      },2200)
+    }
+    cancelAuto = stop
+    for (const event of ['pointerdown','keydown','pagehide'])
+      window.addEventListener(event,stop,options)
+    window.addEventListener('scroll',() => { if (window.scrollY > 0) stop() },options)
+    document.addEventListener('visibilitychange',schedule,options)
+    schedule()
   }
 })()
