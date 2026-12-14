@@ -8,6 +8,19 @@ const read = f => readFileSync(local(f), 'utf8')
 const files = readdirSync(local('dist/')).filter(name=>name.endsWith('.html'))
 assert.equal(files.length,15)
 const pages = new Map(files.map(f=>[f==='index.html'?'/':'/'+f.slice(0,-5),read('dist/'+f)]))
+const records = JSON.parse(read('dist/commerce-disclosures.json'))
+const reviewed = JSON.parse(read('disclosures.json'))
+assert.ok(records.length > 0)
+assert.equal(records.length, reviewed.length)
+assert.equal(new Set(records.map(e => e.id)).size, records.length)
+for (const [i, record] of records.entries()) {
+  const keys = ['id','company','date','type','value','label','period','title','fact','limit','url']
+  assert.deepEqual(record, Object.fromEntries(keys.map(k => [k, reviewed[i][k]])))
+  assert.ok(keys.every(k => typeof record[k] === 'string' && (k === 'value' || record[k].trim())))
+  assert.equal(new URL(record.url).protocol, 'https:')
+  assert.equal(new Date(record.date).toISOString().slice(0,10), record.date)
+  assert.ok(pages.get('/agentic-commerce').includes(record.url))
+}
 for (const [url,html] of pages) {
   assert.doesNotMatch(html, /\bhighlight-first\b/, url+' should treat all summary metrics equally')
   assert.ok(html.includes('name="robots" content="noindex,follow"'),url)

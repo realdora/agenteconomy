@@ -1,6 +1,11 @@
 import {readFileSync} from 'node:fs'
 import {icon} from './ui.mjs'
 const disclosures=JSON.parse(readFileSync(new URL('./disclosures.json',import.meta.url)))
+// Only reviewed, public fields. The dashboard and research site share this file.
+export function commerceFeed() {
+  return disclosures.map(({id,company,date,type,value,label,period,title,fact,limit,url}) =>
+    ({id,company,date,type,value,label,period,title,fact,limit,url}))
+}
 const stamp=day=>new Date(day).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'})
 export function commercePage(sa,chart,esc){
   const checks=[['ucp','UCP'],['x402','x402'],['mpp','MPP'],['acp','ACP'],['ap2','AP2']]

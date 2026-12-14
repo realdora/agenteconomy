@@ -4,7 +4,7 @@ import {blocksRegistryChange,registryHistory,requireReviewedHistory} from '../sc
 import {tempoDays} from '../scripts/quality/tempo.mjs'
 import {inspect, complete} from '../scripts/quality/sources.mjs'
 import { page, icon } from './ui.mjs'
-import { commercePage, breakdown } from './commerce.mjs'
+import { commercePage, breakdown, commerceFeed } from './commerce.mjs'
 import { overviewPage } from './overview.mjs'
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from 'fs'
 import { join, dirname } from 'path'
@@ -373,7 +373,7 @@ ${sec('Pipeline', 'From public chains to one file.', `<div class="card pad prose
 <p><b>1 · Pull.</b> We combine RPC logs, Dune query results, protocol APIs and third-party datasets.</p>
 <p><b>2 · Decode.</b> Events are decoded and normalized per protocol family: transfer transactions, registrations, memos, channel events — deliberately not blended into one unit.</p>
 <p><b>3 · Aggregate.</b> We use each source’s observation time for daily cutoffs. Cumulative snapshots may include a partial day. Corrections can revise historical values.</p>
-<p><b>4 · Publish.</b> One open file per axis: <code>data.json</code> (measured on-chain) and <code>web-sources.json</code> (sourced off-chain). Free, open, no key required.</p></div>`)}
+<p><b>4 · Publish.</b> The public feeds separate protocol activity, web data and dated company disclosures. Each source has its own reporting period.</p></div>`)}
 ${sec('Reading the numbers', 'How to cite these figures', `<div class="card pad" style="font-size:13px;color:var(--muted);line-height:1.7"><ul style="margin-left:18px">
 <li>We group daily figures by Coordinated Universal Time (UTC). Each day ends at midnight UTC. The chart excludes the day still in progress, so a live tracker may show a different total.</li>
 <li>Treat transfer activity and registered identities as separate measures. Neither establishes active commercial use. Each section states what its number actually measures.</li>
@@ -391,11 +391,13 @@ ${sec('Feeds', 'Everything the dashboard shows, as JSON.', `<div class="card" st
   <div class="ep"><span class="method">GET</span><a class="path" href="https://agenteconomy.to/web-sources.json">https://agenteconomy.to/web-sources.json ${icon('open',13)}</a>
     <div class="epd">Off-chain feed (sourced)</div>
     <div class="keys">${['agentTokens', 'x402Services', 'agentSupply', 'virtuals', 'devAdoption', 'masumi', 'solanaAgents', 'standardsAdoption', 'inferenceDemand', 'x402TokenSplit'].map(k => `<span class="key">${k}</span>`).join('')}</div></div>
+  <div class="ep"><span class="method">GET</span><a class="path" href="/commerce-disclosures.json">https://dashboard.agenteconomy.to/commerce-disclosures.json ${icon('open',13)}</a>
+    <div class="epd">Company disclosures with publication dates, reporting periods, sources and limitations</div></div>
   <div class="ep"><span class="method">GET</span><a class="path" href="https://agenteconomy.to/openapi.json">https://agenteconomy.to/openapi.json ${icon('open',13)}</a>
-    <div class="epd">OpenAPI 3.1 contract — every field, unit, and example</div></div>
+    <div class="epd">OpenAPI 3.1 reference for the public feeds</div></div>
   <div class="ep" style="border-bottom:0"><span class="method mcp">MCP</span><a class="path" href="https://agenteconomy.to/api/mcp">https://agenteconomy.to/api/mcp ${icon('open',13)}</a>
     <div class="epd">Model Context Protocol server · read-only · no auth</div>
-    <div class="keys">${['list_protocols', 'get_protocol', 'get_off_chain', 'get_data_freshness'].map(k => `<span class="key">${k}</span>`).join('')}</div></div>
+    <div class="keys">${['list_protocols', 'get_protocol', 'get_off_chain', 'get_commerce_disclosures', 'get_data_freshness'].map(k => `<span class="key">${k}</span>`).join('')}</div></div>
 </div>
 <div class="chart-sub" style="margin:14px 2px 6px">No API key · no signup · CORS-open · try it:</div>
 <pre>curl -s https://agenteconomy.to/data.json | jq '.x402.totalTxs'</pre>`)}
@@ -403,6 +405,7 @@ ${fnotes(['Suggested citation: "…according to agenteconomy.to (agenteconomy.to
 for (const f of readdirSync(join(ROOT, 'fonts'))) copyFileSync(join(ROOT, 'fonts', f), join(DIST, 'fonts', f))
 mkdirSync(join(DIST, 'assets'), { recursive: true })
 for (const f of readdirSync(join(ROOT, 'assets')).filter(f=>/\.(png|svg)$/.test(f))) copyFileSync(join(ROOT,'assets',f),join(DIST,'assets',f))
+writeFileSync(join(DIST, 'commerce-disclosures.json'), JSON.stringify(commerceFeed(), null, 2) + '\n')
 // The apex site proxies /data.json + /web-sources.json from this domain — the
 // contract MUST survive the cutover, so the feeds ship inside every deploy.
 for (const f of ['data.json', 'web-sources.json', 'tempo-data.json', 'monthly-reports.json', 'coverage-extensions.json']) {
@@ -444,7 +447,7 @@ writeFileSync(join(DIST, 'vercel.json'), JSON.stringify({
         },
       ],
     },
-    { source: '/(data|web-sources|tempo-data).json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }, { key: 'Cache-Control', value: 's-maxage=300, stale-while-revalidate=600' }] },
+    { source: '/(data|web-sources|tempo-data|commerce-disclosures).json', headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }, { key: 'Cache-Control', value: 's-maxage=300, stale-while-revalidate=600' }] },
     { source: '/fonts/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],
 }, null, 2))
