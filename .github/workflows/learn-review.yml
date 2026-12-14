@@ -26,13 +26,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          sparse-checkout: |
-            ops/learn
-            ops/commerce-watch.json
-            scripts/commerce
-            dashboard/disclosures.json
-            public/web-sources.json
-          sparse-checkout-cone-mode: false
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event_name == 'push' && 'feat/learn-research-web-1214' || 'v4-nextjs-redesign' }}
