@@ -87,6 +87,7 @@ test('aggregate reader uses consistent dates and never adds users across events'
   assert.equal(new Date(range.from*1000).toISOString(),'2026-12-07T16:00:00.000Z')
   assert.throws(()=>period(7,'2026-02-31'))
   assert.match(sql(range),/SUM\(_sample_interval\)/)
+  assert(sql(range).includes("AND blob3 != 'ae-qa.example.org'"))
   const calls=[]
   const result=await collect(range,async(path,body)=>{
     if(path==='/metadata')return {dimensions:['action','ae_content','ae_channel'].map(k=>({apiName:'customEvent:'+k}))}

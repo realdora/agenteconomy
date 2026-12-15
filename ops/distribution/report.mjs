@@ -27,6 +27,7 @@ export function sql({from,to}) {
   return `SELECT blob1 AS chart, blob2 AS category, blob3 AS site,
     SUM(_sample_interval) AS loads FROM ae_chart_loads
     WHERE toUnixTimestamp(timestamp) >= ${from} AND toUnixTimestamp(timestamp) < ${to}
+      AND blob3 != 'ae-qa.example.org'
     GROUP BY blob1, blob2, blob3 ORDER BY loads DESC LIMIT 1001 FORMAT JSON`
 }
 
