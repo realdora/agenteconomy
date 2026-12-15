@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ShareDetails } from "@/lib/report-share";
+import { reportURL } from "@/lib/distribution.mjs";
 import { trackUsage } from "@/lib/analytics-events";
 
 export function ShareReport({ details }: { details: ShareDetails }) {
@@ -40,37 +41,43 @@ export function ShareReport({ details }: { details: ShareDetails }) {
     };
   }, [visible, image]);
 
-  const report = (action: string) => trackUsage("report_share", { month, action });
-  const x = "https://twitter.com/intent/tweet?" + new URLSearchParams({ text, url });
-  const linkedIn = "https://www.linkedin.com/sharing/share-offsite/?" + new URLSearchParams({ url });
-  const post = text + "\n" + url;
+  const tagged = (action: string) => reportURL(url, month, action);
+  const report = (action: string) => trackUsage("report_share", {
+    month, action, ae_content: "report_" + month,
+  });
+  const x = "https://twitter.com/intent/tweet?" + new URLSearchParams({ text, url: tagged("x_intent") });
+  const linkedIn = "https://www.linkedin.com/sharing/share-offsite/?" + new URLSearchParams({ url: tagged("linkedin_intent") });
+  const link = tagged("copy_link");
+  const post = text + "\n" + tagged("copy_post");
+  const [copyFallback, setCopyFallback] = useState(false);
 
   function open() {
     setStatus("");
     setPreview("");
     setFailed(false);
+    setCopyFallback(false);
     setVisible(true);
     setNative(typeof navigator.share === "function");
     dialog.current?.showModal();
     report("open");
   }
   async function copy(summary: boolean) {
+    const value = summary ? post : link;
+    setCopyFallback(false);
     try {
-      await navigator.clipboard.writeText(summary ? post : url);
+      await navigator.clipboard.writeText(value);
       setStatus(summary ? "Highlights and link copied" : "Link copied");
       report(summary ? "copy_post" : "copy_link");
     } catch {
       const field = dialog.current?.querySelector("textarea");
-      if (field) {
-        field.focus();
-        field.setSelectionRange(summary ? 0 : post.length - url.length, post.length);
-      }
+      setCopyFallback(!summary);
+      if (field) requestAnimationFrame(() => { field.focus(); field.select(); });
       setStatus("Select Copy to copy the highlighted text.");
     }
   }
   async function share() {
     try {
-      await navigator.share({ title, text, url });
+      await navigator.share({ title, text, url: tagged("native") });
       report("native");
     } catch (e) {
       if ((e as Error).name !== "AbortError") setStatus("Use Copy link to share from this browser.");
@@ -101,10 +108,10 @@ export function ShareReport({ details }: { details: ShareDetails }) {
             <a href={linkedIn} target="_blank" rel="noopener noreferrer" onClick={()=>report("linkedin_intent")}>LinkedIn ↗</a>
           </div>
           <div className="share-head">
-            <label htmlFor="post-text">Suggested post</label>
+            <label htmlFor="post-text">{copyFallback ? "Report link" : "Suggested post"}</label>
             <button type="button" onClick={()=>copy(true)}>Copy post</button>
           </div>
-          <textarea id="post-text" readOnly value={post} rows={4} onFocus={e=>e.currentTarget.select()} />
+          <textarea id="post-text" readOnly value={copyFallback ? link : post} rows={4} onFocus={e=>e.currentTarget.select()} />
           <div className="share-foot">
             <span role="status">{status}</span>
             {native && <button type="button" onClick={share}>More options…</button>}
