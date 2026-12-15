@@ -29,19 +29,23 @@
     for(const r of $$('.disclosure'))r.hidden=!!company.value&&r.dataset.company!==company.value
   }
   const {short,escape,day,date,between,sum,colors,plot,view,figure,filename}=chartTools(dark)
+  const distribution = chartDistribution(window)
+  distribution.arrival()
   function openReuse({s,custom,excluded,mode,unit,config,card}){
     const pane=$('#reuse'), code=$('textarea',pane), status=$('[role=status]',pane)
     const preview=$('img',pane), live=$('[data-kind=live]',pane)
     const source=location.pathname==='/'?'/x402':location.pathname.replace(/\.html$/,'')
     const anchor=card.id?'#'+card.id:''
     const citeURL='https://dashboard.agenteconomy.to'+source+anchor
-    const here=new URL(source+anchor,location.origin).href
+    const item=config.figure
+    let kindSelected
     const attr=t=>escape(t).replaceAll('"','&quot;')
     const themeMark=atob((dark()?root.dataset.darkMark:root.dataset.lightMark).split(',')[1])
     const svg=figure(s,themeMark.slice(themeMark.indexOf('<g '),themeMark.lastIndexOf('</svg>')))
     const frozen='data:image/svg+xml;base64,'+btoa(Array.from(new TextEncoder().encode(svg),c=>String.fromCharCode(c)).join(''))
     live.disabled=!!(custom||excluded.size||!config.figure)
-    const url=new URL('/assets/'+filename(config.figure,mode,unit),location.origin).href
+    const file=filename(item,mode,unit)
+    const url=new URL('/assets/'+file,location.origin).href
     const local=location.hostname==='127.0.0.1'||location.hostname==='localhost'
     const selected=excluded.size?' Selected facilitators: '+s.stack.join(', ')+'.':''
     const citation='AgentEconomy. “'+s.title+'.” '+s.span+'. '+s.caption+'.'+selected+' '+citeURL
@@ -51,34 +55,45 @@
     image.download=(config.figure||'chart')+'-'+s.rows.at(-1).l.replaceAll(' ','-')+'.svg'
     preview.alt=s.title+' · '+s.span
     function pick(kind){
-      const rolling=kind==='live', cite=kind==='cite', src=rolling?url:frozen
+      kindSelected=kind
+      const rolling=kind==='live', cite=kind==='cite', src=rolling?distribution.imageURL(file):frozen
+      const here=distribution.link(item,rolling?'live_embed':'fixed_embed')
       for(const b of $$('[data-kind]',pane))b.setAttribute('aria-pressed',String(b.dataset.kind===kind))
       const label=s.title+' · AgentEconomy'+(rolling?'':' · '+s.span)
-      code.value=cite?citation:`<a href="${attr(here)}"><img src="${src}" width="730" height="400" style="max-width:100%;height:auto" alt="${attr(label)}"></a>`
+      code.value=cite?citation:`<a href="${attr(here)}"><img src="${src}" referrerpolicy="strict-origin" width="730" height="400" style="max-width:100%;height:auto" alt="${attr(label)}"></a>`
       code.setAttribute('aria-label',cite?'Citation':'Embed HTML')
       code.scrollTop=0;code.scrollLeft=0
       status.textContent=''
       copy.textContent=cite?'Copy citation':'Copy HTML'
       image.hidden=kind!=='fixed'
       $('p',pane).textContent=cite?'The citation includes the observation period and source page.':
-        rolling?'Follows dashboard updates with the same range, metric and style.'+(local?' This preview link works on this Mac only.':''):
+        rolling?'Follows dashboard updates with the same range, metric and style.'+(local?' This preview link works on this device only.':location.hostname==='dashboard.agenteconomy.to'?' We count image requests by referring domain when available.':''):
         (live.disabled?'Custom dates and filters use a fixed chart. ':'')+'The image travels with the HTML and keeps today’s values.'
       preview.onerror=()=>{if(rolling){live.disabled=true;pick('fixed');status.textContent='Live image unavailable. Showing a fixed copy.'}}
-      preview.src=src
+      preview.src=rolling?url:frozen
     }
     for(const b of $$('[data-kind]',pane))b.onclick=()=>pick(b.dataset.kind)
     code.onclick=()=>code.select()
+    image.onclick=()=>distribution.send('chart_embed',item,'download_svg')
     copy.onclick=async()=>{
-      try{await navigator.clipboard.writeText(code.value);status.textContent='Copied'}
+      const kind=kindSelected
+      try{
+        await navigator.clipboard.writeText(code.value)
+        status.textContent='Copied'
+        if(kind==='cite')distribution.send('citation_copy',item,'copy_citation')
+        else distribution.send('chart_embed',item,kind==='live'?'copy_live':'copy_fixed')
+      }
       catch{code.focus();code.select();status.textContent='Selected. Use your device’s Copy command.'}
     }
     pick(live.disabled?'fixed':'live')
     pane.showModal()
+    distribution.send('chart_embed',item,'open')
   }
 
   const dialog=$('#snapshot'), canvas=$('canvas',dialog), msg=$('[role=status]',dialog)
   const image=async url=>{const img=new Image();img.src=url;await img.decode();return img}
-  async function snapshot(s){
+  async function snapshot(s,item){
+    const record=action=>distribution.send('chart_snapshot',item,action)
     const ctx=canvas.getContext('2d'), ink=dark()?'#f4f4eb':'#191e19',muted=dark()?'#b4c3b9':'#5f695f'
     const bg=dark()?'#121e1b':'#faf9f4',w=1456,h=s.stack?449:510
     const {body,mark}=plot(s,w,h,2)
@@ -109,17 +124,27 @@
     msg.textContent=''
     $('[data-save]',dialog).onclick=()=>{
       const link=document.createElement('a');link.download=name;link.href=URL.createObjectURL(file)
-      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+      link.click();record('download_png');setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+    }
+    $('[data-source-link]',dialog).onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(distribution.link(item,'snapshot_link'))
+        msg.textContent='Source link copied'
+        record('copy_link')
+      }catch{msg.textContent='Clipboard unavailable.'}
     }
     const copy=$('[data-copy]',dialog), share=$('[data-share]',dialog)
     copy.hidden=!(navigator.clipboard?.write&&window.ClipboardItem)
     copy.onclick=async()=>{
-      try{await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);msg.textContent='Copied'}
+      try{await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);msg.textContent='Copied';record('copy_image')}
       catch{msg.textContent='Clipboard unavailable. Save the PNG instead.'}
     }
-    share.hidden=!navigator.canShare?.({files})
-    share.onclick=async()=>{try{await navigator.share({files,title:s.title})}catch(e){if(e.name!=='AbortError')msg.textContent='Couldn’t share. Save the PNG instead.'}}
+    const payload={files,title:s.title,url:distribution.link(item,'snapshot_native')}
+    const withLink=navigator.canShare?.(payload)
+    share.hidden=!withLink&&!navigator.canShare?.({files})
+    share.onclick=async()=>{try{await navigator.share(withLink?payload:{files,title:s.title});record(withLink?'native':'native_file')}catch(e){if(e.name!=='AbortError')msg.textContent='Couldn’t share. Save the PNG instead.'}}
     dialog.showModal()
+    record('open')
   }
   for(const box of $$('.chartv')){
     const card=box.closest('.chart'), data=JSON.parse(box.dataset.series)
@@ -138,7 +163,7 @@
       $('.reuse',card).onclick=()=>openReuse({s,custom,excluded,mode,unit,config,card})
       capture.onclick=async()=>{
         capture.disabled=true
-        try{await snapshot(s)}catch{ $('.timeframe',card).textContent='Snapshot unavailable. Try again.' }
+        try{await snapshot(s,config.figure)}catch{ $('.timeframe',card).textContent='Snapshot unavailable. Try again.' }
         finally{capture.disabled=false}
       }
       $('.timeframe',card).textContent=[span,partial?'Partial periods included':'',missing?'Missing records':''].filter(Boolean).join(' · ')

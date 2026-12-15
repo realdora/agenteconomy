@@ -201,3 +201,11 @@ body:has(dialog[open]){overflow:hidden}
 #reuse .action-row{gap:15px;margin-top:14px}
 #reuse a{font-size:13px;font-weight:540}
 @media(max-width:570px){#reuse .share-modes{justify-content:space-between;gap:6px}#reuse .share-modes button{font-size:12px}.chart-actions{width:100%;justify-content:space-between}.chart-actions button{min-height:38px}}
+@media(max-width:570px){
+ #snapshot .action-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #snapshot .action-row button{width:100%;padding:10px 4px;min-height:42px;font-size:12px}
+ #snapshot .action-row small{grid-column:1/-1}
+ #snapshot .action-row small:empty{display:none}
+ #snapshot [data-copy]:not([hidden])+[data-source-link]:has(+[data-share][hidden]),
+ #snapshot .action-row:has([data-copy][hidden]) [data-share]:not([hidden]){grid-column:1/-1}
+}

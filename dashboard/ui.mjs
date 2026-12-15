@@ -1,3 +1,4 @@
+import { chartDistribution } from './distribution.mjs'
 import { chartTools } from './chart-tools.mjs'
 import { protocolMark } from './marks.mjs'
 // Shared visual language and application shell
@@ -5,7 +6,7 @@ import { readFileSync } from 'node:fs'
 const asset = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const wordmark=mode=>'data:image/svg+xml;base64,'+Buffer.from(asset('assets/transfer-'+mode+'-static.svg')).toString('base64')
 const CSS = asset('dashboard.css') + '\n' + asset('updates.css') + '\n' + asset('studio.css')
-const JS = asset('dashboard.js') + '\n' + asset('updates.js') + '\n' + chartTools.toString() + '\n' + asset('studio.js') + '\n' + asset('source-form.js')
+const JS = asset('dashboard.js') + '\n' + asset('updates.js') + '\n' + chartTools.toString() + '\n' + chartDistribution.toString() + '\n' + asset('studio.js') + '\n' + asset('source-form.js')
 const paths = {
   code:'M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16',
   moon:'M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z',
@@ -44,19 +45,19 @@ const website = previewSite === 'http://127.0.0.1:5188' && process.env.AE_LOCAL_
   ? previewSite : 'https://agenteconomy.to'
 const newsButton = `<button class="news-trigger" type="button" aria-controls="whats-new" aria-expanded="false" aria-label="What’s new" title="What’s new" data-updates><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6M4 15l2 6h4l-2-6"/></svg><span>What’s new</span></button>`
 // Keep Support the creator first. Update the entries and release version on both hosts for every product release.
-const newsPanel = `<aside id="whats-new" data-version="edition-learn-1214" aria-labelledby="news-heading" hidden>
+const newsPanel = `<aside id="whats-new" data-version="edition-chart-links-1215" aria-labelledby="news-heading" hidden>
   <div class="news-date">December 2026</div>
   <h2 id="news-heading">What’s new</h2>
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div class="news-entries">
     <a class="support-pin" data-creator-link href="${website}/#support" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></a>
+    <a href="/x402#activity"><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>
     <a href="${website}/learn"><strong>Learn</strong><span>Explore six short guides to agent data, payments and commerce.</span></a>
     <a href="${website}/research/who-checked-out"><strong>Who checked out?</strong><span>What seven company announcements reveal about AI shopping.</span></a>
     <a href="/x402#activity"><strong>Embed &amp; cite charts</strong><span>Share a chart that updates with the dashboard or keep a fixed copy.</span></a>
     <a href="${website}/stats/what-is-the-agent-economy"><strong>What is the agent economy?</strong><span>Follow an agent from finding a service to paying for it, with links to the data behind each step.</span></a>
     <a href="#submit-source"><strong>Submit a source</strong><span>Suggest a dataset, report or protocol directly from the dashboard.</span></a>
     <a href="/agentic-commerce"><strong>Agentic commerce</strong><span>Follow weekly web signals and read dated disclosures from Visa, Shopify and other companies.</span></a>
-    <a href="/x402#activity"><strong>Share a single chart</strong><span>Choose your dates, switch to weekly totals and save a snapshot in light or dark mode.</span></a>
     <a href="/standards-adoption"><strong>Agentic commerce on the web</strong><span>See how many sites Cloudflare Radar detects with UCP, x402 and other standards each week.</span></a>
     <a href="${website}/reports"><strong>Share a monthly report</strong><span>Copy the highlights or download a card with the month’s figures.</span></a>
     <a href="/x402"><strong>Celo joins the x402 daily breakdown</strong><span>Daily activity includes the Celo facilitator signer from December 12.</span></a>
@@ -144,7 +145,7 @@ ${content}
 <dialog id="snapshot" aria-labelledby="shot-heading">
  <div class="dialog-top"><h2 id="shot-heading">Chart snapshot</h2><button aria-label="Close" data-close>${icon('close')}</button></div>
  <canvas width="1600" height="900" aria-label="Chart preview"></canvas>
- <div class="action-row"><button data-save>${icon('download',16)} Save PNG</button><button data-copy>Copy image</button><button data-share hidden>Share</button><small role="status"></small></div>
+ <div class="action-row"><button data-save>${icon('download',16)} Save PNG</button><button data-copy>Copy image</button><button data-source-link>Copy source link</button><button data-share hidden>Share</button><small role="status"></small></div>
 </dialog>
 <dialog id="dates" aria-labelledby="dates-heading">
  <form><div class="dialog-top"><h2 id="dates-heading">Date range</h2><button type="button" aria-label="Close" data-close>${icon('close')}</button></div>
