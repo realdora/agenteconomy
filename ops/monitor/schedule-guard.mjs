@@ -107,7 +107,9 @@ export async function recover({env,storage,scheduledTime,receipts,fetcher=fetch,
   }
   const request=async (path,post=false,raw=false)=>{
     const r=await fetcher(api+path,{
-      method:post?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(4500),
+      // On the pinned Workers compatibility date, 'error' throws before
+      // sending. Do not follow redirects. Only explicit success codes pass.
+      method:post?'POST':'GET',redirect:'manual',signal:AbortSignal.timeout(4500),
       headers:{'User-Agent':'AgentEconomy daily monitor','X-GitHub-Api-Version':'2026-03-10',
         Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',
         ...(env.DUNE_RECOVERY_GITHUB_TOKEN?{Authorization:'Bearer '+env.DUNE_RECOVERY_GITHUB_TOKEN}:{}),

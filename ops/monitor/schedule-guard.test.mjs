@@ -20,7 +20,7 @@ function setup(){
   const storage={get:async k=>state.get(k),put:async(k,v)=>state.set(k,v)}
   f.inputs={env:{DUNE_RECOVERY:'active',DUNE_RECOVERY_GITHUB_TOKEN:'test-only'},scheduledTime:now,
     storage,clock:()=>now,receipts:async()=>ledger,fetcher:async(url,init)=>{
-      assert.equal(init.redirect,'error')
+      assert.equal(init.redirect,'manual')
       assert.equal(new URL(url).origin,'https://api.github.com')
       if(init.method==='POST'){
         posts.push([url,init.body,state.get('guard')?.status])
@@ -170,6 +170,24 @@ test('primary sends one dated dispatch with no cost overrides, never a 06:17 ret
     assert.equal(f.posts.length,1)
     assert.equal(f.posts[0][2],'intent')
     assert.deepEqual(JSON.parse(f.posts[0][1]),{ref:'main',inputs:{scheduled_day:'2026-12-14'}})
+  }
+})
+test('Workers treats a redirected read as missing evidence and a redirected write as ambiguous',async()=>{
+  for(const method of ['GET','POST']){
+    const f=primary(),request=f.inputs.fetcher
+    let redirects=0
+    f.inputs.fetcher=async(url,init)=>{
+      assert.equal(init.redirect,'manual')
+      assert.equal(new URL(url).origin,'https://api.github.com')
+      if(init.method!==method)return request(url,init)
+      redirects++
+      return Response.redirect('https://example.invalid/never-follow',307)
+    }
+    const result=await recover(f.inputs)
+    assert.equal(result.status,method==='GET'?'check-failed':'unknown')
+    if(method==='GET')assert.equal(result.failure.reason,'http-307')
+    assert.deepEqual(await recover(f.inputs),result)
+    assert.equal(redirects,1)
   }
 })
 for(const [name,mutate,status] of [
