@@ -79,6 +79,24 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  const restored=await(await daily()).json()
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,3);assert.match(sent[2].subject,/恢复/)
  assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
+ // A healthy data file alone cannot prove that today's requested job completed.
+ env.DUNE_RECOVERY='primary'
+ memory.set('guard',{day:iso.slice(0,10),at:new Date(instant-3600000).toISOString(),mode:'primary',status:'sent',runId:1234})
+ const lost=await(await daily()).json()
+ assert.deepEqual(lost.issues.map(i=>i.id),['recovery.unconfirmed'])
+ assert.equal(sent.length,4)
+ assert.match(sent[3].text,/对应的成功回执/)
+ await daily()
+ assert.equal(sent.length,4)
+ const callback=await worker.fetch(new Request('https://worker/event',{
+   method:'POST',headers:{Authorization:'Bearer admin-key'},
+   body:JSON.stringify({name:'Update Dune Data',id:1234,completedAt:iso,conclusion:'success'})
+ }),env)
+ assert.deepEqual((await callback.json()).issues,[])
+ assert.equal(sent.length,5)
+ assert.match(sent[4].subject,/恢复/)
+ await daily()
+ assert.equal(sent.length,5)
 })
 
 test('only the dedicated scheduled event can reach recovery and it is off by default',async()=>{
@@ -98,4 +116,24 @@ test('only the dedicated scheduled event can reach recovery and it is off by def
  await worker.scheduled({...event,cron:'17 7 * * *'},env,ctx)
  await Promise.all(waits)
  assert.deepEqual(requests,[['dune-schedule-guard-v1','/schedule-guard','POST'],['daily-data-monitor-v1','/daily','POST']])
+})
+
+test('one selected clock, independent daily monitor, no dispatch through the public Worker',async()=>{
+ const crons=JSON.parse(fs.readFileSync(new URL('./wrangler.jsonc',import.meta.url))).triggers.crons
+ for(const [mode,expected] of [['off',null],['observe',6],['active',6],['primary-observe',3],['primary',3]]){
+   const calls=[],waits=[]
+   const env={DUNE_RECOVERY:mode,MONITOR_TOKEN:'admin',MONITOR:{idFromName:s=>s,get:id=>({fetch:async r=>{
+     calls.push([id,new URL(r.url).pathname,r.method==='POST' && id.includes('guard')?new Date((await r.json()).scheduledTime).getUTCHours():null])
+     return Response.json({})
+   }})}}
+   for(const cron of crons){
+     const hour=Number(cron.split(' ')[1])
+     await worker.scheduled({cron,scheduledTime:Date.UTC(2026,11,15,hour,17)},env,{waitUntil:p=>waits.push(p)})
+   }
+   await Promise.all(waits)
+   assert.deepEqual(calls.filter(([id])=>id.includes('guard')),expected?[['dune-schedule-guard-v1','/schedule-guard',expected]]:[])
+   assert.deepEqual(calls.filter(([id])=>id.includes('daily')),[['daily-data-monitor-v1','/daily',null]])
+   const res=await worker.fetch(new Request('https://worker/schedule-guard',{method:'POST',headers:{Authorization:'Bearer admin'}}),env)
+   assert.equal(res.status,404)
+ }
 })

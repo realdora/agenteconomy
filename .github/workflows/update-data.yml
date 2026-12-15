@@ -1,11 +1,14 @@
 name: Update Dune Data
 
 on:
-  schedule:
-    # Off the hourly boundary. Keep a single daily run and the existing credit caps.
-    - cron: '17 0 * * *'
+  # Cloudflare provides the UTC clock. Keep manual runs available for reviewed repairs.
   workflow_dispatch:
     inputs:
+      scheduled_day:
+        description: 'Cloudflare UTC collection day. Leave blank for a manual run.'
+        type: string
+        required: false
+        default: ''
       recovery_20261004:
         description: 'One-time paid-plan catch-up; expires at 2026-10-05 00:00 UTC'
         type: boolean
@@ -34,6 +37,15 @@ jobs:
           node scripts/dune/owned/build.mjs --check
           node ops/audit/verification-20261212/verify.mjs
           node --test scripts/quality/celo-sql.test.mjs scripts/test/coverage-backfill.test.mjs scripts/quality/daily-revision.test.mjs scripts/quality/share.test.mjs ops/audit/verification-20261212/payai-solana.test.mjs ops/monitor/payai.test.mjs ops/monitor/coverage.test.mjs ops/monitor/core.test.mjs ops/monitor/mini.test.mjs ops/monitor/worker.test.mjs
+
+      # Inside the same concurrency group, before Dune receives even a result request.
+      - name: Recheck Cloudflare collection day and receipts
+        if: inputs.scheduled_day != ''
+        env:
+          SCHEDULED_DAY: ${{ inputs.scheduled_day }}
+          DATA_MONITOR_URL: ${{ vars.DATA_MONITOR_URL }}
+          MONITOR_TOKEN: ${{ secrets.DATA_MONITOR_TOKEN }}
+        run: node ops/monitor/check-collection.mjs
 
       - name: Fetch Dune data
         id: fetch-data
