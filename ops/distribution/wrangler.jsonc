@@ -1,0 +1,11 @@
+{
+  "name": "agenteconomy-embeds",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-09-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "analytics_engine_datasets": [
+    { "binding": "LOADS", "dataset": "ae_chart_loads" }
+  ]
+}
