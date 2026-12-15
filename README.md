@@ -76,3 +76,18 @@ npm run dev
 - Data (human-readable schema): https://agenteconomy.to/data
 
 See [CHANGELOG.md](./CHANGELOG.md) for recent updates.
+
+### Measuring public feed requests
+
+Open Vercel Observability → CDN Requests → Production → Routes and filter for
+`/api/feeds/`. Each of the five public JSON URLs rewrites to a distinct handler.
+The external URLs, upstream snapshots, ETags, CORS and cache policy stay the
+same. Check the deployed route labels before comparing counts. A historical
+`/api/feeds/[file]` aggregate cannot be split retrospectively. Paired previews
+serve staged snapshots and cannot validate this view.
+
+Report the time window, project, route, request count and cache percentage.
+Treat a missing route as unknown. Do not combine these counts with Dashboard
+traffic, which includes upstream reads. The totals can include HEAD, conditional
+reads, bots, site checks and errors. They cannot establish successful external
+downloads, distinct users or which fields a local jq command selected.
