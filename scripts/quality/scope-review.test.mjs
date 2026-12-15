@@ -124,3 +124,23 @@ test('cumulative and by-chain candidates count a batch once and keep its volume'
     assert.deepEqual(byChain.map(r=>[r.day,r.total_txn]),[['2026-12-13',1],[boundary,2]])
   } finally { db.close() }
 })
+
+test('PayAI can be reviewed without changing the existing Polygon scope or labelling native transfers',()=>{
+  const pay=name=>candidateSql(name,query(name),boundary,'payai-only')
+  const daily=pay('x402Daily')
+  assert.ok(daily.includes(boundary+'-daily-v3.2-payai'))
+  assert.ok(!daily.toLowerCase().includes(quest))
+  const original=dailyMembership(query('x402Daily'))
+  assert.deepEqual(dailyMembership(daily),[
+    ...original.filter(r=>r.chain!=='polgyon'),
+    {address:mainnet,project:'PayAI',chain:'solana',added:true}
+  ])
+  const cum=pay('x402Cumulative')
+  const evmPart=sql=>sql.slice(sql.indexOf('evm_transfers AS ('),sql.indexOf('solana_transfers AS ('))
+  assert.ok(evmPart(cum).toLowerCase().includes(quest))
+  assert.equal(evmPart(cum),evmPart(query('x402Cumulative')))
+  assert.equal(cum.slice(cum.indexOf('solana_transfers AS (')),
+    candidateSql('x402Cumulative',query('x402Cumulative'),boundary).split(/(?=solana_transfers AS \()/).at(-1))
+  assert.equal(pay('x402Chains'),candidateSql('x402Chains',query('x402Chains'),boundary))
+  assert.throws(()=>candidateSql('x402Daily',query('x402Daily'),boundary,'unknown'),/scope/)
+})

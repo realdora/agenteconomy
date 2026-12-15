@@ -76,29 +76,40 @@ function dailySolanaCounts(after) {
 
 // Build the review copy separately. The earliest release boundary is after
 // the last previously published day. No edits to baselines or old amounts.
-export function candidateSql(name, sql, from) {
+export function candidateSql(name, sql, from, scope='combined') {
+  if (!['combined','payai-only'].includes(scope)) throw Error('Unknown review scope')
+  const includeQuest = scope==='combined'
+  const version = from + (includeQuest ? '-daily-v3.2' : '-daily-v3.2-payai')
   if (!validDay(from) || from<'2026-12-13') throw Error('Invalid coverage boundary')
   if (sql.includes(mainnet)) throw Error('PayAI payer already registered')
   const after = `TIMESTAMP '${from}'`
   if (name==='x402Daily') {
     const before = dailyMembership(sql)
+    // The pinned typo never matched Polygon. Drop only that inert row in a
+    // PayAI-only preview. Keep the existing cumulative and chain filters.
     sql = correctQuestflow(sql)
+    if (!includeQuest) {
+      const row = sql.split('\n').filter(line=>line.toLowerCase().includes(quest))
+      if (row.length!==1 || !row[0].trim().endsWith('),')) throw Error('Review held Questflow row')
+      sql = once(sql, row[0]+'\n', '')
+    }
     sql = once(sql, '),\nraw_stats AS (', `  UNION ALL
   SELECT '${mainnet}', 'PayAI', 'solana', true
 ),
 raw_stats AS (`)
-    sql = once(sql, 'count_if(xf.added) AS added_txs\n  FROM evms.transactions',
+    if (includeQuest) sql = once(sql, 'count_if(xf.added) AS added_txs\n  FROM evms.transactions',
       `count_if(xf.added OR xf.address = ${quest}) AS added_txs\n  FROM evms.transactions`)
-    sql = once(sql, 'WHERE et.success', `WHERE et.success
+    if (includeQuest) sql = once(sql, 'WHERE et.success', `WHERE et.success
     AND (xf.address <> ${quest} OR et.block_time >= ${after})`)
     sql = once(sql, 'count(*) AS txs, count_if(xf.added) AS added_txs\n  FROM tokens_solana.transfers st',
       dailySolanaCounts(after)+'\n  FROM tokens_solana.transfers st')
     sql = once(sql, 'WHERE st.block_time >=', `WHERE ${transferScope(after,'st.')}
     AND st.block_time >=`)
-    sql = once(sql, 'registry version 2026-12-13-daily-v3.1-celo.', `registry version ${from}-daily-v3.2.`)
-    sql = once(sql, "'2026-12-13-daily-v3.1-celo' AS daily_version", `'${from}-daily-v3.2' AS daily_version`)
+    sql = once(sql, 'registry version 2026-12-13-daily-v3.1-celo.', `registry version ${version}.`)
+    sql = once(sql, "'2026-12-13-daily-v3.1-celo' AS daily_version", `'${version}' AS daily_version`)
     const current = dailyMembership(sql)
-    const expected = before.map(r=>r.address===quest && r.chain==='polgyon' ? {...r,chain:'polygon'} : r)
+    const expected = before.flatMap(r=>r.address===quest && r.chain==='polgyon'
+      ? (includeQuest ? [{...r,chain:'polygon'}] : []) : [r])
     expected.push({address:mainnet,project:'PayAI',chain:'solana',added:true})
     if (JSON.stringify(current)!==JSON.stringify(expected) ||
         new Set(current.map(r=>r.chain+'/'+r.address)).size!==current.length ||
@@ -118,7 +129,7 @@ raw_stats AS (`)
       // The pinned EVM registry is inlined in three subqueries.
       if (original.split(registry).length !== 4 || original.replaceAll(registry,'').includes(quest))
         throw Error('Review cumulative Questflow membership and labels')
-      sql = once(sql, "        ELSE 'Other'\n      END AS facilitator\n  FROM tokens.transfers",
+      if (includeQuest) sql = once(sql, "        ELSE 'Other'\n      END AS facilitator\n  FROM tokens.transfers",
         `        WHEN tx_from = ${quest} AND blockchain = 'polygon' AND block_time >= ${after} THEN 'Questflow'
         ELSE 'Other'
       END AS facilitator
