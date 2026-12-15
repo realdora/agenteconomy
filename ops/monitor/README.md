@@ -150,38 +150,79 @@ The v4 Worker checks the public PayAI supported response against the reviewed da
 
 The reference check reports missing or malformed data and keeps the previous valid list through outages. A missing daily address creates a separate coverage issue. An unknown daily version requires review. This adds one public GET per actual feed inspection, leaves cron and delivery policy unchanged and never changes the address list. Cloudflare routed 100% of traffic to version `355de124-6b6a-4127-8883-262110de79e9` on 2026-12-12 at 16:54 UTC. The bundle was built from `9c2a46c`. The previous version was `6039e864-7f78-4b5f-9a88-3101b8c4d08d`. The read-only post-deploy health check passed. The stored monitorVersion reflects the most recent inspection and is only updated on a subsequent run. No manual daily check or test email was sent.
 
-## Optional missing-trigger guard (staged, off)
+## Dune scheduling and independent delivery checks
 
-The existing 00:17 UTC GitHub schedule, receipt ledger, monthly and run budgets,
-and 07:17 UTC monitor stay in place. The additional 06:17 UTC Worker event does
-nothing by default. It checks for a missing trigger, never retries a failed or
-partly paid run. The guard has a separate Durable Object and no public dispatch
-endpoint. It needs no Dune key.
+The live mode is a deployment setting. The checked-in Worker defaults to
+`DUNE_RECOVERY=off`. A local build, a Git commit and a Worker deployment are
+different operations. The 2026-12-15 production baseline has a GitHub schedule
+and the 06:17 UTC guard in `observe`. Keep that override until cutover approval.
 
-1. With approval, deploy in `DUNE_RECOVERY=observe`. The public repository
-   supports unauthenticated GETs. Rate limits fail closed. For private access
-   use a separate Worker secret `DUNE_RECOVERY_GITHUB_TOKEN` limited to this
-   repository with read access to Contents and Actions. Review the daily
-   monitor's recovery record, the run list and the ledger together.
-2. Only after explicit approval, grant Actions write on this repository and
-   select `active`. This may start the ordinary paid collection. Do not reuse
-   the deployment token. The only dispatch body is the main ref, no inputs.
-3. Disable with `off` and remove the separate token. No change to GitHub
-   schedules or the query definitions is required. Review a new workflow blob
-   before changing the pinned SHA. Never clear a dispatch intent to retry.
+| Mode | UTC | Behavior |
+| --- | --- | --- |
+| off | — | No collection trigger |
+| observe | 06:17 | Inspect the original GitHub schedule with GETs only |
+| active | 06:17 | Legacy missing-trigger recovery, original definition only |
+| primary-observe | 03:17 | Rehearse the Cloudflare trigger against either reviewed definition, GETs only |
+| primary | 03:17 | Dispatch the reviewed, schedule-free GitHub job for the current UTC day |
 
-A partial/current feed, same-day receipt or job, busy workflow, previous failure,
-unresolved receipt, changed workflow, incomplete evidence, or check delayed by
-30 minutes prevents dispatch. Intent is persisted before the network call. A
-timeout after intent must be checked in Actions and the ledger before manual
-intervention. A late GitHub schedule can still create a second job. Existing
-workflow serialization and query receipts handle that race. No guarantee of
-zero cost if the ordinary collection is started. Only production deployment
-and observation can verify the actual trigger and permissions.
+The 07:17 UTC check is independent of every mode. Cloudflare schedules a single
+GitHub job. Only the GitHub collector has Dune credentials. Its existing
+concurrency group, query receipts, spending limits, publication and downstream
+Dashboard build stay in force. Weekly sources keep their cadence.
 
-For a failed check, inspect the authenticated status record under
-`recovery.failure`. It includes the step and a fixed diagnostic code only.
-The public health page reports delivery and inspection health separately.
-Never infer a missed run from `check-failed` or from a late schedule alone.
-An observation that times out, is rate limited or exceeds its time window
-cannot dispatch a job. Leave the live override at `observe` during validation.
+### Safety and diagnostics
+
+* The scheduler reads the canonical feed, the workflow definition, recent
+  workflow runs and the shared receipt ledger. A changed definition, incomplete
+  evidence, pending job, previous failure, partial update, existing receipt or
+  unresolved earlier execution stops dispatch. The primary rejects any workflow
+  still carrying the native cron. Review Git blob hashes after workflow edits.
+* The dedicated Durable Object records the intent before the only outbound
+  POST. The ledger, the schedule decision and the email state are separate.
+  A duplicate tick, delayed event (30 minutes or more), mode change after a
+  decision, timed-out POST or ambiguous response cannot trigger another try.
+  The public Worker exposes no dispatch endpoint. Do not clear an intent.
+* A primary request carries only the main ref and `scheduled_day`. After
+  GitHub acquires its concurrency slot, the runner rechecks the UTC window
+  (03:17 to before 05:17), workflow identity, first attempt, checkout and fresh
+  ledger before it can read Dune. Manual runs leave the date blank and retain
+  the ordinary shared receipts and budget guardrails. Never retry an uncertain
+  charge. Reconcile against [execution receipts](DUNE-RECEIPTS.md) first.
+* The 07:17 check verifies the day's schedule record, matching completion
+  callback when dispatched, daily and chain coverage, both published feeds and
+  the x402 article. Check authenticated `/status` for `recovery.failure` and
+  the event IDs. Missing or failed evidence does not establish a missed run.
+  The normal failure relay and the separate GitHub 08:47 heartbeat remain.
+  Alerts use existing Resend settings and idempotency keys. New issues notify
+  once, ongoing issues are reminded at most daily, and all-clear sends a recovery.
+  No action from a notification can spend credits.
+
+### Cutover and rollback
+
+1. Obtain cutover approval. Confirm the live mode, schedule capacity, GitHub
+   main head, pending runs and receipt state. Preserve the existing Worker
+   bindings, secrets and deployment overrides. The scheduler needs a dedicated
+   `DUNE_RECOVERY_GITHUB_TOKEN` restricted to realdora/agenteconomy with Contents
+   read and Actions write for dispatch. Public read-only rehearsal does not
+   require a token. Never copy a personal CLI, deploy or Dune key to the Worker.
+2. Stage the Worker in `primary-observe` with the GitHub cron intact. Check
+   the 03:17 decision and 07:17 report. Check the actual trigger settings and
+   authentication before removing the native schedule. Do not send a paid test.
+3. Switch between collection days, after a verified successful run, leaving
+   time for propagation. Land the separate dispatch-only workflow change on
+   main and verify its blob hash against `primaryWorkflow`. Activate `primary`
+   before the next UTC day. The old and new clocks share the same daily decision.
+4. Verify one dispatch, one receipt per due key, real billed usage, the data
+   commit, both site feeds, Dashboard and both completion events. The next real cycle
+   confirms live delivery.
+5. For rollback, stop new dispatches with `primary-observe`, reconcile queued
+   work and charges, then restore the preceding GitHub workflow and `observe`
+   override. Verify its reviewed hash and cron. Preserve all receipts and remove
+   unused dispatch access. A manual catch-up requires its own duplicate check.
+
+Offline checks from the repository root
+
+```sh
+node --test ops/monitor/*.test.mjs scripts/test/refresh-policy.test.mjs
+npm test
+```

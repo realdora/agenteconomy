@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers'
 import { inspectFeeds, inspectEvents, notificationPlan, monitorHealthy, WORKFLOWS } from './core.mjs'
 import { readMini, inspectMini } from './mini.mjs'
-import { guardCron, guardEnabled, recover, recoveryIssues } from './schedule-guard.mjs'
+import { guardCron, primaryCron, primaryClock, guardEnabled, recover, recoveryIssues, collectionIssues } from './schedule-guard.mjs'
 import { receiptRequest } from './dune-receipts.mjs'
 
 const urls = {
@@ -86,8 +86,12 @@ export class MonitorState extends DurableObject {
           if(path==='/daily'){
             state.recovery=await guardStub(this.env).fetch(new Request('https://internal/schedule-guard'))
               .then(r=>r.ok?r.json():null).catch(()=>null)
-            issues.push(...recoveryIssues(state.recovery,now))
-          }else issues.push(...(state.issues||[]).filter(i=>i.id.startsWith('recovery.')))
+            issues.push(...recoveryIssues(state.recovery,now,this.env.DUNE_RECOVERY))
+          }else issues.push(...(state.issues||[]).filter(i=>i.id.startsWith('recovery.') &&
+            !['recovery.unconfirmed','recovery.incomplete'].includes(i.id)))
+          if(this.env.DUNE_RECOVERY==='primary'){
+            issues.push(...collectionIssues(state.recovery,state.events?.['Update Dune Data'],feeds.canonical,now))
+          }
         }
         if (this.env.MINI_MONITOR_ENABLED === 'true') {
           issues.push(...(path === '/daily' ? inspectMini(state.mini, now) : (state.issues || []).filter(i => i.id.startsWith('mini.'))))
@@ -135,12 +139,14 @@ const stub = env => env.MONITOR.get(env.MONITOR.idFromName('daily-data-monitor-v
 const guardStub=env=>env.MONITOR.get(env.MONITOR.idFromName('dune-schedule-guard-v1'))
 export default {
   async scheduled(event, env, ctx) {
-    if(event.cron===guardCron){
-      if(guardEnabled(env))ctx.waitUntil(guardStub(env).fetch(new Request('https://internal/schedule-guard',{
+    if(event.cron===guardCron || event.cron===primaryCron){
+      const selected=primaryClock(env)?primaryCron:guardCron
+      if(guardEnabled(env) && event.cron===selected)ctx.waitUntil(guardStub(env).fetch(new Request('https://internal/schedule-guard',{
         method:'POST',body:JSON.stringify({scheduledTime:event.scheduledTime})
       })).then(r=>{if(!r.ok)throw Error('Schedule guard failed')}))
       return
     }
+    if(event.cron!=='17 7 * * *')return
     ctx.waitUntil(stub(env).fetch(new Request('https://internal/daily', { method: 'POST' })).then(async r => {
       if (!r.ok) throw Error(`Daily monitor failed: HTTP ${r.status}`)
     }))

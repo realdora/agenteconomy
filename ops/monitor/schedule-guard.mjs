@@ -1,21 +1,25 @@
-// Scheduled-only rescue for a missing GitHub trigger. No Dune client or keys.
+// Only GitHub runs the collector. This clock holds no Dune credentials.
 import {completeX402Days} from './coverage.mjs'
 import {validDay, x402ContractIssues} from '../../scripts/dune/x402-contract.mjs'
 import {RECEIPT_QUERIES} from './dune-receipts.mjs'
 
 export const guardCron = '17 6 * * *'
+export const primaryCron = '17 3 * * *'
 const api = 'https://api.github.com/repos/realdora/agenteconomy'
 const workflow = '/actions/workflows/update-data.yml'
 const file = '.github/workflows/update-data.yml'
 export const reviewedWorkflow = '1eac1539c432b21401f47996ad70de314df4dde8'
+// This definition has no GitHub cron. Never start the primary against the old cron.
+export const primaryWorkflow = '14c1ef79d4583dbc8ef0eb4ecaad75948075bf56'
 const day = ms => new Date(ms).toISOString().slice(0,10)
 const DAY = 86400000
 const requireEvidence = ok => { if (!ok) throw Error('Missing or inconsistent recovery evidence') }
-const modes = ['observe','active']
+const modes = ['observe','active','primary-observe','primary']
 export const guardEnabled = env => modes.includes(env.DUNE_RECOVERY)
+export const primaryClock = env => ['primary-observe','primary'].includes(env.DUNE_RECOVERY)
 
 // Treat ambiguous or partial updates as an investigation, never a request to pay again.
-function feedStatus(data, now) {
+export function feedStatus(data, now) {
   requireEvidence(x402ContractIssues(data).length===0)
   const queries=data.meta.queries
   for(const key of Object.keys(RECEIPT_QUERIES)) {
@@ -48,7 +52,7 @@ function runStatus(payload,wid,now) {
   return 'missing'
 }
 
-function receiptStatus(body,now) {
+export function receiptStatus(body,now) {
   const delta=now-Date.parse(body.checkedAt)
   requireEvidence(delta>=-5000 && delta<60000)
   for(const [key,id] of Object.entries(RECEIPT_QUERIES)) {
@@ -87,9 +91,11 @@ async function inspect(stage, read) {
 // the intention durably before sending. A lost response cannot cause a retry.
 export async function recover({env,storage,scheduledTime,receipts,fetcher=fetch,clock=Date.now}) {
   if(!guardEnabled(env))return {status:'off'}
+  const primary=primaryClock(env)
+  const observe=['observe','primary-observe'].includes(env.DUNE_RECOVERY)
   const now=clock(), today=day(now)
   if(!Number.isFinite(scheduledTime) || day(scheduledTime)!==today ||
-    new Date(scheduledTime).toISOString().slice(11,16)!=='06:17' ||
+    new Date(scheduledTime).toISOString().slice(11,16)!==(primary?'03:17':'06:17') ||
     now<scheduledTime || now-scheduledTime>=30*60000)return {status:'outside-window'}
   const previous=await storage.get('guard')
   if(previous?.day>=today)return previous
@@ -106,7 +112,7 @@ export async function recover({env,storage,scheduledTime,receipts,fetcher=fetch,
         Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json',
         ...(env.DUNE_RECOVERY_GITHUB_TOKEN?{Authorization:'Bearer '+env.DUNE_RECOVERY_GITHUB_TOKEN}:{}),
         'Cache-Control':'no-cache',...(post?{'Content-Type':'application/json'}:{})},
-      ...(post?{body:JSON.stringify({ref:'main'})}:{})
+      ...(post?{body:JSON.stringify(primary?{ref:'main',inputs:{scheduled_day:today}}:{ref:'main'})}:{})
     })
     return r
   }
@@ -120,7 +126,7 @@ export async function recover({env,storage,scheduledTime,receipts,fetcher=fetch,
     return r.json()
   })
   try{
-    if(env.DUNE_RECOVERY!=='observe' && !env.DUNE_RECOVERY_GITHUB_TOKEN)
+    if(!observe && !env.DUNE_RECOVERY_GITHUB_TOKEN)
       throw new EvidenceFailure('configuration','no-token')
     const data=await read('feed','/contents/public/data.json?ref=main',true)
     const health=await inspect('feed-validation',()=>feedStatus(data,clock()))
@@ -128,7 +134,10 @@ export async function recover({env,storage,scheduledTime,receipts,fetcher=fetch,
     const [wf,blob]=await Promise.all([read('workflow',workflow),read('definition','/contents/'+file+'?ref=main')])
     if(wf?.state!=='active' || wf.path!==file || !Number.isSafeInteger(wf.id))
       throw new EvidenceFailure('workflow','unexpected-workflow')
-    if(blob?.sha!==reviewedWorkflow)throw new EvidenceFailure('definition','unreviewed')
+    const pinned=primary?primaryWorkflow:reviewedWorkflow
+    // Read-only rehearsals can also check the existing schedule before cutover.
+    if(blob?.sha!==pinned && !(primary && observe && blob?.sha===reviewedWorkflow))
+      throw new EvidenceFailure('definition','unreviewed')
     const since=encodeURIComponent('>='+day(now-7*DAY))
     const [runs,ledger]=await Promise.all([
       read('runs',workflow+'/runs?branch=main&per_page=100&created='+since),inspect('receipts',receipts)
@@ -138,7 +147,7 @@ export async function recover({env,storage,scheduledTime,receipts,fetcher=fetch,
     const spending=await inspect('receipt-validation',()=>receiptStatus(ledger,clock()))
     if(spending!=='clear')return save(spending)
     if(clock()-scheduledTime>=30*60000)throw new EvidenceFailure('clock','expired')
-    if(env.DUNE_RECOVERY==='observe')return save('would-dispatch')
+    if(observe)return save('would-dispatch')
   }catch(error){return save('check-failed',undefined,error)}
   await save('intent')
   try {
@@ -152,13 +161,32 @@ export async function recover({env,storage,scheduledTime,receipts,fetcher=fetch,
   }catch{return save('unknown')}
 }
 
-export function recoveryIssues(record,now) {
-  if(record?.day!==day(now))return [{id:'recovery.missing',detail:'未收到今日自动补跑检查结果，请核对定时器及 GitHub 运行记录。'}]
+export function recoveryIssues(record,now,mode=record?.mode) {
+  if(record?.day!==day(now) || record.mode!==mode)
+    return [{id:'recovery.missing',detail:'未收到今日对应模式的调度记录，请核对 Cloudflare 定时器及 GitHub 运行记录。'}]
   if(record.status==='check-failed' && record.failure){
     const {stage,reason}=record.failure
-    return [{id:'recovery.check-failed',detail:'补跑检查在 '+stage+' 步骤未通过（'+reason+'）。未发起补跑，请核对 GitHub 运行记录和采集回执。'}]
+    return [{id:'recovery.check-failed',detail:'调度检查在 '+stage+' 步骤未通过（'+reason+'）。未发起采集，请核对 GitHub 运行记录和采集回执。'}]
   }
   if(['check-failed','intent','unresolved','unknown','rejected'].includes(record.status))
-    return [{id:'recovery.'+record.status,detail:'自动补跑检查未通过或结果未确认（'+record.status+'）。请先核对 GitHub 与执行回执，系统不会重复发起。'}]
+    return [{id:'recovery.'+record.status,detail:'采集调度未通过或结果未确认（'+record.status+'）。请先核对 GitHub 与执行回执，系统不会重复发起。'}]
   return []
+}
+
+// A dispatch acknowledgement is not proof of collection. The independent
+// daily check also verifies both published feeds and the ordinary job relay.
+export function collectionIssues(record,event,data,now) {
+  if(record?.day!==day(now) || record.mode!=='primary')return []
+  const issues=[]
+  if(record.status==='sent' && (!event || event.conclusion!=='success' ||
+    (record.runId && record.runId!==event.id) || !(Date.parse(event.completedAt)>=Date.parse(record.at) &&
+      Date.parse(event.completedAt)<=now))){
+    issues.push({id:'recovery.unconfirmed',detail:'已发起今日采集，但还没有对应的成功回执。请核对 GitHub 任务和回调，勿重复运行。'})
+  }
+  if(['sent','already-ran','busy','has-receipts','partial','current'].includes(record.status)){
+    let current=false
+    try { current=feedStatus(data,now)==='current' } catch {}
+    if(!current)issues.push({id:'recovery.incomplete',detail:'今日采集未能确认完整发布，请检查 x402 日表、分链日期和查询保护状态。不会再次发起付费查询。'})
+  }
+  return issues
 }
