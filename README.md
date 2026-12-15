@@ -91,3 +91,20 @@ Treat a missing route as unknown. Do not combine these counts with Dashboard
 traffic, which includes upstream reads. The totals can include HEAD, conditional
 reads, bots, site checks and errors. They cannot establish successful external
 downloads, distinct users or which fields a local jq command selected.
+
+### Share and citation measurement
+
+Report links use `ae_report` with the report month and one of five channel labels. The original citation, canonical URL and PNG stay clean. The site records a share panel opening separately from successful clipboard calls, download clicks, native sharing and platform intents. Only a matching tagged report page can add channel information to a Dashboard click. Server-rendered metadata, data acquisition and refresh schedules are unchanged.
+
+Before release, follow the activation checklist in `ops/distribution/README.md` on the Dashboard branch. It covers the shared GA4 event dimensions, independent image endpoint and private 7-day or 28-day report. Keep both What’s New markers in sync, with Support the creator pinned above release items.
+
+The paired test uses local builds, intercepted requests, a mock publisher, mocked clipboard and share APIs, and a local analytics queue. Build this site with `NEXT_PUBLIC_GA_ID=G-AETEST0001` for the test only. Build the matching Dashboard checkout separately. With Playwright browsers available, run the following from this checkout.
+
+```sh
+node --test scripts/distribution.test.mjs
+export AE_DASH_ROOT=../dash
+node scripts/distribution-browser.mjs chromium
+node scripts/distribution-browser.mjs webkit
+```
+
+The browser test accepts an optional `AE_CHROME_BIN` executable, an existing screenshot directory `AE_QA_OUT` and a local share card fixture `AE_TEST_REPORT_PNG`. It uses a bundled PNG when no fixture is supplied. Run the template checks against a real test card before visual review.
