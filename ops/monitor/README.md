@@ -149,3 +149,39 @@ The reporter reads the local daily manifest, verifies the length and SHA-256 of 
 The v4 Worker checks the public PayAI supported response against the reviewed daily SQL for the published registry version. It reads only explicit mainnet fee payers from the v1 network name and the v2 network identifier. Devnet entries and wildcard signers do not establish mainnet coverage. Keep the version bindings in coverage.mjs in sync with generated SQL and run node --test ops/monitor/payai.test.mjs after changing membership.
 
 The reference check reports missing or malformed data and keeps the previous valid list through outages. A missing daily address creates a separate coverage issue. An unknown daily version requires review. This adds one public GET per actual feed inspection, leaves cron and delivery policy unchanged and never changes the address list. Cloudflare routed 100% of traffic to version `355de124-6b6a-4127-8883-262110de79e9` on 2026-12-12 at 16:54 UTC. The bundle was built from `9c2a46c`. The previous version was `6039e864-7f78-4b5f-9a88-3101b8c4d08d`. The read-only post-deploy health check passed. The stored monitorVersion reflects the most recent inspection and is only updated on a subsequent run. No manual daily check or test email was sent.
+
+## Optional missing-trigger guard (staged, off)
+
+The existing 00:17 UTC GitHub schedule, receipt ledger, monthly and run budgets,
+and 07:17 UTC monitor stay in place. The additional 06:17 UTC Worker event does
+nothing by default. It checks for a missing trigger, never retries a failed or
+partly paid run. The guard has a separate Durable Object and no public dispatch
+endpoint. It needs no Dune key.
+
+1. With approval, deploy in `DUNE_RECOVERY=observe`. The public repository
+   supports unauthenticated GETs. Rate limits fail closed. For private access
+   use a separate Worker secret `DUNE_RECOVERY_GITHUB_TOKEN` limited to this
+   repository with read access to Contents and Actions. Review the daily
+   monitor's recovery record, the run list and the ledger together.
+2. Only after explicit approval, grant Actions write on this repository and
+   select `active`. This may start the ordinary paid collection. Do not reuse
+   the deployment token. The only dispatch body is the main ref, no inputs.
+3. Disable with `off` and remove the separate token. No change to GitHub
+   schedules or the query definitions is required. Review a new workflow blob
+   before changing the pinned SHA. Never clear a dispatch intent to retry.
+
+A partial/current feed, same-day receipt or job, busy workflow, previous failure,
+unresolved receipt, changed workflow, incomplete evidence, or check delayed by
+30 minutes prevents dispatch. Intent is persisted before the network call. A
+timeout after intent must be checked in Actions and the ledger before manual
+intervention. A late GitHub schedule can still create a second job. Existing
+workflow serialization and query receipts handle that race. No guarantee of
+zero cost if the ordinary collection is started. Only production deployment
+and observation can verify the actual trigger and permissions.
+
+For a failed check, inspect the authenticated status record under
+`recovery.failure`. It includes the step and a fixed diagnostic code only.
+The public health page reports delivery and inspection health separately.
+Never infer a missed run from `check-failed` or from a late schedule alone.
+An observation that times out, is rate limited or exceeds its time window
+cannot dispatch a job. Leave the live override at `observe` during validation.

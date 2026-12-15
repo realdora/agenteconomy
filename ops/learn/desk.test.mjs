@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {plan,leads,standards,signal} from './desk.mjs'
+import {sources} from '../../scripts/commerce/sources.mjs'
+import {plan,leads,standards,signal,weeklyLeads,sourceHealth,discoveryInput} from './desk.mjs'
 test('Thursday catches a missed Tuesday, retries failed sources, and skips healthy checks',()=>{
   const ok={date:'2026-12-15',incomplete:false}
   assert.equal(plan(null,'2026-12-17',true),'weekly')
@@ -35,4 +36,41 @@ test('failed protocol reads keep the previous reference and cannot claim a new r
   const failed=await standards(next,async()=>{throw Error()})
   assert.equal(failed.AP2.status,'unavailable')
   assert.equal(failed.AP2.url,next.AP2.url)
+})
+
+test('only unavailable protocols are requested during the retry slot',async()=>{
+  const data={sha:'b'.repeat(40),commit:{committer:{date:'2026-12-14T07:00:00Z'}},tag_name:'v3',published_at:'2026-12-14T07:00:00Z'}
+  const before=await standards({},async()=>JSON.stringify([data]))
+  before.AP2.status='unavailable'
+  before.UCP.status='changed'
+  const reads=[]
+  const result=await standards(before,async target=>{reads.push(target.url);return JSON.stringify([data])},true)
+  assert.equal(reads.length,1)
+  assert.match(reads[0],/google-agentic-commerce/)
+  assert.equal(result.AP2.status,'unchanged')
+  assert.equal(result.UCP.status,'changed')
+  assert.equal(result.x402,before.x402)
+})
+
+test('old inventory and initial imports stay out of this week’s new commerce leads',()=>{
+  const row=(date,kind)=>({date,kind})
+  const added=row('2026-12-14','new'),revised=row('2026-12-15','revision'),first=row('2026-12-14','baseline')
+  const rows=[row('2026-12-13','new'),added,revised,first,row('2026-12-20','new')]
+  assert.deepEqual(weeklyLeads(rows,'2026-12-17'),{added:[added],revised:[revised],baseline:[first]})
+})
+
+test('missing or stale company sources do not count as successful reads',()=>{
+  const sourcesState=Object.fromEntries(sources.map(s=>[s.id,{lastSuccess:'2026-12-15'}]))
+  const state={date:'2026-12-15',sources:sourcesState}
+  assert.deepEqual(sourceHealth(state,'2026-12-17').failed,[])
+  delete sourcesState[sources[0].id]
+  sourcesState[sources[1].id].lastSuccess='2026-12-13'
+  sourcesState[sources[2].id].error='http-404'
+  const result=sourceHealth(state,'2026-12-17')
+  assert.equal(result.failed.length,3)
+  assert.equal(result.total,sources.length)
+  const retry=discoveryInput(state,'retry','2026-12-17')
+  assert.deepEqual(sources.filter(s=>retry.sources[s.id]?.error).map(s=>s.id),sources.slice(0,3).map(s=>s.id))
+  assert.equal(retry.sources[sources[2].id].error,'http-404')
+  assert.equal(sourcesState[sources[0].id],undefined)
 })

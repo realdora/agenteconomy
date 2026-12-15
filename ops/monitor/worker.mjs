@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers'
 import { inspectFeeds, inspectEvents, notificationPlan, monitorHealthy, WORKFLOWS } from './core.mjs'
 import { readMini, inspectMini } from './mini.mjs'
+import { guardCron, guardEnabled, recover, recoveryIssues } from './schedule-guard.mjs'
 import { receiptRequest } from './dune-receipts.mjs'
 
 const urls = {
@@ -33,6 +34,20 @@ export class MonitorState extends DurableObject {
     return this.ctx.blockConcurrencyWhile(async () => {
       const path = new URL(request.url).pathname
       if(path.startsWith('/dune-receipts/')) return receiptRequest(request,this.ctx.storage)
+      // Only a scheduled event can reach this internal object. The public
+      // router accepts neither this path nor a caller-provided dispatch body.
+      if(path==='/schedule-guard'){
+        if(request.method==='GET')return Response.json(await this.ctx.storage.get('guard') || null)
+        const {scheduledTime}=await request.json()
+        const receipts=async()=>{
+          const binding=this.env.MONITOR
+          const ledger=binding.get(binding.idFromName('dune-execution-receipts-v1'))
+          const response=await ledger.fetch(new Request('https://internal/dune-receipts/status',{signal:AbortSignal.timeout(4500)}))
+          if(!response.ok)throw Error('Receipt monitor unavailable')
+          return response.json()
+        }
+        return Response.json(await recover({scheduledTime,receipts,env:this.env,storage:this.ctx.storage}))
+      }
       const state = await this.ctx.storage.get('state') || {}
       if (path === '/status') return Response.json(state)
       const now = Date.now(), iso = new Date(now).toISOString()
@@ -67,6 +82,13 @@ export class MonitorState extends DurableObject {
         const inspected = inspectFeeds(feeds, observations, now)
         issues = inspected.issues; observations = inspected.observations
         issues.push(...inspectEvents(state.events, now))
+        if(guardEnabled(this.env)){
+          if(path==='/daily'){
+            state.recovery=await guardStub(this.env).fetch(new Request('https://internal/schedule-guard'))
+              .then(r=>r.ok?r.json():null).catch(()=>null)
+            issues.push(...recoveryIssues(state.recovery,now))
+          }else issues.push(...(state.issues||[]).filter(i=>i.id.startsWith('recovery.')))
+        }
         if (this.env.MINI_MONITOR_ENABLED === 'true') {
           issues.push(...(path === '/daily' ? inspectMini(state.mini, now) : (state.issues || []).filter(i => i.id.startsWith('mini.'))))
         }
@@ -110,8 +132,15 @@ export class MonitorState extends DurableObject {
 }
 
 const stub = env => env.MONITOR.get(env.MONITOR.idFromName('daily-data-monitor-v1'))
+const guardStub=env=>env.MONITOR.get(env.MONITOR.idFromName('dune-schedule-guard-v1'))
 export default {
-  async scheduled(_event, env, ctx) {
+  async scheduled(event, env, ctx) {
+    if(event.cron===guardCron){
+      if(guardEnabled(env))ctx.waitUntil(guardStub(env).fetch(new Request('https://internal/schedule-guard',{
+        method:'POST',body:JSON.stringify({scheduledTime:event.scheduledTime})
+      })).then(r=>{if(!r.ok)throw Error('Schedule guard failed')}))
+      return
+    }
     ctx.waitUntil(stub(env).fetch(new Request('https://internal/daily', { method: 'POST' })).then(async r => {
       if (!r.ok) throw Error(`Daily monitor failed: HTTP ${r.status}`)
     }))

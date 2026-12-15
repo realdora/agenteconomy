@@ -1,4 +1,4 @@
-// Usage: node scripts/dune/owned/preview-scope.mjs YYYY-MM-DD
+// Usage: node scripts/dune/owned/preview-scope.mjs YYYY-MM-DD [--payai-only]
 // Output goes to a new temporary directory only. Never patches or runs SQL.
 import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -11,6 +11,9 @@ import { questflowCandidate } from './questflow.mjs'
 const read = f => readFileSync(new URL(f,import.meta.url),'utf8')
 const hash = text => createHash('sha256').update(text).digest('hex')
 const from = process.argv[2]
+if (process.argv.length>4 || (process.argv.length===4 && process.argv[3]!=='--payai-only'))
+  throw Error('Expected only YYYY-MM-DD and optional --payai-only')
+const scope = process.argv[3] ? 'payai-only' : 'combined'
 const data = JSON.parse(read('../../../public/data.json'))
 const manifest = JSON.parse(read('manifest.json'))
 const baseline = JSON.parse(read('../baselines.json'))
@@ -24,8 +27,8 @@ if (!validDay(from) || from <= floor || Object.values(affected).some(key=>from <
 questflowCandidate(read(manifest.queries.x402Daily.generated),read(manifest.queries.x402Cumulative.generated))
 const dir = mkdtempSync(join(tmpdir(),'ae-scope-'))
 const review = {
-  from,active:false,
-  questflow:{network:'polygon',change:'Other to Questflow from boundary only',cumulativeDelta:0},
+  from,scope,active:false,
+  questflow:{network:'polygon',change:scope==='combined'?'Other to Questflow from boundary only':'held, no new attribution',cumulativeDelta:0},
   payaiSolana:{mint:usdcMint,signers:'legacy and mainnet',count:'distinct signatures',
     legs:'positive USDC between different token accounts',volume:'sum of priced eligible legs',
     missingBatches:'no inferred rows or backfill'},
@@ -35,7 +38,7 @@ for (const name of Object.keys(affected)) {
   const q = manifest.queries[name]
   const current = read(q.generated)
   if (hash(current)!==q.sqlSha256) throw Error('Rebuild and verify '+name+' before review')
-  const sql = candidateSql(name,current,from)
+  const sql = candidateSql(name,current,from,scope)
   writeFileSync(join(dir,name+'.sql'),sql)
   review.queries[name]={queryId:q.queryId, current:q.sqlSha256, candidate:hash(sql)}
 }
