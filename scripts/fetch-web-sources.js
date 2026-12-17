@@ -3,7 +3,7 @@
 // Adds dimensions on-chain payment flow can't give:
 //   1. agent-token market caps (capital dimension)  — CoinGecko categories + curated basket
 //   2. x402 service catalog (supply side)            — Coinbase x402 Bazaar discovery
-//   3. agent supply registries                       — official MCP Registry (+ Smithery corroboration)
+//   3. agent supply registries                       — official MCP Registry (Smithery historical snapshot)
 //   4. Virtuals ecosystem                            — launched agents, ACP agents, summed gross/jobs
 //   5. developer adoption index                      — npm + PyPI downloads, fixed SDK basket
 //   6. Masumi (Cardano) agent escrow txs             — Koios count on the payment contract
@@ -20,7 +20,7 @@
 import { checkedTokenSplit, displayTokenShare } from './dune/x402-contract.mjs'
 import { collectRadar } from './commerce/radar.mjs'
 import { collectCatalog, collectDownloads } from './quality/web-catalog.mjs'
-import { walkMcp } from './quality/registry-walk.mjs'
+import { collectSupply, collectVirtuals, historicalSmithery } from './quality/supply.mjs'
 import { writeFileSync, readFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
@@ -43,16 +43,6 @@ const BASKET = [
 const CATEGORIES = ['ai-agents', 'ai-agent-launchpad'] // category totals (with caveat)
 
 const CG = process.env.COINGECKO_BASE || 'https://api.coingecko.com/api/v3'
-const MCP_REGISTRY = 'https://registry.modelcontextprotocol.io/v0/servers'
-const SMITHERY = 'https://registry.smithery.ai/servers?pageSize=1'
-const VIRTUALS_APP = 'https://api.virtuals.io/api/virtuals'
-const VIRTUALS_ACP = 'https://acpx.virtuals.io/api/agents'
-// Since 2026-07-06 api.virtuals.io/api/virtuals REQUIRES a filters[chain] param
-// — an unscoped call 400s server-side ("Cannot set properties of undefined
-// (setting 'chain')"). So the launched total is summed per-chain. (acpx.virtuals
-// .io/api/agents is unaffected and actually rejects filters[chain].) Chains with
-// agents on 2026-07-10: BASE 53,374 · SOLANA 511 · ETH 2.
-const VIRTUALS_CHAINS = ['BASE', 'SOLANA', 'ETH']
 const KOIOS = 'https://api.koios.rest/api/v1/address_txs'
 // Masumi Network mainnet payment (escrow) contract — cross-verified against
 // their public explorer (31,022 txs matched exactly on 2026-06-10).
@@ -116,92 +106,9 @@ async function fetchAgentTokens() {
 async function getJsonRetry(url, opts = {}, attempts = 3) {
   let lastErr
   for (let i = 1; i <= attempts; i++) {
-    try { return await getJson(url, opts) } catch (e) { lastErr = e; await sleep(1500 * i) }
+    try { return await getJson(url, opts) } catch (e) { lastErr = e; if (i < attempts && e.cause?.code !== 'ENOTFOUND') await sleep(1500 * i); else break }
   }
   throw lastErr
-}
-
-// 3. Agent supply registries — official MCP Registry total (cursor walk; the
-// API exposes no total field) + Smithery's totalCount as corroboration.
-async function fetchAgentSupply(prev) {
-  if (prev?.walk?.exhausted && isFresh(prev)) { console.log('  agentSupply: fresh (<20h), reusing'); return prev }
-  const smithery = await getJsonRetry(SMITHERY)
-  const smitheryCount = num(smithery?.pagination?.totalCount)
-
-  const startedAt = new Date().toISOString()
-  const walk = await walkMcp(async cursor => {
-    if (cursor) await sleep(100)
-    const url = new URL(MCP_REGISTRY)
-    url.searchParams.set('limit', '100')
-    url.searchParams.set('version', 'latest')
-    if (cursor) url.searchParams.set('cursor', cursor)
-    return getJsonRetry(url.toString())
-  })
-  const officialCount = walk.count
-  if (officialCount < 1000) throw new Error(`MCP registry walk returned implausibly few servers (${officialCount})`)
-  if (smitheryCount <= 0) throw new Error('Smithery returned no totalCount')
-  return {
-    asOf: new Date().toISOString(),
-    officialMcpServers: officialCount, walk: {...walk, startedAt, method:'sequential-cursor'},
-    smitheryMcpServers: smitheryCount,
-    note: 'Official MCP Registry counted by full cursor walk (version=latest, includes all listing statuses). Smithery shown as corroboration — registries differ in inclusion criteria.',
-  }
-}
-
-// 4. Virtuals ecosystem — cheap totals every run; heavy per-agent aggregation
-// (gross agentic USD + jobs summed over every registered ACP agent) at most
-// once per ~20h. Our sums come from the primary per-agent records, not from
-// scraping their headline page.
-async function fetchVirtualsEcosystem(prev) {
-  // Sum the launched total across the chains Virtuals deploys on (the endpoint
-  // now demands a filters[chain] scope — see VIRTUALS_CHAINS note above).
-  let launchedAgents = 0
-  for (const chain of VIRTUALS_CHAINS) {
-    const page = await getJsonRetry(`${VIRTUALS_APP}?filters%5Bchain%5D=${chain}&pagination%5BpageSize%5D=1`)
-    launchedAgents += num(page?.meta?.pagination?.total)
-    await sleep(120)
-  }
-  const acpFirst = await getJsonRetry(`${VIRTUALS_ACP}?pagination%5BpageSize%5D=1`)
-  const acpRegisteredAgents = num(acpFirst?.meta?.pagination?.total)
-  if (launchedAgents <= 0 || acpRegisteredAgents <= 0) throw new Error('Virtuals totals missing')
-  // Plausibility ceiling on a remote-controlled walk length, matching the guard
-  // the Bazaar enumeration already has. Without it a malformed or hostile
-  // `total` drives an unbounded page loop that burns CI minutes and third-party
-  // quota before anything else notices. 200k agents is ~2000 pages — far above
-  // any real value, low enough to stop a runaway.
-  if (acpRegisteredAgents > 200000) {
-    throw new Error(`ACP total ${acpRegisteredAgents} implausibly large; refusing full enumeration`)
-  }
-
-  let aggregates
-  if (prev?.aggregates && isFresh(prev.aggregates)) {
-    aggregates = prev.aggregates
-    console.log('  virtuals aggregates: fresh (<20h), reusing')
-  } else {
-    const fields = 'fields%5B0%5D=grossAgenticAmount&fields%5B1%5D=totalJobCount&fields%5B2%5D=successfulJobCount'
-    let gross = 0, jobs = 0, successfulJobs = 0, scanned = 0
-    const pages = Math.ceil(acpRegisteredAgents / 100)
-    for (let page = 1; page <= pages; page++) {
-      const data = await getJsonRetry(`${VIRTUALS_ACP}?pagination%5BpageSize%5D=100&pagination%5Bpage%5D=${page}&${fields}`)
-      for (const r of data?.data || []) {
-        scanned += 1
-        gross += num(r.grossAgenticAmount)
-        jobs += num(r.totalJobCount)
-        successfulJobs += num(r.successfulJobCount)
-      }
-      await sleep(120)
-    }
-    if (scanned !== acpRegisteredAgents) throw new Error(`ACP walk incomplete: scanned ${scanned}/${acpRegisteredAgents}`)
-    aggregates = {
-      asOf: new Date().toISOString(),
-      grossAgenticUsd: Math.round(gross),
-      totalJobs: jobs,
-      successfulJobs,
-      agentsScanned: scanned,
-      note: 'Summed across every registered ACP agent record (public per-agent API) — independently computed, not scraped from the Virtuals stats page.',
-    }
-  }
-  return { asOf: new Date().toISOString(), launchedAgents, acpRegisteredAgents, aggregates }
 }
 
 // 6. Masumi Network (Cardano) — exact tx count + weekly history on the
@@ -400,8 +307,11 @@ async function main() {
   const sections = [
     ['agentTokens', () => fetchAgentTokens()],
     ['x402Services', () => collectCatalog()],
-    ['agentSupply', () => fetchAgentSupply(prev.agentSupply)],
-    ['virtuals', () => fetchVirtualsEcosystem(prev.virtuals)],
+    ['agentSupply', () => collectSupply(prev.agentSupply, { get: getJsonRetry })],
+    ['virtuals', () => collectVirtuals(prev.virtuals, {
+      get: getJsonRetry,
+      warn: (part, reason) => console.warn('::warning::Virtuals '+part+' unavailable:', reason),
+    })],
     ['devAdoption', () => collectDownloads(prev.devAdoption)],
     ['masumi', () => fetchMasumi(prev.masumi)],
     ['solanaAgents', () => fetchSolanaAgents(prev.solanaAgents)],
@@ -417,11 +327,16 @@ async function main() {
     else {
       console.warn(`::warning::${key} failed:`, results[i].reason?.message)
       out.staleSections.push(key)
-      if (key==='agentSupply' && prev[key] && !prev[key].walk?.exhausted) {
-        out[key]={...prev[key],note:'Historical count only. Pagination completion was not verified.'}
+      if (key==='agentSupply' && prev[key]) {
+        const note = prev[key].walk?.exhausted && prev[key].walk.count === prev[key].officialMcpServers
+          ? 'Last complete MCP registry scan. Smithery is a separate historical snapshot.'
+          : 'Historical count only. Pagination completion was not verified.'
+        out[key]={...prev[key],...historicalSmithery(prev[key]),note}
       } else if (prev[key]) { out[key] = prev[key]; console.warn(`${key}: reusing previous values`) }
     }
   })
+
+  if (out.virtuals?.staleParts?.length && !out.staleSections.includes('virtuals')) out.staleSections.push('virtuals')
 
   if (fulfilled === 0) throw new Error('all web sources failed and no prior data to reuse')
 
@@ -449,10 +364,10 @@ async function main() {
     console.log(`  x402 providers: ${out.x402Services.uniqueProviders.toLocaleString()} unique domains (${out.x402Services.totalListings.toLocaleString()} listings, top-2 hosts ${out.x402Services.top2ListingSharePct}%)`)
   }
   if (out.agentSupply) {
-    console.log(`  MCP servers: ${out.agentSupply.officialMcpServers.toLocaleString()} official registry (Smithery: ${out.agentSupply.smitheryMcpServers.toLocaleString()})`)
+    console.log(`  MCP servers: ${out.agentSupply.officialMcpServers.toLocaleString()} official registry`)
   }
   if (out.virtuals) {
-    console.log(`  Virtuals: ${out.virtuals.launchedAgents.toLocaleString()} launched, ${out.virtuals.acpRegisteredAgents.toLocaleString()} ACP agents` +
+    console.log(`  Virtuals: ${out.virtuals.launchedAgents?.toLocaleString() ?? 'unavailable'} launched, ${out.virtuals.acpRegisteredAgents?.toLocaleString() ?? 'unavailable'} ACP agents` +
       (out.virtuals.aggregates ? `, gross $${out.virtuals.aggregates.grossAgenticUsd.toLocaleString()}, ${out.virtuals.aggregates.totalJobs.toLocaleString()} jobs` : ''))
   }
   if (out.devAdoption) {

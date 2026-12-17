@@ -19,9 +19,14 @@ export function monitorHealthy(state, now, emailEnabled) {
 export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
   const issues = [], observations = {}
   const add = (id, detail) => issues.push({ id, detail })
+  const sourceNames = {
+    'web.virtuals':'Virtuals 上线量', 'web.virtualsRegistrations':'Virtuals ACP 注册量',
+    'web.virtualsAggregates':'Virtuals ACP 业务汇总', 'web.agentSupply':'MCP 官方目录',
+    'source.main':'主数据', 'source.extensions':'扩展数据', 'source.tempo':'Tempo'
+  }
   function freshness(id, stamp, hours) {
     const h = age(stamp, now)
-    if (!Number.isFinite(h) || h < -1 || h > hours) add(id, `最后有效时间 ${stamp || '缺失'}；允许延迟 ${hours} 小时。`)
+    if (!Number.isFinite(h) || h < -1 || h > hours) add(id, `${sourceNames[id] || id.split('.').at(-1)} 最后有效时间 ${stamp || '缺失'}；允许延迟 ${hours} 小时。`)
   }
   const utc = ms => new Date(ms).toISOString().slice(0,10)
   const today = utc(now)
@@ -101,6 +106,9 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
   }
   if (feeds.tempo && !feeds.tempo.error) freshness('source.tempo', feeds.tempo.updatedAt, 30)
   if (feeds.web && !feeds.web.error) {
+    const v = feeds.web.virtuals
+    freshness('web.virtuals',v?.launchedAsOf || v?.asOf,54)
+    freshness('web.virtualsRegistrations',v?.acpAsOf || v?.asOf,54)
     freshness('web.virtualsAggregates',feeds.web.virtuals?.aggregates?.asOf,72)
     const days=feeds.web.inferenceDemand?.days
     const inferenceEnd=Array.isArray(days)?days.filter(r=>validDay(r?.date)&&r.date<today).at(-1)?.date:null
@@ -123,8 +131,13 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
       else if(radar.meta.date<=today) observations.radarWeek=radar.meta.date
     }
     if(Array.isArray(feeds.web.staleSections)) for(const key of feeds.web.staleSections)
-      add('fallback.'+key,key+' 本轮采集失败，仍在使用旧快照。')
-    for (const key of ['agentTokens', 'x402Services', 'agentSupply', 'virtuals', 'devAdoption', 'masumi', 'solanaAgents', 'standardsAdoption', 'inferenceDemand', 'x402TokenSplit']) freshness(`web.${key}`, feeds.web[key]?.asOf, key === 'standardsAdoption' ? 192 : 54)
+      if (key === 'virtuals' && Array.isArray(v?.staleParts) && v.staleParts.length) {
+        const labels = {launches:'上线量',registrations:'ACP 注册量',aggregates:'ACP 平台汇总'}
+        const parts = v.staleParts.filter(k => Object.hasOwn(labels,k))
+        issues.push({id:'fallback.virtuals', signals:parts,
+          detail:'Virtuals '+parts.map(k=>labels[k]).join('、')+' 未刷新。请查看各自的最后有效日期。'})
+      } else add('fallback.'+key,key+' 本轮采集失败，仍在使用旧快照。')
+    for (const key of ['agentTokens', 'x402Services', 'agentSupply', 'devAdoption', 'masumi', 'solanaAgents', 'standardsAdoption', 'inferenceDemand', 'x402TokenSplit']) freshness(`web.${key}`, feeds.web[key]?.asOf, key === 'standardsAdoption' ? 192 : 54)
   }
   return { issues: [...new Map(issues.map(i => [i.id, i])).values()], observations: { ...previous, ...observations } }
 }
@@ -152,20 +165,67 @@ export function inspectEvents(events = {}, now = Date.now()) {
   } : issue)
 }
 
-export function notificationPlan(state, issues, now, { test = false } = {}) {
-  if (test) return { kind: 'test', ids: [], subject: '[Agent Economy] 监控测试邮件', text: '这是一封测试邮件，不代表生产故障。\n每日巡检一次；正常时不发邮件。异常首次通知，持续异常每天最多提醒一次，恢复后通知一次。' }
-  const ids = [...new Set(issues.map(i => i.id))].sort()
-  const notified = state.notifiedIds || []
-  if (!ids.length && !notified.length) return null
-  const newIssue = ids.some(id => !notified.includes(id))
-  const recovery = !ids.length && notified.length > 0
-  const reminder = ids.length && age(state.lastSentAt, now) >= 24
-  if (!newIssue && !recovery && !reminder) return null
-  const kind = recovery ? 'recovery' : newIssue ? 'alert' : 'reminder'
+// Feed failures are not evidence of recovery. Preserve previously observed
+// issues for the unavailable feed until another inspection can verify them.
+export function retainUnobserved(previous, issues) {
+  const active = new Set(issues.map(i=>i.id))
+  const dependencies = {
+    canonical: /^(contract\.|registry\.|activity\.|value\.|drop\.|hold\.|shape\.|gap\.|source\.(?!extensions|tempo)|coverage\.x402|page\.|publish\.)/,
+    web: /^(web\.|fallback\.|radar\.|commerce\.|coverage\.inferenceDemand)/,
+    extensions: /^(source\.extensions|window\.|coverage\.(acpV2|erc8004Sources))/,
+    tempo: /^source\.tempo$/,
+    apex: /^publish\.apex\./,
+    dashboard: /^publish\.dashboard\./,
+  }
+  for (const old of previous || []) {
+    if (active.has(old.id)) continue
+    const blocked = Object.entries(dependencies).some(([feed, ids])=>active.has('fetch.'+feed) && ids.test(old.id))
+    if (blocked || (old.id==='registry.coinbaseBase' && active.has('registry.reference')) ||
+        (old.id==='registry.payaiSolana' && active.has('registry.payaiVersion'))) issues.push(old)
+  }
+}
+
+// Remove only resolved notification IDs. Never mark a new alert sent before
+// provider acceptance. Old workers already stored notifiedIds, so an upgrade
+// does not replay the backlog. A newly discovered sub-part can still escalate.
+export function reconcileNotices(state, issues, now) {
+  const active = new Map(issues.map(i=>[i.id,i]))
+  const closed = (state.notifiedIds || []).filter(id=>!active.has(id))
+  if (closed.length) {
+    const at = new Date(now).toISOString()
+    state.recentResolutions = [...(state.recentResolutions || []), ...closed.map(id=>({id,at}))].slice(-50)
+  }
+  state.notifiedIds = (state.notifiedIds || []).filter(id=>active.has(id))
+  const signals = {}
+  for (const id of state.notifiedIds) {
+    const current = active.get(id).signals
+    if (!current) continue
+    const known = state.notifiedSignals?.[id] ?? current
+    signals[id] = current.filter(s=>known.includes(s))
+  }
+  state.notifiedSignals = signals
+}
+
+export function notificationPlan(state, issues, now, { test = false, daily = false } = {}) {
+  if (test) return { kind: 'test', ids: [], subject: '[Agent Economy] 监控测试邮件',
+    text: '仅测试投递。新增异常及时通知，持续的服务商活跃度变化每周汇总，恢复情况单独记录。' }
+  const sent = new Set(state.notifiedIds || [])
+  const changed = issues.filter(i=>!sent.has(i.id) ||
+    (state.notifiedSignals?.[i.id] && i.signals?.some(s=>!state.notifiedSignals[i.id].includes(s))))
+  const today = new Date(now).toISOString().slice(0,10)
+  const monday = daily && new Date(now).getUTCDay()===1 && state.lastActivityDigest !== today
+  const weekly = monday ? issues.filter(i=>i.id.startsWith('activity.facilitator.') && sent.has(i.id)) : []
+  if (!changed.length && !weekly.length) return null
+  const lines = []
+  if (changed.length) lines.push('新增或扩大范围的异常', ...changed.map(i=>'• '+i.detail))
+  if (weekly.length) lines.push('本周仍在观察的服务商', ...weekly.map(i=>'• '+i.detail))
+  lines.push('运行记录 https://github.com/realdora/agenteconomy/actions')
   return {
-    kind, ids,
-    subject: `[Agent Economy] ${recovery ? '监控异常已恢复' : newIssue ? '数据监控发现异常' : '数据异常仍未恢复'}`,
-    text: recovery ? '此前通知的异常已通过本次检查。\nhttps://dashboard.agenteconomy.to/' :
-      issues.map(i => `• ${i.detail}`).join('\n\n') + '\n\n影响：数据更新、归档或恢复能力可能受影响，具体范围见上方。Mini或备份异常不等于网站已停更。\n监控不会补零、修改生产数据或自动执行收费查询。\n运行记录：https://github.com/realdora/agenteconomy/actions\n分链页面：https://dashboard.agenteconomy.to/x402.html',
+    kind: changed.length ? 'alert' : 'weekly',
+    ids: issues.map(i=>i.id).sort(),
+    signals: Object.fromEntries(issues.filter(i=>i.signals).map(i=>[i.id,i.signals])),
+    digest: weekly.length ? today : undefined,
+    subject: '[Agent Economy] '+(changed.length?'数据监控发现异常':'服务商活动周报'),
+    text: lines.join('\n\n'),
   }
 }

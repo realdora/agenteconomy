@@ -1,5 +1,15 @@
 # Daily data monitor (pilot)
 
+## December 17 · Incident mail and independent source dates
+
+Keep the existing callbacks and 07:17 UTC inspection. Send only new issues or expanded coverage gaps after the first alert. Store resolutions separately in the last 50 entries of `recentResolutions`. A recurrence can alert again. A feed outage cannot resolve the incidents it hides. Known facilitator drops appear once in the Monday daily check, even if callbacks arrive repeatedly. No routine daily reminders or separate all-clear email. The provider retry window is unchanged.
+
+A new individual facilitator incident needs five complete reconciled days. Compare the last two days with the median of the first three. Both must be below 10% of a median of at least 1,000. Keep this reference until volume reaches 50%. Retire the verified November 18 Pieverse spike only. Keep the existing Polygon reference. The overall x402 rule below is unchanged.
+
+Virtuals launches, ACP registrations and ACP totals have independent dates and freshness checks. Keep incomplete scans out of the totals. The official MCP cursor must reach the end. Smithery is a dated historical record with no refresh deadline.
+
+Before a separately approved Worker release, verify and preserve the live schedule mode and triggers. The checked-in default is off. Deploying that default over a primary scheduler would stop automatic collection. After an ordinary inspection, verify `notificationPolicy=2026-12-17-incident-weekly` in authenticated status and compare the schedule and receipts. Do not trigger collection to test email.
+
 ## December 12 · Freshness checks prepared for deployment
 
 The daily check uses the last complete UTC day before both execution and inspection. The existing 06:00 UTC grace period remains in effect. The latest stored date cannot regress silently. A new fetch timestamp alone cannot clear stale ACP v2, ERC-8004 source, Virtuals aggregate or OpenRouter coverage. The extension feed is read from the canonical branch and its declared window is checked independently of event density. Monitor callbacks, delivery settings and spending controls are unchanged.
@@ -29,8 +39,8 @@ Status on 2026-09-15: **daily checks and Resend email are enabled**. One labelle
 ## User decision
 
 - One scheduled data check per day, not hourly.
-- No healthy daily email. Alert on a new problem, remind after 24 hours if unresolved, and notify once on recovery.
-- Immediate failure callbacks from existing workflows. Healthy completion callbacks do not trigger another data check. Recovery callbacks re-check active issues.
+- Use the December 17 incident policy. Healthy checks stay quiet.
+- Immediate failure callbacks from existing workflows. Successful callbacks re-check active issues and skip checks when all issues are clear.
 - Recipient is held in secrets, never committed to this public repository.
 - No automatic Dune executions, paid upgrades, data replacements or DNS migration.
 
@@ -60,7 +70,7 @@ Mail payload and idempotency key are saved before delivery. A failed request doe
 
 `wrangler deploy --dry-run --config ops/monitor/wrangler.jsonc`
 
-Confirmed: stale coverage despite fresh timestamps, missing optional source, missing day, cumulative regression, quiet healthy state, new alerts, 24h reminders, one recovery notification, missed workflow and recovered workflow. Local production snapshots pass after correcting Radar's weekly cadence. Worker bundle builds successfully. Cloudflare runtime is verified: unauthorized `/status` returns 401; authenticated real-data check returns 200 with zero issues (2026-09-15 21:24 UTC). The first live check exposed a non-public Tempo URL; it was corrected to the repository’s canonical feed and rechecked. Actual sending and Resend Delivered status are verified for test message `c0c3439f-eeb1-436b-9e55-1b46eaf202a6`. Public health returns 200 with email enabled. Inbox placement and real incident delivery are not yet independently verified. Relay and independent heartbeat were both verified on September 15.
+September 15 verification of the former policy: stale coverage despite fresh timestamps, missing optional source, missing day, cumulative regression, quiet healthy state, new alerts, 24h reminders, one recovery notification, missed workflow and recovered workflow. Local production snapshots pass after correcting Radar's weekly cadence. Worker bundle builds successfully. Cloudflare runtime is verified: unauthorized `/status` returns 401; authenticated real-data check returns 200 with zero issues (2026-09-15 21:24 UTC). The first live check exposed a non-public Tempo URL; it was corrected to the repository’s canonical feed and rechecked. Actual sending and Resend Delivered status are verified for test message `c0c3439f-eeb1-436b-9e55-1b46eaf202a6`. Public health returns 200 with email enabled. Inbox placement and real incident delivery are not yet independently verified. Relay and independent heartbeat were both verified on September 15.
 
 ## Activation checklist
 
@@ -97,7 +107,7 @@ Expiry reminders use server-owned dates and survive Mini going offline: Dune arc
 
 Authentication: `MINI_MONITOR_TOKEN` accepts POST `/mini` only. Its private Mini file is `~/.config/agenteconomy-data-pilot/mini-monitor.json` mode 0600. It cannot access state, trigger mail, or submit GitHub events. The admin token is not copied to Mini. Strict schema, 4 KiB body limit, timestamp checks and older-report rejection protect ingestion. No raw errors, credentials, SQL, business rows, or filesystem paths are transmitted.
 
-Heartbeat ingestion never sends mail or fetches website data. GitHub callbacks preserve existing Mini issues without rechecking them. The daily check computes Mini issues and uses the existing new-issue/24h-reminder/recovery policy and recipient. Authenticated admin GET `/mini-check` provides a read-only diagnostic preview without changing incident state or sending mail. `MINI_MONITOR_ENABLED=true` activates the daily evaluator; preview does not prove cron ran.
+Heartbeat ingestion never sends mail or fetches website data. GitHub callbacks preserve existing Mini issues without rechecking them. The daily check computes Mini issues and uses the incident policy and existing recipient. Authenticated admin GET `/mini-check` provides a read-only diagnostic preview without changing incident state or sending mail. `MINI_MONITOR_ENABLED=true` activates the daily evaluator; preview does not prove cron ran.
 
 Source of truth for delivery on Mini: `mini-monitor-health.json` (`externalAlertsConfigured`, lastSentAt, status). Older collector/backup files retain legacy `externalAlertsConfigured:false` placeholders; those fields are not consulted by this integration. R2 reports reflect successful upload receipts, not an independent cloud-side object read. A deleted remote object needs a restore drill or future independent R2 check. The restore-only R2 credential is still a separate pending task.
 
@@ -116,7 +126,7 @@ at most 1,440 samples with TCP states and process ownership, without IP addresse
 local ports per source address, using the highest count, not raw socket totals.
 
 The existing daily Mini reporter includes a bounded network summary. Alerts
-retain the existing daily schedule and 24-hour reminder policy. Local sampling
+follow the daily inspection schedule and incident policy. Local sampling
 is per minute; email delivery is not per minute. The reporter marks stale samples
 and recent port pressure; process details remain on the Mini. macOS 26.0–26.3
 hosts warn at 40 days uptime because of the TCP timer wrap defect. Upgrade to a
@@ -194,7 +204,7 @@ Dashboard build stay in force. Weekly sources keep their cadence.
   the event IDs. Missing or failed evidence does not establish a missed run.
   The normal failure relay and the separate GitHub 08:47 heartbeat remain.
   Alerts use existing Resend settings and idempotency keys. New issues notify
-  once, ongoing issues are reminded at most daily, and all-clear sends a recovery.
+  once. Only ongoing facilitator activity issues receive a weekly digest.
   No action from a notification can spend credits.
 
 ### Cutover and rollback

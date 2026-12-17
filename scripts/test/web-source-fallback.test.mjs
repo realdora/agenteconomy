@@ -15,7 +15,7 @@ test('failed web sections stay dated while an independent mirror refreshes even 
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const local=file=>join(dir,file)
   for(const name of ['public/data.json','scripts/fetch-web-sources.js','scripts/dune/x402-contract.mjs',
-    'scripts/quality/web-catalog.mjs','scripts/quality/registry-walk.mjs',
+    'scripts/quality/supply.mjs','scripts/quality/web-catalog.mjs','scripts/quality/registry-walk.mjs',
     ...['radar.mjs','radar-state.mjs','radar-seed.json','watch.mjs','sources.mjs'].map(k=>'scripts/commerce/'+k)]){
     mkdirSync(dirname(local(name)),{recursive:true})
     copyFileSync(join(root,name),local(name))
@@ -24,6 +24,8 @@ test('failed web sections stay dated while an independent mirror refreshes even 
   mkdirSync(local('ops'))
   const prev=read(join(root,'public/web-sources.json'))
   prev.devAdoption.asOf='2000-01-01T00:00:00Z'
+  prev.agentSupply.asOf='2001-01-01T00:00:00Z'
+  prev.agentSupply.smitheryAsOf='2000-01-01T00:00:00Z'
   delete prev.commerceMonitor
   delete prev.x402TokenSplit
   const fixture=[
@@ -42,6 +44,11 @@ test('failed web sections stay dated while an independent mirror refreshes even 
       assert(out.staleSections.includes(key))
       assert.deepEqual(out[key],prev[key])
     }
+    assert(out.staleSections.includes('agentSupply'))
+    assert.equal(out.agentSupply.asOf,prev.agentSupply.asOf)
+    assert.equal(out.agentSupply.smitheryAsOf,prev.agentSupply.smitheryAsOf)
+    assert.equal(out.agentSupply.smitheryStatus,'historical')
+    assert.match(out.agentSupply.note,/historical/i)
     assert.equal(out.x402TokenSplit.asOf,read(local('public/data.json')).x402.tokenSplit.asOf)
     assert(!out.staleSections.includes('x402TokenSplit'))
     if(!sidecar)assert.equal(out.commerceMonitor,undefined)

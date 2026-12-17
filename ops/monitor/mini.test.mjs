@@ -50,10 +50,10 @@ test('monthly restore verification is monitored independently of upload health',
  r.payload.backup.lastRestoredAt=new Date(now-36*86400000).toISOString();
  assert(inspectMini(r,now).some(i=>i.id==='mini.restoreCheck'));
 });
-test('infrastructure incidents use existing once-daily reminders and single recovery',()=>{
+test('infrastructure failures send immediately and quietly resolve',()=>{
  const issues=inspectMini(null,now),first=notificationPlan({},issues,now);assert.equal(first.kind,'alert')
  const state={notifiedIds:first.ids,lastSentAt:new Date(now).toISOString()}
- assert.equal(notificationPlan(state,issues,now+23*3600000),null);assert.equal(notificationPlan(state,issues,now+86400000).kind,'reminder');assert.equal(notificationPlan(state,[],now+86400000).kind,'recovery')
+ assert.equal(notificationPlan(state,issues,now+23*3600000),null);assert.equal(notificationPlan(state,issues,now+86400000),null);assert.equal(notificationPlan(state,[],now+86400000),null)
 })
 test('ingest rejects future, old, extra sensitive fields and oversized bodies',async()=>{
  const p=payload();p.sentAt=new Date(now).toISOString();assert.deepEqual(validateMini(p,now),p)

@@ -1,0 +1,79 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {collectSupply, collectVirtuals} from './supply.mjs'
+const now = '2026-12-17T22:00:00.000Z', old = '2026-12-15T00:00:00.000Z'
+const options = get=>({get,clock:()=>Date.parse(now),sleep:async()=>{}})
+const previous = {launchedAgents:100,acpRegisteredAgents:2,asOf:old,
+  aggregates:{asOf:old,agentsScanned:2,totalJobs:18,successfulJobs:10,grossAgenticUsd:47}}
+const total = n=>({meta:{pagination:{page:1,total:n}}})
+const agent = id=>({id,totalJobCount:3,successfulJobCount:2,grossAgenticAmount:'1.51'})
+
+test('official cursor reaches completion without Smithery, archive date survives subsequent scans',async()=>{
+  let page=0
+  const get=async url=>{
+    assert.equal(new URL(url).hostname,'registry.modelcontextprotocol.io')
+    const n=page++
+    return {servers:Array.from({length:100},(_,i)=>({server:{name:'server-'+(100*n+i)}})),
+      metadata:{count:100,nextCursor:page%10 ? 'cursor'+page : undefined}}
+  }
+  const first=await collectSupply({asOf:old,smitheryMcpServers:123},options(get))
+  assert.equal(first.walk.exhausted,true)
+  assert.equal(first.officialMcpServers,1000)
+  assert.equal(first.smitheryAsOf,old)
+  assert.equal(first.asOf,now)
+  const next=await collectSupply(first,{...options(get),clock:()=>Date.parse(now)+86400000})
+  assert.equal(next.smitheryAsOf,old)
+  assert.equal(next.smitheryStatus,'historical')
+  assert.equal((await collectSupply({},options(get))).smitheryMcpServers,undefined)
+  await assert.rejects(collectSupply({},options(async()=>({servers:[]}))),/invalid page/)
+})
+test('unavailable ACP preserves timestamps while launches advance, including across repeat failures',async()=>{
+  const opts=options(async url=>{
+    if(url.includes('acpx.')) throw Error('unavailable')
+    return total(200)
+  })
+  let r=await collectVirtuals(previous,opts)
+  assert.equal(r.launchedAgents,600)
+  assert.equal(r.launchedAsOf,now)
+  assert.equal(r.acpAsOf,old)
+  assert.deepEqual(r.staleParts,['registrations','aggregates'])
+  r=await collectVirtuals(r,opts)
+  assert.equal(r.acpAsOf,old)
+  assert.equal(r.acpRegisteredAgents,2)
+  assert.deepEqual(r.aggregates,previous.aggregates)
+  const cold=await collectVirtuals(undefined,opts)
+  assert.equal(cold.acpRegisteredAgents,undefined)
+  assert.equal(cold.aggregates,undefined)
+})
+test('failed launch chain cannot publish a partial sum, ACP resumes independently',async()=>{
+  const r=await collectVirtuals(previous,options(async url=>{
+    if(url.includes('SOLANA')) return {}
+    if(url.includes('fields')) return {...total(2),data:[agent(1),agent(2)]}
+    return total(2)
+  }))
+  assert.deepEqual(r.staleParts,['launches'])
+  assert.equal(r.launchedAgents,100)
+  assert.equal(r.launchedAsOf,old)
+  assert.equal(r.acpAsOf,now)
+  assert.equal(r.aggregates.asOf,now)
+  assert.equal(r.aggregates.totalJobs,6)
+  assert.equal(r.aggregates.grossAgenticUsd,3)
+})
+test('a changing total, missing page, duplicate agent or missing measurement keeps the prior aggregate only',async()=>{
+  for(const page of [{...total(4),data:[agent(1),agent(2)]},{...total(2),data:[agent(1)]},
+    {...total(2),data:[agent(1),agent(1)]},{...total(2),data:[agent(1),{id:2}]}]){
+    const r=await collectVirtuals(previous,options(async url=>url.includes('fields')?page:total(2)))
+    assert.equal(r.acpAsOf,now)
+    assert.equal(r.launchedAsOf,now)
+    assert.deepEqual(r.aggregates,previous.aggregates)
+    assert.deepEqual(r.staleParts,['aggregates'])
+  }
+})
+test('a fresh aggregate is reused without a second full walk',async()=>{
+  const requests=[]
+  const r=await collectVirtuals({...previous,aggregates:{...previous.aggregates,asOf:now}},
+    options(async url=>{requests.push(url);return total(2)}))
+  assert.equal(requests.length,4)
+  assert.equal(r.aggregates.totalJobs,18)
+  assert.deepEqual(r.staleParts,[])
+})

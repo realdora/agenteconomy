@@ -21,7 +21,7 @@ export function inspectX402Coverage(data, reference, previous = {}, now = Date.n
     if (reference?.error || !reference?.source) throw Error(reference?.error || 'Reference unavailable')
     const known = new Set((Array.isArray(coverage?.coinbaseBaseAddresses) ? coverage.coinbaseBaseAddresses : []).filter(a=>typeof a==='string').map(a=>a.toLowerCase()))
     const missing = currentCoinbaseBaseAddresses(reference.source).filter(a => !known.has(a))
-    if (missing.length) issues.push({ id: 'registry.coinbaseBase', detail: `Coinbase Base 参考名单出现 ${missing.length} 个未覆盖地址，需核验后更新；不会自动加入统计或执行付费查询。` })
+    if (missing.length) issues.push({ id: 'registry.coinbaseBase', signals:missing, detail: `Coinbase Base 参考名单出现 ${missing.length} 个未覆盖地址，需核验后更新；不会自动加入统计或执行付费查询。` })
   } catch (e) { issues.push({ id: 'registry.reference', detail: `无法核对 Coinbase Base 地址覆盖：${e.message}。` }) }
   const daily = completeX402Days(data,now), tail = daily.slice(-9), latest = daily.at(-1)?.day
   // Freeze the pre-incident baseline. A prolonged outage must not become the
@@ -37,19 +37,41 @@ export function inspectX402Coverage(data, reference, previous = {}, now = Date.n
   }
   if (drop) issues.push({id:'activity.x402Drop',detail:`x402 自 ${drop.since} 起骤降，事发前7日均值 ${Math.round(drop.baseline)} 笔；尚未连续两个完整日恢复到该基准的50%。需区分真实活动变化与覆盖缺口。`})
   observations['x402.activityDrop']=drop
-  const groups = (Array.isArray(data?.x402?.recentFacilitators) ? data.x402.recentFacilitators : []).filter(r=>r && r.day===latest && typeof r.project==='string' && validCount(r.txs))
-  const alerts = { ...(previous['x402.facilitatorAlerts']||{}) }
+  const alerts = Object.assign(Object.create(null),previous['x402.facilitatorAlerts'])
   if (latest && !issues.some(i=>i.id.startsWith('contract.'))) {
-    const counts = Object.fromEntries(groups.map(r=>[r.project,r.txs]))
-    const old = previous['x402.facilitatorDay']
-    const comparison = old?.day===latest ? old.previous : old
-    if (comparison && comparison.day<latest && Date.parse(latest)-Date.parse(comparison.day)<=3*DAY) {
-      for(const [name,n] of Object.entries(comparison.counts)) if(n>=1000 && (counts[name]||0)<n*.1 && !alerts[name]) alerts[name]={day:comparison.day,count:n}
+    // Migrate only the verified one-day spike. Other incidents (including
+    // Polygon) stay latched until measured recovery, even on a quiet week.
+    if (alerts.pieverse?.day==='2026-11-18' && alerts.pieverse.count===5511) delete alerts.pieverse
+    const byDay = new Map()
+    for (const row of data.x402.recentFacilitators) {
+      if (!byDay.has(row.day)) byDay.set(row.day,new Map())
+      byDay.get(row.day).set(row.project,row.txs)
     }
-    for(const [name,alert] of Object.entries(alerts)) if((counts[name]||0)>=alert.count*.5) delete alerts[name]
-    observations['x402.facilitatorDay']={day:latest,counts,previous:comparison ? {day:comparison.day,counts:comparison.counts}:null}
+    const last = byDay.get(latest)
+    if (last) {
+      for (const [name,alert] of Object.entries(alerts)) {
+        if ((last.get(name)||0)>=alert.count*.5) delete alerts[name]
+      }
+      observations['x402.facilitatorDay'] = {day:latest,counts:Object.fromEntries(last)}
+    }
+    // The rolling feed has five reconciled days. Missing breakdowns are
+    // unknown. A single spike or a single slow day cannot trigger an incident.
+    const days = daily.slice(-5)
+    if (days.length===5 && days.every(r=>byDay.has(r.day))) {
+      const maps = days.map(r=>byDay.get(r.day))
+      const names = new Set(maps.slice(0,3).flatMap(m=>[...m.keys()]))
+      for (const name of names) {
+        const values = maps.map(m=>m.get(name)||0)
+        const median = values.slice(0,3).sort((a,b)=>a-b)[1]
+        if (median>=1000 && values.slice(3).every(n=>n<median*.1) && !Object.hasOwn(alerts,name))
+          alerts[name] = {day:days[2].day,count:median,median:true}
+      }
+    }
   }
-  for(const [name,alert] of Object.entries(alerts)) issues.push({id:`activity.facilitator.${name}`,detail:`${name} 相比 ${alert.day} 的 ${alert.count} 笔骤降后尚未恢复；请核实活动或地址变化，不能仅因低值持续数日就视为恢复。`})
+  for (const [name,alert] of Object.entries(alerts)) {
+    const reference=alert.median?'截至 '+alert.day+' 的三日中位数':alert.day+' 的记录'
+    issues.push({id:'activity.facilitator.'+name,detail:name+' 的活动仍低于参考值的一半。'+reference+'为 '+alert.count+' 笔，请核对服务商活动和地址。'})
+  }
   observations['x402.facilitatorAlerts']=alerts
   return {issues,observations}
 }
@@ -107,7 +129,7 @@ export function inspectPayaiSolana(data, reference, previous) {
   const missing = known && check.filter(key=>!known.includes(key))
   if (missing?.length) {
     const labels = missing.slice(0,3).map(k=>k.slice(0,5)+'…'+k.slice(-5)).join('、')
-    issues.push({id:'registry.payaiSolana',detail:`PayAI ${payers?'当前':'上次有效'}清单有 ${missing.length} 个 Solana 主网手续费地址未纳入日表（${labels}）。请核对签名、转账行与历史覆盖。`})
+    issues.push({id:'registry.payaiSolana',signals:missing,detail:`PayAI ${payers?'当前':'上次有效'}清单有 ${missing.length} 个 Solana 主网手续费地址未纳入日表（${labels}）。请核对签名、转账行与历史覆盖。`})
   }
   return {issues,payers}
 }
