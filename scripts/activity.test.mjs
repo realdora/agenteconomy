@@ -175,3 +175,34 @@ test('company reports preserve qualifiers and reject unsafe links, duplicates an
     assert.equal(await getDisclosures(), null);
   } finally { feeds.fetchFeed = original; }
 });
+
+test('official directory counts require a complete scan and keep Smithery historical',()=>{
+  const doc = getStatDoc('how-many-mcp-servers-are-there');
+  const supply = {officialMcpServers:4000, asOf:'2026-12-16', walk:{exhausted:true,count:4000,pages:40,sha256:'a'.repeat(64)},
+    smitheryMcpServers:38, smitheryAsOf:'2026-11-04'};
+  const build = a=>doc.build({web:{updatedAt:'2026-12-17',agentSupply:a}});
+  assert.equal(build(supply).asOf,'2026-12-16');
+  assert.match(build(supply).rows[1].note,/Historical · November 4, 2026/);
+  assert.equal(build({...supply,walk:{...supply.walk,exhausted:false}}),null);
+  assert.equal(build({...supply,officialMcpServers:4100}),null);
+  assert.equal(build({...supply,walk:{...supply.walk,pages:39}}),null);
+  assert.equal(build({...supply,walk:{...supply.walk,sha256:undefined}}),null);
+  assert.equal(build({...supply,smitheryMcpServers:undefined}).rows.length,1);
+});
+
+test('Virtuals measurements show separate dates and undated counts never enter the census',()=>{
+  const data = {...main,updatedAt:'2026-12-17'};
+  const web = {virtuals:{launchedAgents:100, launchedAsOf:'2026-12-16', acpRegisteredAgents:60,
+    acpAsOf:'2026-12-14', staleParts:['registrations','aggregates'],
+    aggregates:{asOf:'2026-12-11',totalJobs:31,grossAgenticUsd:200}}};
+  const doc = getStatDoc('how-many-ai-agents-are-onchain');
+  const result = doc.build({data,web});
+  assert.match(result.answer,/100 launches as of December 16/);
+  assert.match(result.rows[3].note,/Last confirmed · December 14/);
+  const money = getStatDoc('how-much-money-do-ai-agents-move').build({data,web});
+  assert.match(money.answer,/31 job entries as of December 11/);
+  assert.equal(money.rows[1].note,'API sum · December 11, 2026');
+  const fallback = doc.build({data,web:{virtuals:{launchedAgents:100}}});
+  assert.equal(fallback.rows[0].value,'2,389,659');
+  assert.equal(fallback.chart.points.length,1);
+});

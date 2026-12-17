@@ -77,9 +77,14 @@ export type WebSourcesData = {
     categories: TokenCategory[];
   };
   x402Services: { uniqueProviders: number; totalListings: number; top2SharePct: number };
-  agentSupply: { officialMcpServers: number; smitheryMcpServers: number };
+  agentSupply: { officialMcpServers: number; smitheryMcpServers: number; asOf?: string; smitheryAsOf?: string; walk?: { exhausted?: boolean; count?: number; pages?: number; sha256?: string } };
   virtuals: {
     launchedAgents: number;
+    asOf?: string;
+    launchedAsOf?: string;
+    acpAsOf?: string;
+    staleParts?: string[];
+    aggregates?: { asOf: string; grossAgenticUsd: number; totalJobs: number; successfulJobs: number };
     acpRegisteredAgents: number;
     grossAgenticUsd: number;
     totalJobs: number;
@@ -204,10 +209,18 @@ export async function getWebSources(): Promise<WebSourcesData> {
         top2SharePct: num(d.x402Services?.top2ListingSharePct),
       },
       agentSupply: {
+        asOf: d.agentSupply?.asOf,
+        smitheryAsOf: d.agentSupply?.smitheryAsOf ?? d.agentSupply?.asOf,
+        walk: d.agentSupply?.walk,
         officialMcpServers: num(d.agentSupply?.officialMcpServers),
         smitheryMcpServers: num(d.agentSupply?.smitheryMcpServers),
       },
       virtuals: {
+        asOf: d.virtuals?.asOf,
+        launchedAsOf: d.virtuals?.launchedAsOf ?? d.virtuals?.asOf,
+        acpAsOf: d.virtuals?.acpAsOf ?? d.virtuals?.asOf,
+        staleParts: d.virtuals?.staleParts,
+        aggregates: d.virtuals?.aggregates,
         launchedAgents: num(d.virtuals?.launchedAgents),
         acpRegisteredAgents: num(d.virtuals?.acpRegisteredAgents),
         grossAgenticUsd: num(vAgg.grossAgenticUsd),
