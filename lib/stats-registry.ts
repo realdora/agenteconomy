@@ -239,26 +239,31 @@ const agentCensus: StatDoc = {
     const erc = num(r.totalAgents);
     const launched = num(web?.virtuals?.launchedAgents);
     const acp = num(web?.virtuals?.acpRegisteredAgents);
+    const launchDate = asOfLabel(web?.virtuals?.launchedAsOf ?? web?.virtuals?.asOf);
+    const acpDate = asOfLabel(web?.virtuals?.acpAsOf ?? web?.virtuals?.asOf);
+    const acpLabel = web?.virtuals?.staleParts?.includes("registrations") ? "Last confirmed" : "Recorded";
+    if (!erc) return null;
+    const showLaunches = launched > 0 && !!launchDate;
     const solRegs = arr(web?.solanaAgents?.registries);
     const solTotal = num(web?.solanaAgents?.totalAccounts) || solRegs.reduce((s, x) => s + num(x.accounts), 0);
     // Floor = only lower-bound-on-distinct-identity counts: ERC-8004 registrations
     // + Virtuals launches. Solana getProgramAccounts counts are UPPER bounds (they
     // include initialized-but-unused / duplicated entries), so they are reported
     // separately and never folded into the "at least" floor claim.
-    const floor = erc + launched;
+    const floor = erc + (showLaunches ? launched : 0);
     const stamp = asOfLabel(r.asOf ?? data?.updatedAt) ?? "the latest pipeline run";
     const solK = Math.round(solTotal / 100) / 10;
     const solSentence = solTotal
       ? ` Separately, up to ~${solK}K more are registered on two Solana agent registries (Metaplex MPL Agent Identity and SATI) — an upper bound from getProgramAccounts, held outside the floor.`
       : "";
     return {
-      answer: `As of ${stamp}, at least ${fmt(floor)} AI agent identities are registered on-chain across the registries agent economy measures directly: ${fmt(erc)} agents in ERC-8004 identity registries across ${fmt(r.chainsTracked)} chains, plus ${fmt(launched)} agents launched on Virtuals Protocol (${fmt(acp)} of them registered for ACP commerce). This is a floor, not a total — agents without on-chain identity are not countable by any methodology.${solSentence}`,
+      answer: `The tracked registries cover at least ${fmt(floor)} agent identities. ERC-8004 recorded ${fmt(erc)} registrations across ${fmt(r.chainsTracked)} chains on ${stamp}.${showLaunches ? ` Virtuals reported ${fmt(launched)} launches as of ${launchDate}.` : " Virtuals launches are excluded until a dated count is available."}${solSentence}`,
       asOf: r.asOf ?? data?.updatedAt ?? null,
       rows: [
         { label: "Countable on-chain agent identities", value: fmt(floor), note: "floor, not total" },
         { label: "ERC-8004 registered agents", value: fmt(erc), note: `${fmt(r.chainsTracked)} chains` },
-        { label: "Virtuals launched agents", value: fmt(launched), note: "Base" },
-        { label: "Virtuals ACP commerce agents", value: fmt(acp), note: "subset of launched" },
+        ...(showLaunches ? [{ label: "Virtuals launched agents", value: fmt(launched), note: launchDate }] : []),
+        ...(acp && acpDate ? [{ label: "Virtuals ACP commerce agents", value: fmt(acp), note: `${acpLabel} · ${acpDate}` }] : []),
         ...(solTotal
           ? [
               { label: "Solana registry agents", value: fmt(solTotal), note: "upper bound · outside floor" },
@@ -276,8 +281,8 @@ const agentCensus: StatDoc = {
         unit: "agents",
         points: [
           { label: "ERC-8004", value: erc },
-          { label: "Virtuals launched", value: launched },
-          { label: "Virtuals ACP", value: acp },
+          ...(showLaunches ? [{ label: "Virtuals launched", value: launched }] : []),
+          ...(acp && acpDate ? [{ label: `Virtuals ACP · ${acpDate}`, value: acp }] : []),
           ...(solTotal ? [{ label: "Solana (upper bound)", value: solTotal }] : []),
         ],
       },
@@ -790,47 +795,45 @@ const mcpServers: StatDoc = {
   question: "How many MCP servers are there?",
   shortTitle: "MCP server count",
   seoDescription:
-    "The current count of MCP (Model Context Protocol) servers in the official registry and on Smithery, tracked as the supply side of the agent economy.",
+    "See how many MCP servers the official Model Context Protocol registry lists, when the count was checked and how the directory is measured.",
   related: ["how-many-ai-agents-are-onchain", "how-big-is-the-agent-economy"],
   sources: [
     { label: "AgentEconomy · web and network sources", url: "https://agenteconomy.to/web-sources.json" },
     { label: "Official MCP registry", url: "https://registry.modelcontextprotocol.io/" },
-    { label: "Smithery", url: "https://smithery.ai/" },
+    { label: "Smithery API retirement", url: "https://www.smithery.ai/future" },
   ],
   sections: [
     {
-      heading: "Why a server count belongs in an agent-economy dataset",
+      heading: "How the registry count works",
       body: [
-        "MCP servers are the supply side of the agent economy: each one is a capability an agent can call — and increasingly, pay for. Counting them tracks how much machine-callable surface area exists, the same way counting storefronts tracks a retail economy. agent economy counts the official MCP registry by walking its full API (no sampling), with Smithery's directory as a second, partially-overlapping measure.",
-        "Registry counts are supply, not demand: a listed server may be popular, abandoned, or duplicated across directories, and the two directories overlap in unknown proportion — which is why they are reported side by side rather than summed. Directionally, the growth of these registries is one of the cleanest adoption signals the agent ecosystem has.",
+        "We follow the official registry’s pagination to the final page and count each server name once, using its latest version. If a scan is incomplete, the last verified count keeps its original date.",
+        "A listing describes a capability that an agent could use. It tells us little about demand. The historical Smithery directory overlaps with the official registry, so we keep the counts separate.",
       ],
     },
   ],
   build: ({ web }) => {
-    const official = Number(web?.agentSupply?.officialMcpServers) || 0;
-    const smithery = Number(web?.agentSupply?.smitheryMcpServers) || 0;
-    if (!official) return null;
-    const stamp = asOfLabel(web?.updatedAt) ?? "the latest crawl";
+    const supply = web?.agentSupply;
+    const official = Number(supply?.officialMcpServers);
+    const stamp = asOfLabel(supply?.asOf);
+    const walk = supply?.walk;
+    const pages = Number(walk?.pages);
+    if (!stamp || !Number.isSafeInteger(official) || official <= 0 ||
+        walk?.exhausted !== true || walk.count !== official || !Number.isSafeInteger(pages) ||
+        pages <= 0 || official > pages * 100 || !/^[a-f0-9]{64}$/.test(walk.sha256 ?? "")) return null;
+    const smithery = Number(supply.smitheryMcpServers);
+    const archived = asOfLabel(supply.smitheryAsOf ?? supply.asOf);
     return {
-      answer: `As of ${stamp}, the official MCP registry lists ${fmt(official)} servers, and Smithery's directory lists ${fmt(smithery)} — two partially-overlapping measures of how many machine-callable services agents can reach. Counts come from full registry walks, not samples, and refresh with the web-sources pipeline.`,
-      asOf: web?.updatedAt ?? null,
+      answer: `The official MCP registry listed ${fmt(official)} server names as of ${stamp}. This count covers the latest version of each name across all listing statuses.`,
+      asOf: supply.asOf ?? null,
       rows: [
-        { label: "Official MCP registry servers", value: fmt(official) },
-        { label: "Smithery directory servers", value: fmt(smithery), note: "overlaps official registry" },
+        { label: "Official MCP registry servers", value: fmt(official), note: stamp },
+        ...(archived && Number.isSafeInteger(smithery) && smithery > 0
+          ? [{ label: "Smithery directory", value: fmt(smithery), note: `Historical · ${archived}` }] : []),
       ],
-      chart: {
-        kind: "bars",
-        title: "MCP servers by directory",
-        unit: "servers",
-        points: [
-          { label: "Official registry", value: official },
-          { label: "Smithery", value: smithery },
-        ],
-      },
       extraFaq: [
         {
-          q: "Can these two counts be added together?",
-          a: "No — the directories overlap in unknown proportion, so summing them double-counts. Report them side by side, or pick the official registry as the conservative single figure.",
+          q: "Why is Smithery shown separately?",
+          a: "Smithery retired its API. We keep its last recorded value for reference and exclude it from the official MCP total.",
         },
       ],
     };
@@ -1329,19 +1332,21 @@ const moneyMoved: StatDoc = {
   build: ({ data, web }) => {
     if (!data) return null;
     const vol = num((data.x402 as Record<string, unknown>)?.totalVolume);
-    const gross = num((web?.virtuals as Record<string, unknown>)?.aggregates && ((web!.virtuals as Record<string, unknown>).aggregates as Record<string, unknown>).grossAgenticUsd);
-    const jobs = num((web?.virtuals as Record<string, unknown>)?.aggregates && ((web!.virtuals as Record<string, unknown>).aggregates as Record<string, unknown>).totalJobs);
+    const aggregate = web?.virtuals?.aggregates;
+    const observed = asOfLabel(aggregate?.asOf);
+    const gross = observed ? num(aggregate?.grossAgenticUsd) : 0;
+    const jobs = observed ? num(aggregate?.totalJobs) : 0;
     if (!vol) return null;
     const stamp = asOfLabel(data.updatedAt) ?? "the latest pipeline run";
     const perJob = jobs ? gross / jobs : 0;
     return {
-      answer: `Two figures, measured differently and not additive. As of ${stamp}, x402 has settled ${usd(vol)} of stablecoin on-chain — money that provably changed hands to pay for agent requests.${gross ? ` Separately, Virtuals ACP records ${usd(gross)} of gross agentic value across ${fmt(jobs)} agent jobs, summed independently from every registered agent's public record rather than taken from a platform statistics page.` : ""} Neither number is revenue, and both include test and infrastructure activity.`,
+      answer: `As of ${stamp}, x402 recorded ${usd(vol)} in on-chain transfer volume.${gross && jobs ? ` Virtuals ACP agent records totaled ${usd(gross)} in gross value across ${fmt(jobs)} job entries as of ${observed}.` : ""} The measures overlap and can include test or infrastructure activity. Neither measures revenue.`,
       asOf: data.updatedAt ?? null,
       rows: [
         { label: "x402 settled volume", value: usd(vol), note: "stablecoin, on-chain, measured" },
-        ...(gross ? [{ label: "Virtuals ACP gross agentic value", value: usd(gross), note: "summed per-agent, off-chain source" }] : []),
-        ...(jobs ? [{ label: "ACP jobs recorded", value: fmt(jobs) }] : []),
-        ...(perJob ? [{ label: "Average value per ACP job", value: `$${perJob.toFixed(2)}` }] : []),
+        ...(gross ? [{ label: "Virtuals ACP gross agentic value", value: usd(gross), note: `API sum · ${observed}` }] : []),
+        ...(jobs ? [{ label: "ACP jobs recorded", value: fmt(jobs), note: observed ?? undefined }] : []),
+        ...(perJob ? [{ label: "Average value per ACP job", value: `$${perJob.toFixed(2)}`, note: observed ?? undefined }] : []),
       ],
       extraFaq: [
         {

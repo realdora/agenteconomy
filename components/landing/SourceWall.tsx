@@ -34,7 +34,7 @@ const rows: Row[] = [
     label: "Agents & services",
     marks: [
       ["x402 Bazaar", "x402.png", "/agent-supply"], ["MCP Registry", "mcp.svg", "/agent-supply", 22],
-      ["Smithery", "smithery.png", "/agent-supply", 24], ["Virtuals API", "virtuals.png", "/agent-supply"],
+      ["Smithery archive", "smithery.png", "/agent-supply", 24], ["Virtuals API", "virtuals.png", "/agent-supply"],
     ],
   },
   {
