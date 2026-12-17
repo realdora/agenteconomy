@@ -69,6 +69,16 @@ const dates=new Map([
 const closed = rows => complete(rows,dates.get(rows),todayUTC)
 const infDays=complete(w.inferenceDemand.days,w.inferenceDemand.asOf,todayUTC,'date').slice(-30)
 const mcpText=mcp?fmt(w.agentSupply.officialMcpServers):'—'
+const observation=id=>quality.sources.find(s=>s.id===id)
+const supplyDate=id=>{
+  const source=observation(id)
+  if(!source?.asOf || !/^\d{4}-\d{2}-\d{2}/.test(source.asOf)) return 'Unavailable'
+  const historical=source.publication==='historical'
+  const old=source.publication==='previous snapshot' || source.freshness==='review'
+  return (historical?'Historical · ':old?'Last good · ':'As of ')+source.asOf.slice(0,10)
+}
+const virtuals=w.virtuals || {}
+const totals=virtuals.aggregates
 const pageDate={'x402':d.x402.asOf,'erc-8004':d.erc8004Registry.asOf,'virtuals-acp':acp?.to||d.virtualsAcp.asOf,
  'base-agentic':d.baseAgentic.asOf,'olas':d.olas.asOf,'tempo-mpp':tempo?.updatedAt,'masumi':w.masumi.asOf,
  'agentic-commerce':w.standardsAdoption.meta.date, market:w.agentTokens.asOf,'standards-adoption':w.standardsAdoption.meta.date,'agent-supply':w.agentSupply.asOf,
@@ -248,8 +258,8 @@ protoPage('virtuals-acp', {
     { l: 'Legacy memos', v: compact(d.virtualsAcp.totalMemos), f: fmt(d.virtualsAcp.totalMemos) },
     { l: `Daily memos · ${acpC.at(-1).day.slice(5)}`, v: fmt(acpC.at(-1).memos), f: 'last legacy observation' },
     { l: 'Unique senders · same day', v: fmt(acpC.at(-1).senders), f: 'addresses, not people' },
-    { l: 'Gross agentic value', v: '$' + compact(w.virtuals.aggregates.grossAgenticUsd), f: 'API sum · '+w.virtuals.aggregates.asOf.slice(0,10) },
-    { l: 'Total jobs', v: compact(w.virtuals.aggregates.totalJobs), f: 'API sum · '+w.virtuals.aggregates.asOf.slice(0,10) },
+    { l: 'Gross agentic value', v: totals ? '$' + compact(totals.grossAgenticUsd) : '—', f: supplyDate('virtualsAggregates') },
+    { l: 'Total jobs', v: totals ? compact(totals.totalJobs) : '—', f: supplyDate('virtualsAggregates') },
   ],
   charts: [
     ...(acp ? [{html:chartBox('ACP V2 completions per day','EVM · Job completion events · UTC',
@@ -331,21 +341,20 @@ const catalogGap=w.x402Services.duplicateListings
   ? ' The API reported '+fmt(w.x402Services.reportedTotal)+' listings. One entry was absent from both final-page checks and is excluded.' : ''
 mkPage('agent-supply', 'Agent supply', `
 ${kpis([
-  { l: 'Official MCP servers', v: mcpText, f: mcp?'unique names · '+w.agentSupply.asOf.slice(0,10):'pagination unverified' },
-  { l: 'Smithery servers', v: compact(w.agentSupply.smitheryMcpServers), f: 'overlaps official' },
-  { l: 'Virtuals launched', v: compact(w.virtuals.launchedAgents), f: 'platform total' },
+  { l: 'Official MCP servers', v: mcpText, f: mcp?supplyDate('agentSupply'):'pagination unverified' },
+  { l: 'Smithery servers', v: observation('smithery')?compact(w.agentSupply.smitheryMcpServers):'—', f: supplyDate('smithery') },
+  { l: 'Virtuals launched', v: virtuals.launchedAgents?compact(virtuals.launchedAgents):'—', f: supplyDate('virtuals') },
   { l: 'x402 provider domains', v: fmt(w.x402Services.uniqueProviders), f: sourceStamp('x402Services') },
   { l: 'Solana agent accounts', v: w.solanaAgents?fmt(w.solanaAgents.totalAccounts):'—', f: 'upper bound' },
 ])}
 ${sec('Supply by source', 'Where agents and services register.', `<div class="card pad">${hbars([
   ...(mcp?[{ label: 'Official MCP registry', value: w.agentSupply.officialMcpServers }]:[]),
-  { label: 'Smithery directory', value: w.agentSupply.smitheryMcpServers },
-  { label: 'Virtuals launched agents', value: w.virtuals.launchedAgents },
-  { label: 'Virtuals ACP agents', value: w.virtuals.acpRegisteredAgents },
+  ...(virtuals.launchedAgents?[{ label: 'Virtuals launched agents', value: virtuals.launchedAgents }]:[]),
+  ...(virtuals.acpRegisteredAgents?[{ label: 'Virtuals ACP · '+supplyDate('virtualsRegistrations'), value: virtuals.acpRegisteredAgents }]:[]),
   { label: 'x402 provider domains', value: w.x402Services.uniqueProviders },
   ...(w.solanaAgents?.registries ?? []).map(r => ({ label: r.label, value: r.accounts })),
 ], compact)}</div>`)}
-${fnotes([...(catalogStale?['Bazaar refresh incomplete. Provider and listing counts use the previous snapshot from '+esc(w.x402Services.asOf.slice(0,10))+' UTC.']:[]),'Directories overlap in unknown proportion — never sum across rows.', 'Solana counts come directly from on-chain registry programs — an upper bound of registrations, not active agents.', `We counted ${fmt(w.x402Services.totalListings)} listings across ${fmt(w.x402Services.uniqueProviders)} provider domains.${catalogGap}${catalogShare == null ? "" : ` The two largest hosts account for about ${fmt(catalogShare)}% of listings.`} Listing counts fluctuate more than the number of providers.`])}`)
+${fnotes(['The official MCP count uses a complete registry scan. The Smithery figure comes from the last available directory snapshot.',...(catalogStale?['Bazaar refresh incomplete. Provider and listing counts use the previous snapshot from '+esc(w.x402Services.asOf.slice(0,10))+' UTC.']:[]),'Directories overlap in unknown proportion — never sum across rows.', 'Solana counts come directly from on-chain registry programs — an upper bound of registrations, not active agents.', `We counted ${fmt(w.x402Services.totalListings)} listings across ${fmt(w.x402Services.uniqueProviders)} provider domains.${catalogGap}${catalogShare == null ? "" : ` The two largest hosts account for about ${fmt(catalogShare)}% of listings.`} Listing counts fluctuate more than the number of providers.`])}`)
 const sa = w.standardsAdoption
 const AGENT_CHECKS = [['ucp', 'UCP'], ['mcpServerCard', 'MCP server card'], ['agentSkills', 'Agent skills'], ['webBotAuth', 'web-bot-auth'], ['a2aAgentCard', 'A2A agent card'], ['acp', 'ACP'], ['mpp', 'MPP'], ['x402', 'x402'], ['ap2', 'AP2']]
 const saMap = Object.fromEntries(sa.rows.map(r => [r.check, r.value]))

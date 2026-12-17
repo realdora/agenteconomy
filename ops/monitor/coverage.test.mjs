@@ -20,8 +20,7 @@ test('two complete day drops alert; partial collection day cannot create a false
  assert.ok(!inspectX402Coverage(d,{source},{},now).issues.some(i=>i.id==='activity.x402Drop'))
 })
 test('disappearing major contributor remains an alert on same-day callbacks',()=>{
- const prior={'x402.facilitatorDay':{day:'2026-10-20',counts:{Coinbase:10000}}}
- const first=inspectX402Coverage(data,{source},prior,now)
+ const first=inspectX402Coverage(withGroups(),{source},{},now)
  assert.ok(first.issues.some(i=>i.id==='activity.facilitator.Coinbase'))
  const again=inspectX402Coverage(data,{source},first.observations,now)
  assert.ok(again.issues.some(i=>i.id==='activity.facilitator.Coinbase'))
@@ -44,7 +43,7 @@ test('rolling lows cannot erase incident; two genuinely recovered complete days 
  assert.equal(recovered.observations['x402.activityDrop'],null)
 })
 test('missing contributor stays alarming on next day even after a zero comparison',()=>{
- const first=inspectX402Coverage(data,{source},{'x402.facilitatorDay':{day:'2026-10-20',counts:{Coinbase:10000}}},now)
+ const first=inspectX402Coverage(withGroups(),{source},{},now)
  const next=structuredClone(data);next.meta.queries.x402Daily.executedAt='2026-10-23T02:00:00Z'
  next.x402.daily.push({day:'2026-10-22',txs:10});next.x402.recentFacilitators=[{day:'2026-10-22',project:'Other',txs:10}]
  const result=inspectX402Coverage(next,{source},first.observations,now)
@@ -84,4 +83,29 @@ test('page verification catches stale display even when JSON is correct, with a 
  assert.deepEqual(inspectX402Page(data,stale,Date.parse('2026-10-22T03:00:00Z')),[])
  assert.deepEqual(inspectX402Page(data,{source:'<p>recorded 10 transactions on 2026-10-21, the latest complete UTC day</p>'},now),[])
  assert.equal(inspectX402Page(data,{source:'new unrecognized layout'},now)[0].id,'page.x402')
+})
+
+function withGroups() {
+  const d=structuredClone(data)
+  d.x402.recentFacilitators=d.x402.daily.slice(-5).map(r=>({...r,project:'Coinbase'}))
+  return d
+}
+test('isolated peaks, a missing breakdown or one slow day cannot start a facilitator incident',()=>{
+  for(const counts of [[0,0,5511,4,0],[3000,4000,5000,3500,20],[5000,null,5000,3,1]]){
+    const d=withGroups()
+    d.x402.recentFacilitators=counts.flatMap((n,i)=>{
+      const r=d.x402.daily.at(i-5)
+      r.txs=10000
+      return n==null ? [] : [{day:r.day,project:'pieverse',txs:n},{day:r.day,project:'Other',txs:10000-n}]
+    })
+    const issues=inspectX402Coverage(d,{source},{},now).issues
+    assert(!issues.some(i=>i.id.startsWith('activity.facilitator.')))
+  }
+})
+test('only the audited peak is retired, while known quiet signers stay under observation',()=>{
+  const old={'x402.facilitatorAlerts':{pieverse:{day:'2026-11-18',count:5511},Polygon:{day:'2026-12-07',count:27274}}}
+  const out=inspectX402Coverage(data,{source},old,now)
+  assert.deepEqual(Object.keys(out.observations['x402.facilitatorAlerts']),['Polygon'])
+  old['x402.facilitatorAlerts'].pieverse.day='2026-12-13'
+  assert(inspectX402Coverage(data,{source},old,now).issues.some(i=>i.id.endsWith('.pieverse')))
 })

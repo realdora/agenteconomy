@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers'
-import { inspectFeeds, inspectEvents, notificationPlan, monitorHealthy, WORKFLOWS } from './core.mjs'
+import { inspectFeeds, inspectEvents, notificationPlan, reconcileNotices, retainUnobserved, monitorHealthy, WORKFLOWS } from './core.mjs'
 import { readMini, inspectMini } from './mini.mjs'
 import { guardCron, primaryCron, primaryClock, guardEnabled, recover, recoveryIssues, collectionIssues } from './schedule-guard.mjs'
 import { receiptRequest } from './dune-receipts.mjs'
@@ -96,13 +96,16 @@ export class MonitorState extends DurableObject {
         if (this.env.MINI_MONITOR_ENABLED === 'true') {
           issues.push(...(path === '/daily' ? inspectMini(state.mini, now) : (state.issues || []).filter(i => i.id.startsWith('mini.'))))
         }
+        retainUnobserved(state.issues, issues)
         issues = [...new Map(issues.map(i => [i.id, i])).values()]
         state.lastCheckedAt = iso
         state.monitorVersion = '2026-12-12-quality-v4'
+        state.notificationPolicy = '2026-12-17-incident-weekly'
         if (path === '/daily') state.lastDailyAt = iso
         state.issues = issues; state.observations = observations
       }
-      let plan = notificationPlan(state, issues, now, { test })
+      if (!test && !state.pending) reconcileNotices(state, issues, now)
+      let plan = notificationPlan(state, issues, now, { test, daily:path==='/daily' })
       // Save pending payload before sending. Same key/body can be retried after
       // an ambiguous network failure without duplicate delivery (24h window).
       if (state.pending && now - Date.parse(state.pending.at) < 86400000) plan = state.pending.plan
@@ -125,7 +128,12 @@ export class MonitorState extends DurableObject {
           const sent = await r.json()
           if (!sent.id) throw Error('Email provider did not return message ID')
           state.lastMail = { id: sent.id, at: iso, kind: plan.kind, status: 'provider-accepted' }
-          if (plan.kind !== 'test') { state.notifiedIds = plan.ids; state.lastSentAt = iso }
+          if (plan.kind !== 'test') {
+            state.notifiedIds = plan.ids
+            state.notifiedSignals = plan.signals || {}
+            if (plan.digest) state.lastActivityDigest = plan.digest
+            state.lastSentAt = iso
+          }
           delete state.pending; delete state.deliveryError
         } catch (error) { state.deliveryError = error.message }
       }

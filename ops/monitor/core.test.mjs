@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { healthyFeeds } from './fixtures/healthy-feeds.mjs'
-import { inspectFeeds, inspectRuns, inspectEvents, notificationPlan, monitorHealthy, WORKFLOWS } from './core.mjs'
+import { inspectFeeds, inspectRuns, inspectEvents, notificationPlan, reconcileNotices, retainUnobserved, monitorHealthy, WORKFLOWS } from './core.mjs'
 const now = Date.parse('2026-09-15T21:00:00Z')
 const feeds = () => healthyFeeds('2026-09-15T17:00:00Z')
 test('stale chain coverage cannot hide behind a fresh execution or overall timestamp', () => {
@@ -22,14 +22,14 @@ test('bad values do not replace last good comparison baseline', () => {
   assert.ok(result.issues.some(i => i.id === 'drop.x402.totalTxs'))
   assert.equal(result.observations['x402.totalTxs'], 100000000)
 })
-test('normal is quiet, first alert immediate, persistent reminder after 24h, recovery once', () => {
+test('normal is quiet, critical alerts arrive immediately, no daily repeats', () => {
   const issues = [{ id: 'coverage.x402Chains', detail: 'stale' }]
   assert.equal(notificationPlan({}, [], now), null)
   assert.equal(notificationPlan({}, issues, now).kind, 'alert')
   const sent = { notifiedIds: ['coverage.x402Chains'], lastSentAt: new Date(now).toISOString() }
   assert.equal(notificationPlan(sent, issues, now + 23 * 3600000), null)
-  assert.equal(notificationPlan(sent, issues, now + 24 * 3600000).kind, 'reminder')
-  assert.equal(notificationPlan(sent, [], now + 1000).kind, 'recovery')
+  assert.equal(notificationPlan(sent, issues, now + 24 * 3600000), null)
+  assert.equal(notificationPlan(sent, [], now + 1000), null)
   assert.equal(notificationPlan({ notifiedIds: [] }, [], now + 2000), null)
 })
 test('different issue triggers notification without waiting for tomorrow', () => {
@@ -120,4 +120,66 @@ test('web fallback, inner aggregate age and inference dates are independent',()=
   f.web.staleSections=['agentSupply']
   const ids=inspectFeeds(f,{},now).issues.map(i=>i.id)
   for(const key of ['web.virtualsAggregates','coverage.inferenceDemand','fallback.agentSupply'])assert(ids.includes(key))
+})
+
+test('migration ignores the old backlog, records partial resolution, and re-arms only that incident',()=>{
+  const existing = {id:'registry.payaiSolana',detail:'old gap',signals:['first']}
+  const stale = {id:'fallback.virtuals',detail:'old feed'}
+  const added = {id:'task.failed.Update Dune Data',detail:'new failure'}
+  const state = {notifiedIds:[existing.id,stale.id]}
+  reconcileNotices(state,[existing,stale],now)
+  assert.equal(notificationPlan(state,[existing,stale],now),null)
+  reconcileNotices(state,[existing,added],now)
+  const plan=notificationPlan(state,[existing,added],now)
+  assert.match(plan.text,/new failure/)
+  assert.doesNotMatch(plan.text,/old gap|old feed/)
+  assert.deepEqual(state.recentResolutions.map(x=>x.id),[stale.id])
+  assert.deepEqual(state.notifiedIds,[existing.id])
+  assert.equal(notificationPlan(state,[existing,stale],now).kind,'alert')
+  const expanded={...existing,signals:['first','second']}
+  reconcileNotices(state,[expanded],now)
+  assert.equal(notificationPlan(state,[expanded],now).kind,'alert')
+})
+
+test('weekly activity digest is limited to the Monday daily check and excludes other lingering incidents',()=>{
+  const monday=Date.parse('2026-12-21T07:17:00Z')
+  const active=[{id:'activity.facilitator.Polygon',detail:'activity'},{id:'registry.payaiSolana',detail:'old gap'}]
+  const state={notifiedIds:active.map(i=>i.id)}
+  assert.equal(notificationPlan(state,active,monday),null)
+  assert.equal(notificationPlan(state,active,monday-86400000,{daily:true}),null)
+  const plan=notificationPlan(state,active,monday,{daily:true})
+  assert.equal(plan.kind,'weekly')
+  assert.match(plan.text,/activity/)
+  assert.doesNotMatch(plan.text,/old gap/)
+  state.lastActivityDigest=plan.digest
+  assert.equal(notificationPlan(state,active,monday+60000,{daily:true}),null)
+  assert.equal(notificationPlan(state,active,monday+7*86400000,{daily:true}).kind,'weekly')
+})
+
+test('an unavailable feed cannot clear old notices or create a recovery loop',()=>{
+  const previous=[{id:'registry.payaiSolana',detail:'known'},{id:'fallback.virtuals',detail:'web'}]
+  const issues=[{id:'fetch.canonical'},{id:'fetch.web'}]
+  retainUnobserved(previous,issues)
+  const state={notifiedIds:previous.map(i=>i.id)}
+  reconcileNotices(state,issues,now)
+  assert.equal(state.recentResolutions,undefined)
+  assert.equal(state.notifiedIds.length,2)
+})
+
+test('a stale ACP registration is identified even with a fresh launch, no historical Smithery alarm',()=>{
+  const f=feeds()
+  const old='2026-09-10T00:00:00Z'
+  f.web.agentSupply.smitheryAsOf=old
+  f.web.virtuals.acpAsOf=old
+  f.web.virtuals.launchedAsOf=new Date(now).toISOString()
+  f.web.virtuals.staleParts=['registrations']
+  f.web.staleSections=['virtuals']
+  const {issues}=inspectFeeds(f,{},now)
+  assert.deepEqual(issues.map(i=>i.id).sort(),['fallback.virtuals','web.virtualsRegistrations'])
+  assert(issues.every(i=>i.detail.includes('ACP 注册量')))
+  const state={notifiedIds:['fallback.virtuals']}
+  reconcileNotices(state,issues,now)
+  const plan=notificationPlan(state,issues,now)
+  assert.match(plan.text,/54 小时/)
+  assert.doesNotMatch(plan.text,/未刷新/)
 })

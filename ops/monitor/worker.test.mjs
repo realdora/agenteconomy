@@ -30,7 +30,7 @@ test('Mini key can only submit reports; ingest is quiet, replay cannot freshen h
  assert.equal(network,0);assert(!memory.get('state').lastMail)
 })
 
-test('successful jobs with bad data still generate email; repeats dedupe; corrected data generates recovery',async t=>{
+test('successful jobs with bad data still generate email; repeats dedupe; corrected data records individual resolutions',async t=>{
  const originalFetch=globalThis.fetch, originalNow=Date.now
  const fixture=healthyFeeds(),data=fixture.canonical
  const instant=Date.parse(data.meta.queries.x402Daily.executedAt)+4*3600000
@@ -77,26 +77,29 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  delete data.meta.queries.x402Daily.refreshHold
  delete data.meta.queries.x402Chains.refreshHold
  const restored=await(await daily()).json()
- assert.deepEqual(restored.issues,[]);assert.equal(sent.length,3);assert.match(sent[2].subject,/恢复/)
+ assert.deepEqual(restored.issues,[]);assert.equal(sent.length,2)
+ assert.deepEqual(memory.get('state').notifiedIds,[])
+ assert(memory.get('state').recentResolutions.some(r=>r.id==='hold.x402Daily'))
+ assert.equal(memory.get('state').notificationPolicy,'2026-12-17-incident-weekly')
  assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
  // A healthy data file alone cannot prove that today's requested job completed.
  env.DUNE_RECOVERY='primary'
  memory.set('guard',{day:iso.slice(0,10),at:new Date(instant-3600000).toISOString(),mode:'primary',status:'sent',runId:1234})
  const lost=await(await daily()).json()
  assert.deepEqual(lost.issues.map(i=>i.id),['recovery.unconfirmed'])
- assert.equal(sent.length,4)
- assert.match(sent[3].text,/对应的成功回执/)
+ assert.equal(sent.length,3)
+ assert.match(sent[2].text,/对应的成功回执/)
  await daily()
- assert.equal(sent.length,4)
+ assert.equal(sent.length,3)
  const callback=await worker.fetch(new Request('https://worker/event',{
    method:'POST',headers:{Authorization:'Bearer admin-key'},
    body:JSON.stringify({name:'Update Dune Data',id:1234,completedAt:iso,conclusion:'success'})
  }),env)
  assert.deepEqual((await callback.json()).issues,[])
- assert.equal(sent.length,5)
- assert.match(sent[4].subject,/恢复/)
+ assert.equal(sent.length,3)
+ assert.equal(memory.get('state').recentResolutions.at(-1).id,'recovery.unconfirmed')
  await daily()
- assert.equal(sent.length,5)
+ assert.equal(sent.length,3)
 })
 
 test('only the dedicated scheduled event can reach recovery and it is off by default',async()=>{

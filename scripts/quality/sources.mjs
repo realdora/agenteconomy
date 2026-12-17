@@ -17,7 +17,10 @@ export function inspect(d,w,e,tempo,today) {
   if(w.agentTokens.basket.length!==4 || sum(w.agentTokens.basket,'mcap')!==w.agentTokens.basketMcap) errors.push('Token basket mismatch')
   if(!w.devAdoption.components.length || sum(w.devAdoption.components,'weeklyAvg4w')!==w.devAdoption.totalWeeklyAvg4w) errors.push('Package sum mismatch')
   for(const key of radarIssues(w.standardsAdoption,Date.parse(today))) issues.push('Radar review: '+key)
-  if(w.agentSupply.smitheryMcpServers<=0) errors.push('Invalid Smithery count')
+  // A retired directory cannot invalidate an independent official registry walk.
+  const smithery=w.agentSupply.smitheryMcpServers
+  const smitheryDate=w.agentSupply.smitheryAsOf || w.agentSupply.asOf
+  const historical=Number.isSafeInteger(smithery) && smithery>0 && valid(day(smitheryDate))
   if(w.x402Services.uniqueProviders>w.x402Services.totalListings) errors.push('Bazaar totals inconsistent')
   const cat=w.x402Services
   if(cat.reportedTotal!==undefined || cat.unreturnedListings!==undefined) {
@@ -56,7 +59,11 @@ export function inspect(d,w,e,tempo,today) {
     counts([walk.pages,walk.count]) && walk.pages>0 && walk.count>0 && walk.count<=walk.pages*100 &&
     /^[a-f0-9]{64}$/.test(walk.sha256)
   if(!mcp) issues.push('MCP cursor exhaustion unverified')
-  for(const k of w.staleSections||[]) issues.push(k+' failed on last refresh')
+  for(const k of w.staleSections||[]) {
+    if(k==='virtuals' && w.virtuals?.staleParts?.length) {
+      issues.push('Virtuals last confirmed values shown for '+w.virtuals.staleParts.join(', '))
+    } else issues.push(k+' failed on last refresh')
+  }
   const reg=complete(d.erc8004Registry.daily,d.erc8004Registry.asOf,today)
   const a=e?.acpV2, h=e?.erc8004Sources
   const ready=(key,v)=>v && valid(v.asOf) && e.runs?.[key]?.ok && e.runs[key].window?.end===v.asOf &&
@@ -84,7 +91,9 @@ export function inspect(d,w,e,tempo,today) {
       id==='acpV2'?'scripts/dune/acp-v2-jobs-window.sql':
       id==='erc8004Sources'?'scripts/dune/erc8004-sources-window.sql':
       id==='tempoMpp'?'scripts/index-tempo.mjs':'scripts/fetch-web-sources.js'
-    const fallback=(w.staleSections||[]).includes(({smithery:'agentSupply',virtualsAggregates:'virtuals'})[id]||id)
+    const part=({virtuals:'launches',virtualsRegistrations:'registrations',virtualsAggregates:'aggregates'})[id]
+    const fallback=part && Array.isArray(w.virtuals?.staleParts)
+      ? w.virtuals.staleParts.includes(part) : (w.staleSections||[]).includes(part?'virtuals':id)
     const withheld=id==='agentSupply'&&!mcp || id==='acpV2'&&!acp || id==='erc8004Sources'&&!host
     sources.push({id,source,metric,limitation,check,reference,executionId:run?.executionId,asOf,ttlHours:ttl,
       freshness:status, publication:withheld?'withheld':fallback?'previous snapshot':'snapshot'})
@@ -109,15 +118,21 @@ export function inspect(d,w,e,tempo,today) {
     ['agentTokens','CoinGecko','Four-token market cap','Curated subset','Basket sum'],
     ['x402Services','Coinbase Bazaar','Distinct hosts',cat.duplicateListings?'Repeated page boundary counted once':cat.unreturnedListings?'One unreturned listing excluded':'Listings, not paid services','Page boundaries'],
     ['agentSupply','MCP Registry','Latest listings','All statuses','Terminal cursor'],
-    ['agentSupply','Smithery','Server listings','Overlaps MCP','Positive count'],
-    ['virtuals','Virtuals API','Listed agents','Platform scope','Reported total'],
+
     ['devAdoption','npm + PyPI','Weekly downloads','Not unique developers','Package basket'],
     ['masumi','Koios','Escrow transactions','Not completed sales','Weekly sum'],
     ['solanaAgents','Solana RPC','Registry accounts','Upper bound','Registry sum'],
     ['standardsAdoption','Cloudflare Radar','Domain detections','Differing denominators','Scan date',240],
     ['inferenceDemand','OpenRouter','Model tokens','Includes non-agent traffic','Daily sum']
-  ]) add(src==='Smithery'?'smithery':id,src,metric,limit,check,id==='standardsAdoption'?w[id]?.meta?.date:w[id]?.asOf,ttl)
-  add('virtualsAggregates','Virtuals ACP API','Sum of per-agent jobs','May count both parties','Page count',w.virtuals.aggregates?.asOf,72)
+  ]) add(id,src,metric,limit,check,id==='standardsAdoption'?w[id]?.meta?.date:w[id]?.asOf,ttl)
+  if(historical) sources.push({
+    id:'smithery',source:'Smithery',metric:'Historical server listings',limitation:'Archived separately from MCP',
+    check:'Last recorded count',reference:'https://www.smithery.ai/future',asOf:smitheryDate,
+    freshness:'historical',publication:'historical',ttlHours:null
+  })
+  add('virtuals','Virtuals API','Launched agents','Base, Solana and Ethereum','Chain totals',w.virtuals?.launchedAsOf || w.virtuals?.asOf)
+  add('virtualsRegistrations','Virtuals ACP API','Registered agents','Platform scope','Reported total',w.virtuals?.acpAsOf || w.virtuals?.asOf)
+  add('virtualsAggregates','Virtuals ACP API','Sum of per-agent jobs','May count both parties','Page count',w.virtuals?.aggregates?.asOf,72)
   const catalogSource=sources.find(r=>r.id==='x402Services')
   if(catalogSource.publication==='previous snapshot') catalogSource.freshness='review'
   if(cat.walk!=null){

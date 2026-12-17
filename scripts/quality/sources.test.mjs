@@ -82,3 +82,22 @@ test('Bazaar evidence ties raw pagination and distinct URLs to publication statu
   for(const broken of [{pages:0},{crossWidth:100},{total:0},{distinctUrls:0},{headRechecked:false},{sha256:''}])
     assert.ok(verify(broken).errors.includes('Bazaar catalog evidence inconsistent'))
 })
+
+test('historical Smithery and unavailable ACP do not mark fresh MCP or launches as old',()=>{
+  const w=read('web-sources')
+  const today='2026-12-17'
+  w.agentSupply.smitheryAsOf='2026-10-30T00:00:00Z'
+  w.virtuals.launchedAsOf='2026-12-17T00:00:01Z'
+  w.virtuals.acpAsOf='2026-12-12T00:00:01Z'
+  w.virtuals.staleParts=['registrations','aggregates']
+  w.staleSections=['virtuals']
+  const q=inspect(read('data'),w,read('coverage-extensions'),read('tempo-data'),today)
+  const src=id=>q.sources.find(s=>s.id===id)
+  assert.equal(src('smithery').publication,'historical')
+  assert.equal(src('smithery').asOf,w.agentSupply.smitheryAsOf)
+  assert.equal(src('agentSupply').publication,'snapshot')
+  assert.equal(src('virtuals').publication,'snapshot')
+  assert.equal(src('virtualsRegistrations').publication,'previous snapshot')
+  assert.equal(src('virtualsAggregates').publication,'previous snapshot')
+  assert(!q.issues.some(i=>i.includes('smithery')))
+})
