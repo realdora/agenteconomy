@@ -1,60 +1,60 @@
 {
-  "updatedAt": "2026-12-18T04:27:52.934Z",
+  "updatedAt": "2026-12-18T12:10:35.891Z",
   "schema": 2,
   "staleSections": [
     "x402Services",
     "virtuals"
   ],
   "agentTokens": {
-    "asOf": "2026-12-18T04:27:53.590Z",
+    "asOf": "2026-12-18T12:10:36.277Z",
     "basket": [
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 209755720,
-        "price": 0.090738,
-        "change24h": 9.27544
+        "mcap": 206106036,
+        "price": 0.089165,
+        "change24h": 2.72921
       },
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 178153391,
-        "price": 0.270592,
-        "change24h": 3.52972
+        "mcap": 177816363,
+        "price": 0.270079,
+        "change24h": 0.94228
       },
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 148089590,
-        "price": 0.061928,
-        "change24h": 4.0427
+        "mcap": 150865937,
+        "price": 0.063092,
+        "change24h": 2.923
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9028982,
-        "price": 0.02947641,
-        "change24h": 3.32598
+        "mcap": 9072138,
+        "price": 0.02962146,
+        "change24h": 1.40316
       }
     ],
-    "basketMcap": 545027683,
-    "basketVol24h": 90737764,
+    "basketMcap": 543860474,
+    "basketVol24h": 87265999,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 2494272842,
-        "vol24h": 226088228,
-        "updatedAt": "2026-12-18T04:24:40.000Z"
+        "mcap": 2549477027,
+        "vol24h": 209999128,
+        "updatedAt": "2026-12-18T12:02:50.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 617642899,
-        "vol24h": 100291650,
-        "updatedAt": "2026-12-18T04:24:40.000Z"
+        "mcap": 613487778,
+        "vol24h": 97319624,
+        "updatedAt": "2026-12-18T12:02:50.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
@@ -96,7 +96,7 @@
   },
   "virtuals": {
     "launchedAgents": 60328,
-    "launchedAsOf": "2026-12-18T04:27:55.066Z",
+    "launchedAsOf": "2026-12-18T12:10:37.832Z",
     "acpRegisteredAgents": 44684,
     "acpAsOf": "2026-12-17T05:00:48.388Z",
     "aggregates": {
@@ -167,7 +167,7 @@
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2026-12-18T04:27:56.066Z",
+    "asOf": "2026-12-18T12:10:41.667Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
