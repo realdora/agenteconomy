@@ -1,41 +1,41 @@
 {
-  "updatedAt": "2026-12-18T03:20:40.455946Z",
+  "updatedAt": "2026-12-19T03:21:23.531661Z",
   "meta": {
     "schema": 3,
     "queries": {
       "x402Cumulative": {
         "queryId": 8748138,
-        "executionId": "01MA3JK17CTXGBNZN08H232PE8",
-        "executedAt": "2026-12-18T03:20:03.502537Z",
-        "lastCostCredits": 4.371911765,
-        "lastWindowStart": "2026-12-13"
+        "executionId": "01MA651KBV565FACRFWKVZ3XM0",
+        "executedAt": "2026-12-19T03:20:53.710518Z",
+        "lastCostCredits": 5.155441177,
+        "lastWindowStart": "2026-12-14"
       },
       "x402Daily": {
         "queryId": 8748139,
-        "executionId": "01MA3JM1GFAT7124QAG4C8Z5F3",
-        "executedAt": "2026-12-18T03:20:40.455946Z",
-        "lastCostCredits": 2.367205883,
-        "lastWindowStart": "2026-12-13"
+        "executionId": "01MA6528P673A4SM936TRD3DD2",
+        "executedAt": "2026-12-19T03:21:23.531661Z",
+        "lastCostCredits": 3.178970589,
+        "lastWindowStart": "2026-12-14"
       },
       "baseAgentic": {
         "queryId": 8748141,
-        "executionId": "01MA3JHC3TWP6MRGHXJWJX03Z2",
-        "executedAt": "2026-12-18T03:19:29.892926Z",
-        "lastCostCredits": 5.515441177
+        "executionId": "01MA64ZFX1SHQTREJFRTKABAS0",
+        "executedAt": "2026-12-19T03:20:33.310767Z",
+        "lastCostCredits": 6.249558824
       },
       "virtualsAcp": {
         "queryId": 7881007,
-        "executionId": "01MA3JH61AF3KPRCW47SA7ZXXC",
-        "executedAt": "2026-12-18T03:18:37.245935Z",
-        "lastCostCredits": 0.350970589,
+        "executionId": "01MA64ZA1YQSVJ1SVVRJD98W6G",
+        "executedAt": "2026-12-19T03:19:24.721182Z",
+        "lastCostCredits": 0.662617648,
         "lastWindowStart": "2026-11-28"
       },
       "erc8004Registry": {
         "queryId": 7881124,
-        "executionId": "01MA103SD1W3FN038FHF5KHWWT",
-        "executedAt": "2026-12-17T03:18:26.39513Z",
-        "lastCostCredits": 0.856617648,
-        "lastWindowStart": "2026-12-10"
+        "executionId": "01MA64WTQ8RB99WC55AZT8XSV6",
+        "executedAt": "2026-12-19T03:18:08.13591Z",
+        "lastCostCredits": 0.715441177,
+        "lastWindowStart": "2026-12-13"
       },
       "olas": {
         "queryId": 7881008,
@@ -46,16 +46,16 @@
       },
       "x402TokenSplit": {
         "queryId": 8748140,
-        "executionId": "01MA3JGNDZPYT8SW4KP48NETRQ",
-        "executedAt": "2026-12-18T03:18:29.511183Z",
-        "lastCostCredits": 1.386029412
+        "executionId": "01MA64XV26C31M6YG47PEQSAC8",
+        "executedAt": "2026-12-19T03:19:15.648329Z",
+        "lastCostCredits": 1.414264706
       },
       "x402Chains": {
         "queryId": 8734676,
-        "executionId": "01MA3JFZNQDCZP35G08DS4P339",
-        "executedAt": "2026-12-18T03:18:15.554908Z",
-        "lastCostCredits": 4.018970589,
-        "lastWindowStart": "2026-12-13"
+        "executionId": "01MA64X5SRYV3TYZRK95WP27P8",
+        "executedAt": "2026-12-19T03:18:29.491007Z",
+        "lastCostCredits": 5.233088236,
+        "lastWindowStart": "2026-12-14"
       }
     }
   },
@@ -112,9 +112,9 @@
     }
   ],
   "x402": {
-    "asOf": "2026-12-18T03:20:03.502537Z",
-    "totalTxs": 215110210,
-    "totalVolume": 44491055,
+    "asOf": "2026-12-19T03:20:53.710518Z",
+    "totalTxs": 215264129,
+    "totalVolume": 44510550,
     "facilitatorsTracked": 18,
     "monthly": [
       {
@@ -189,15 +189,11 @@
       },
       {
         "month": "Dec 26",
-        "txs": 5724191,
-        "vol": 583128
+        "txs": 5878110,
+        "vol": 602623
       }
     ],
     "daily": [
-      {
-        "day": "2026-10-19",
-        "txs": 90084
-      },
       {
         "day": "2026-10-20",
         "txs": 73844
@@ -433,9 +429,68 @@
       {
         "day": "2026-12-17",
         "txs": 203823
+      },
+      {
+        "day": "2026-12-18",
+        "txs": 149629
       }
     ],
     "recentFacilitators": [
+      {
+        "day": "2026-12-18",
+        "project": "Coinbase",
+        "txs": 131763
+      },
+      {
+        "day": "2026-12-18",
+        "project": "PayAI",
+        "txs": 16314
+      },
+      {
+        "day": "2026-12-18",
+        "project": "Ultravioleta DAO",
+        "txs": 1201
+      },
+      {
+        "day": "2026-12-18",
+        "project": "Mogami",
+        "txs": 108
+      },
+      {
+        "day": "2026-12-18",
+        "project": "Celo",
+        "txs": 87
+      },
+      {
+        "day": "2026-12-18",
+        "project": "pieverse",
+        "txs": 61
+      },
+      {
+        "day": "2026-12-18",
+        "project": "DayDreams",
+        "txs": 58
+      },
+      {
+        "day": "2026-12-18",
+        "project": "Open X402",
+        "txs": 26
+      },
+      {
+        "day": "2026-12-18",
+        "project": "thirdweb",
+        "txs": 6
+      },
+      {
+        "day": "2026-12-18",
+        "project": "xEcho",
+        "txs": 4
+      },
+      {
+        "day": "2026-12-18",
+        "project": "OpenFacilitator",
+        "txs": 1
+      },
       {
         "day": "2026-12-17",
         "project": "Coinbase",
@@ -478,12 +533,12 @@
       },
       {
         "day": "2026-12-17",
-        "project": "thirdweb",
+        "project": "xEcho",
         "txs": 3
       },
       {
         "day": "2026-12-17",
-        "project": "xEcho",
+        "project": "thirdweb",
         "txs": 3
       },
       {
@@ -645,51 +700,6 @@
         "day": "2026-12-14",
         "project": "Treasure",
         "txs": 4
-      },
-      {
-        "day": "2026-12-13",
-        "project": "Coinbase",
-        "txs": 157047
-      },
-      {
-        "day": "2026-12-13",
-        "project": "PayAI",
-        "txs": 7709
-      },
-      {
-        "day": "2026-12-13",
-        "project": "Celo",
-        "txs": 6792
-      },
-      {
-        "day": "2026-12-13",
-        "project": "Ultravioleta DAO",
-        "txs": 842
-      },
-      {
-        "day": "2026-12-13",
-        "project": "DayDreams",
-        "txs": 21
-      },
-      {
-        "day": "2026-12-13",
-        "project": "thirdweb",
-        "txs": 6
-      },
-      {
-        "day": "2026-12-13",
-        "project": "pieverse",
-        "txs": 6
-      },
-      {
-        "day": "2026-12-13",
-        "project": "Mogami",
-        "txs": 3
-      },
-      {
-        "day": "2026-12-13",
-        "project": "Open X402",
-        "txs": 3
       }
     ],
     "coverage": {
@@ -763,7 +773,7 @@
       },
       {
         "name": "Coinbase",
-        "share": 26.9,
+        "share": 27,
         "color": "#0052FF"
       },
       {
@@ -791,27 +801,27 @@
     "chains": [
       {
         "name": "Base",
-        "txs": 99629607,
+        "txs": 99766130,
         "color": "#0052FF"
       },
       {
         "name": "Solana",
-        "txs": 68112690,
+        "txs": 68125208,
         "color": "#9945FF"
       },
       {
         "name": "Polygon",
-        "txs": 45797381,
+        "txs": 45797382,
         "color": "#8247E5"
       },
       {
         "name": "Celo",
-        "txs": 1230789,
+        "txs": 1230876,
         "color": "#14B8A6"
       },
       {
         "name": "BNB",
-        "txs": 916815,
+        "txs": 916820,
         "color": "#F0B90B"
       },
       {
@@ -826,22 +836,22 @@
       },
       {
         "name": "Avalanche",
-        "txs": 6676,
+        "txs": 6677,
         "color": "#E84142"
       },
       {
         "name": "Arbitrum",
-        "txs": 4413,
+        "txs": 4420,
         "color": "#12AAFF"
       },
       {
         "name": "Ethereum",
-        "txs": 671,
+        "txs": 673,
         "color": "#F97316"
       },
       {
         "name": "Sei",
-        "txs": 518,
+        "txs": 520,
         "color": "#9D4EDD"
       },
       {
@@ -850,22 +860,22 @@
         "color": "#A855F7"
       }
     ],
-    "chainsAsOf": "2026-12-17T23:59:59.999Z",
+    "chainsAsOf": "2026-12-18T23:59:59.999Z",
     "chainsSource": "dune:agenteconomy (owned SQL; legacy address-activity scope)",
     "tokenSplit": {
-      "asOf": "2026-12-18T03:18:29.511183Z",
+      "asOf": "2026-12-19T03:19:15.648329Z",
       "windowDays": 30,
-      "usdcVol": 1236974.529778701,
-      "totalVol": 1236975.8384795215,
-      "usdcTxs": 7597272,
-      "usdcSharePct": 99.99989420158586,
-      "totalPayments": 7597565,
+      "usdcVol": 1196359.8720073823,
+      "totalVol": 1196361.1707011126,
+      "usdcTxs": 7521400,
+      "usdcSharePct": 99.99989144634898,
+      "totalPayments": 7521691,
       "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume"
     }
   },
   "baseAgentic": {
-    "asOf": "2026-12-18T03:19:29.892926Z",
-    "totalTxs": 3087344,
+    "asOf": "2026-12-19T03:20:33.310767Z",
+    "totalTxs": 3091007,
     "daily": [
       {
         "day": "2026-01-01",
@@ -2972,11 +2982,17 @@
         "consumer": 571,
         "infrastructure": 2456,
         "total": 3027
+      },
+      {
+        "day": "2026-12-18",
+        "consumer": 378,
+        "infrastructure": 3285,
+        "total": 3663
       }
     ]
   },
   "virtualsAcp": {
-    "asOf": "2026-12-18T03:18:37.245935Z",
+    "asOf": "2026-12-19T03:19:24.721182Z",
     "totalMemos": 12363739,
     "daily": [
       {
@@ -3997,149 +4013,9 @@
     }
   },
   "erc8004Registry": {
-    "asOf": "2026-12-17T03:18:26.39513Z",
-    "recentByChainFrom": "2026-12-10",
+    "asOf": "2026-12-19T03:18:08.13591Z",
+    "recentByChainFrom": "2026-12-13",
     "recentByChain": [
-      {
-        "day": "2026-12-10",
-        "chain": "arc",
-        "registered": 705
-      },
-      {
-        "day": "2026-12-10",
-        "chain": "base",
-        "registered": 115
-      },
-      {
-        "day": "2026-12-10",
-        "chain": "bnb",
-        "registered": 67
-      },
-      {
-        "day": "2026-12-10",
-        "chain": "ethereum",
-        "registered": 10
-      },
-      {
-        "day": "2026-12-10",
-        "chain": "optimism",
-        "registered": 299
-      },
-      {
-        "day": "2026-12-10",
-        "chain": "robinhood",
-        "registered": 15
-      },
-      {
-        "day": "2026-12-10",
-        "chain": "tempo",
-        "registered": 57
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "arbitrum",
-        "registered": 2
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "arc",
-        "registered": 705
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "base",
-        "registered": 103
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "bnb",
-        "registered": 24
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "celo",
-        "registered": 3
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "ethereum",
-        "registered": 31
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "monad",
-        "registered": 1
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "optimism",
-        "registered": 307
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "polygon",
-        "registered": 11
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "robinhood",
-        "registered": 8
-      },
-      {
-        "day": "2026-12-11",
-        "chain": "tempo",
-        "registered": 53
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "arbitrum",
-        "registered": 11
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "arc",
-        "registered": 704
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "base",
-        "registered": 593
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "bnb",
-        "registered": 1045
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "celo",
-        "registered": 11
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "ethereum",
-        "registered": 16
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "optimism",
-        "registered": 299
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "polygon",
-        "registered": 2
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "robinhood",
-        "registered": 8
-      },
-      {
-        "day": "2026-12-12",
-        "chain": "tempo",
-        "registered": 69
-      },
       {
         "day": "2026-12-13",
         "chain": "arbitrum",
@@ -4322,61 +4198,156 @@
       },
       {
         "day": "2026-12-17",
+        "chain": "arbitrum",
+        "registered": 3
+      },
+      {
+        "day": "2026-12-17",
         "chain": "arc",
+        "registered": 6
+      },
+      {
+        "day": "2026-12-17",
+        "chain": "avalanche_c",
         "registered": 1
       },
       {
         "day": "2026-12-17",
         "chain": "base",
-        "registered": 14
+        "registered": 136
       },
       {
         "day": "2026-12-17",
         "chain": "bnb",
-        "registered": 6
+        "registered": 38
+      },
+      {
+        "day": "2026-12-17",
+        "chain": "ethereum",
+        "registered": 182
+      },
+      {
+        "day": "2026-12-17",
+        "chain": "gnosis",
+        "registered": 1
       },
       {
         "day": "2026-12-17",
         "chain": "optimism",
-        "registered": 41
+        "registered": 300
+      },
+      {
+        "day": "2026-12-17",
+        "chain": "polygon",
+        "registered": 1
       },
       {
         "day": "2026-12-17",
         "chain": "robinhood",
-        "registered": 5
+        "registered": 34
       },
       {
         "day": "2026-12-17",
         "chain": "tempo",
-        "registered": 7
+        "registered": 47
+      },
+      {
+        "day": "2026-12-18",
+        "chain": "arc",
+        "registered": 5
+      },
+      {
+        "day": "2026-12-18",
+        "chain": "base",
+        "registered": 243
+      },
+      {
+        "day": "2026-12-18",
+        "chain": "bnb",
+        "registered": 68
+      },
+      {
+        "day": "2026-12-18",
+        "chain": "celo",
+        "registered": 1
+      },
+      {
+        "day": "2026-12-18",
+        "chain": "ethereum",
+        "registered": 23
+      },
+      {
+        "day": "2026-12-18",
+        "chain": "optimism",
+        "registered": 299
+      },
+      {
+        "day": "2026-12-18",
+        "chain": "robinhood",
+        "registered": 56
+      },
+      {
+        "day": "2026-12-18",
+        "chain": "tempo",
+        "registered": 44
+      },
+      {
+        "day": "2026-12-19",
+        "chain": "arc",
+        "registered": 1
+      },
+      {
+        "day": "2026-12-19",
+        "chain": "base",
+        "registered": 12
+      },
+      {
+        "day": "2026-12-19",
+        "chain": "bnb",
+        "registered": 6
+      },
+      {
+        "day": "2026-12-19",
+        "chain": "ethereum",
+        "registered": 6
+      },
+      {
+        "day": "2026-12-19",
+        "chain": "optimism",
+        "registered": 41
+      },
+      {
+        "day": "2026-12-19",
+        "chain": "robinhood",
+        "registered": 1
       }
     ],
-    "totalAgents": 2398150,
+    "totalAgents": 2399631,
     "chainsTracked": 24,
     "chains": [
       {
         "name": "Base",
-        "agents": 1239329
+        "agents": 1239706
       },
       {
         "name": "Arc",
-        "agents": 505118
+        "agents": 505129
       },
       {
         "name": "BNB",
-        "agents": 421519
+        "agents": 421625
       },
       {
         "name": "Ethereum",
-        "agents": 74906
+        "agents": 75117
       },
       {
         "name": "Optimism",
-        "agents": 48002
+        "agents": 48601
       },
       {
         "name": "Robinhood",
-        "agents": 33841
+        "agents": 33927
       },
       {
         "name": "Abstract",
@@ -4388,7 +4359,7 @@
       },
       {
         "name": "Celo",
-        "agents": 10823
+        "agents": 10824
       },
       {
         "name": "Monad",
@@ -4400,18 +4371,10 @@
       },
       {
         "name": "Gnosis",
-        "agents": 4244
+        "agents": 4245
       }
     ],
     "daily": [
-      {
-        "day": "2026-09-19",
-        "agents": 927
-      },
-      {
-        "day": "2026-09-20",
-        "agents": 1240
-      },
       {
         "day": "2026-09-21",
         "agents": 868
@@ -4762,7 +4725,15 @@
       },
       {
         "day": "2026-12-17",
-        "agents": 74
+        "agents": 749
+      },
+      {
+        "day": "2026-12-18",
+        "agents": 739
+      },
+      {
+        "day": "2026-12-19",
+        "agents": 67
       }
     ]
   },
