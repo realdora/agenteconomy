@@ -11,7 +11,7 @@ const reasons={
   copy:'复制按钮送出的内容与核准地址不同',
   qr:'二维码无法识别，或扫码结果不是核准地址',
   locked:'卡片因安全检查失败被锁定',
-  dashboard:'Dashboard 的支持入口或跳转目标发生变化',
+  dashboard:'Dashboard 的支持入口或站内弹窗发生变化',
   unavailable:'重试后仍无法核验收款卡片',
   runner:'巡检任务未能完成，暂时无法确认收款信息'
 }

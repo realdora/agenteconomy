@@ -1,10 +1,14 @@
 // Run after node dashboard/build.mjs. Uses the same feed snapshots as the build.
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { Script } from 'node:vm'
 
 const local = f => new URL('./'+f, import.meta.url)
 const read = f => readFileSync(local(f), 'utf8')
+const supportScript = read('dist/assets/creator.js')
+new Script(supportScript,{filename:'creator.js'})
+const supportIntegrity = 'sha384-'+createHash('sha384').update(supportScript).digest('base64')
 const files = readdirSync(local('dist/')).filter(name=>name.endsWith('.html'))
 assert.equal(files.length,15)
 const pages = new Map(files.map(f=>[f==='index.html'?'/':'/'+f.slice(0,-5),read('dist/'+f)]))
@@ -27,6 +31,19 @@ for (const [url,html] of pages) {
   assert.ok(html.includes('rel="canonical" href="https://dashboard.agenteconomy.to'+url+'"'),url)
   const content = html.split('<body>')[1].split('<script>')[0]
   assert.doesNotMatch(content,/\b(NaN|undefined|Invalid Date)\b/,url)
+  const nav = content.match(/<nav class="nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || ''
+  const links = [...nav.matchAll(/<a [^>]+>(.*?)<\/a>/g)]
+  assert.equal(links.length,pages.size,url)
+  for(const [,label] of links) assert.match(label,/^<(img class="protocol-mark |svg class="icon")/,url)
+  assert.match(content,/<div class="news-entries">\s*<button [^>]*class="support-pin" data-creator [^>]*aria-controls="creator">/,url)
+  const press = content.match(/<section class="press"[\s\S]*?<\/section>/)?.[0] ?? ''
+  const sources = [...press.matchAll(/<a class="cite-([a-z]+)" href="(https:\/\/[^"]+)" target="_blank" rel="noopener noreferrer"/g)]
+  assert.deepEqual(sources.map(m=>m[1]),['sygnum','fireblocks','weiss','defiant','insider','eco'],url)
+  assert.equal(new Set(sources.map(m=>new URL(m[2]).hostname)).size,6,url)
+  const archive = press.match(/class="press-all" href="([^"]+)"/)?.[1]
+  assert.ok(archive && new URL(archive).pathname==='/citations' && content.includes('href="'+archive+'"><strong>Who cites our data?</strong>'),url)
+  assert.equal((content.match(/<dialog id="creator"/g)||[]).length,1,url)
+  assert.ok(html.includes('<script src="/assets/creator.js" integrity="'+supportIntegrity+'"></script>'),url)
   assert.equal((content.match(/aria-current="page"/g)||[]).length,1,url)
   for(const [,path] of content.matchAll(/href="(\/[^"]*|#[^"]*)"/g)){
     const [page,fragment]=path.split('#')

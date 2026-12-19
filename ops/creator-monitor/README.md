@@ -4,9 +4,9 @@ The [workflow](../../.github/workflows/creator-monitor.yml) is separate from the
 
 ## What is checked
 
-- Open What's new on the website. Check the first action and use it to open the support card.
-- Choose five USDC routes, five USDT routes and Wallet. Check labels, visible text, copy output and the decoded QR against SHA-256 fingerprints of the owner's approved list. No transaction, wallet extension or system clipboard is involved.
-- Open the Dashboard panel and confirm its first action links to the official support entry.
+- On both the website and Dashboard, open What’s new. The first action must open the support dialog on the same page without a new tab.
+- On each site, choose five USDC routes, five USDT routes and Wallet. Check labels, visible text, copy output and the decoded QR against SHA-256 fingerprints of the owner's approved list. No transaction, wallet extension or system clipboard is involved.
+- Keep `dashboard/assets/creator.js` byte-identical to the reviewed website `public/edition/creator.js`. When destinations change, verify the owner’s list independently, then update both integrity pins in `dashboard/ui.mjs` and the website’s `app/layout.tsx` before shipping both copies.
 - Use only a fixed incident code for the handoff to a clean Linux job. It uses the existing DATA_MONITOR_RESEND_KEY, DATA_MONITOR_ALERT_FROM and DATA_MONITOR_ALERT_TO secrets. Only this notification step receives them. No screenshots, page contents, QR payloads or recipient details go into the 30-day status artifact.
 
 If a site cannot be checked, try once more. Send mail on a new issue, including an incomplete check. Repeated identical incidents remain failed in Actions with no additional application email. A healthy check resets the incident. If the previous result is unavailable, favor another warning over silence. GitHub notification preferences are separate. A failed delivery leaves no success record. A GitHub outage can also prevent the monitor itself from running.

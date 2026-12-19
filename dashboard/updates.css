@@ -49,7 +49,6 @@
 }
 #whats-new .support-pin svg{fill:none;flex:none;width:18px;height:18px}
 #whats-new .support-pin::after{content:"→";margin-left:auto;font-size:17px;line-height:1;position:static;color:inherit}
-#whats-new a.support-pin::after{content:"↗"}
 #whats-new .support-pin:hover,#whats-new .support-pin:focus-visible{background:#e0efe5;text-decoration:none}
 #whats-new .support-pin:hover svg{fill:#bfe4d2}
 #whats-new .support-pin + a{border-top:0;padding-top:1px}

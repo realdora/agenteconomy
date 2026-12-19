@@ -116,7 +116,7 @@ body:has(dialog[open]){overflow:hidden}
 [data-theme=dark] .readout .negative{color:var(--down);background:#512e2b}
 [data-theme=dark] .mark-olas,[data-theme=dark] .mark-tempo-mpp,[data-theme=dark] .press img{filter:grayscale(1) invert(1) brightness(1.25)}
 [data-theme=dark] .org img{background:#fff;padding:4px;border-radius:5px}
-[data-theme=dark] .press .h{border-color:var(--line)}
+[data-theme=dark] .press-marks .cite-weiss img{filter:grayscale(1)}
 [data-theme=dark] .dot{box-shadow:0 0 0 4px var(--hover)}
 [data-theme=dark] #whats-new{background:var(--card);color:var(--ink);border-color:var(--line)}
 [data-theme=dark] #whats-new a{border-color:var(--line)}
@@ -124,7 +124,7 @@ body:has(dialog[open]){overflow:hidden}
 [data-theme=dark] #whats-new :is(.news-date,a:hover){color:var(--brand)}
 [data-theme=dark] #whats-new a span{color:var(--muted)}
 @media(min-width:861px){
- .nav a{padding-block:clamp(3px,1.65vh - 8.4px,9px)}
+ .nav a{padding-block:clamp(3px,1.8vh - 10.7px,9px)}
  .nav .h{padding-block:clamp(7px,3.8vh - 19px,20px) 5px}
  .press{padding-top:clamp(5px,3vh - 16px,22px)}
 }
@@ -173,7 +173,9 @@ body:has(dialog[open]){overflow:hidden}
  .submit-source{font-size:11.5px}
  .foot .export{margin-left:0}
  .foot .menu{left:0;right:auto}
- .nav a{min-height:30px;padding-block:4px}
+}
+@media(max-width:860px){
+ .nav a{min-height:clamp(28px,6vh - 19.5px,38px);padding-block:3px}
  .nav .h{padding-block:8px 4px}
  .brand{height:56px}
  .press{padding-top:7px}
