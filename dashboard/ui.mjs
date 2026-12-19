@@ -52,12 +52,14 @@ const website = previewSite === 'http://127.0.0.1:5188' && process.env.AE_LOCAL_
   ? previewSite : 'https://agenteconomy.to'
 const newsButton = `<button class="news-trigger" type="button" aria-controls="whats-new" aria-expanded="false" aria-label="What’s new" title="What’s new" data-updates><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6M4 15l2 6h4l-2-6"/></svg><span>What’s new</span></button>`
 // Keep Support the creator first. Update the entries and release version on both hosts for every product release.
-const newsPanel = `<aside id="whats-new" data-version="edition-source-dates-1217" aria-labelledby="news-heading" hidden>
+const newsPanel = `<aside id="whats-new" data-version="edition-citations-1219" aria-labelledby="news-heading" hidden>
   <div class="news-date">December 2026</div>
   <h2 id="news-heading">What’s new</h2>
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div class="news-entries">
     <button type="button" class="support-pin" data-creator aria-haspopup="dialog" aria-controls="creator"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+    <a href="${website}/citations"><strong>Who cites our data?</strong><span>Read how Sygnum Bank, Weiss Ratings and Cambrian used our data on agent payments and identities.</span></a>
+    <a href="${website}/reports"><strong>New monthly report covers</strong><span>Open a report and choose Share to save the new cover with three key figures.</span></a>
     <a href="/agent-supply"><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
     <a href="/x402#activity"><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>
     <a href="${website}/learn"><strong>Learn</strong><span>Explore six short guides to agent data, payments and commerce.</span></a>
@@ -67,7 +69,6 @@ const newsPanel = `<aside id="whats-new" data-version="edition-source-dates-1217
     <a href="#submit-source"><strong>Submit a source</strong><span>Suggest a dataset, report or protocol directly from the dashboard.</span></a>
     <a href="/agentic-commerce"><strong>Agentic commerce</strong><span>Follow weekly web signals and read dated disclosures from Visa, Shopify and other companies.</span></a>
     <a href="/standards-adoption"><strong>Agentic commerce on the web</strong><span>See how many sites Cloudflare Radar detects with UCP, x402 and other standards each week.</span></a>
-    <a href="${website}/reports"><strong>Share a monthly report</strong><span>Copy the highlights or download a card with the month’s figures.</span></a>
     <a href="/x402"><strong>Celo joins the x402 daily breakdown</strong><span>Daily activity includes the Celo facilitator signer from December 12.</span></a>
     <a href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"><strong>In the press</strong><span>See how Fireblocks used our x402 data in its research on agent payments.</span></a>
   </div>
@@ -91,24 +92,32 @@ export function page(slug, title, content, nav, analytics, date, subtitle) {
 ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l]) => `<a href="${s === 'index' ? '/' : '/' + s}"${s === slug ? ' class="on" aria-current="page"' : ''}>${protocolMark(s) || icon(s,18)}${l}</a>`).join('')).join('')}
 </nav>
 <section class="press" aria-labelledby="cited-title">
-  <div class="h" id="cited-title">Cited by</div>
+  <div class="h"><span id="cited-title">Cited by</span><a class="press-all" href="${website}/citations">View all citations ${icon('open',13)}</a></div>
   <div class="press-marks">
-        <a class="cite-defiant" href="https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402" target="_blank" rel="noopener noreferrer"
-          title="The Defiant · Cloudflare wallets and x402 payments" aria-label="The Defiant · Cloudflare wallets and x402 payments (opens in a new tab)">
-          <img src="/assets/the-defiant.png" alt="The Defiant" width="576" height="163">
-        </a>
-        <a class="cite-fireblocks" href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"
-          title="Fireblocks · The Agent Economy by the Numbers" aria-label="Fireblocks · The Agent Economy by the Numbers (opens in a new tab)">
-          <img src="/assets/fireblocks.svg" alt="Fireblocks" width="1139" height="192">
-        </a>
-        <a class="cite-insider" href="https://stablecoininsider.org/erc-8004/" target="_blank" rel="noopener noreferrer"
-          title="Stablecoin Insider · ERC-8004 and on-chain agent identities" aria-label="Stablecoin Insider · ERC-8004 and on-chain agent identities (opens in a new tab)">
-          <img src="/assets/stablecoin-insider.png" alt="Stablecoin Insider" width="500" height="500">
-        </a>
-        <a class="cite-eco" href="https://eco.com/support/en/articles/14845480-mcp-and-payments-a-2026-guide" target="_blank" rel="noopener noreferrer"
-          title="Eco · MCP and Payments" aria-label="Eco · MCP and Payments (opens in a new tab)">
-          <img src="/assets/eco.svg" alt="Eco" width="67" height="22">
-        </a>
+    <a class="cite-sygnum" href="https://www.sygnum.com/blog/2026/12/15/why-correspondent-banks-could-be-the-first-to-face-disruption-from-stablecoins/" target="_blank" rel="noopener noreferrer"
+      title="Sygnum Bank · Why correspondent banks could be the first to face disruption from stablecoins" aria-label="Sygnum Bank · Why correspondent banks could be the first to face disruption from stablecoins (opens in a new tab)">
+      <img src="/assets/sygnum.svg" alt="Sygnum Bank" width="638" height="108">
+    </a>
+    <a class="cite-fireblocks" href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"
+      title="Fireblocks · The Agent Economy by the Numbers: 2026 Data, Trends, and Blind Spots" aria-label="Fireblocks · The Agent Economy by the Numbers: 2026 Data, Trends, and Blind Spots (opens in a new tab)">
+      <img src="/assets/fireblocks.svg" alt="Fireblocks" width="1139" height="192">
+    </a>
+    <a class="cite-weiss" href="https://weissratings.com/en/weiss-crypto-daily/chatgpt-shops-with-a-card-but-visa-has-a-crypto-payment-plan-too" target="_blank" rel="noopener noreferrer"
+      title="Weiss Ratings · ChatGPT Shops with a Card. But Visa Has a Crypto Payment Plan, Too" aria-label="Weiss Ratings · ChatGPT Shops with a Card. But Visa Has a Crypto Payment Plan, Too (opens in a new tab)">
+      <img src="/assets/weiss-ratings.svg" alt="Weiss Ratings" width="285" height="61">
+    </a>
+    <a class="cite-defiant" href="https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402" target="_blank" rel="noopener noreferrer"
+      title="The Defiant · Cloudflare Launches Stablecoin Wallets for AI Agents, Opens cloudflare.pay Handles" aria-label="The Defiant · Cloudflare Launches Stablecoin Wallets for AI Agents, Opens cloudflare.pay Handles (opens in a new tab)">
+      <img src="/assets/the-defiant.png" alt="The Defiant" width="576" height="163">
+    </a>
+    <a class="cite-insider" href="https://stablecoininsider.org/erc-8004/" target="_blank" rel="noopener noreferrer"
+      title="Stablecoin Insider · ERC-8004: Agent IDs for Stablecoin Payments, Explained" aria-label="Stablecoin Insider · ERC-8004: Agent IDs for Stablecoin Payments, Explained (opens in a new tab)">
+      <img src="/assets/stablecoin-insider.png" alt="Stablecoin Insider" width="500" height="500">
+    </a>
+    <a class="cite-eco" href="https://eco.com/support/en/articles/14845480-mcp-and-payments-a-2026-guide" target="_blank" rel="noopener noreferrer"
+      title="Eco · MCP and Payments: A 2026 Guide" aria-label="Eco · MCP and Payments: A 2026 Guide (opens in a new tab)">
+      <img src="/assets/eco.svg" alt="Eco" width="67" height="22">
+    </a>
   </div>
 </section><button class="theme-switch" role="switch" aria-checked="false">${icon('moon',17)} Dark mode<i></i></button></aside>
 <div class="topbar"><button class="burger" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">${icon('menu',21)}</button>${newsButton}${logo}</div>

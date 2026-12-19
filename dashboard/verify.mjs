@@ -36,6 +36,12 @@ for (const [url,html] of pages) {
   assert.equal(links.length,pages.size,url)
   for(const [,label] of links) assert.match(label,/^<(img class="protocol-mark |svg class="icon")/,url)
   assert.match(content,/<div class="news-entries">\s*<button [^>]*class="support-pin" data-creator [^>]*aria-controls="creator">/,url)
+  const press = content.match(/<section class="press"[\s\S]*?<\/section>/)?.[0] ?? ''
+  const sources = [...press.matchAll(/<a class="cite-([a-z]+)" href="(https:\/\/[^"]+)" target="_blank" rel="noopener noreferrer"/g)]
+  assert.deepEqual(sources.map(m=>m[1]),['sygnum','fireblocks','weiss','defiant','insider','eco'],url)
+  assert.equal(new Set(sources.map(m=>new URL(m[2]).hostname)).size,6,url)
+  const archive = press.match(/class="press-all" href="([^"]+)"/)?.[1]
+  assert.ok(archive && new URL(archive).pathname==='/citations' && content.includes('href="'+archive+'"><strong>Who cites our data?</strong>'),url)
   assert.equal((content.match(/<dialog id="creator"/g)||[]).length,1,url)
   assert.ok(html.includes('<script src="/assets/creator.js" integrity="'+supportIntegrity+'"></script>'),url)
   assert.equal((content.match(/aria-current="page"/g)||[]).length,1,url)

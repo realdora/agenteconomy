@@ -20,22 +20,21 @@ svg,img{display:block}.icon{flex-shrink:0}
 .nav a.on{background:#dcefe3;color:#006943;font-weight:620}.nav a.on .icon{color:inherit}
 .h,.headings,.fnote-h,.section-title span{font:500 10.5px/1.5 var(--mono);letter-spacing:.085em;text-transform:uppercase;color:var(--muted)}
 .h{padding:23px 10px 8px}
-.press{flex:none;margin-top:auto;padding-top:24px}.press .h{padding-top:17px;border-top:1px solid #ddded4}
-.press-marks{
-  display:grid;grid-template-columns:1.41fr 1fr;column-gap:5px;align-items:center;
-  grid-template-areas:"defiant insider" "fireblocks insider" "eco insider";padding:0 6px
-}
-.press-marks a{display:flex;align-items:center;justify-content:center;height:34px;border-radius:4px}
-.press-marks img{height:auto;max-width:100%;opacity:.84;mix-blend-mode:multiply;transition:opacity .15s}
+.press{flex:none;margin-top:auto;padding-top:24px}
+.press .h{padding:15px 7px 5px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.press-all{display:inline-flex;align-items:center;gap:3px;color:var(--brand);font:520 11px/1.35 Geist,sans-serif;letter-spacing:-.012em;text-transform:none;min-height:28px;margin-block:-5px}
+.press-all:hover{text-decoration:underline;text-underline-offset:3px}
+.press-marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:1px 9px;padding:0 6px}
+.press-marks a{display:grid;place-items:center;min-width:0;height:clamp(29px,3.8vh,38px);border-radius:4px}
+.press-marks img{height:auto;max-width:100%;opacity:.88;mix-blend-mode:multiply;transition:opacity .15s}
 .press-marks a:is(:hover,:focus-visible) img{opacity:1}
-.press-marks .cite-defiant{grid-area:defiant}
-.press-marks .cite-defiant img{width:93px}
-.press-marks .cite-fireblocks{grid-area:fireblocks}
-.press-marks .cite-fireblocks img{width:107px}
-.press-marks .cite-insider{grid-area:insider;height:auto}
-.press-marks .cite-insider img{width:78px}
-.press-marks .cite-eco{grid-area:eco}
-.press-marks .cite-eco img{width:56px}
+.press-marks .cite-sygnum img{width:80px}
+.press-marks .cite-fireblocks img{width:88px}
+.press-marks .cite-weiss img{width:76px;filter:grayscale(1) brightness(.15)}
+.press-marks .cite-defiant img{width:70px}
+.press-marks .cite-insider img{width:clamp(46px,6.1vh,61px)}
+.press-marks .cite-insider,.press-marks .cite-eco{height:clamp(46px,6.1vh,61px)}
+.press-marks .cite-eco img{width:45px}
 .topbar,.close,.scrim{display:none}
 .main{max-width:1520px;margin-inline:max(var(--side),calc((100% - 1520px + var(--side)) / 2)) auto;padding:0 var(--gutter) 40px}
 .pagebar,.section-title,.chart-top,.pn{justify-content:space-between;gap:12px}
@@ -128,8 +127,6 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
  .nav .h{padding-block:calc(5px + 4 * var(--room)) calc(2px + 2 * var(--room))}
  .press{padding-top:calc(4px + 2.25 * var(--room))}
  .press .h{padding-block:calc(5px + 3 * var(--room)) calc(1px + var(--room))}
- .press-marks a:not(.cite-insider){height:calc(26px + 2 * var(--room))}
- .press-marks .cite-defiant img{width:calc(80px + 4 * var(--room))}
 }
 @media(max-width:860px) and (max-height:850px){
  .brand{height:55px}
