@@ -42,6 +42,10 @@ for (const [url,html] of pages) {
   assert.equal(new Set(sources.map(m=>new URL(m[2]).hostname)).size,6,url)
   const archive = press.match(/class="press-all" href="([^"]+)"/)?.[1]
   assert.ok(archive && new URL(archive).pathname==='/citations' && content.includes('href="'+archive+'"><strong>Who cites our data?</strong>'),url)
+  const home = new URL('/', archive).href
+  const logoLinks = [...content.matchAll(/<a class="logo" href="([^"]+)"/g)]
+  assert.deepEqual(logoLinks.map(m=>m[1]), [home,home], url+' sidebar and mobile logos must open the website')
+  assert.match(nav, /<a href="\/"[^>]*>[^<]*?(?:<[^>]+>)*Overview<\/a>/, url+' Overview must stay on the dashboard')
   assert.equal((content.match(/<dialog id="creator"/g)||[]).length,1,url)
   assert.ok(html.includes('<script src="/assets/creator.js" integrity="'+supportIntegrity+'"></script>'),url)
   assert.equal((content.match(/aria-current="page"/g)||[]).length,1,url)

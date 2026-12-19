@@ -177,7 +177,7 @@ const IDX = [
   { slug: 'x402', role: 'How agents pay per request over the web — the busiest payment rail we track', ev: d.x402.totalTxs, unit: 'transfer transactions', extra: ` · $${compact(d.x402.totalVolume)} in transfers`, grain: '28 days', s: xDaily.slice(-28).map(r => r.txs) },
   { slug: 'olas', role: 'Agents that trade and predict on their own — this is their on-chain transaction trail', ev: d.olas.totalTxs, unit: 'agent transactions', grain: '28 weeks', s: d.olas.weekly.slice(-28).map(r => r.txs) },
   { slug: 'virtuals-acp', role: 'Daily ACP V2 completion events on EVM chains. All-time totals count legacy Base memos.', ev: d.virtualsAcp.totalMemos, unit: 'V2 completions', grain: '28 days', s: acp?.daily.map(r => r.completed) || [] },
-  { slug: 'erc-8004', role: 'Where agents claim an on-chain identity — we count sign-ups, not activity', ev: d.erc8004Registry.totalAgents, unit: 'registered agents', grain: '28 days', s: regC.slice(-28).map(r => r.agents) },
+  { slug: 'erc-8004', role: 'Where agents claim an on-chain identity — we count sign-ups, not activity', ev: d.erc8004Registry.totalAgents, unit: 'registration events', grain: '28 days', s: regC.slice(-28).map(r => r.agents) },
   { slug: 'tempo-mpp', role: 'Machine-to-machine payment channels on Tempo, the Stripe-backed chain', ev: d.tempoMpp.totalEvents, unit: 'channel events', grain: '28 days', s: tD.slice(-28).map(r => r.events) },
   { slug: 'base-agentic', role: 'Curated Base ecosystem activity, potentially overlapping other series', ev: d.baseAgentic.totalTxs, unit: 'ecosystem transactions', grain: '28 days', s: closed(d.baseAgentic.daily).slice(-28).map(r => r.total) },
   { slug: 'masumi', role: 'Agent payments on Cardano, held in escrow until the work is done', ev: w.masumi.totalTxs, unit: 'escrow transactions', grain: masumiW.length ? '28 weeks' : 'totals', s: masumiW.length ? masumiW.slice(-28).map(r => r.txs) : null },
@@ -270,13 +270,13 @@ protoPage('virtuals-acp', {
 })
 protoPage('erc-8004', {
   kpiItems: [
-    { l: 'Registered agents', v: compact(d.erc8004Registry.totalAgents), f: fmt(d.erc8004Registry.totalAgents) },
+    { l: 'Registration events', v: compact(d.erc8004Registry.totalAgents), f: fmt(d.erc8004Registry.totalAgents) },
     { l: 'Chains', v: d.erc8004Registry.chainsTracked, f: 'mainnets only' },
-    { l: 'Largest chain', v: esc(d.erc8004Registry.chains[0].name), f: fmt(d.erc8004Registry.chains[0].agents) + ' agents' },
+    { l: 'Largest chain', v: esc(d.erc8004Registry.chains[0].name), f: fmt(d.erc8004Registry.chains[0].agents) + ' registrations' },
     { l: `Daily · ${regC.at(-1).day.slice(5)}`, v: fmt(regC.at(-1).agents), f: 'latest complete day' },
   ],
-  charts: [{ kick: 'Daily', h2: 'Daily registrations.', html: chartBox('New ERC-8004 agents per day', 'Registered events, testnets excluded', regC.slice(-90).map(r => ({ l: r.day, v: r.agents })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
-  split: { kick: 'Chains', h2: 'Registrations by chain.', html: (host?`<p class="chart-sub">${esc(host.from)} – ${esc(host.to)} · ${esc(host.largestSource)} hosted at least ${fmt(host.largestRegistered)} of ${fmt(host.total)} registration URIs (${(host.largestShare*100).toFixed(1)}%). Small groups are pooled. A shared host does not establish common ownership.</p>`:'') + hbars(d.erc8004Registry.chains.slice(0, 10).map(c => ({ label: c.name, value: c.agents })), compact) },
+  charts: [{ kick: 'Daily', h2: 'Daily registrations.', html: chartBox('ERC-8004 registrations per day', 'Registered events, testnets excluded', regC.slice(-90).map(r => ({ l: r.day, v: r.agents })), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
+  split: { kick: 'Chains', h2: 'Registrations by chain.', html: `<p class="chart-sub">Top ${Math.min(10,d.erc8004Registry.chains.length)} shown · ${d.erc8004Registry.chainsTracked} mainnets in the registry total</p>` + (host?`<p class="chart-sub">${esc(host.from)} – ${esc(host.to)} · ${esc(host.largestSource)} hosted at least ${fmt(host.largestRegistered)} of ${fmt(host.total)} registration URIs (${(host.largestShare*100).toFixed(1)}%). Small groups are pooled. A shared host does not establish common ownership.</p>`:'') + hbars(d.erc8004Registry.chains.slice(0, 10).map(c => ({ label: c.name, value: c.agents })), compact) },
   noteList: ['Registration events count identities. A registered agent may be active, dormant or abandoned.', 'One campaign on a single chain can move the total quickly.', ...registryNotes],
 })
 protoPage('tempo-mpp', {
@@ -407,8 +407,8 @@ ${sec('Feeds', 'Everything the dashboard shows, as JSON.', `<div class="card" st
     <div class="epd">Company disclosures with publication dates, reporting periods, sources and limitations</div></div>
   <div class="ep"><span class="method">GET</span><a class="path" href="https://agenteconomy.to/openapi.json">https://agenteconomy.to/openapi.json ${icon('open',13)}</a>
     <div class="epd">OpenAPI 3.1 reference for the public feeds</div></div>
-  <div class="ep" style="border-bottom:0"><span class="method mcp">MCP</span><a class="path" href="https://agenteconomy.to/api/mcp">https://agenteconomy.to/api/mcp ${icon('open',13)}</a>
-    <div class="epd">Model Context Protocol server · read-only · no auth</div>
+  <div class="ep" style="border-bottom:0"><span class="method mcp">MCP</span><code class="path">https://agenteconomy.to/api/mcp</code>
+    <div class="epd">Model Context Protocol server · read-only · no auth · <a href="https://agenteconomy.to/data#mcp">Connect an AI assistant ${icon('open',13)}</a></div>
     <div class="keys">${['list_protocols', 'get_protocol', 'get_off_chain', 'get_commerce_disclosures', 'get_data_freshness'].map(k => `<span class="key">${k}</span>`).join('')}</div></div>
 </div>
 <div class="chart-sub" style="margin:14px 2px 6px">No API key · no signup · CORS-open · try it:</div>

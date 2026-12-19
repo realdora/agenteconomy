@@ -70,7 +70,7 @@ export function overviewPage({ registryChangeBlocked,d,w,acp,shares,totalEvents,
   const month = d.x402.monthly.at(-1)
   const highlights = [
     ['/x402','x402','Gross transfer volume','$'+compact(d.x402.totalVolume),'$'+compact(month.vol)+' · '+month.month.replace(/ (\d{2})$/,' 20$1')],
-    ['/erc-8004','erc-8004','Registered agents',(d.erc8004Registry.totalAgents/1e6).toFixed(2)+'M','ERC-8004 registry'],
+    ['/erc-8004','erc-8004','Registration events',(d.erc8004Registry.totalAgents/1e6).toFixed(2)+'M','ERC-8004 registry'],
     ['#protocols','agent-supply','Protocol families',IDX.length,'Including Base activity'],
     ['/x402#distribution','chains','Chains shown',d.x402.chains.length,'Ranked by activity']
   ]
