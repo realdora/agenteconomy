@@ -1,7 +1,7 @@
 import type { ProtocolDoc } from "../protocol-data";
 
 export const erc8004SeoDescription =
-  "ERC-8004 guide to agent identity, reputation, validation, registry data, chain coverage, and why registered agents are tracked separately from payments.";
+  "See daily ERC-8004 registrations, the leading chains and concentration by source. Learn why one operator can register many agent identities.";
 
 export const erc8004Content: ProtocolDoc["content"] = [
   {
@@ -21,7 +21,7 @@ export const erc8004Content: ProtocolDoc["content"] = [
     body: [
       "The first registry is about identity. The existing Agent Economy brief describes each agent as an ERC-721 token that points to an agent card. The card is the place where the agent can publish practical metadata: name, capabilities, endpoints, and payment details. The point is not that an NFT makes an agent trustworthy by itself. The point is that the agent can have a durable, composable handle that other software can resolve before it decides what to do next.",
       "That handle is useful because agent interactions are expected to cross products, chains, and protocols. If every application creates a private account table for every agent, reputation and operational context are trapped inside each marketplace. A shared identity registry lets a client carry a consistent reference from discovery to payment to evaluation.",
-      "The live dashboard currently frames this as registered-agent supply. It shows the total number of registered agents, the number of registry chains tracked, and the largest chain in the embedded distribution. Those numbers should be read as identity infrastructure adoption, not as revenue, payment volume, or completed work. A registered identity is the start of addressability. It is not proof that the agent has performed a paid task.",
+      "The dashboard shows mainnet registration events and their distribution by chain. One operator can register several identities. Registration alone tells us nothing about whether an identity has performed paid work.",
     ],
     bullets: [
       { label: "Agent card", body: "A public pointer for metadata, capabilities, endpoints, and payment details." },
@@ -63,18 +63,18 @@ export const erc8004Content: ProtocolDoc["content"] = [
   },
   {
     eyebrow: "What we track",
-    heading: "The dataset follows registered agents and keeps units separate.",
+    heading: "What does the registry count?",
     body: [
-      "Agent Economy tracks ERC-8004 through the registry fields exposed in the live dataset. The current route source uses `erc8004Registry.totalAgents` for registered agents, `erc8004Registry.chainsTracked` for chain coverage, `erc8004Registry.chains` for the chain distribution, and `erc8004Registry.daily` for recent registration activity when available. The live dashboard also shows Base Agentic events on this page, but it labels them separately because they come from a related activity source and measure events rather than registered identities.",
-      "That separation is deliberate. It would be misleading to add registered agents to payment transactions, job memos, or autonomous service transactions and call the sum economic activity. Each protocol has its own native unit. ERC-8004's native unit in this dataset is agent identity supply. A registered agent can later transact, but the registration itself is not counted as a payment.",
-      "The old dashboard page makes the same boundary explicit in its FAQ and methodology copy: identity registrations are not payment transactions, and Base Agentic activity is displayed as a separate signal. The new long-form page keeps that conservative framing. The registry can be a leading indicator for agent infrastructure adoption, but it should not be overstated as proof of paid demand.",
+      "In data.json, erc8004Registry.totalAgents retains its historical field name. It counts registration events. The chains and daily arrays break down these records by network and date.",
+      "An agent card may identify a hosting service. Reading those hosts is a separate measurement with different coverage. Registry totals always come from registration records.",
+      "One registration establishes an identity record. To study sustained usage, look for dated activity from the same identity over time.",
     ],
   },
   {
     eyebrow: "How to read it",
     heading: "Chain distribution is a map of registry deployment, not a ranking of agent quality.",
     body: [
-      "The chain table on the live route shows where registered identities are appearing. A large chain count says the registry footprint is multi-chain. A large top-chain count says one network currently has the biggest share of registered agents in the embedded distribution. Neither fact says that agents on one chain are better, more profitable, or more useful than agents on another chain. It says where registrations have happened in the tracked source.",
+      "The chain table on the live route shows where registered identities are appearing. A large chain count says the registry footprint is multi-chain. A large top-chain count says one network currently has the biggest share of registrations in the embedded distribution. Neither fact says that agents on one chain are better, more profitable, or more useful than agents on another chain. It says where registrations have happened in the tracked source.",
       "This matters because agent infrastructure is early and uneven. Some chains may attract experiments, campaigns, infrastructure providers, or application launches that create many registrations quickly. Others may have fewer registrations but more payment activity through separate protocols. The useful comparison is role by role: identity supply for ERC-8004, settlement activity for x402, memo activity for ACP, channel events for MPP, and autonomous service transactions for Olas.",
       "For researchers, the ERC-8004 page is best read as a registry lens. It helps answer how many agent identities are visible in the tracked source, how broad the chain coverage is, and how registration activity is distributed. It should then be paired with methodology notes and raw data when making broader claims about the agent economy.",
     ],
@@ -98,7 +98,7 @@ export const erc8004JsonLd: ProtocolDoc["jsonLd"] = {
       "@id": "https://agenteconomy.to/erc-8004#techarticle",
       headline: "ERC-8004 Agent Registry Data Across Chains",
       description:
-        "ERC-8004 is an Ethereum standard for autonomous agent identity, reputation, and validation. Agent Economy tracks registered agents, registry chain coverage, and related activity without counting identity registrations as payment events.",
+        "ERC-8004 is an Ethereum standard for autonomous agent identity, reputation, and validation. AgentEconomy tracks registration events, registry chain coverage, and related activity without counting identity registrations as payment events.",
       mainEntityOfPage: "https://agenteconomy.to/erc-8004",
       url: "https://agenteconomy.to/erc-8004",
       author: {

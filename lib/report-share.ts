@@ -4,7 +4,7 @@ import { fmt, usd } from "./stats-data";
 
 const picks = [
   ["x402Txs", "Tracked x402 transactions"],
-  ["x402Volume", "x402 settled volume"],
+  ["x402Volume", "x402 gross transfer volume"],
   ["ercRegistrations", "New ERC-8004 registrations"],
   ["acpMemos", "Legacy ACP memos"],
   ["baseTransactions", "Base agentic transactions"],

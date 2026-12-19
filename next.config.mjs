@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 // A paired Preview stages the six public JSON files from the exact dashboard
 // build under public/. Keep those build artifacts out of both production and Git.
 const paired = process.env.VERCEL_ENV === "preview" && process.env.AE_PREVIEW_FEEDS === "1";
-const snapshots = [...feeds.keys(), "tempo-data.json"].map(file => "public/" + file);
+const snapshots = [...feeds.keys()].map(file => "public/" + file);
 if (paired && snapshots.some(file => !existsSync(file))) {
   throw new Error("Missing dashboard snapshot for paired Preview");
 }

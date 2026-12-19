@@ -50,7 +50,7 @@
     "dek": "Follow a single purchase from request to payment.",
     "art": "loop",
     "metric": "x402",
-    "reviewed": "2026-12-14",
+    "reviewed": "2026-12-19",
     "reviewDays": 30,
     "answer": "An agent transaction is an exchange a software agent carries out for someone. A store might count an order, a network might count a settlement, and an API might count paid requests. Always ask which record the number represents.",
     "sections": [
@@ -65,6 +65,18 @@
       [
         "What the chart lets you say",
         "AgentEconomy follows known x402 facilitators on supported networks. Its daily series combines EVM activity with Solana transfer records. Test traffic, repeat calls and changes in facilitator coverage can all affect the count. Use it as a measure of tracked activity. A store receipt or order log would be needed to confirm retail purchases."
+      ],
+      [
+        "A live coffee purchase",
+        "On November 19, 2026, Mastercard and Ant International described an agent buying coffee with permission the customer had granted in advance. That establishes one reported purchase. The announcement gives no share of all coffee orders."
+      ],
+      [
+        "A controlled business purchase",
+        "The same release describes a Singapore pilot where an agent bought digital services under company spending rules. The two examples share an announcement. Count them separately by setting, and keep the pilot out of consumer order totals."
+      ],
+      [
+        "A test run without a checkout",
+        "On November 5, 2026, Visa reported that models passed 57.2% of its shopping tests. A model could pass by declining an unsuitable purchase. The test stopped before checkout, so its score cannot measure the percentage of payments that succeeded."
       ]
     ],
     "quiz": {
@@ -84,6 +96,14 @@
       {
         "name": "Coverage and counting rules",
         "url": "https://dashboard.agenteconomy.to/x402#counting"
+      },
+      {
+        "name": "Mastercard and Ant International · live purchase and business pilot",
+        "url": "https://www.mastercard.com/hk/en/news-and-trends/press/2026/november/mastercard-and-ant-international-advance-trusted-agentic-commerc.html"
+      },
+      {
+        "name": "Visa · shopping benchmark design and results",
+        "url": "https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22936.html"
       }
     ]
   },

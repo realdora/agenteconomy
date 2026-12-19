@@ -61,17 +61,17 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
           { label: "Latest daily transactions", value: Number.isFinite(daily.txs) ? fmt(daily.txs) : "—", note: String(daily.day ?? "") },
           { label: "Facilitators tracked", value: fmt(x.facilitatorsTracked) },
           { label: "Chains tracked", value: fmt(x.chainsTracked) },
-          { label: "Largest chain", value: String(topChain.name ?? "—"), note: `${fmt(topChain.txs)} txs` },
+          { label: "Most facilitator address activity", value: String(topChain.name ?? "—"), note: `${fmt(topChain.txs)} records · separate scope` },
           { label: "Largest named facilitator", value: topFac?.name ?? "—", note: topFac ? `${topFac.share}% of cumulative transactions` : undefined },
         ],
         faq: [
           {
             q: "How many x402 transactions have been processed?",
-            a: `As of ${asOfLabel}, agent economy tracks ${fmt(x.totalTxs)} cumulative x402 transactions and ${usd(x.totalVolume)} of settled USD volume across ${fmt(x.chainsTracked)} chains, measured from public on-chain settlement activity.`,
+            a: `As of ${asOfLabel}, agent economy tracks ${fmt(x.totalTxs)} cumulative x402 transactions and ${usd(x.totalVolume)} in gross transfers across ${fmt(x.chainsTracked)} chains. We count EVM transactions and Solana transfers through tracked facilitators. One buyer may pay multiple times.`,
           },
           {
-            q: "Which chain has the most x402 activity?",
-            a: `${String(topChain.name ?? "Base")} is currently the largest chain by x402 transactions, with ${fmt(topChain.txs)} recorded transactions.${topFac ? ` ${topFac.name} leads named facilitators with ${topFac.share}% of cumulative transactions. Other combines multiple sources.` : ""}`,
+            q: "Which chain has the most activity at tracked facilitator addresses?",
+            a: `${String(topChain.name ?? "The top chain")} has ${fmt(topChain.txs)} address activity records. This broader count can include transfers outside x402.${topFac ? ` ${topFac.name} leads named facilitators with ${topFac.share}% of cumulative transactions. Other combines multiple sources.` : ""}`,
           },
         ],
         coverageNote: X402_POLYGON_NOTE,
@@ -85,15 +85,15 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
       const asOfLabel = formatAsOf(r.asOf ?? d.updatedAt) ?? "the latest pipeline run";
       return {
         asOf: r.asOf ?? d.updatedAt ?? null,
-        headline: { value: fmt(r.totalAgents), noun: "agents registered" },
+        headline: { value: fmt(r.totalAgents), noun: "registration events" },
         rows: [
-          { label: "Registered agents", value: fmt(r.totalAgents) },
+          { label: "Registration events", value: fmt(r.totalAgents) },
           { label: "Chains tracked", value: fmt(r.chainsTracked) },
-          { label: "Largest chain", value: String(topChain.name ?? "—"), note: `${fmt(topChain.agents)} agents` },
+          { label: "Largest chain", value: String(topChain.name ?? "—"), note: `${fmt(topChain.agents)} registrations` },
           { label: "Latest complete day · registrations", value: Number.isFinite(daily.agents) ? fmt(daily.agents) : "—", note: String(daily.day ?? "") },
           ...(c?.erc
             ? [
-                { label: "Registrations, last 7 days", value: fmt(c.erc.last7.total), note: `${c.erc.last7.from} to ${c.erc.last7.to}` },
+                { label: "Card-host scan · last 7 days", value: fmt(c.erc.last7.total), note: `${c.erc.last7.from} to ${c.erc.last7.to}` },
                 { label: "— from the largest single source", value: `${Math.round(c.erc.last7.largestShare * 1000) / 10}%`, note: c.erc.last7.largestSource },
                 { label: "— excluding that source", value: fmt(c.erc.last7.exLargest) },
                 { label: `Card-host records since ${c.erc.allTime.from}`, value: fmt(c.erc.allTime.total), note: [`through ${c.erc.allTime.to}`, c.erc.historyNote].filter(Boolean).join(" · ") },
@@ -105,7 +105,7 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
         faq: [
           {
             q: "How many ERC-8004 agents are registered?",
-            a: `As of ${asOfLabel}, ${fmt(r.totalAgents)} agents are registered in ERC-8004 identity registries across ${fmt(r.chainsTracked)} chains, counted from on-chain Registered events (testnets excluded). This is a count of registrations, not of distinct operators or active agents.`,
+            a: `As of ${asOfLabel}, ERC-8004 registries logged ${fmt(r.totalAgents)} registration events across ${fmt(r.chainsTracked)} chains, counted from on-chain Registered events (testnets excluded). This is a count of registrations, not of distinct operators or active agents.`,
           },
         ],
         coverageNote: erc8004Note(c),
@@ -114,28 +114,25 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
     }
     case "virtuals-acp": {
       const v = d.virtualsAcp ?? {};
+      const jobs = c?.acp?.last7;
       const daily = last(v.daily);
       const asOfLabel = formatAsOf(v.asOf ?? d.updatedAt) ?? "the latest pipeline run";
       return {
         asOf: v.asOf ?? d.updatedAt ?? null,
-        headline: { value: fmt(v.totalMemos), noun: "commerce memos" },
+        headline: jobs
+          ? { value: fmt(jobs.completed), noun: "V2 completions in 7 days" }
+          : { value: fmt(v.totalMemos), noun: "legacy Base memos" },
         rows: [
-          { label: "Total commerce memos", value: fmt(v.totalMemos), note: "legacy Base contracts" },
-          { label: "Latest daily memos", value: Number.isFinite(daily.memos) ? fmt(daily.memos) : "—", note: String(daily.day ?? "") },
-          { label: "Latest daily unique senders", value: Number.isFinite(daily.senders) ? fmt(daily.senders) : "—", note: String(daily.day ?? "") },
-          ...(c?.acp
-            ? [
-                { label: "Current contract: jobs created, last 7 days", value: fmt(c.acp.last7.created), note: "EVM chains; Solana not covered" },
-                { label: "Current contract: jobs completed, last 7 days", value: fmt(c.acp.last7.completed), note: `${c.acp.last7.from} to ${c.acp.last7.to}` },
-              ]
-            : []),
+          { label: "ACP V2 · completed jobs", value: jobs ? fmt(jobs.completed) : "Unavailable", note: jobs ? `${jobs.from} to ${jobs.to} · EVM only` : "No verified window" },
+          ...(jobs ? [{ label: "ACP V2 · jobs created", value: fmt(jobs.created), note: "Same seven days · EVM only" }] : []),
+          { label: "Legacy Base · cumulative memos", value: fmt(v.totalMemos), note: "Multiple memos can describe one job" },
+          { label: "Last recorded daily memos", value: Number.isFinite(daily.memos) ? fmt(daily.memos) : "—", note: String(daily.day ?? "") },
+          { label: "Unique senders on that day", value: Number.isFinite(daily.senders) ? fmt(daily.senders) : "—", note: String(daily.day ?? "") },
         ],
-        faq: [
-          {
-            q: "How much Virtuals ACP activity is there on-chain?",
-            a: `As of ${asOfLabel}, agent economy has indexed ${fmt(v.totalMemos)} cumulative Virtuals ACP commerce memos on ACP's legacy Base contracts, decoded from on-chain NewMemo events. Virtuals' current ACP contract is tracked separately, in jobs; ACP on Solana is not covered.`,
-          },
-        ],
+        faq: [{
+          q: "How many jobs did Virtuals ACP complete?",
+          a: `${jobs ? `From ${jobs.from} to ${jobs.to}, ACP V2 recorded ${fmt(jobs.completed)} job completions on the EVM chains we track. Solana is outside this count.` : "Current ACP V2 completions are unavailable."} Separately, the legacy Base contracts recorded ${fmt(v.totalMemos)} memos as of ${asOfLabel}. A single job can generate several memos.`,
+        }],
         coverageNote: acpNote(c),
         isLive: true,
       };

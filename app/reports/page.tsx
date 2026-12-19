@@ -41,7 +41,7 @@ export default async function ReportsIndex() {
               <div className="eyebrow">Latest report</div>
               <h2>{latest.monthName}</h2>
               <p>{payments && volume
-                ? `x402 settled ${payments.value} tracked transactions worth ${volume.value} in stablecoins.`
+                ? `We tracked ${payments.value} x402 records and ${volume.value} in gross transfers.`
                 : latest.metrics[0].quotable}</p>
               <span className="read-issue">Read report <ArrowRightIcon /></span>
             </div>

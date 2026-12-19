@@ -49,6 +49,10 @@ export function LearnSection() {
           ))}
         </ul>
       </div>
+      <a href="/research/ucp-adoption" className="reading-new">
+        <span className="reading-meta">Original research · Dec 19, 2026</span>
+        <strong>Is UCP adoption slowing?</strong><span>Check 24 weeks of web scans</span><Arrow />
+      </a>
     </section>
   );
 }

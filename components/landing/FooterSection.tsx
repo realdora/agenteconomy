@@ -36,6 +36,7 @@ export function FooterSection(){
       <a href="/#sources">Data sources</a></div>
       <div className="end-col"><strong>Data & project</strong>
       <a href="/data">Data API</a>
+      <a href="/data#mcp">Connect an AI assistant</a>
       <a href="/data.json">On-chain JSON</a>
       <a href="/web-sources.json">Web sources JSON</a>
       <a href="/about">About</a>

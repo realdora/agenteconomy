@@ -1,7 +1,7 @@
 import type { ProtocolDoc } from "../protocol-data";
 
 export const x402SeoDescription =
-  "x402 guide for HTTP 402 agent payments, stablecoin API settlement, facilitator infrastructure, reported transaction volume, and measurement caveats.";
+  "Follow the x402 payment flow from HTTP 402 to settlement. Explore facilitator shares, supported chains and gross transfer volume.";
 
 export const x402Content: ProtocolDoc["content"] = [
   {
@@ -53,14 +53,14 @@ export const x402Content: ProtocolDoc["content"] = [
     eyebrow: "What Agent Economy tracks",
     heading: "The live metric follows visible on-chain settlement activity.",
     body: [
-      "Agent Economy tracks x402 through public on-chain settlement activity reflected in the project dataset. The current cumulative transaction count, USD settlement volume, facilitator count, and chain count are published in the live table above — refreshed from data.json on an hourly cycle, each with its own as-of stamp. The dataset also breaks out chain concentration and facilitator share, because the adoption question is not only how many x402 payments exist; it is also where they settle and how concentrated the verifying infrastructure is.",
-      "Those numbers are useful because x402 activity leaves a measurable trail. Instead of relying only on announcements or private API logs, the dataset can observe settlement events, aggregate them into `data.json`, and separate totals by transaction count, USD volume, facilitator rows, chain rows, daily trends, and monthly trends. The old dashboard route and this apex page use the same underlying x402 fields: `x402.totalTxs`, `x402.totalVolume`, `x402.protocols`, `x402.chains`, and the trend arrays used for time-series views.",
-      "The source trail matters. The x402 rows are pulled from public Dune dashboards, including @thechriscen / x402 Payment Analytics and @hashed_official / x402 Analytics, then embedded into the Agent Economy raw dataset by the daily pipeline. This page is not claiming a private measurement feed or an audited revenue number. It is presenting the visible protocol footprint that can be tracked from the available public data.",
+      "On EVM networks we count tracked transactions. On Solana we count transfers. These records include repeated requests and can include tests. The total cannot tell us how many distinct people or agents placed orders.",
+      "Gross transfer volume sums the value moved. A dollar can move more than once, so the total cannot establish merchant revenue. The facilitator and chain breakdowns show where this activity concentrates.",
+      "The dashboard and this page read the same public data. In data.json, x402.totalTxs and x402.totalVolume hold cumulative figures. The daily series excludes the current UTC day on these pages. Check the date beside each number before comparing series.",
     ],
     bullets: [
       {
         label: "Scale",
-        body: "Total transactions and USD settlement volume show the visible size of x402 settlement activity.",
+        body: "Compare the number of records with the gross amount transferred in USD.",
       },
       {
         label: "Distribution",

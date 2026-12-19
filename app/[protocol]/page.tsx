@@ -24,14 +24,16 @@ export async function generateMetadata({ params }: ProtocolPageProps): Promise<M
   const doc = getProtocol(protocol);
   if (!doc) return {};
   const canonical = `https://agenteconomy.to/${doc.slug}`;
-  // Lead with the live figure. "x402 | AgentEconomy" told a searcher nothing the
-  // result snippet didn't, and measured 0.2–0.4% CTR on the two highest-impression
-  // protocol pages while question-titled stat pages hit 9%. The count is the one
-  // thing only this site can put in a SERP, and hourly ISR keeps it honest.
-  const stats = await getProtocolStats(doc.slug);
-  const title = stats?.headline
-    ? `${doc.name} — ${stats.headline.value} ${stats.headline.noun} | AgentEconomy`
-    : `${doc.name} | AgentEconomy`;
+  const titles: Record<string, string> = {
+    x402: "How x402 works, payment volume and facilitators",
+    "virtuals-acp": "Virtuals ACP jobs completed and legacy memo counts",
+    "erc-8004": "ERC-8004 registrations by chain and daily activity",
+    "tempo-mpp": "Tempo MPP roadmap, launch and payment channel data",
+  };
+  const stats = titles[doc.slug] ? null : await getProtocolStats(doc.slug);
+  const title = (titles[doc.slug] ?? (stats?.headline
+    ? `${doc.name} — ${stats.headline.value} ${stats.headline.noun}`
+    : doc.name)) + " | AgentEconomy";
 
   return {
     title,
@@ -68,12 +70,20 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
     .map((slug) => getProtocol(slug))
     .filter((d): d is NonNullable<typeof d> => Boolean(d));
 
+  const links: Record<string, [string,string][]> = {
+    x402: [["/stats/x402-transactions","Monthly counts and volume"],["/stats/x402-daily-transactions","Daily transactions"],["/learn/agent-transactions","What counts as a transaction?"]],
+    "virtuals-acp": [["/stats/virtuals-acp-activity","Compare jobs and memos"],["/stats/x402-vs-virtuals-acp","Virtuals ACP vs x402"]],
+    "erc-8004": [["/stats/erc-8004-agents","Daily registrations"],["/stats/which-chain-has-the-most-ai-agents","Registrations by chain"]],
+    "tempo-mpp": [["/stats/tempo-mpp-stats","Channel activity"],["/stats/x402-vs-tempo-mpp","Compare with x402"]],
+  };
   const faq = [
     { q: `What is ${doc.name}?`, a: doc.overview },
     ...(stats?.faq ?? []),
     {
       q: "Where do these numbers come from?",
-      a: "Every figure is built from public on-chain activity — decoded events and transactions aggregated by the agent economy pipeline and published in data.json, with per-source provenance and freshness stamps. See the methodology page for how each metric is measured.",
+      a: doc.slug === "virtuals-acp" ? "The coverage-extensions.json feed tracks ACP V2 jobs. The data.json feed contains memos from the older Base contracts."
+        : doc.slug === "masumi" ? "Weekly Cardano observations come from the Masumi section of web-sources.json."
+        : "See data.json for protocol totals, timestamps and source records. Our methodology explains which events each total counts.",
     },
   ];
 
@@ -97,13 +107,30 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
           <div>
             <div className="ae-route-kicker">/{doc.slug}</div>
             <h1>{doc.name}</h1>
-            <p>{doc.tagline}</p>
+            <p>{links[doc.slug] && stats?.faq[0] ? stats.faq[0].a : doc.tagline}</p>
+            {links[doc.slug] && <div className="flex flex-wrap gap-x-6 gap-y-3 mt-5 text-sm font-medium text-[var(--green)]">
+              {links[doc.slug].map(([href, label]) => <Link key={href} href={href} className="hover:underline underline-offset-4">{label} →</Link>)}
+            </div>}
           </div>
           <Link href={`${DASHBOARD_URL}/${doc.slug}`} className="ae-route-home-link">
             Open dashboard
             <ArrowRightIcon />
           </Link>
         </section>
+
+        {doc.slug === "tempo-mpp" && (
+          <section className="mt-10 border-t border-[var(--line)] pt-7" aria-labelledby="tempo-launch">
+            <h2 className="text-2xl font-semibold tracking-tight" id="tempo-launch">Tempo MPP roadmap · what has shipped?</h2>
+            <div className="mt-5 grid gap-6 md:grid-cols-3 text-[15px] leading-relaxed">
+              <div><h3 className="font-semibold mb-2">Launched · March 18, 2026</h3>
+                <a className="underline underline-offset-4" href="https://stripe.com/blog/machine-payments-protocol">Stripe and Tempo released MPP</a>. A session can pay for many API requests with a single initial authorization.</div>
+              <div><h3 className="font-semibold mb-2">Trials reported at launch</h3>
+                <a className="underline underline-offset-4" href="https://tempo.com/blog/mainnet/">Tempo described remittance tests</a> on its network. The announcement does not identify those transfers as MPP payments.</div>
+              <div><h3 className="font-semibold mb-2">Still unknown · December 19, 2026</h3>
+                These releases give no dated schedule for future MPP features. A payment channel can serve multiple requests, so the event count below cannot tell us how many orders were placed.</div>
+            </div>
+          </section>
+        )}
 
         {/* Live numbers — server-rendered so the current figures are in the HTML */}
         <section className="mt-12 border-t border-[var(--line)] pt-8">
@@ -113,7 +140,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
           {stats ? (
             <>
               <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-3xl mb-8">
-                Latest observations from AgentEconomy
+                {doc.slug === "virtuals-acp" ? "Legacy feed" : "Latest observations from AgentEconomy"}
                 {asOfLabel ? (
                   <>
                     , updated as of <time dateTime={stats.asOf ?? undefined}>{asOfLabel}</time> (UTC)
@@ -127,7 +154,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
               </p>
               <table className="w-full max-w-3xl border-collapse text-left">
                 <caption className="sr-only">
-                  Current {doc.name} on-chain metrics from agenteconomy.to/data.json
+                  {doc.name} observations by period and coverage
                 </caption>
                 <tbody>
                   {stats.rows.map((row) => (
@@ -198,7 +225,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
             <div className="lg:sticky lg:top-28 lg:self-start">
               <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-5">Protocol guide</div>
               <h2 className="font-display italic text-[var(--ink)] text-[32px] md:text-[44px] leading-[1.08] tracking-tight max-w-md">
-                The shape of {doc.name} in the agent economy.
+                How to interpret {doc.name} activity
               </h2>
             </div>
 

@@ -1,3 +1,6 @@
+import { AssistantAccess } from "@/components/AssistantAccess";
+import { Endpoint } from "./Endpoint";
+import { feeds } from "@/lib/feed-catalog";
 import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,22 +20,15 @@ export const metadata: Metadata = pageMetadata(
 // Top-level shape of agenteconomy.to/data.json. Descriptions are the data fields
 // each key holds — what each protocol *is* lives on its own page (linked via href).
 const SCHEMA: { key: string; what: string; href?: string }[] = [
-  { key: "x402", href: "/x402", what: "Transactions, gross transfer volume, facilitators, market share, and monthly / daily / per-chain series." },
+  { key: "x402", href: "/x402", what: "EVM transactions and Solana transfers through tracked x402 facilitators. Gross transfer volume includes repeated activity." },
   { key: "olas", href: "/olas", what: "Total transactions, a per-chain breakdown, and a weekly series." },
-  { key: "virtualsAcp", href: "/virtuals-acp", what: "Total memos, plus daily memos and unique senders." },
-  { key: "erc8004Registry", href: "/erc-8004", what: "Agents registered — total, per chain, and daily." },
+  { key: "virtualsAcp", href: "/virtuals-acp", what: "Legacy Base memos and senders. See coverage-extensions.json for separate ACP V2 job events on EVM chains." },
+  { key: "erc8004Registry", href: "/erc-8004", what: "Registration events on tracked mainnets. One operator may register multiple identities." },
   { key: "baseAgentic", what: "Base transactions, split daily into consumer vs. infrastructure." },
   { key: "tempoMpp", href: "/tempo-mpp", what: "Channel events, unique payers and payees, a breakdown by type, and a daily series." },
   { key: "sources", what: "The Dune queries behind the data — name, author, and query ID for each." },
   { key: "updatedAt", what: "Timestamp of the last refresh." },
 ];
-
-const feeds = [
-  ["commerce-disclosures.json", "Company announcements, publication dates, reporting periods, primary links and limits. Updated when disclosures are reviewed.", "Agentic commerce disclosures"],
-  ["web-sources.json", "Service directories, weekly domain scans, SDK downloads, model usage and markets. Includes Masumi and Solana records.", "Web adoption and supplementary network sources"],
-  ["data.json", "Protocol activity including x402 payments, jobs, registrations and payment channel events.", "Public blockchain activity"],
-  ["coverage-extensions.json", "Virtuals ACP V2 jobs and ERC-8004 registration sources, with coverage notes.", "Job and registration coverage"],
-] as const;
 
 export default async function DataPage() {
   const data = await getAgentData();
@@ -84,6 +80,8 @@ export default async function DataPage() {
             <ArrowRightIcon />
           </Link>
         </section>
+
+        <AssistantAccess />
 
         {/* Live coverage stats */}
         <section className="mt-20 border-t border-[var(--line)] pt-12">
@@ -143,15 +141,43 @@ export default async function DataPage() {
           </div>
         </section>
 
-        <section className="mt-16 border-t border-[var(--line)] pt-12">
-          <h2 className="text-2xl font-medium mb-4">Connect an AI assistant</h2>
-          <p className="max-w-3xl leading-relaxed mb-4">
-            Use <code>https://agenteconomy.to/api/mcp</code> as a read-only MCP endpoint.
-            Request <code>get_commerce_disclosures</code> for dated reports or <code>get_off_chain</code> with the
-            <code> standardsAdoption</code> lens for web scans.
-          </p>
-          <a className="text-[var(--green)] underline underline-offset-4 mr-6" href="/openapi.json">OpenAPI reference</a>
-          <a className="text-[var(--green)] underline underline-offset-4" href="/llms.txt">Source index</a>
+        <section id="api" className="mt-16 scroll-mt-24 border-t border-[var(--line)] pt-12">
+          <h2 className="text-2xl font-medium mb-4">Developer access</h2>
+          <p className="max-w-3xl leading-relaxed mb-4">Use the same public data in another client or your own application.</p>
+          <div className="grid gap-x-12 md:grid-cols-2 border-y border-[var(--line)]">
+            <Endpoint label="MCP · Streamable HTTP" url={SITE_URL + "/api/mcp"} />
+            <Endpoint label="OpenAPI 3.1" url={SITE_URL + "/openapi.json"} />
+          </div>
+          <h3 className="mt-8 font-medium text-lg">MCP tools</h3>
+          <div className="divide-y divide-[var(--line)] mb-6">
+            {[
+              ["list_feeds", "Find the six public datasets and their source links."],
+              ["get_statistic", "Omit the slug to see available questions. Try x402-transactions for a dated answer with sources."],
+              ["get_monthly_report", "Ask for a published month such as 2026-11. The result includes its revision and any missing measures."],
+              ["get_coverage", "Compare completed Virtuals jobs with jobs created or inspect ERC-8004 registration sources."],
+              ["list_protocols", "Check what each protocol counts before comparing figures."],
+              ["get_protocol", "Request one time series by slug. Use the latest complete observation for daily comparisons."],
+              ["get_off_chain", "Use the standardsAdoption lens for weekly web scans. Each section can have a different date."],
+              ["get_commerce_disclosures", "Find a company announcement and its reporting period."],
+              ["get_data_freshness", "Check for stale sections or missing observations before quoting a number."],
+            ].map(([tool, detail]) => (
+              <div key={tool} className="grid gap-2 py-4 md:grid-cols-[270px_1fr]">
+                <code className="text-[14px] break-all">{tool}</code>
+                <p className="text-[var(--muted)] text-[15px] leading-relaxed">{detail}</p>
+              </div>
+            ))}
+          </div>
+          <nav aria-label="Data service resources" className="flex flex-wrap justify-between gap-4 text-sm text-[var(--green)]">
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              <a href="/openapi.json">OpenAPI reference</a>
+              <a href="/llms.txt">Source index</a>
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
+              <a href="mailto:dora@dorajiang.com">Support</a>
+              <a href="/data/privacy">Privacy</a>
+              <a href="/data/terms">Terms</a>
+            </div>
+          </nav>
         </section>
 
         {/* Sources + CTA */}

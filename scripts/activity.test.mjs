@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url);
 const loaded = new Map();
 // Transpile the same modules used by Next. Synthetic fixtures only, no network.
 function load(file) {
+  if (file.startsWith('@/content/')) return load('../content/' + file.split('/').pop());
   if (!file.startsWith('.')) return require(file);
   if (loaded.has(file)) return loaded.get(file);
   const json = file.endsWith('.json');
@@ -198,11 +199,83 @@ test('Virtuals measurements show separate dates and undated counts never enter t
   const doc = getStatDoc('how-many-ai-agents-are-onchain');
   const result = doc.build({data,web});
   assert.match(result.answer,/100 launches as of December 16/);
-  assert.match(result.rows[3].note,/Last confirmed · December 14/);
+  assert.match(result.rows.find(row=>row.label.includes('ACP')).note,/Last confirmed · December 14/);
+  assert.doesNotMatch(result.answer,/at least|2,389,759/);
+  assert.equal(result.rows[0].value,'2,389,659');
   const money = getStatDoc('how-much-money-do-ai-agents-move').build({data,web});
   assert.match(money.answer,/31 job entries as of December 11/);
   assert.equal(money.rows[1].note,'API sum · December 11, 2026');
   const fallback = doc.build({data,web:{virtuals:{launchedAgents:100}}});
   assert.equal(fallback.rows[0].value,'2,389,659');
   assert.equal(fallback.chart.points.length,1);
+});
+
+test('x402 stats keep full counts and date the unfinished month against the saved feed', () => {
+  const x402 = {
+    totalTxs: 100000007, totalVolume: 42, asOf: '2026-01-08T03:00:00Z',
+    monthly: [{month:'Dec 25',txs:99999999},{month:'Jan 26',txs:8}],
+    daily: [{day:'2026-01-07',txs:3}], chainsTracked:2, facilitatorsTracked:1,
+  };
+  const build = getStatDoc('x402-transactions').build;
+  const stats = build({data:{x402}});
+  assert.deepEqual(stats.chart.points.map(p=>p.value), [99999999,100000007]);
+  assert.deepEqual(stats.monthlyChart.points.map(p=>p.value), [99999999,8]);
+  assert.deepEqual(stats.chart.points.map(p=>p.partial), [false,true]);
+  assert.match(stats.extraFaq[0].a, /Jan 2026.*100,000,007/);
+  assert.equal(stats.rows[2].note, 'January 7, 2026');
+  const clipped = build({data:{x402:{...x402, totalTxs:100000008}}});
+  assert.equal(clipped.chart, undefined);
+  assert.equal(clipped.monthlyChart, undefined);
+  assert.equal(clipped.rows[0].value, '100,000,008');
+  assert.equal(clipped.extraFaq.length, 0);
+});
+
+test('metric metadata preserves memo totals and distinguishes unavailable job data from zero',()=>{
+  const {describeMetrics}=load('./metric-scope');
+  const get=acp=>describeMetrics(main,null,acp)('virtuals-acp','virtualsAcp','totalMemos');
+  assert.equal(get(null).acpV2.last7,null);
+  assert.equal(get(null).acpV2.status,'unavailable');
+  const jobs={from:'2026-10-12',to:'2026-10-18',created:4,completed:0};
+  const info=get({last7:jobs});
+  assert.equal(info.field,'virtualsAcp.totalMemos');
+  assert.deepEqual(info.acpV2.last7,jobs);
+  assert.equal(info.acpV2.status,'observed');
+  assert.equal(info.latestCompleteObservation,null);
+  assert.match(describeMetrics(main,null,null)('erc-8004','erc8004Registry','totalAgents').unit,/registration events/);
+});
+
+test('the first UCP edition uses consecutive weeks and equally weighted, unrounded rates',()=>{
+  const {scans,windows,changes,last}=load('./ucp-study');
+  assert.equal(scans.length,24);
+  for(const [i,row] of scans.entries()){
+    if(i)assert.equal(Date.parse(row.date)-Date.parse(scans[i-1].date),7*86400000);
+    assert.ok(row.ucp<=row.scanned && row.scanned>0);
+  }
+  assert.equal(windows.length,17);
+  assert.equal(changes,5);
+  assert.equal((last.rate-last.prior).toFixed(2),'-1.05');
+  assert.equal((last.after-last.before).toFixed(2),'0.22');
+});
+
+test('growth keeps the last closed month even before a new partial bucket appears',()=>{
+  const build=getStatDoc('is-x402-growing').build;
+  const monthly=['Aug 26','Sep 26','Oct 26','Nov 26'].map((month,i)=>({month,txs:100-i,vol:45}));
+  for (const rows of [monthly,[...monthly,{month:'Dec 26',txs:1,vol:1}]]) {
+    const result=build({data:{x402:{monthly:rows,asOf:'2026-12-01T04:00:00Z'}}});
+    assert.match(result.answer,/Nov 26 recorded 97/);
+    assert.equal(result.chart.points.length,4);
+  }
+});
+
+test('chain rankings keep partial listings and over-counted address activity outside headline shares',()=>{
+  const rank=getStatDoc('which-chain-has-the-most-ai-agents').build;
+  const data={x402:{chains:[{name:'Base',txs:107}],totalTxs:100},erc8004Registry:{totalAgents:100,chains:[{name:'Base',agents:99}]}};
+  const result=rank({data});
+  assert.doesNotMatch(JSON.stringify(result),/%|undefined|settlements/);
+  assert.match(result.answer,/107 records/);
+  data.erc8004Registry.totalAgents=99;
+  assert.ok(rank({data}).rows.some(row=>row.note==='100.0% of total'));
+  const vs=getStatDoc('x402-vs-virtuals-acp').build({data:main,coverage:{acp:{last7:{from:'2026-10-12',to:'2026-10-18',completed:0}}}});
+  assert.match(vs.answer,/0 job completions/);
+  assert.doesNotMatch(JSON.stringify(vs.rows),/Ratio/);
 });

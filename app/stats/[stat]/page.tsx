@@ -1,3 +1,5 @@
+import "../stats.css";
+import { DASHBOARD_URL } from "@/lib/site-data";
 import type { Metadata } from "next";
 import { CitationButton } from "@/components/CitationButton";
 import Link from "next/link";
@@ -35,7 +37,12 @@ export async function generateMetadata({ params }: StatPageProps): Promise<Metad
   const doc = getStatDoc(stat);
   if (!doc) return {};
   const canonical = `${SITE}/stats/${doc.slug}`;
-  const title = `${doc.question} | AgentEconomy`;
+  const titles: Record<string, string> = {
+    "x402-transactions": "x402 transaction count, monthly trend and USD volume",
+    "x402-daily-transactions": "Daily x402 transactions and 7-day totals",
+    "virtuals-acp-activity": "Virtuals ACP data by contract and observation date",
+  };
+  const title = (titles[stat] ?? doc.question) + " | AgentEconomy";
   return {
     title,
     description: doc.seoDescription,
@@ -141,175 +148,132 @@ export default async function StatPage({ params }: StatPageProps) {
     ],
   };
 
-  const context = (
-    <section className="mt-20 space-y-14 max-w-3xl">
-      {[...doc.sections, ...(computed?.sections ?? [])].map((section) => (
-        <article key={section.heading} className="border-t border-[var(--line)] pt-9">
-          <h2 className="font-display italic text-[var(--ink)] text-[26px] md:text-[30px] leading-[1.15] tracking-tight mb-6">
-            {section.heading}
-          </h2>
-          <div className="space-y-5">
-            {section.body.map((paragraph) => (
-              <p key={paragraph} className="text-[#3e443c] text-[16.5px] leading-relaxed">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </article>
-      ))}
-    </section>
+const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}${stamp ? `, figures as of ${stamp} (UTC)` : ""}.`;
+  const rows = computed?.rows ?? [];
+  const chart = computed?.chart;
+  const hasChart = chart && chart.points.filter(p => Number.isFinite(p.value)).length >= 2;
+  const lead = !guide && rows[0] && /^[>$≈\d]/.test(rows[0].value) ? rows[0] : null;
+  const details = lead ? rows.slice(1) : rows;
+  const compact = !!lead && details.length <= 4;
+  const dashboardPath = protocol?.slug ?? (doc.slug === "base-agentic-activity" ? "base-agentic" : "");
+  const answer = computed ? <p className="stat-answer">{computed.answer}</p> : (
+    <p className="stat-answer">This figure is currently unavailable. Check the latest observation in{" "}
+      <Link href="/data">the open dataset</Link>.
+    </p>
+  );
+  const figure = lead && <div className="stat-lead">
+    <div>{lead.label}</div>
+    <strong className={lead.value.length > 13 ? "long" : ""}>{lead.value}</strong>
+    {lead.note && <small>{lead.note}</small>}
+  </div>;
+  const facts = details.length > 0 && (
+    <table className="stat-facts">
+      <caption className={compact ? "sr-only" : ""}>{compact ? doc.shortTitle : "Breakdown"}</caption>
+      <tbody>{details.map(row => (
+        <tr key={row.label}>
+          <th scope="row">{row.label}</th>
+          <td>{row.value}{row.note && <small>{row.note}</small>}</td>
+        </tr>
+      ))}</tbody>
+    </table>
+  );
+  const readings = computed && (
+    <>
+      {hasChart ? (
+        <div className={"stat-snapshot" + (compact ? " short" : "")}>
+          <div className="stat-summary">{figure}{!compact && answer}</div>
+          <StatChart chart={chart} monthly={computed.monthlyChart} />
+          {compact && facts}
+        </div>
+      ) : (
+        <div className="stat-snapshot text-only">
+          <div className="stat-summary">{figure}{answer}</div>
+          {facts}
+        </div>
+      )}
+      {hasChart && !compact && facts}
+    </>
   );
 
   return (
     <>
       <HeaderSection />
-      <main id="overview" className="ae-route-page reading">
-        {/* Keep the definition independent of its narrower numerical example. */}
-        <section className="ae-route-hero">
-          <div>
-            <div className="ae-route-kicker">
-              <Link href="/stats" className="hover:text-[var(--green)] transition">/stats</Link>
-            </div>
-            <h1>{doc.question}</h1>
-          </div>
-          <Link href="/stats" className="ae-route-home-link">
-            All stats
-            <ArrowRightIcon />
-          </Link>
-        </section>
+      <main id="overview" className="ae-route-page stat-page">
+        <div className="stat-toolbar">
+          <nav aria-label="Breadcrumb">
+            <Link href="/stats"><ArrowRightIcon /> All stats</Link>
+            <span>{doc.topic}</span>
+          </nav>
+          {stamp && <span>As of <time dateTime={computed?.asOf ?? undefined}>{stamp}</time></span>}
+        </div>
+        <header className="stat-intro">
+          <h1>{doc.question}</h1>
+          {guide ? <p className="stat-answer">{guide}</p> : (!computed || (hasChart && compact)) && answer}
+          {guide && <Link className="stat-link" href="/agentic-commerce">Explore agentic commerce data <ArrowRightIcon /></Link>}
+        </header>
 
-        {guide && <>
-          <section className="mt-16 border-t border-[var(--line)] pt-12">
-            <p className="text-[var(--ink)] text-[22px] leading-relaxed">{guide}</p>
-            <Link className="inline-block mt-6 text-[#006f49] underline underline-offset-4" href="/agentic-commerce">Explore agentic commerce data →</Link>
-          </section>
-          {context}
-        </>}
-        <section className="mt-16 border-t border-[var(--line)] pt-12">
-          {guide && <h2 className="text-2xl font-medium mb-5">One example from public blockchains</h2>}
-          {computed ? (
-            <>
-              <p className="text-[var(--ink)] text-[22px] md:text-[26px] leading-relaxed max-w-4xl font-medium">
-                {computed.answer}
-              </p>
-              {stamp ? (
-                <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)]">
-                  Updated as of <time dateTime={computed.asOf ?? undefined}>{stamp}</time> (UTC) · source:{" "}
-                  <a href={feed} className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
-                    agenteconomy.to{feed}
-                  </a>
-                  {computed.usesMasumi && <> · <a className="underline underline-offset-4" href="/web-sources.json">web-sources.json (Masumi)</a></>}
-                </p>
-              ) : null}
-            </>
-          ) : (
-            <p className="text-[#3e443c] text-[17px] leading-relaxed max-w-3xl">
-              This figure is currently unavailable. Check the latest published observation in{" "}
-              <Link href="/data" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
-                the open dataset
-              </Link>
-              .
-            </p>
-          )}
-        </section>
+        {!guide && readings}
+        {doc.slug === "x402-transactions" && <p className="mb-8 text-[15px] text-[var(--muted)]">
+          Repeat calls and tests can appear in the total. Gross transfers alone cannot establish merchant revenue.
+          {" "}<Link className="underline underline-offset-4 text-[var(--green)]" href="/stats/x402-daily-transactions">See the last 60 days →</Link>
+        </p>}
+        {doc.slug === "x402-daily-transactions" && <Link className="stat-link mb-8" href="/stats/x402-transactions">See cumulative totals and monthly counts <ArrowRightIcon /></Link>}
 
-        {computed && computed.rows.length > 0 ? (
-          <section className="mt-16">
-            <table className="w-full max-w-3xl border-collapse text-left">
-              <caption className="sr-only">{doc.shortTitle} — key figures</caption>
-              <tbody>
-                {computed.rows.map((row) => (
-                  <tr key={row.label} className="border-t border-[var(--line)]">
-                    <th scope="row" className="py-3.5 pr-6 font-normal text-[var(--muted)] text-[15px] align-top">
-                      {row.label}
-                    </th>
-                    <td className="py-3.5 text-[var(--ink)] font-medium text-[17px] tabular-nums">
-                      {row.value}
-                      {row.note ? <span className="ml-3 font-mono text-[11px] text-[var(--muted)] font-normal">{row.note}</span> : null}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        ) : null}
-
-        {computed?.chart ? <StatChart chart={computed.chart} /> : null}
-
-        {!guide && context}
-
-        {/* Extra FAQ (visible mirror of the JSON-LD beyond the headline answer) */}
-        {computed?.extraFaq?.length ? (
-          <section className="mt-20 border-t border-[var(--line)] pt-12 max-w-3xl">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-8">Also asked</div>
-            <div className="space-y-8">
-              {computed.extraFaq.map((item) => (
-                <div key={item.q}>
-                  <h3 className="text-[var(--ink)] font-medium text-[17px] tracking-tight mb-2.5">{item.q}</h3>
-                  <p className="text-[#3e443c] text-[15.5px] leading-relaxed">{item.a}</p>
-                </div>
+        <div className="stat-reading">
+          <div className="stat-copy">
+            {[...doc.sections, ...(computed?.sections ?? [])].map(section => (
+              <article key={section.heading}>
+                <h2>{section.heading}</h2>
+                {section.body.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+              </article>
+            ))}
+            {guide && <article>
+              <h2>One example from public blockchains</h2>
+              {computed ? readings : answer}
+            </article>}
+            {!!computed?.extraFaq?.length && <article>
+              <h2>Also asked</h2>
+              {computed.extraFaq.map(item => (
+                <details key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
               ))}
+            </article>}
+          </div>
+          <aside>
+            <div className="stat-reference">
+              <h2>Sources</h2>
+              <ul>
+                {doc.sources.map(s => {
+                  const external = !s.url.startsWith(SITE) && !s.url.startsWith("/");
+                  return <li key={s.url}><a href={s.url} target={external ? "_blank" : undefined}
+                    rel={external ? "noreferrer noopener" : undefined}>{s.label}<ArrowRightIcon /></a></li>;
+                })}
+              </ul>
+              {!guide && <p>Data from <a href={feed}>{feed.slice(1)}</a>
+                {computed?.usesMasumi && <> and <a href="/web-sources.json">web-sources.json</a></>}.
+              </p>}
+              {doc.slug.startsWith("x402-") && <Link href="/learn/agent-transactions" className="stat-link">What counts as a transaction? <ArrowRightIcon /></Link>}
+              {doc.slug === "which-agent-standards-are-actually-adopted" && <Link href="/research/ucp-adoption" className="stat-link">UCP across eight weeks <ArrowRightIcon /></Link>}
+              <Link href="/methodology" className="stat-link">How we measure <ArrowRightIcon /></Link>
             </div>
-          </section>
-        ) : null}
+            <div className="stat-reference">
+              <h2>Cite this page</h2>
+              <p>{citation}</p>
+              <CitationButton text={citation} />
+            </div>
+            <a className="ae-hero-cta" href={DASHBOARD_URL + "/" + dashboardPath}>
+              {protocol ? "Explore " + protocol.name + " in Dashboard" : "Open Dashboard"} <ArrowRightIcon />
+            </a>
+          </aside>
+        </div>
 
-        {/* Cite this page — a ready-made attribution string. These figures get
-            quoted with no source or with the source mangled; handing over the
-            exact wording is the cheapest way to be credited correctly. */}
-        <section className="mt-20 border-t border-[var(--line)] pt-12 max-w-3xl">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-6">Cite this page</div>
-          <p className="text-[#3e443c] text-[14.5px] leading-relaxed">
-            AgentEconomy, “{doc.question}”, agenteconomy.to/stats/{doc.slug}
-            {stamp ? <>, figures as of {stamp} (UTC)</> : null}. {guide ? <Link className="underline underline-offset-4" href="/methodology">How we measure</Link> : <>Data from{" "}
-            <a
-              href={feed}
-              className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition"
-            >
-              agenteconomy.to{feed}
-            </a>.</>}
-          </p>
-        <CitationButton text={`AgentEconomy, “${doc.question}”, https://agenteconomy.to/stats/${doc.slug}${stamp ? `, figures as of ${stamp} (UTC)` : ''}.`} />
-        </section>
-
-        {/* Sources */}
-        <section className="mt-16 border-t border-[var(--line)] pt-12 max-w-3xl">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-6">Sources</div>
-          <ul className="space-y-2.5">
-            {doc.sources.map((s) => (
-              <li key={s.url}>
-                <a
-                  href={s.url}
-                  target={s.url.startsWith(SITE) || s.url.startsWith("/") ? undefined : "_blank"}
-                  rel={s.url.startsWith(SITE) || s.url.startsWith("/") ? undefined : "noreferrer noopener"}
-                  className="text-[#3e443c] text-[14.5px] underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition"
-                >
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Related */}
-        <section className="mt-20 border-t border-[var(--line)] pt-12 pb-4">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-8">Keep digging</div>
-          <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((r) => (
-              <Link key={r.slug} href={`/stats/${r.slug}`} className="group block border-t border-[var(--line)] pt-4">
-                <div className="text-[var(--ink)] font-medium text-[15.5px] tracking-tight mb-1.5 group-hover:text-[#006f49] transition">
-                  {r.question}
-                </div>
-                <p className="text-[var(--muted)] text-[13px] leading-relaxed">{r.shortTitle}</p>
-              </Link>
-            ))}
-            {protocol ? (
-              <Link href={`/${protocol.slug}`} className="group block border-t border-[var(--line)] pt-4">
-                <div className="text-[var(--ink)] font-medium text-[15.5px] tracking-tight mb-1.5 group-hover:text-[#006f49] transition">
-                  {protocol.name} protocol guide
-                </div>
-                <p className="text-[var(--muted)] text-[13px] leading-relaxed">{protocol.tagline}</p>
-              </Link>
-            ) : null}
+        <section className="stat-related">
+          <h2>Related questions</h2>
+          <div>
+            {related.map(r => <Link key={r.slug} href={`/stats/${r.slug}`}>{r.question}<ArrowRightIcon /></Link>)}
+            {protocol && <Link href={`/${protocol.slug}`}>{protocol.name} protocol guide<ArrowRightIcon /></Link>}
           </div>
         </section>
       </main>

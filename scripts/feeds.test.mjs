@@ -16,7 +16,7 @@ test("root API paths are fixed and share the same local handler", async () => {
     return source;
   });
   assert.deepEqual(paths.sort(), ["/commerce-disclosures.json", "/coverage-extensions.json",
-    "/data.json", "/monthly-reports.json", "/web-sources.json"]);
+    "/data.json", "/monthly-reports.json", "/tempo-data.json", "/web-sources.json"]);
 });
 
 test("plain download, HEAD and conditional reads survive a Brotli upstream response", async t => {
@@ -64,7 +64,7 @@ test("plain download, HEAD and conditional reads survive a Brotli upstream respo
 
 test("unknown files, bad payloads, errors and timeouts cannot be cached as JSON feeds", async t => {
   const failing = t.mock.method(globalThis, "fetch", async () => { throw Error("offline"); });
-  for (const file of ["../data.json","tempo-data.json","https://example.org", "constructor"]) {
+  for (const file of ["../data.json","tempo-data.json/../data.json","https://example.org", "constructor"]) {
     assert.equal((await feedHandler(file)(new Request(url))).status, 404);
   }
   assert.equal(failing.mock.callCount(), 0);

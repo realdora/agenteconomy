@@ -39,6 +39,7 @@ export default function Article(){
         <section id="method"><h2>How we reviewed the evidence</h2>
           <p>We classified the seven items in our <a href="/agentic-commerce#reports">company disclosure collection</a> on December 14, 2026. They came from five companies and were published between December 2025 and December 2026. This is a selected sample of public statements. It cannot estimate market share.</p>
           <p>We looked first for a description of an agent executing a purchase or payment. Otherwise we recorded the clearest observable outcome, such as a channel referral, usage of a payment product or participation in a program. Each item gets one category. We did not independently verify individual payments.</p></section>
+        <p>For more examples, see <a href="/learn/agent-transactions">a coffee purchase, a pilot and a shopping test</a>. These examples are separate from the seven announcements reviewed here. <a href="/citations">See who cites our data</a>.</p>
         <div className="lab-sources"><h2>Cite this research</h2><blockquote>{cite}</blockquote><CitationButton text={cite}/></div>
       </article>
       <aside className="lab-metric"><div className="lab-label">Weekly web scans</div><h3>What can websites do?</h3>
