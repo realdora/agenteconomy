@@ -69,6 +69,7 @@ export type X402TokenSplit = {
 };
 
 export type WebSourcesData = {
+  staleSections?: string[];
   updatedAt: string | null;
   agentTokens: {
     basketMcap: number;

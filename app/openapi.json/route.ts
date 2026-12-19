@@ -1,24 +1,38 @@
 // AN-2 — machine-readable data contract for the agent-economy feeds.
 // Served at https://agenteconomy.to/openapi.json so agents can discover the exact
-// shape (fields, units, examples) of /data.json and /web-sources.json, validate
+// shape (fields, units, examples) of the six public JSON feeds, validate
 // responses, and codegen clients. CORS-open; linked from llms.txt + JSON-LD.
 
 const SITE = "https://agenteconomy.to";
 
-// A money/count integer with an explicit unit for agent consumers (OpenAPI has no
+// A monetary amount or count with an explicit unit for agent consumers (OpenAPI has no
 // native unit, so units live in `description` + the `x-unit` extension).
 const num = (description: string, unit: string, example?: number) => ({
-  type: "integer",
+  type: unit === "USD" ? "number" : "integer",
   description,
   "x-unit": unit,
   ...(example !== undefined ? { example } : {}),
 });
 
+const timestamp = { type: "string", format: "date-time" };
+const date = { type: "string", format: "date" };
+const text = { type: "string" };
+const arrayOf = (properties: Record<string, unknown>) => ({ type: "array", items: { type: "object", properties } });
+function endpoint(operationId: string, summary: string, schema: string) {
+  return { get: {
+    operationId, summary,
+    responses: {
+      "200": { description: summary, content: { "application/json": { schema: { $ref: "#/components/schemas/" + schema } } } },
+      "502": { description: "Source unavailable. Keep missing observations separate from zero." },
+    },
+  } };
+}
+
 const openapi = {
   openapi: "3.1.0",
   info: {
     title: "AgentEconomy Data API",
-    version: "1.1.0",
+    version: "1.2.0",
     summary: "Public data on AI agent commerce, services, adoption and protocol activity.",
     description:
       "Company disclosures preserve the publication date, reporting period and original URL. " +
@@ -28,7 +42,11 @@ const openapi = {
     contact: { name: "AgentEconomy", url: SITE },
   },
   servers: [{ url: SITE }],
+  externalDocs: { url: SITE + "/data#mcp", description: "Read-only MCP tools and usage examples" },
   paths: {
+    "/monthly-reports.json": endpoint("getMonthlyReports", "Frozen monthly editions and revisions with supporting observations.", "MonthlyReports"),
+    "/coverage-extensions.json": endpoint("getCoverage", "ACP V2 jobs and ERC-8004 registration sources.", "CoverageFeed"),
+    "/tempo-data.json": endpoint("getTempoEvents", "Tempo payment channel events and scan boundaries.", "TempoFeed"),
     "/commerce-disclosures.json": {
       get: {
         operationId: "getCommerceDisclosures",
@@ -71,6 +89,74 @@ const openapi = {
   },
   components: {
     schemas: {
+TempoFeed: {
+        type: "object", required: ["updatedAt", "daily"],
+        properties: {
+          updatedAt: timestamp,
+          totalEvents: num("Channel events, also represented in data.json.tempoMpp", "events"),
+          uniquePayers: num("Distinct payer addresses", "addresses"),
+          uniquePayees: num("Distinct payee addresses", "addresses"),
+          byType: { type: "object", additionalProperties: num("Events of this type", "events") },
+          coverage: { type: "object", description: "Scan boundaries. The last day can be incomplete." },
+          daily: arrayOf({
+            day: date, events: num("Events for this date", "events"),
+            payers: num("Distinct payers for this date", "addresses"), payees: num("Distinct payees for this date", "addresses"),
+          }),
+        },
+      },
+      CoverageFeed: {
+        type: "object", required: ["runs"],
+        properties: {
+          updatedAt: timestamp,
+          runs: { type: "object", description: "Status of the last attempt per section. A failed attempt can retain an earlier observation." },
+          acpV2: {
+            type: ["object", "null"], description: "Virtuals ACP V2 on covered EVM deployments. Counts jobs at each stage. Do not combine with legacy memo counts.",
+            properties: {
+              asOf: date, since: date, covers: text, excludes: text,
+              daily: arrayOf({ day: date, chain: text, created: num("Created", "jobs"), completed: num("Completed", "jobs"),
+                clients: num("Distinct clients per chain and day", "addresses"), providers: num("Distinct providers per chain and day", "addresses") }),
+            },
+          },
+          erc8004Sources: {
+            type: ["object", "null"], description: "Registration source analysis. Use data.json.erc8004Registry for registry totals.",
+            properties: {
+              asOf: date, since: date, reconcile: { type: "object", description: "Coverage differences relative to registry counts" },
+              daily: arrayOf({ day: date, total: num("Registrations observed", "registrations"),
+                exLargestSource: num("Registrations excluding the largest source", "registrations") }),
+            },
+          },
+        },
+      },
+      MonthlyReports: {
+        type: "object", required: ["schema", "updatedAt", "reports"],
+        properties: {
+          schema: { type: "integer" }, updatedAt: timestamp,
+          reports: {
+            type: "object", description: "Keyed by YYYY-MM. A comparison baseline may predate the first public report.",
+            additionalProperties: {
+              type: "object", required: ["revisions"],
+              properties: {
+                revisions: { type: "array", minItems: 1, items: { $ref: "#/components/schemas/Edition" } },
+              },
+            },
+          },
+        },
+      },
+      Edition: {
+        type: "object", required: ["month", "revision", "publishedAt", "metrics", "omissions"],
+        properties: {
+          month: text, revision: { type: "integer", minimum: 1 }, publishedAt: timestamp,
+          note: text, source: { type: "object" }, omissions: { type: "array", items: text },
+          metrics: arrayOf({
+            id: text, label: text, family: text, unit: { type: "string", enum: ["count", "USD"] },
+            value: { type: "number", description: "Frozen value in the metric's own unit." },
+            start: date, end: date, grain: { type: "string", enum: ["day", "week", "month"] },
+            sourceAsOf: timestamp, comparisonKey: text,
+            momPct: { type: ["number", "null"], description: "Month-over-month change in percent. Null when no comparable observation exists." },
+            rows: arrayOf({ date, value: { type: "number" } }),
+          }),
+        },
+      },
       CommerceDisclosure: {
         type: "object",
         required: ["id", "company", "date", "type", "period", "label", "value", "title", "fact", "limit", "url"],
@@ -114,7 +200,7 @@ const openapi = {
               chainsTracked: num("Chains tracked", "count"),
               monthly: { type: "array", items: { type: "object", properties: { month: { type: "string" }, txs: num("Monthly transactions", "transactions"), vol: num("Monthly volume", "USD") } } },
               daily: { type: "array", items: { $ref: "#/components/schemas/DailyPoint" } },
-              protocols: { type: "array", description: "Per-facilitator share.", items: { type: "object", properties: { name: { type: "string" }, share: { type: "number", description: "Share of activity", "x-unit": "fraction" }, color: { type: "string" } } } },
+              protocols: { type: "array", description: "Per-facilitator share.", items: { type: "object", properties: { name: { type: "string" }, share: { type: "number", description: "Rounded percentage of activity, from 0 to 100", "x-unit": "percent" }, color: { type: "string" } } } },
               chains: { type: "array", items: { type: "object", properties: { name: { type: "string" }, txs: num("Transactions on chain", "transactions"), color: { type: "string" } } } },
             },
           },
@@ -131,6 +217,7 @@ const openapi = {
         properties: {
           updatedAt: { type: "string", format: "date-time" },
           schema: { type: "integer", description: "Schema version of this feed.", example: 2 },
+          staleSections: { type: "array", items: text, description: "Sections retaining an earlier observation." },
           agentTokens: {
             type: "object",
             description: "Agent-token market (CoinGecko). Basket is hand-curated; category totals include some memecoins.",
@@ -147,9 +234,9 @@ const openapi = {
           agentSupply: { type: "object", description: "Agents/tools agents can call.", properties: { asOf: { type: "string", format: "date-time" }, officialMcpServers: num("Servers in the official MCP Registry", "servers", 11644), walk: { type: "object", properties: { count: { type: "integer" }, pages: { type: "integer" }, exhausted: { type: "boolean" }, sha256: { type: "string" } } }, smitheryMcpServers: num("Last recorded Smithery listing count", "servers"), smitheryAsOf: { type: "string", format: "date-time" }, smitheryStatus: { type: "string", enum: ["historical"] }, note: { type: "string" } } },
           virtuals: { type: "object", description: "Virtuals Protocol launchpad + ACP economy.", properties: { asOf: { type: "string", format: "date-time" }, launchedAsOf: { type: "string", format: "date-time" }, acpAsOf: { type: "string", format: "date-time" }, staleParts: { type: "array", items: { type: "string", enum: ["launches", "registrations", "aggregates"] } }, launchedAgents: num("Agents launched", "agents", 46540), acpRegisteredAgents: num("ACP-registered agents", "agents"), aggregates: { type: "object", properties: { asOf: { type: "string", format: "date-time" }, grossAgenticUsd: num("Gross agentic value transacted", "USD", 429976414), totalJobs: num("Total ACP jobs", "jobs"), successfulJobs: num("Successful ACP jobs", "jobs") } } } },
           devAdoption: { type: "object", description: "Agent-payment SDK downloads (npm + PyPI), 4-week trailing avg; includes CI/mirror traffic.", properties: { asOf: { type: "string", format: "date-time" }, totalWeeklyAvg4w: num("Weekly downloads across the SDK basket", "downloads/week", 418549), components: { type: "array", items: { type: "object", properties: { registry: { type: "string", enum: ["npm", "pypi"] }, pkg: { type: "string" }, weeklyAvg4w: num("Weekly downloads", "downloads/week") } } }, note: { type: "string" } } },
-          masumi: { type: "object", description: "Masumi mainnet escrow payments (Cardano).", properties: { asOf: { type: "string", format: "date-time" }, totalTxs: num("Escrow-contract transactions", "transactions", 31044), note: { type: "string" } } },
+          masumi: { type: "object", description: "Masumi mainnet escrow payments (Cardano).", properties: { asOf: { type: "string", format: "date-time" }, totalTxs: num("Escrow-contract transactions", "transactions", 31044), weekly: arrayOf({ week: date, txs: num("Escrow transactions in a Monday-start week, possibly partial", "transactions") }), note: { type: "string" } } },
           solanaAgents: { type: "object", description: "Solana agent-identity registries via getProgramAccounts (public RPC). Account counts are upper bounds.", properties: { asOf: { type: "string", format: "date-time" }, totalAccounts: num("Total accounts across Solana agent registries", "accounts", 2900), registries: { type: "array", items: { type: "object", properties: { key: { type: "string" }, label: { type: "string" }, program: { type: "string", description: "Program id" }, accounts: num("Accounts owned by the program", "accounts") } } }, note: { type: "string" } } },
-          standardsAdoption: { type: "object", description: "Weekly Cloudflare Radar agent-readiness scan. Use meta.date for the scan week. Checks can overlap and have different denominators. Counts measure domains, not purchases.", properties: { asOf: { type: "string", format: "date-time" }, rows: { type: "array", items: { type: "object", properties: { check: { type: "string" }, value: num("Domains serving this standard", "domains") } } }, meta: { type: "object", properties: { date: { type: "string", format: "date" }, totalDomains: num("Domains crawled", "domains"), successfulDomains: num("Domains successfully crawled (share denominator)", "domains"), normalization: { type: "string" }, lastUpdated: { type: "string", format: "date-time" } } }, prevMonth: { type: "object", description: "Prior monthly scan for MoM, or null if not yet available.", properties: { date: { type: "string", format: "date" }, rows: { type: "array", items: { type: "object", properties: { check: { type: "string" }, value: num("Domains serving this standard", "domains") } } } } }, note: { type: "string" } } },
+          standardsAdoption: { type: "object", description: "Weekly Cloudflare Radar agent-readiness scan. Use meta.date for the scan week. Checks can overlap and have different denominators. Counts measure domains, not purchases.", properties: { asOf: { type: "string", format: "date-time" }, rows: { type: "array", items: { type: "object", properties: { check: { type: "string" }, value: num("Domains serving this standard", "domains") } } }, meta: { type: "object", properties: { date: { type: "string", format: "date" }, totalDomains: num("Domains crawled", "domains"), successfulDomains: num("Domains successfully crawled (share denominator)", "domains"), normalization: { type: "string" }, lastUpdated: date } }, prevMonth: { type: "object", description: "Prior monthly scan for MoM, or null if not yet available.", properties: { date: { type: "string", format: "date" }, rows: { type: "array", items: { type: "object", properties: { check: { type: "string" }, value: num("Domains serving this standard", "domains") } } } } }, note: { type: "string" } } },
           inferenceDemand: { type: "object", description: "Demand-side inference context (OpenRouter). Tokenizer-specific — totals not comparable across models.", properties: { asOf: { type: "string", format: "date-time" }, windowDays: num("Trailing window length", "days"), totalTokens: num("Total inference tokens over the window", "tokens"), attribution: { type: "string" }, days: { type: "array", items: { type: "object", properties: { date: { type: "string", format: "date" }, tokens: num("Tokens that day", "tokens") } } }, note: { type: "string" } } },
           x402TokenSplit: { type: "object", description: "x402 settlement token split. Use the reported observation window.", properties: { asOf: { type: "string", format: "date-time" }, windowDays: num("Trailing window length", "days"), usdcSharePct: { type: "number", description: "USDC share of settled agent payments (0–100)", "x-unit": "percent" }, totalPayments: num("Payments measured in the window", "payments"), note: { type: "string" } } },
         },

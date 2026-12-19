@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "to.agenteconomy/data",
+  "title": "AgentEconomy",
+  "description": "Explore AI agent payments, jobs, adoption, commerce disclosures and monthly reports with sources.",
+  "version": "1.1.0",
+  "websiteUrl": "https://agenteconomy.to/data",
+  "repository": {
+    "url": "https://github.com/realdora/agenteconomy",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agenteconomy.to/api/mcp"
+    }
+  ]
+}

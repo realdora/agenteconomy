@@ -30,6 +30,8 @@ Each source has its own reporting schedule. Use the observation dates inside eac
 - **`/web-sources.json`** covers web scans, model usage, software downloads, directories, markets and supplementary network sources.
 - **`/commerce-disclosures.json`** contains reviewed public announcements with the original URL, publication date, reporting period and limits.
 - **`/coverage-extensions.json`** covers registration sources and Virtuals ACP V2 jobs.
+- **`/tempo-data.json`** details Tempo channel events. These overlap the events in `data.json`.
+- **`/monthly-reports.json`** preserves frozen editions with revisions, source dates and observations.
 
 ```bash
 curl https://agenteconomy.to/data.json
@@ -40,10 +42,12 @@ curl https://agenteconomy.to/web-sources.json
 
 The site is built to be read by machines as much as by people.
 
-- **`/openapi.json`** OpenAPI 3.1 reference for protocol data, web sources and company reports.
+- **`/openapi.json`** OpenAPI 3.1 reference for the six public JSON feeds.
 - **`/llms.txt`** the agent index. Start here.
 - **`/api/mcp`** Model Context Protocol server. Streamable HTTP, read-only, stateless, no auth. Point an MCP client at it.
-  - Tools: `list_protocols`, `get_protocol(slug)`, `get_off_chain(lens?)`, `get_commerce_disclosures`, `get_data_freshness`. Each returns self-described JSON (units and provenance included).
+  - Start with `list_feeds` or `get_statistic` without arguments. Try `get_statistic` with `{"slug":"x402-transactions"}` to see an answer, date and references.
+  - Use `get_monthly_report` for frozen editions and `get_coverage` for jobs and registration sources.
+  - Use `list_protocols`, `get_protocol`, `get_off_chain`, `get_commerce_disclosures` and `get_data_freshness` for raw series and scope. Check the observation date before citing a figure.
 - **JSON-LD** the data catalog on `/data` describes each feed separately.
 
 ```

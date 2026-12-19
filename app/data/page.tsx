@@ -1,3 +1,5 @@
+import { Endpoint } from "./Endpoint";
+import { feeds } from "@/lib/feed-catalog";
 import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,13 +28,6 @@ const SCHEMA: { key: string; what: string; href?: string }[] = [
   { key: "sources", what: "The Dune queries behind the data — name, author, and query ID for each." },
   { key: "updatedAt", what: "Timestamp of the last refresh." },
 ];
-
-const feeds = [
-  ["commerce-disclosures.json", "Company announcements, publication dates, reporting periods, primary links and limits. Updated when disclosures are reviewed.", "Agentic commerce disclosures"],
-  ["web-sources.json", "Service directories, weekly domain scans, SDK downloads, model usage and markets. Includes Masumi and Solana records.", "Web adoption and supplementary network sources"],
-  ["data.json", "Protocol activity including x402 payments, jobs, registrations and payment channel events.", "Public blockchain activity"],
-  ["coverage-extensions.json", "Virtuals ACP V2 jobs and ERC-8004 registration sources, with coverage notes.", "Job and registration coverage"],
-] as const;
 
 export default async function DataPage() {
   const data = await getAgentData();
@@ -146,11 +141,35 @@ export default async function DataPage() {
         <section id="mcp" className="mt-16 scroll-mt-24 border-t border-[var(--line)] pt-12">
           <h2 className="text-2xl font-medium mb-4">Connect an AI assistant</h2>
           <p className="max-w-3xl leading-relaxed mb-4">
-            Add <code>https://agenteconomy.to/api/mcp</code> to an MCP client using Streamable HTTP. This read-only endpoint needs no key.
-            Use <code>list_protocols</code> and check <code>measurement.unit</code> for the scope of each figure.
-            Request <code>get_commerce_disclosures</code> for dated reports or <code>get_off_chain</code> with the
-            <code> standardsAdoption</code> lens for web scans.
+            Choose the address your assistant supports. All tools are read-only and require no account or API key.
           </p>
+          <div className="grid gap-x-12 md:grid-cols-2 border-y border-[var(--line)]">
+            <Endpoint label="MCP · Streamable HTTP" url={SITE_URL + "/api/mcp"} />
+            <Endpoint label="OpenAPI 3.1" url={SITE_URL + "/openapi.json"} />
+          </div>
+          <p className="mt-8 mb-2 text-[var(--muted)] text-sm">Try asking</p>
+          <blockquote className="font-display italic text-[25px] leading-snug max-w-3xl mb-6">
+            “How many jobs did Virtuals agents complete in the last seven days of data? Include the dates, networks and source.”
+          </blockquote>
+          <h3 className="font-medium text-lg">MCP tools</h3>
+          <div className="divide-y divide-[var(--line)] mb-6">
+            {[
+              ["list_feeds", "Find the six public datasets and their source links."],
+              ["get_statistic", "Omit the slug to see available questions. Try x402-transactions for a dated answer with sources."],
+              ["get_monthly_report", "Ask for a published month such as 2026-11. The result includes its revision and any missing measures."],
+              ["get_coverage", "Compare completed Virtuals jobs with jobs created or inspect ERC-8004 registration sources."],
+              ["list_protocols", "Check what each protocol counts before comparing figures."],
+              ["get_protocol", "Request one time series by slug. Use the latest complete observation for daily comparisons."],
+              ["get_off_chain", "Use the standardsAdoption lens for weekly web scans. Each section can have a different date."],
+              ["get_commerce_disclosures", "Find a company announcement and its reporting period."],
+              ["get_data_freshness", "Check for stale sections or missing observations before quoting a number."],
+            ].map(([tool, detail]) => (
+              <div key={tool} className="grid gap-2 py-4 md:grid-cols-[270px_1fr]">
+                <code className="text-[14px] break-all">{tool}</code>
+                <p className="text-[var(--muted)] text-[15px] leading-relaxed">{detail}</p>
+              </div>
+            ))}
+          </div>
           <a className="text-[var(--green)] underline underline-offset-4 mr-6" href="/openapi.json">OpenAPI reference</a>
           <a className="text-[var(--green)] underline underline-offset-4" href="/llms.txt">Source index</a>
         </section>

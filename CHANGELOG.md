@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Expanded the OpenAPI reference to six feeds. Corrected the units of facilitator shares and the date format of weekly web scans.
+- Added source discovery, Stats answers, monthly reports and coverage checks to MCP. Masumi now appears alongside the other five protocols.
+
 ## 2026-06-15
 
 ### Added
