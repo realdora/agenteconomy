@@ -117,10 +117,6 @@ export default async function Home() {
       <a className="plain" href={DASHBOARD_URL}>Open Dashboard <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"></path></svg></a></div>
       <DashboardCards />
       <DashboardTopics />
-      <div className="research-links">
-        <a href={GUIDE_PATH}>What is the agent economy? <span aria-hidden="true">↗</span></a>
-        <a href="/agentic-commerce">Agentic commerce data <span aria-hidden="true">↗</span></a>
-      </div>
       </section>
       <LearnSection />
       <section className="build wrap">

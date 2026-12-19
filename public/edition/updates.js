@@ -10,39 +10,51 @@
   const triggers = () => document.querySelectorAll('[data-updates]')
   const close = panel.querySelector('[data-dismiss]')
   let opener, cancelAuto
-  // Keep the existing release marker for readers who have already seen it.
-  // An unchecked box replaces it with a session cookie on the same hosts.
-  function cookie() {
+  // A legacy host-only cookie can coexist with the shared domain cookie.
+  // Read every match and back up the shared choice on each origin we visit.
+  const shared = ['agenteconomy.to','dashboard.agenteconomy.to'].includes(location.hostname)
+  function markers() {
     try {
-      return document.cookie.split(/;\s*/).find(s=>s.startsWith(key+'='))?.slice(key.length+1)
-    } catch {}
+      return document.cookie.split(/;\s*/).filter(s=>s.startsWith(key+'=')).map(s=>s.slice(key.length+1))
+    } catch { return [] }
   }
-  function preference() {
-    const saved = cookie()
-    if (saved) return saved
-    try { if (localStorage.getItem(key) === version) return version } catch {}
-    try { if (sessionStorage.getItem(key) === visit) return visit } catch {}
-  }
-  function seen(saved = preference()) {
-    return saved === version || saved === visit
-  }
-  function remember() {
-    const shared = ['agenteconomy.to','dashboard.agenteconomy.to'].includes(location.hostname)
-    const value = untilUpdate.checked ? version : visit
+  function cache(value) {
     try {
-      document.cookie = key+'='+value+'; Path=/; SameSite=Lax'+
-        (untilUpdate.checked ? '; Max-Age=31536000' : '')+
-        (shared ? '; Domain=agenteconomy.to' : '')+(location.protocol==='https:' ? '; Secure' : '')
-    } catch {}
-    const stored = cookie() === value
-    try {
-      if (!stored && untilUpdate.checked) localStorage.setItem(key,version)
+      if (value === version) localStorage.setItem(key,version)
       else localStorage.removeItem(key)
     } catch {}
     try {
-      if (!stored && !untilUpdate.checked) sessionStorage.setItem(key,visit)
+      if (value === visit) sessionStorage.setItem(key,visit)
       else sessionStorage.removeItem(key)
     } catch {}
+  }
+  function saveCookie(value) {
+    try {
+      const flags = '; Path=/; SameSite=Lax'+(location.protocol==='https:' ? '; Secure' : '')
+      if (shared && location.hostname==='dashboard.agenteconomy.to')
+        document.cookie = key+'=; Max-Age=0'+flags
+      document.cookie = key+'='+value+flags+(value === version ? '; Max-Age=31536000' : '')+
+        (shared ? '; Domain=agenteconomy.to' : '')
+    } catch {}
+  }
+  function preference() {
+    const values = markers()
+    if (values.includes(version)) return version
+    if (values.includes(visit)) return visit
+    try { if (localStorage.getItem(key) === version) return version } catch {}
+    try { if (sessionStorage.getItem(key) === visit) return visit } catch {}
+  }
+  function remember() {
+    const value = untilUpdate.checked ? version : visit
+    cache(value)
+    saveCookie(value)
+  }
+  const initial = preference()
+  if (initial) {
+    cache(initial)
+    // Repair an expired or shadowed cookie without renewing it on every visit.
+    const values = markers()
+    if (!values.includes(initial) || values.length > 1) saveCookie(initial)
   }
   untilUpdate.addEventListener('change',remember)
   function toggle(open, by) {
@@ -53,7 +65,7 @@
       list.scrollTop = 0
       const saved = preference()
       untilUpdate.checked = saved !== visit
-      if (!seen(saved)) remember()
+      if (!saved) remember()
       opener = by
       if (by) close.focus({preventScroll:true})
     }
@@ -82,7 +94,7 @@
   })
   // Count only time in the foreground. An initial scroll event at the top
   // (e.g. when mobile browser chrome settles) isn't a reader scrolling away.
-  if (!seen() && location.pathname==='/' && !location.hash) {
+  if (!initial && version && location.pathname==='/' && !location.hash) {
     let timer
     const listeners = new AbortController()
     const options = { passive:true, signal:listeners.signal }
@@ -97,8 +109,13 @@
       timer = setTimeout(() => {
         if (document.hidden) return
         stop()
-        if (!seen() && window.scrollY <= 0 && location.pathname==='/' && !location.hash &&
-            document.activeElement===document.body && !document.querySelector('dialog[open],details[open]')) toggle(true)
+        if (!preference() && window.scrollY <= 0 && location.pathname==='/' && !location.hash &&
+            document.activeElement===document.body && !document.querySelector('dialog[open],details[open]')) {
+          // If both storage mechanisms are blocked, leave updates manual.
+          untilUpdate.checked = true
+          remember()
+          if (preference()) toggle(true)
+        }
       },2200)
     }
     cancelAuto = stop

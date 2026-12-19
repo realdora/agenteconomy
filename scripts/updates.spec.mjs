@@ -129,10 +129,25 @@ test("the reminder stays accessible, remembers the choice and resets for a new e
   await page.reload();
   await page.clock.fastForward(3000);
   await expect(panel).toBeHidden();
+  await context.clearCookies();
+  await page.reload();
+  await page.clock.fastForward(3000);
+  await expect(panel).toBeHidden();
+  expect((await marker()).value).toBe(version);
   await context.addCookies([{ name: "ae_updates", value: "previous-release", url: site }]);
+  await page.reload();
+  await page.clock.fastForward(3000);
+  await expect(panel).toBeHidden();
+  expect((await marker()).value).toBe(version);
+
+  // A genuinely new edition changes the page marker, not the visitor's cookies.
+  await page.route(site + "/", async route => {
+    const response = await route.fetch({ url: source + "/" });
+    await route.fulfill({ response, body: (await response.text()).replaceAll(version, "next-release") });
+  });
   await page.reload();
   await page.clock.fastForward(3000);
   await expect(panel).toBeVisible();
   await expect(checkbox).toBeChecked();
-  expect((await marker()).value).toBe(version);
+  expect((await marker()).value).toBe("next-release");
 });
