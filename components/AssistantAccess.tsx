@@ -7,26 +7,29 @@ const guides = [
   {
     key: "chatgpt", name: "ChatGPT",
     help: "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
-    steps: ["Open Plugins in ChatGPT and choose Add custom MCP server from the + menu.", "Name it AgentEconomy, paste the URL and review the tools before connecting."],
-    note: "Access depends on your plan and workspace permissions.",
+    note: "Requires permission to add plugins in a supported ChatGPT workspace.",
+    steps: ["On the web, open Plugins → + → Add custom MCP server.", "Enter AgentEconomy as the name and paste the URL. Review the permissions, then create and install the plugin."],
+    usage: "Type @ and select AgentEconomy for each new lookup. Skip this when discussing earlier results.",
   },
   {
     key: "claude", name: "Claude",
     help: "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
-    steps: ["In Claude, open Customize → Connectors. Choose Add → Custom → Web.", "Name it AgentEconomy, paste the URL and choose No sign in."],
-    note: "Some workspaces require an administrator to add connectors.",
+    note: "Some workspaces require an admin to add connectors.",
+    steps: ["Open Customize → Connectors → Add → Custom → Web.", "Enter AgentEconomy as the name and paste the URL. Select Continue, review the settings and choose No sign in."],
+    usage: "Ask Claude directly, or start with “Use AgentEconomy” to specify the source.",
   },
   {
     key: "gemini", name: "Gemini",
     help: "https://support.google.com/gemini/answer/17209137",
-    steps: ["On the Gemini website, open Settings → Connected Apps.", "Under Custom apps, paste the URL, choose Next and review the connection."],
-    note: "Currently for US adults with an eligible personal account, English and history enabled.",
+    note: "For US adults using a personal account in English with History on.",
+    steps: ["On the Gemini website, open Settings → Connected Apps.", "Paste the URL under Custom apps. Select Next and follow the prompts to connect."],
+    usage: "To use AgentEconomy for a question, type @ and select it from your connected apps.",
   },
 ] as const;
 const examples = [
-  "How many jobs did Virtuals agents complete in the last seven days of data? Include the dates, networks and source.",
-  "What did the latest AgentEconomy monthly report find? Compare two metrics and link to the report.",
-  "How widespread is UCP adoption? Show me the latest web scan, its sample size and what it measures.",
+  "How many jobs did Virtuals agents complete in the last seven days? Cite the dates and source.",
+  "What stood out in the latest monthly report? Give me two numbers and a link.",
+  "How many sites showed signs of UCP in the latest scan? Include the date and sample size.",
 ];
 
 function Copy({ value, label, platform, kind }: {value: string; label: string; platform: string; kind: "url" | "question"}) {
@@ -59,7 +62,7 @@ export function AssistantAccess() {
   }
   return <section className="ai-access" id="mcp" aria-labelledby="ai-title">
     <h2 id="ai-title">Connect your <em>AI assistant.</em></h2>
-    <p className="ai-intro">Ask about agent payments, jobs and adoption. Get answers with dates and sources.</p>
+    <p className="ai-intro">Connect AgentEconomy once, then ask about payments, jobs and adoption in your own words.</p>
     <div className="ai-tabs" role="tablist" aria-label="Assistant">
       {guides.map((item,i)=><button type="button" role="tab" id={"ai-"+item.key} aria-controls="ai-guide" key={item.key}
         aria-selected={selected===i} tabIndex={selected===i?0:-1} onClick={()=>choose(i)}
@@ -73,18 +76,23 @@ export function AssistantAccess() {
     </div>
     <div className="ai-guide" role="tabpanel" aria-labelledby={"ai-"+guide.key} id="ai-guide">
       <div className="ai-setup">
-        <h3>Set up {guide.name}</h3>
+        <div className="ai-setup-heading">
+          <h3>One-time setup</h3>
+          <a href={guide.help} target="_blank" rel="noopener noreferrer"
+            onClick={()=>trackUsage("ai_connect",{ae_channel:guide.key,action:"guide"})}>
+            {guide.name} guide <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p className="ai-note">{guide.note}</p>
         <div className="ai-address"><code>{url}</code><Copy key={guide.key} label="Copy URL" value={url} platform={guide.key} kind="url"/></div>
         <ol>{guide.steps.map(step=><li key={step}>{step}</li>)}</ol>
-        <p className="ai-note">{guide.note}{" "}<a href={guide.help} target="_blank" rel="noopener noreferrer"
-          onClick={()=>trackUsage("ai_connect",{ae_channel:guide.key,action:"guide"})}>Official guide ↗</a></p>
       </div>
       <div className="ai-prompt">
-        <div className="ai-prompt-top"><span>Try asking</span><button type="button" onClick={()=>setExample((example+1)%examples.length)} aria-label="Next question">0{example+1} / 03 <span aria-hidden="true">→</span></button></div>
+        <div className="ai-prompt-top"><span>In the chat</span><button type="button" onClick={()=>setExample((example+1)%examples.length)} aria-label="Next question">0{example+1} / 0{examples.length} <span aria-hidden="true">→</span></button></div>
+        <p className="ai-usage">{guide.usage}</p>
         <blockquote aria-live="polite">“{examples[example]}”</blockquote>
         <Copy key={guide.key+example} label="Copy question" value={examples[example]} platform={guide.key} kind="question"/>
       </div>
     </div>
-    <p className="ai-help">Read-only access · No AgentEconomy account or key needed <a href="mailto:dora@dorajiang.com">Support</a> <a href="/data/privacy">Privacy</a> <a href="/data/terms">Terms</a></p>
   </section>;
 }

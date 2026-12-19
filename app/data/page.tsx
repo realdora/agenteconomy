@@ -167,8 +167,17 @@ export default async function DataPage() {
               </div>
             ))}
           </div>
-          <a className="text-[var(--green)] underline underline-offset-4 mr-6" href="/openapi.json">OpenAPI reference</a>
-          <a className="text-[var(--green)] underline underline-offset-4" href="/llms.txt">Source index</a>
+          <nav aria-label="Data service resources" className="flex flex-wrap justify-between gap-4 text-sm text-[var(--green)]">
+            <div className="flex flex-wrap gap-x-6 gap-y-3">
+              <a href="/openapi.json">OpenAPI reference</a>
+              <a href="/llms.txt">Source index</a>
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
+              <a href="mailto:dora@dorajiang.com">Support</a>
+              <a href="/data/privacy">Privacy</a>
+              <a href="/data/terms">Terms</a>
+            </div>
+          </nav>
         </section>
 
         {/* Sources + CTA */}
