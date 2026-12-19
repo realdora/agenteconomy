@@ -2,6 +2,8 @@ import {radarIssues} from '../../scripts/commerce/radar-state.mjs'
 import { validDay } from '../../scripts/dune/x402-contract.mjs'
 import { completeX402Days, inspectX402Coverage, inspectX402Page, inspectPayaiSolana } from './coverage.mjs'
 export const WORKFLOWS = ['Update Dune Data', 'Update Tempo Data', 'Update Web Sources', 'Update Dashboard']
+const webSections = ['agentTokens', 'x402Services', 'agentSupply', 'devAdoption', 'masumi', 'solanaAgents', 'standardsAdoption', 'inferenceDemand', 'x402TokenSplit']
+const virtualsLabels = {launches:'上线量',registrations:'ACP 注册量',aggregates:'ACP 平台汇总'}
 const HOUR = 3600000
 const age = (date, now) => (now - Date.parse(date)) / HOUR
 const get = (object, path) => path.split('.').reduce((v, k) => v?.[k], object)
@@ -132,12 +134,11 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     }
     if(Array.isArray(feeds.web.staleSections)) for(const key of feeds.web.staleSections)
       if (key === 'virtuals' && Array.isArray(v?.staleParts) && v.staleParts.length) {
-        const labels = {launches:'上线量',registrations:'ACP 注册量',aggregates:'ACP 平台汇总'}
-        const parts = v.staleParts.filter(k => Object.hasOwn(labels,k))
+        const parts = v.staleParts.filter(k => Object.hasOwn(virtualsLabels,k))
         issues.push({id:'fallback.virtuals', signals:parts,
-          detail:'Virtuals '+parts.map(k=>labels[k]).join('、')+' 未刷新。请查看各自的最后有效日期。'})
+          detail:'Virtuals '+parts.map(k=>virtualsLabels[k]).join('、')+' 未刷新。请查看各自的最后有效日期。'})
       } else add('fallback.'+key,key+' 本轮采集失败，仍在使用旧快照。')
-    for (const key of ['agentTokens', 'x402Services', 'agentSupply', 'devAdoption', 'masumi', 'solanaAgents', 'standardsAdoption', 'inferenceDemand', 'x402TokenSplit']) freshness(`web.${key}`, feeds.web[key]?.asOf, key === 'standardsAdoption' ? 192 : 54)
+    for (const key of webSections) freshness(`web.${key}`, feeds.web[key]?.asOf, key === 'standardsAdoption' ? 192 : 54)
   }
   return { issues: [...new Map(issues.map(i => [i.id, i])).values()], observations: { ...previous, ...observations } }
 }
@@ -185,17 +186,55 @@ export function retainUnobserved(previous, issues) {
   }
 }
 
-// Remove only resolved notification IDs. Never mark a new alert sent before
-// provider acceptance. Old workers already stored notifiedIds, so an upgrade
-// does not replay the backlog. A newly discovered sub-part can still escalate.
+// Keep each diagnostic in /status. A failed refresh and an overdue snapshot
+// for the same feed share a mail lifetime, even if one symptom clears first.
+// Launches use a different API from the two legacy ACP measurements.
+const acpIncident = 'incident.virtualsAcp'
+const virtualsKeys = {launches:'web.virtuals', registrations:acpIncident, aggregates:acpIncident}
+function mailKeys(id, parts) {
+  if (id === 'fallback.virtuals' && Array.isArray(parts)) {
+    const keys = parts.filter(k=>Object.hasOwn(virtualsKeys,k)).map(k=>virtualsKeys[k])
+    if (keys.length) return [...new Set(keys)]
+  }
+  if (id === 'web.virtualsRegistrations' || id === 'web.virtualsAggregates') return [acpIncident]
+  if (id.startsWith('fallback.')) {
+    const key = id.slice('fallback.'.length)
+    if (webSections.includes(key)) return ['web.'+key]
+  }
+  return [id]
+}
+
+function mailIncidents(issues) {
+  const groups = new Map()
+  for (const issue of issues) {
+    for (const id of mailKeys(issue.id, issue.signals)) {
+      let entry = issue
+      if (issue.id === 'fallback.virtuals' && id !== issue.id) {
+        const labels = issue.signals.filter(part => virtualsKeys[part] === id)
+          .map(part => virtualsLabels[part])
+        entry = {id,detail:'Virtuals '+labels.join('、')+' 未刷新。'}
+      } else if (id !== issue.id) entry = {...issue, id}
+      const existing = groups.get(id)
+      if (!existing) groups.set(id,entry)
+      else groups.set(id,{...existing,detail:existing.detail+' '+entry.detail})
+    }
+  }
+  return [...groups.values()]
+}
+
+// Migrate previously accepted IDs before looking for recoveries. A pending
+// email keeps its original body and retry key until acceptance.
 export function reconcileNotices(state, issues, now) {
-  const active = new Map(issues.map(i=>[i.id,i]))
-  const closed = (state.notifiedIds || []).filter(id=>!active.has(id))
+  const active = new Map(mailIncidents(issues).map(i=>[i.id,i]))
+  const oldParts = state.notifiedSignals?.['fallback.virtuals'] ??
+    issues.find(i=>i.id==='fallback.virtuals')?.signals
+  const accepted = [...new Set((state.notifiedIds || []).flatMap(id=>mailKeys(id,oldParts)))]
+  const closed = accepted.filter(id=>!active.has(id))
   if (closed.length) {
     const at = new Date(now).toISOString()
     state.recentResolutions = [...(state.recentResolutions || []), ...closed.map(id=>({id,at}))].slice(-50)
   }
-  state.notifiedIds = (state.notifiedIds || []).filter(id=>active.has(id))
+  state.notifiedIds = accepted.filter(id=>active.has(id))
   const signals = {}
   for (const id of state.notifiedIds) {
     const current = active.get(id).signals
@@ -209,6 +248,7 @@ export function reconcileNotices(state, issues, now) {
 export function notificationPlan(state, issues, now, { test = false, daily = false } = {}) {
   if (test) return { kind: 'test', ids: [], subject: '[Agent Economy] 监控测试邮件',
     text: '仅测试投递。新增异常及时通知，持续的服务商活跃度变化每周汇总，恢复情况单独记录。' }
+  issues = mailIncidents(issues)
   const sent = new Set(state.notifiedIds || [])
   const changed = issues.filter(i=>!sent.has(i.id) ||
     (state.notifiedSignals?.[i.id] && i.signals?.some(s=>!state.notifiedSignals[i.id].includes(s))))

@@ -80,7 +80,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,2)
  assert.deepEqual(memory.get('state').notifiedIds,[])
  assert(memory.get('state').recentResolutions.some(r=>r.id==='hold.x402Daily'))
- assert.equal(memory.get('state').notificationPolicy,'2026-12-17-incident-weekly')
+ assert.equal(memory.get('state').notificationPolicy,'2026-12-19-source-incidents')
  assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
  // A healthy data file alone cannot prove that today's requested job completed.
  env.DUNE_RECOVERY='primary'
@@ -100,6 +100,28 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.equal(memory.get('state').recentResolutions.at(-1).id,'recovery.unconfirmed')
  await daily()
  assert.equal(sent.length,3)
+ // Replay one legacy ACP outage through the actual Worker and mock provider.
+ env.DUNE_RECOVERY='off'
+ web.staleSections=['virtuals']
+ web.virtuals.launchedAsOf=iso
+ web.virtuals.acpAsOf=iso
+ web.virtuals.staleParts=['registrations','aggregates']
+ web.virtuals.aggregates={asOf:iso}
+ const old=new Date(instant-80*3600000).toISOString()
+ await daily()
+ assert.equal(sent.length,4)
+ web.virtuals.acpAsOf=old
+ await daily()
+ web.virtuals.aggregates.asOf=old
+ const stale=await(await daily()).json()
+ assert.deepEqual(stale.issues.map(i=>i.id).sort(),['fallback.virtuals','web.virtualsAggregates','web.virtualsRegistrations'])
+ assert.equal(sent.length,4)
+ web.virtuals.staleParts.push('launches')
+ await daily()
+ assert.equal(sent.length,5)
+ assert.match(sent[4].text,/上线量/)
+ assert.doesNotMatch(sent[4].text,/ACP/)
+
 })
 
 test('only the dedicated scheduled event can reach recovery and it is off by default',async()=>{
