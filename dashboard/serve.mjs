@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises'
 import {extname} from 'node:path'
 
 const dist=new URL('./dist/',import.meta.url)
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml','.txt':'text/plain'}
+const types={'.js':'text/javascript; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.svg':'image/svg+xml','.txt':'text/plain'}
 const routes=new Map()
 for(const path of ['', 'assets/', 'fonts/']){
   for(const entry of await readdir(new URL(path,dist),{withFileTypes:true})){

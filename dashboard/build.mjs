@@ -415,7 +415,7 @@ ${sec('Feeds', 'Everything the dashboard shows, as JSON.', `<div class="card" st
 <pre>curl -s https://agenteconomy.to/data.json | jq '.x402.totalTxs'</pre>`)}
 ${fnotes(['Suggested citation: "…according to agenteconomy.to (agenteconomy.to/data.json)."', 'Monthly State of the Agent Economy reports live on the apex site: agenteconomy.to/reports.', 'Pipeline and site are built in the open: github.com/realdora/agenteconomy.'])}`)
 for (const f of readdirSync(join(ROOT, 'fonts'))) copyFileSync(join(ROOT, 'fonts', f), join(DIST, 'fonts', f))
-for (const f of readdirSync(join(ROOT, 'assets')).filter(f=>/\.(png|svg)$/.test(f))) copyFileSync(join(ROOT,'assets',f),join(DIST,'assets',f))
+for (const f of readdirSync(join(ROOT, 'assets')).filter(f=>f==='creator.js'||/\.(png|svg)$/.test(f))) copyFileSync(join(ROOT,'assets',f),join(DIST,'assets',f))
 writeFileSync(join(DIST, 'commerce-disclosures.json'), JSON.stringify(commerceFeed(), null, 2) + '\n')
 // The apex site proxies /data.json + /web-sources.json from this domain — the
 // contract MUST survive the cutover, so the feeds ship inside every deploy.

@@ -2,10 +2,16 @@ import { chartDistribution } from './distribution.mjs'
 import { chartTools } from './chart-tools.mjs'
 import { protocolMark } from './marks.mjs'
 // Shared visual language and application shell
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 const asset = path => readFileSync(new URL(path, import.meta.url), 'utf8')
 const wordmark=mode=>'data:image/svg+xml;base64,'+Buffer.from(asset('assets/transfer-'+mode+'-static.svg')).toString('base64')
-const CSS = asset('dashboard.css') + '\n' + asset('updates.css') + '\n' + asset('studio.css')
+// The support module is the same reviewed file as the website's public/edition/creator.js.
+const creatorIntegrity = 'sha384-TzXR60Nx+0CEFzObnuw7Xvzb7ZTxT4PyGC0rCip1EtYKEUkXZeAkOEhEP3vi+7uU'
+if ('sha384-'+createHash('sha384').update(asset('assets/creator.js')).digest('base64') !== creatorIntegrity)
+  throw new Error('Review the creator script against approved destinations before updating its integrity value')
+const creatorPanel = asset('creator.html')
+const CSS = asset('dashboard.css') + '\n' + asset('updates.css') + '\n' + asset('studio.css') + '\n' + asset('creator.css')
 const JS = asset('dashboard.js') + '\n' + asset('updates.js') + '\n' + chartTools.toString() + '\n' + chartDistribution.toString() + '\n' + asset('studio.js') + '\n' + asset('source-form.js')
 const paths = {
   code:'M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16',
@@ -20,12 +26,13 @@ const paths = {
   'tempo-mpp':'M3 14l5-8h4l-3 5h5l-3 7 10-11',
   'base-agentic':'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0h12',
   masumi:'M12 2l9 5v10l-9 5-9-5V7z M12 7l5 8H7z',
-  market:'M3 19V5m0 14h18M6 14l4-5 4 3 6-7m-5 0h5v5',
-  'agent-supply':'M12 3L2 8l10 5 10-5z M3 12l9 5 9-5M3 16l9 5 9-5',
-  'standards-adoption':'M4 4h16v16H4z M8 12l3 3 5-6',
-  'demand-developers':'M2 12h5l3-9 4 18 3-9h5',
+  'agentic-commerce':'M4 8h16l1 13H3L4 8Z M8 10V7a4 4 0 0 1 8 0v3',
+  market:'M3 21V13 M9 21V4 M15 21V10 M21 21V6',
+  'agent-supply':'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v7H3z M14 18.5h7 M17.5 15v7',
+  'standards-adoption':'M3 4h18v16H3z M3 9h18 M8 14l3 3 5-5',
+  'demand-developers':'M7 6l-5 6 5 6 M17 6l5 6-5 6 M14 3l-4 18',
   methodology:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
-  'data-api':'M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18',
+  'data-api':'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   menu:'M3 6h18M3 12h18M3 18h18', close:'M5 5l14 14M19 5L5 19',
   arrow:'M5 12h14m-6-6 6 6-6 6', next:'M9 6l6 6-6 6', down:'M6 9l6 6 6-6',
@@ -50,7 +57,7 @@ const newsPanel = `<aside id="whats-new" data-version="edition-source-dates-1217
   <h2 id="news-heading">What’s new</h2>
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div class="news-entries">
-    <a class="support-pin" data-creator-link href="${website}/#support" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></a>
+    <button type="button" class="support-pin" data-creator aria-haspopup="dialog" aria-controls="creator"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
     <a href="/agent-supply"><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
     <a href="/x402#activity"><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>
     <a href="${website}/learn"><strong>Learn</strong><span>Explore six short guides to agent data, payments and commerce.</span></a>
@@ -81,7 +88,7 @@ export function page(slug, title, content, nav, analytics, date, subtitle) {
 <a class="skip" href="#main">Skip to data</a><div class="scrim"></div>
 <aside class="side" id="sidebar"><div class="brand">${logo}<button class="close" aria-label="Close navigation">${icon('close')}</button></div>
 <nav class="nav" aria-label="Dashboard">
-${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l]) => `<a href="${s === 'index' ? '/' : '/' + s}"${s === slug ? ' class="on" aria-current="page"' : ''}>${protocolMark(s)}${l}</a>`).join('')).join('')}
+${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l]) => `<a href="${s === 'index' ? '/' : '/' + s}"${s === slug ? ' class="on" aria-current="page"' : ''}>${protocolMark(s) || icon(s,18)}${l}</a>`).join('')).join('')}
 </nav>
 <section class="press" aria-labelledby="cited-title">
   <div class="h" id="cited-title">Cited by</div>
@@ -113,7 +120,7 @@ ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}
 ${content}
 <footer class="foot"><a href="${website}">agenteconomy.to ${icon('open',13)}</a><a href="/methodology">Methodology</a><a href="/data-api">Data API</a><details class="export"><summary>${icon('download',16)} Export<span> data</span>${icon('down',13)}</summary>
 <div class="menu"><a href="/data.json" download>On-chain JSON ${icon('download')}</a><a href="/web-sources.json" download>Web sources JSON ${icon('download')}</a><a href="/monthly-reports.json" download>Monthly reports JSON ${icon('download')}</a><a href="/data-api">Data API ${icon('arrow')}</a></div></details></footer>
-</main>${newsPanel}
+</main>${newsPanel}${creatorPanel}
 <dialog id="suggest" aria-labelledby="suggest-heading" aria-describedby="suggest-copy">
  <div class="dialog-top"><h2 id="suggest-heading" tabindex="-1" autofocus>Submit a source</h2><button aria-label="Close" data-close>${icon('close',19)}</button></div>
  <p id="suggest-copy">Suggest a dataset, report or protocol. A name is enough.</p>
@@ -152,5 +159,5 @@ ${content}
  <form><div class="dialog-top"><h2 id="dates-heading">Date range</h2><button type="button" aria-label="Close" data-close>${icon('close')}</button></div>
  <label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label>
  <div class="action-row"><button>Apply range</button><button type="button" data-close>Cancel</button></div></form>
-</dialog><script>${JS}</script></body></html>`
+</dialog><script>${JS}</script><script src="/assets/creator.js" integrity="${creatorIntegrity}"></script></body></html>`
 }

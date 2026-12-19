@@ -15,7 +15,7 @@ svg,img{display:block}.icon{flex-shrink:0}
 .logo img{width:181px;height:auto}
 .nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:5px;margin:-5px}
 .nav a{padding:9px 11px;gap:12px;border-radius:8px;color:#494a43;font-size:13px;font-weight:490;margin-bottom:1px;line-height:19px}
-.nav a .icon{color:#71766b}
+.nav a .icon{color:var(--muted)}
 .nav a:hover,.menu a:hover,.pill:hover{background:#eaeae3;color:var(--ink)}
 .nav a.on{background:#dcefe3;color:#006943;font-weight:620}.nav a.on .icon{color:inherit}
 .h,.headings,.fnote-h,.section-title span{font:500 10.5px/1.5 var(--mono);letter-spacing:.085em;text-transform:uppercase;color:var(--muted)}

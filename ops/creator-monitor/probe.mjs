@@ -40,14 +40,16 @@ async function open(browser,url) {
 }
 
 export async function inspect(browser,tmp){
-  const {page,pin,writes}=await open(browser,site)
-  verify(await pin.getAttribute('data-creator')!==null,'missing')
-  await pin.click()
-  await page.locator('#creator[open]').waitFor()
-  const checked=await inspectCard(page,writes,tmp)
-  verify(checked===11,'options')
-  const link=await open(browser,dashboard)
-  verify(await link.pin.getAttribute('href')===site+'#support','dashboard')
+  for(const url of [site,dashboard]){
+    const {page,pin,writes}=await open(browser,url)
+    const issue=url===site?'missing':'dashboard'
+    verify(await pin.getAttribute('data-creator')!==null && await pin.getAttribute('href')===null,issue)
+    await pin.click()
+    await page.locator('#creator[open]').waitFor()
+    verify(page.url()===url && page.context().pages().length===1,issue)
+    verify(await inspectCard(page,writes,tmp)===11,'options')
+    await page.close()
+  }
   return 'ok'
 }
 
@@ -70,6 +72,6 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   let code=await once()
   if(code==='unavailable-0'){await wait(20000);code=await once()}
   if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'code='+code+'\n')
-  console.log(code==='ok'?'Site, dashboard link and 11 destinations verified':'Creator check: '+code)
+  console.log(code==='ok'?'Verified 11 destinations on both website and Dashboard':'Creator check: '+code)
   if(code!=='ok')process.exitCode=1
 }
