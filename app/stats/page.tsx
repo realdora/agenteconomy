@@ -2,7 +2,8 @@ import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
+import "./stats.css";
+import { StatsDirectory } from "@/components/stats/StatsDirectory";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { safeJsonLd } from "@/lib/seo";
@@ -48,69 +49,26 @@ export default async function StatsHub() {
     ],
   };
 
-  return (
+return (
     <>
       <HeaderSection />
-      <main id="overview" className="ae-route-page">
-        <section className="ae-route-hero">
-          <div>
-            <div className="ae-route-kicker">/stats</div>
-            <h1>Stats</h1>
-            <p>Explore agent payments, jobs, software use and adoption. For web scans and company reports, see <Link className="underline underline-offset-4" href="/agentic-commerce">agentic commerce data</Link>.</p>
-          </div>
-          <Link href="/" className="ae-route-home-link">
-            Back to home
-            <ArrowRightIcon />
-          </Link>
-        </section>
-
-        <section className="mt-20 space-y-0">
-          {entries.map(({ doc, computed }) => {
-            const stamp = !doc.definition && computed ? asOfLabel(computed.asOf) : null;
-            const headline = !doc.definition && computed?.rows?.[0];
-            return (
-              <Link
-                key={doc.slug}
-                href={`/stats/${doc.slug}`}
-                className="group grid gap-x-10 gap-y-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] items-baseline border-t border-[var(--line)] py-8 last:border-b"
-              >
-                <div>
-                  <h2 className="text-[var(--ink)] font-medium text-[20px] md:text-[22px] tracking-tight group-hover:text-[#006f49] transition">
-                    {doc.question}
-                  </h2>
-                  <p className="text-[var(--muted)] text-[14px] leading-relaxed mt-2 max-w-xl">{doc.seoDescription}</p>
-                </div>
-                <div className="md:text-right">
-                  {doc.definition && <span className="text-[var(--green)]">Read the guide →</span>}
-                  {headline ? (
-                    <div className="text-[var(--ink)] font-medium text-[24px] tabular-nums tracking-tight">{headline.value}</div>
-                  ) : null}
-                  {stamp ? (
-                    <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--muted)] mt-1.5">as of {stamp}</div>
-                  ) : null}
-                </div>
-              </Link>
-            );
-          })}
-        </section>
-
-        <section className="mt-16 pb-4">
-          <p className="text-[var(--muted)] text-[14px] leading-relaxed max-w-2xl">
-            Each topic has its own sources and reporting dates. Explore the underlying observations in{" "}
-            <a href="/data.json" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
-              data.json
-            </a>{" "}
-            and{" "}
-            <a href="/web-sources.json" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
-              web-sources.json
-            </a>
-            , or query the{" "}
-            <Link href="/data" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
-              MCP endpoint
-            </Link>
-            .
-          </p>
-        </section>
+      <main id="overview" className="ae-route-page stat-page">
+        <header className="stat-intro">
+          <h1>Agent economy <em>stats</em></h1>
+          <p className="stat-answer">Explore payments, jobs, software use and adoption. For web scans and company reports, see <Link href="/agentic-commerce">agentic commerce data</Link>.</p>
+        </header>
+        <StatsDirectory entries={entries.map(({ doc, computed }) => {
+          const first = computed?.rows[0];
+          const metric = first && /^[>$≈\d]/.test(first.value) && !doc.definition ? { label: first.label, value: first.value } : null;
+          return {
+            slug: doc.slug, topic: doc.topic, question: doc.question, shortTitle: doc.shortTitle,
+            seoDescription: doc.seoDescription, guide: !!doc.definition, metric,
+            stamp: doc.definition ? null : asOfLabel(computed?.asOf),
+          };
+        })} />
+        <p className="stat-index-note">Each topic has its own reporting dates. Explore the observations in <a href="/data.json">data.json</a> and{" "}
+          <a href="/web-sources.json">web-sources.json</a>, or query the <Link href="/data">MCP endpoint</Link>.
+        </p>
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <FooterSection />

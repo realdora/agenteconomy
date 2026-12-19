@@ -150,3 +150,15 @@
   .reading-meta :is(time, span)::before { margin-inline: 7px }
   .reading-action { font-size: 13px; gap: 5px }
 }
+
+.reading-new {
+  display:flex; flex-wrap:wrap; align-items:center; gap:9px 22px;
+  padding:22px 0; border-top:1px solid var(--line); margin-top:26px;
+  font-size:15px; color:var(--muted);
+}
+.reading-new strong { color:var(--ink); font-size:22px; font-weight:550; letter-spacing:-.03em; }
+.reading-new svg { margin-left:auto; color:var(--green); }
+.reading-new:hover strong { color:var(--green); }
+@media(max-width:680px) {
+  .reading-new .reading-meta,.reading-new strong { width:100%; }
+}

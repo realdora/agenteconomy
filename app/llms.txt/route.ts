@@ -1,13 +1,17 @@
+import { study } from "@/lib/ucp-study";
 import {lessons,lessonUrl,research} from "@/lib/learn";
 import { dashboardTopics } from "@/lib/dashboard-topics";
 import { getProtocol, PROTOCOL_SLUGS } from "@/lib/protocol-data";
 import { getStatsContext } from "@/lib/stats-data";
 import { availableStatDocs } from "@/lib/stats-registry";
 
+import { getReportCatalog, reportMonths, latestEdition } from "@/lib/report-catalog";
+import { meanings } from "@/lib/metric-scope";
+
 const BASE = "https://agenteconomy.to";
 
 export async function GET() {
-  const ctx = await getStatsContext();
+  const [ctx, catalog] = await Promise.all([getStatsContext(), getReportCatalog()]);
 
   const protocols = PROTOCOL_SLUGS.map((slug) => {
     const protocol = getProtocol(slug);
@@ -31,6 +35,7 @@ export async function GET() {
     "## Learn and original research", "",
     `- [Citations](${BASE}/citations): Original articles and research using AgentEconomy figures, including Sygnum Bank, Weiss Ratings and Cambrian.`,
     `- [Learn](${BASE}/learn): Guides to agent data, commerce and payments.`,
+    `- [${study.title}](${BASE}${study.path}): ${study.finding} [24 weekly observations](${BASE}${study.path}/evidence.csv). Published ${study.published}.`,
     `- [${research.title}](${BASE}${research.path}): ${research.summary} Reviewed ${research.date}.`,
     ...lessons.map(g=>`- [${g.title}](${BASE}${lessonUrl(g)}): ${g.dek}`),
     "",
@@ -50,6 +55,15 @@ export async function GET() {
     "## Monthly reports",
     "",
     `- [State of the Agent Economy](${BASE}/reports): monthly on-chain-measured report — x402 payments, agent registrations, agent-to-agent commerce, machine-payment activity. Free to cite with attribution.`,
+    "",
+    ...reportMonths(catalog).flatMap(month => {
+      const edition = latestEdition(catalog, month);
+      return edition ? [`- [${month} report](${BASE}/reports/${month}): Edition ${edition.revision}, published ${edition.publishedAt}. Frozen protocol totals for ${month}. Company disclosures retain their own observation periods.`] : [];
+    }),
+    "",
+    "## Metric definitions", "",
+    ...Object.entries(meanings).map(([slug, m]) => `- ${slug} (${m.unit}). ${m.scope} ${m.limit}`),
+    "Use the dated observations for comparisons. The file refresh time can be later than the last observation.",
     "",
     "## Data API (agent-ready)",
     "",

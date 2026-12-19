@@ -1,7 +1,7 @@
 import type { ProtocolDoc } from "../protocol-data";
 
 export const tempoMppSeoDescription =
-  "Tempo MPP guide for Machine Payment Protocol channel events, HTTP 402 payment patterns, Tempo settlement, unique payers, payees, and data caveats.";
+  "See what Stripe and Tempo launched, which trials were announced and how channel activity differs from purchases. Includes the latest observed events.";
 
 export const tempoMppContent: ProtocolDoc["content"] = [
   {
@@ -9,7 +9,7 @@ export const tempoMppContent: ProtocolDoc["content"] = [
     heading: "Tempo MPP is early, visible machine-payment infrastructure on Tempo.",
     body: [
       "Tempo MPP is the Machine Payments Protocol route in the agent economy map. The live Agent Economy dashboard frames it as a Tempo-specific payment standard associated with Stripe and Tempo infrastructure, and it tracks it separately from x402 because the two patterns expose different kinds of machine-payment behavior. x402 is presented as HTTP 402 per-resource payment activity. MPP is presented as a machine payment and channel-style approach for stablecoin micropayments on Tempo.",
-      "The current total event count, unique payer and payee counts, and latest daily activity are published in the live table above, refreshed hourly from the Tempo RPC indexer's output. Those numbers are useful because they are concrete on-chain signals, but they should not be read as a complete market map. Tempo MPP coverage is narrower than the Dune-backed x402 coverage and should be interpreted as early Tempo-specific visible activity.",
+      "The figures above cover channel activity on Tempo. Each payer and payee is an address. One operator can use several addresses.",
       "That distinction matters for researchers. MPP is not shown as broad cross-chain payment volume, and Agent Economy does not collapse it into the x402 series. It appears as a separate protocol family with its own unit: RPC-indexed channel events.",
     ],
     callout:
@@ -69,7 +69,7 @@ export const tempoMppContent: ProtocolDoc["content"] = [
     eyebrow: "Reading the chart",
     heading: "Daily rows show activity timing, but event mix explains what actually happened.",
     body: [
-      "The current MPP daily series begins in March 2026 and runs through 39 loaded days in the live payload. A daily row contains events, payer counts, and payee counts for that date. This helps reveal whether activity arrives as isolated spikes or as repeated usage over time.",
+      "Each observation lists channel events for a specific day. Check the last recorded date before comparing it with another protocol. Days without verified coverage stay unknown.",
       "A daily event total is only the first layer. Because MPP emits channel lifecycle events, two days with similar totals may represent different behavior. One day might be mostly channel openings, another might contain more closes, expirations, settlements, or top-ups. Analysts should therefore pair the time series with the `byType` breakdown before drawing adoption conclusions.",
       "This is the same conservative logic used across the site. Raw counts are valuable because they are observable, reproducible, and easy to inspect. Interpretation is harder. The page keeps the numbers close to their field names so downstream users can make careful claims: MPP events, unique payers, unique payees, event types, and daily rows, all from the Tempo RPC-indexed source.",
     ],

@@ -17,10 +17,10 @@ export const metadata: Metadata = pageMetadata(
 // Top-level shape of agenteconomy.to/data.json. Descriptions are the data fields
 // each key holds — what each protocol *is* lives on its own page (linked via href).
 const SCHEMA: { key: string; what: string; href?: string }[] = [
-  { key: "x402", href: "/x402", what: "Transactions, gross transfer volume, facilitators, market share, and monthly / daily / per-chain series." },
+  { key: "x402", href: "/x402", what: "EVM transactions and Solana transfers through tracked x402 facilitators. Gross transfer volume includes repeated activity." },
   { key: "olas", href: "/olas", what: "Total transactions, a per-chain breakdown, and a weekly series." },
-  { key: "virtualsAcp", href: "/virtuals-acp", what: "Total memos, plus daily memos and unique senders." },
-  { key: "erc8004Registry", href: "/erc-8004", what: "Agents registered — total, per chain, and daily." },
+  { key: "virtualsAcp", href: "/virtuals-acp", what: "Legacy Base memos and senders. See coverage-extensions.json for separate ACP V2 job events on EVM chains." },
+  { key: "erc8004Registry", href: "/erc-8004", what: "Registration events on tracked mainnets. One operator may register multiple identities." },
   { key: "baseAgentic", what: "Base transactions, split daily into consumer vs. infrastructure." },
   { key: "tempoMpp", href: "/tempo-mpp", what: "Channel events, unique payers and payees, a breakdown by type, and a daily series." },
   { key: "sources", what: "The Dune queries behind the data — name, author, and query ID for each." },
@@ -143,10 +143,11 @@ export default async function DataPage() {
           </div>
         </section>
 
-        <section className="mt-16 border-t border-[var(--line)] pt-12">
+        <section id="mcp" className="mt-16 scroll-mt-24 border-t border-[var(--line)] pt-12">
           <h2 className="text-2xl font-medium mb-4">Connect an AI assistant</h2>
           <p className="max-w-3xl leading-relaxed mb-4">
-            Use <code>https://agenteconomy.to/api/mcp</code> as a read-only MCP endpoint.
+            Add <code>https://agenteconomy.to/api/mcp</code> to an MCP client using Streamable HTTP. This read-only endpoint needs no key.
+            Use <code>list_protocols</code> and check <code>measurement.unit</code> for the scope of each figure.
             Request <code>get_commerce_disclosures</code> for dated reports or <code>get_off_chain</code> with the
             <code> standardsAdoption</code> lens for web scans.
           </p>

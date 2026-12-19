@@ -59,6 +59,10 @@ export default function AboutPage() {
           <p className="text-[#3e443c] text-[16px] leading-relaxed max-w-3xl">
             A retailer can count orders that started in an AI service. A payment network might report a pilot or the number of participating banks. We publish those <Link href="/agentic-commerce" className="underline underline-offset-4">company disclosures</Link> alongside weekly web scans, service directories, model usage and public blockchain records. Each measure captures a different part of <Link href="/stats/what-is-the-agent-economy" className="underline underline-offset-4">the agent economy</Link>.
           </p>
+          <p className="mt-4 text-[16px]">
+            <Link href="/research/ucp-adoption" className="underline underline-offset-4">Explore an original study</Link> or{" "}
+            <Link href="/citations" className="underline underline-offset-4">see where our research has been cited</Link>.
+          </p>
         </section>
 
         {/* What we stand for */}

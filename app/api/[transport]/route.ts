@@ -5,6 +5,8 @@
 // results (units + provenance + a pointer to /openapi.json).
 
 import { createMcpHandler } from "mcp-handler";
+import { describeMetrics } from "@/lib/metric-scope";
+import { getCoverage } from "@/lib/coverage-feed";
 import { z } from "zod";
 import { fetchFeed } from "@/lib/feed-fetch";
 import { getDisclosures } from "@/lib/commerce";
@@ -21,6 +23,15 @@ async function getJson(file: string) {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ok = (obj: any) => ({ content: [{ type: "text" as const, text: JSON.stringify(obj, null, 2) }] });
 const fail = (msg: string) => ({ content: [{ type: "text" as const, text: `error: ${msg}` }], isError: true });
+
+async function protocolSnapshot(slug?: string) {
+  const [data, tempo, coverage] = await Promise.all([
+    getJson("data.json"),
+    !slug || slug === "tempo-mpp" ? getJson("tempo-data.json").catch(() => null) : null,
+    !slug || slug === "virtuals-acp" ? getCoverage() : null,
+  ]);
+  return { data, describe: describeMetrics(data, tempo, coverage?.acp ?? null) };
+}
 
 // slug → data.json key + headline metric + unit
 const PROTOCOLS: Record<string, { key: string; name: string; headline: string; unit: string; desc: string }> = {
@@ -56,16 +67,17 @@ const handler = createMcpHandler(
       },
       async () => {
         try {
-          const d = await getJson("data.json");
+          const { data: d, describe } = await protocolSnapshot();
           const protocols = Object.entries(PROTOCOLS).map(([slug, m]) => ({
             slug,
             name: m.name,
             description: m.desc,
+            measurement: describe(slug, m.key, m.headline),
             metric: d[m.key]?.[m.headline] ?? null,
             unit: m.unit,
             url: `https://agenteconomy.to/${slug}`,
           }));
-          return ok({ updatedAt: d.updatedAt, protocols, schema: OPENAPI, note: "Values are cumulative; use get_protocol for time series." });
+          return ok({ updatedAt: d.updatedAt, protocols, schema: OPENAPI, note: "Headline metrics are cumulative. Use measurement.unit for interpretation and measurement.latestCompleteObservation for the latest recorded full period. Raw data may include a partial day." });
         } catch (e) {
           return fail(String(e));
         }
@@ -82,10 +94,10 @@ const handler = createMcpHandler(
       async ({ slug }) => {
         try {
           const m = PROTOCOLS[slug];
-          const d = await getJson("data.json");
+          const { data: d, describe } = await protocolSnapshot(slug);
           const data = d[m.key];
           if (!data) return fail(`no data for ${slug}`);
-          return ok({ slug, name: m.name, headlineUnit: { field: m.headline, unit: m.unit }, updatedAt: d.updatedAt, data, schema: OPENAPI });
+          return ok({ slug, name: m.name, headlineUnit: { field: m.headline, unit: m.unit }, updatedAt: d.updatedAt, measurement: describe(slug, m.key, m.headline), data, schema: OPENAPI });
         } catch (e) {
           return fail(String(e));
         }

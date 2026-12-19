@@ -95,6 +95,7 @@ export default function MethodologyPage() {
         <section className="mt-24 border-t border-[var(--line)] pt-12 flex flex-col items-start gap-6">
           <p className="font-display italic text-[var(--ink)] text-[28px] leading-snug max-w-2xl">
             Check the source, date and limitations for each metric.
+            {" "}<Link className="underline underline-offset-4" href="/learn/agent-transactions">See which actions count as transactions.</Link>
           </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <a href={DASHBOARD_URL} className="ae-hero-cta">
