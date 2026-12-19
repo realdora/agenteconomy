@@ -104,12 +104,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         {/* Keep Support the creator first. Update the entries and release version on both hosts for every product release. */}
-        <aside id="whats-new" data-version="edition-source-dates-1217" aria-labelledby="news-heading" hidden>
+        <aside id="whats-new" data-version="edition-citations-1219" aria-labelledby="news-heading" hidden>
           <div className="news-date">December 2026</div>
           <h2 id="news-heading">What’s new</h2>
           <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
           <div className="news-entries">
             <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+            <a href="/citations"><strong>Who cites our data?</strong><span>Read how Sygnum Bank, Weiss Ratings and Cambrian used our data on agent payments and identities.</span></a>
+            <a href="/reports"><strong>New monthly report covers</strong><span>Open a report and choose Share to save the new cover with three key figures.</span></a>
             <a href={DASHBOARD_URL + "/agent-supply"}><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
             <a href={DASHBOARD_URL + "/x402#activity"}><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>
             <a href="/learn"><strong>Learn</strong><span>Explore the full collection of guides and research behind our homepage picks.</span></a>
@@ -119,7 +121,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <a href={DASHBOARD_URL + "/#submit-source"}><strong>Submit a source</strong><span>Suggest a dataset, report or protocol directly from the dashboard.</span></a>
             <a href="/agentic-commerce"><strong>Agentic commerce</strong><span>Follow weekly web signals and read dated disclosures from Visa, Shopify and other companies.</span></a>
             <a href={DASHBOARD_URL + "/standards-adoption"}><strong>Agentic commerce on the web</strong><span>See how many sites Cloudflare Radar detects with UCP, x402 and other standards each week.</span></a>
-            <a href="/reports"><strong>Share a monthly report</strong><span>Copy the highlights or download a card with the month’s figures.</span></a>
             <a href={DASHBOARD_URL + "/x402"}><strong>Celo joins the x402 daily breakdown</strong><span>Daily activity includes the Celo facilitator signer from December 12.</span></a>
             <a href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"><strong>In the press</strong><span>See how Fireblocks used our x402 data in its research on agent payments.</span></a>
           </div>

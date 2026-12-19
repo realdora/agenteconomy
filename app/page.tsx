@@ -2,6 +2,7 @@ import { DASHBOARD_URL } from "@/lib/site-data";
 import Script from "next/script";
 import type { Metadata } from "next";
 
+import { CitedBy } from "@/components/landing/CitedBy";
 import { SourceWall } from "@/components/landing/SourceWall";
 import { DashboardCards } from "@/components/landing/DashboardCards";
 import { LearnSection } from "@/components/landing/LearnSection";
@@ -52,6 +53,7 @@ export default async function Home() {
         description: SITE_DESCRIPTION,
         isPartOf: { "@id": `${SITE_URL}/#website` },
         hasPart: [
+          { "@type": "CollectionPage", name: "Citations", url: SITE_URL + "/citations" },
           { "@type": "WebPage", name: "What is the agent economy?", url: SITE_URL + GUIDE_PATH },
           { "@type": "CollectionPage", name: "Agentic commerce", url: SITE_URL + "/agentic-commerce" },
           { "@type": "CollectionPage", name: "Learn", url: SITE_URL + "/learn" },
@@ -89,27 +91,7 @@ export default async function Home() {
       </div>
 
       <a id="ribbon-link" className="topic" href={DASHBOARD_URL + defaultTopic.path} aria-live="polite"><span>{defaultTopic.label}</span><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a></div></section>
-      <section className="citations wrap" aria-labelledby="cited-title">
-        <h2 id="cited-title">Cited by</h2>
-        <div className="citation-marks">
-        <a className="cite-defiant" href="https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402" target="_blank" rel="noopener noreferrer"
-          title="The Defiant · Cloudflare wallets and x402 payments" aria-label="The Defiant · Cloudflare wallets and x402 payments (opens in a new tab)">
-          <img src="/edition/the-defiant.png" alt="The Defiant" width="576" height="163"/>
-        </a>
-        <a className="cite-fireblocks" href="https://www.fireblocks.com/blog/agent-economy-numbers-x402-data" target="_blank" rel="noopener noreferrer"
-          title="Fireblocks · The Agent Economy by the Numbers" aria-label="Fireblocks · The Agent Economy by the Numbers (opens in a new tab)">
-          <img src="/edition/fireblocks.svg" alt="Fireblocks" width="1139" height="192"/>
-        </a>
-        <a className="cite-insider" href="https://stablecoininsider.org/erc-8004/" target="_blank" rel="noopener noreferrer"
-          title="Stablecoin Insider · ERC-8004 and on-chain agent identities" aria-label="Stablecoin Insider · ERC-8004 and on-chain agent identities (opens in a new tab)">
-          <img src="/edition/stablecoin-insider.png" alt="Stablecoin Insider" width="500" height="500"/>
-        </a>
-        <a className="cite-eco" href="https://eco.com/support/en/articles/14845480-mcp-and-payments-a-2026-guide" target="_blank" rel="noopener noreferrer"
-          title="Eco · MCP and Payments" aria-label="Eco · MCP and Payments (opens in a new tab)">
-          <img src="/edition/eco.svg" alt="Eco" width="67" height="22"/>
-        </a>
-        </div>
-      </section>
+      <CitedBy />
       <SourceWall />
       <section id="explore" className="explore wrap">
       <div className="heading">

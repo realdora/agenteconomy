@@ -29,6 +29,7 @@ export async function GET() {
     "- [Statistics](https://agenteconomy.to/stats): Research questions with methods and data sources.",
     "",
     "## Learn and original research", "",
+    `- [Citations](${BASE}/citations): Original articles and research using AgentEconomy figures, including Sygnum Bank, Weiss Ratings and Cambrian.`,
     `- [Learn](${BASE}/learn): Guides to agent data, commerce and payments.`,
     `- [${research.title}](${BASE}${research.path}): ${research.summary} Reviewed ${research.date}.`,
     ...lessons.map(g=>`- [${g.title}](${BASE}${lessonUrl(g)}): ${g.dek}`),
