@@ -1,8 +1,7 @@
-.research-links { display:flex; flex-wrap:wrap; gap:10px 32px; margin-top:26px }
-.research-links a,.commerce-research :is(.research-scan,.research-records) a {
+.commerce-research :is(.research-scan,.research-records) a {
   font-size:14px; color:var(--green); font-weight:530; line-height:1.55;
 }
-.research-links a:hover,.commerce-research :is(.research-scan,.research-records) a:hover {
+.commerce-research :is(.research-scan,.research-records) a:hover {
   text-decoration:underline; text-underline-offset:4px;
 }
 .commerce-research h2 { font-size:clamp(25px,2.4vw,36px); letter-spacing:-.043em; line-height:1.18; font-weight:570 }

@@ -17,3 +17,8 @@ Use these marks only to identify the sources linked in the citation list.
 - Fireblocks, digital lockup in Network Navy from https://www.fireblocks.com/brandkit (Logo.zip, Digital/Lockup/SVG/Lockup-Network_Navy.svg).
 - Stablecoin Insider, square publication mark from https://storage.ghost.io/c/73/6a/736af0e4-2274-4543-a329-2952b2b52abc/content/images/2025/10/seocore-logo-3-1.png (official site icon, matching the article masthead).
 - Eco, navigation logo from https://eco.com/ at https://framerusercontent.com/assets/fBGAohoxMyIiHDzaUoQMxHSp6Ig.svg.
+- Sygnum, [vector wordmark](https://wp.logos-download.com/wp-content/uploads/2023/02/Sygnum_Digital_Banking_Logo.svg) framed to the visible artwork and compared with the [bank’s joint release with PKB](https://www.pkb.ch/wp-content/uploads/2024/03/20230312_PKB-SYGNUM-Press-Release_EN-1.pdf).
+- Weiss Ratings, [official masthead](https://cdn.weissratings.com/website/media/production/logos/logo.svg?rv=2026.12.18.0854). The light wordmark uses a dark filter on paper.
+- Cambrian, [official wordmark](https://www.cambrian.org/cambrian-logo-wordmark-beige.svg), used on the citations page only.
+
+Maintain the archive in `content/citations.json`. Check the original article and the metric it attributes before adding a record. Use the original publication date, an explicitly labelled update date, or no date for continuously updated tools. Only the six featured publishers appear on the home page and in the Dashboard. Keep the Dashboard links and marks in sync when replacing a featured publisher.

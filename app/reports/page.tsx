@@ -1,4 +1,4 @@
-import { ArchiveRibbon, IssuePrint } from "@/components/reports/Print";
+import { ArchiveMark, IssuePrint } from "@/components/reports/Print";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -54,9 +54,9 @@ export default async function ReportsIndex() {
             <div className="issue-row columns" aria-hidden="true">
               <span>Month</span><span>x402 transactions</span><span>x402 volume</span><span>New ERC-8004 registrations</span>
             </div>
-            {archive.map((r,i)=>(
+            {archive.map(r=>(
               <Link key={r.ym} href={`/reports/${r.ym}`} className="issue-row">
-                <h3><ArchiveRibbon index={i} />{r.monthName}</h3>
+                <h3><ArchiveMark month={r.ym} />{r.monthName}</h3>
                 {["x402Txs","x402Volume","ercRegistrations"].map((id,i)=>(
                   <span key={id}><span className="sr-only">{["x402 transactions", "x402 volume", "ERC-8004 registrations"][i]} </span>
                     {r.metrics.find(m=>m.id===id)?.value ?? "—"}

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { ImageResponse } from "next/og";
+import { ReportArt } from "@/components/reports/Print";
 import { getReportCatalog } from "@/lib/report-catalog";
 import { isClosedMonth, isValidYm } from "@/lib/report-data";
 import { shareDetails } from "@/lib/report-share";
@@ -47,14 +48,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ month: str
           </div>
         </div>
         <div style={{display:"flex",position:"relative",background:"#e1eee4",width:396,height:211,borderRadius:14,overflow:"hidden"}}>
-          <svg width="396" height="211" viewBox="0 0 640 340" fill="none" style={{position:"absolute",left:0,top:0}}>
-            {Array.from({ length:16 },(_,i)=>{
-              const t=i/15;
-              return <path key={i} stroke="#25805d" strokeWidth="1.5" d={`M-18 ${180+129*t} C142 ${49+104*t} 251 ${361-38*t} 414 ${270-57*t} S557 ${71+45*t} 655 ${50+118*t}`} />;
-            })}
-          </svg>
-          <div style={{position:"absolute",top:1,left:0,width:396,display:"flex",justifyContent:"center",
-            fontFamily:"Denton",fontSize:138,letterSpacing:-6,color:green,transform:"skewX(-11deg)"}}>{month.slice(5)}</div>
+          <ReportArt month={month} />
         </div>
       </div>
       <div style={{...row,borderTop:"2px solid #29332d",paddingTop:38}}>

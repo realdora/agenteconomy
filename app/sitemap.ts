@@ -1,3 +1,4 @@
+import citations from "@/content/citations.json";
 import {lessons, lessonUrl, research, updated as learnUpdated} from "@/lib/learn";
 import type { MetadataRoute } from "next";
 
@@ -46,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   liveRoutes.push(
+    {url:BASE+"/citations",lastModified:citations.reviewed},
     {url:BASE+"/learn",lastModified:learnUpdated},
     {url:BASE+research.path,lastModified:research.date},
     ...lessons.map(g=>({url:BASE+lessonUrl(g),lastModified:g.reviewed}))

@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const load = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const { featured, coverage, community, reviewed } = JSON.parse(load("content/citations.json"));
+
+test("featured marks identify six distinct publications in the archive", () => {
+  assert.deepEqual(featured, ["sygnum", "fireblocks", "weiss", "defiant", "insider", "eco"]);
+  for (const id of [...featured, "cambrian"]) {
+    const { logo } = coverage.find(item => item.id === id);
+    assert.ok(logo.width > 0 && logo.height > 0);
+    const file = load("public/edition/" + logo.file);
+    assert.ok(file.length);
+    if (logo.file.endsWith(".svg")) assert.doesNotMatch(file, /<script|<foreignObject|onload=|href=["']https?:/i);
+  }
+});
+
+test("citations have original links, a metric note and accurate date labels", () => {
+  const all = [...coverage, ...community];
+  assert.equal(new Set(all.map(c => c.id)).size, all.length);
+  assert.equal(new Set(all.map(c => c.url)).size, all.length);
+  for (const item of all) {
+    assert.match(item.id, /^[a-z0-9-]+$/);
+    const url = new URL(item.url);
+    assert.equal(url.protocol, "https:");
+    assert.doesNotMatch(url.hostname, /(^|\.)agenteconomy\.to$/);
+    assert.ok(item.publisher && item.title && item.note);
+    assert.ok(!(item.updated && item.published));
+    const date = item.updated ?? item.published;
+    if (date) {
+      assert.equal(new Date(date).toISOString().slice(0, 10), date);
+      assert.ok(date <= reviewed);
+    } else assert.ok(community.includes(item));
+  }
+  assert.match(coverage.find(c => c.id === "cambrian").note, /ERC-8004/);
+});
