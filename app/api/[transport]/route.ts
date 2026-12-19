@@ -4,6 +4,8 @@
 // dashboard, where the pipeline keeps the feeds fresh) and returns self-described
 // results (units + provenance + a pointer to /openapi.json).
 
+import { after } from "next/server";
+import { counted, productionSink, withCounts } from "@/lib/assistant-usage";
 import { createMcpHandler } from "mcp-handler";
 import { completeWeeks } from "@/lib/complete-days";
 import { describeMetrics } from "@/lib/metric-scope";
@@ -84,7 +86,7 @@ const OFF_CHAIN_LENSES = [
 
 const handler = createMcpHandler(
   (server) => {
-server.registerTool(
+    server.registerTool(
       "list_feeds",
       {
         title: "Find public datasets",
@@ -92,11 +94,11 @@ server.registerTool(
         annotations: readOnly,
         inputSchema: {},
       },
-      async () => ok({
+      async () => counted("list_feeds", async () => ok({
         feeds: feeds.map(([file, description, name]) => ({ name, description, url: SITE + "/" + file })),
         schema: OPENAPI, methodology: SITE + "/methodology",
         note: "The feeds overlap. Do not sum events across feeds or treat missing observations as zero.",
-      }),
+      })),
     );
 
     server.registerTool(
@@ -109,7 +111,7 @@ server.registerTool(
           slug: z.string().regex(/^[a-z0-9-]{1,120}$/).optional().describe("For example, x402-transactions"),
         },
       },
-      async ({ slug }) => {
+      async ({ slug }) => counted("get_statistic", async () => {
         try {
           const doc = slug && getStatDoc(slug);
           if (slug && !doc) return fail("Unknown statistic. Omit slug to list available questions.");
@@ -131,7 +133,7 @@ server.registerTool(
             freshness: { webFeedStaleSections: ctx.web.staleSections ?? [], protocolFeedUpdatedAt: ctx.data.updatedAt },
           });
         } catch { return fail("Statistic temporarily unavailable."); }
-      },
+      }),
     );
 
     server.registerTool(
@@ -142,7 +144,7 @@ server.registerTool(
         annotations: readOnly,
         inputSchema: { month: z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/).optional().describe("YYYY-MM") },
       },
-      async ({ month }) => {
+      async ({ month }) => counted("get_monthly_report", async () => {
         try {
           const catalog = await getReportCatalog();
           const months = reportMonths(catalog);
@@ -157,7 +159,7 @@ server.registerTool(
               ({id, family, label, value, unit, start, end, grain, sourceAsOf, note, momPct})),
           });
         } catch { return fail("Monthly report temporarily unavailable."); }
-      },
+      }),
     );
 
     server.registerTool(
@@ -168,7 +170,7 @@ server.registerTool(
         annotations: readOnly,
         inputSchema: {},
       },
-      async () => {
+      async () => counted("get_coverage", async () => {
         try {
           const { acp, erc } = await getCoverage();
           if (!acp && !erc) return fail("Coverage unavailable.");
@@ -180,7 +182,7 @@ server.registerTool(
               scope: "Registration source observations. largestShare is a fraction. Use data.json.erc8004Registry for registry totals." },
           });
         } catch { return fail("Coverage temporarily unavailable."); }
-      },
+      }),
     );
 
     server.registerTool(
@@ -191,7 +193,7 @@ server.registerTool(
         annotations: readOnly,
         inputSchema: {},
       },
-      async () => {
+      async () => counted("list_protocols", async () => {
         try {
           const { data: d, describe } = await protocolSnapshot();
           const protocols = Object.entries(PROTOCOLS).map(([slug, m]) => ({
@@ -207,7 +209,7 @@ server.registerTool(
         } catch {
           return fail("Source temporarily unavailable.");
         }
-      },
+      }),
     );
 
     server.registerTool(
@@ -218,7 +220,7 @@ server.registerTool(
         annotations: readOnly,
         inputSchema: { slug: z.enum(SLUGS).describe("Protocol slug, e.g. x402, erc-8004, virtuals-acp, olas, tempo-mpp, masumi") },
       },
-      async ({ slug }) => {
+      async ({ slug }) => counted("get_protocol", async () => {
         try {
           const m = PROTOCOLS[slug];
           const { data: d, describe } = await protocolSnapshot(slug);
@@ -228,7 +230,7 @@ server.registerTool(
         } catch {
           return fail("Source temporarily unavailable.");
         }
-      },
+      }),
     );
 
     server.registerTool(
@@ -242,7 +244,7 @@ server.registerTool(
           lens: z.enum(OFF_CHAIN_LENSES).optional().describe("Omit for all lenses, or pick one"),
         },
       },
-      async ({ lens }) => {
+      async ({ lens }) => counted("get_off_chain", async () => {
         try {
           const w = await getJson("web-sources.json");
           if (lens && w[lens] == null) return fail("No observation for this lens.");
@@ -251,7 +253,7 @@ server.registerTool(
         } catch {
           return fail("Source temporarily unavailable.");
         }
-      },
+      }),
     );
 
     server.registerTool(
@@ -262,11 +264,11 @@ server.registerTool(
         annotations: readOnly,
         inputSchema: {},
       },
-      async () => {
+      async () => counted("get_commerce_disclosures", async () => {
         const records = await getDisclosures();
         if (!records) return fail("Company disclosures are currently unavailable.");
         return ok({ records, source: "https://agenteconomy.to/commerce-disclosures.json", schema: OPENAPI });
-      },
+      }),
     );
 
     server.registerTool(
@@ -277,7 +279,7 @@ server.registerTool(
         annotations: readOnly,
         inputSchema: {},
       },
-      async () => {
+      async () => counted("get_data_freshness", async () => {
         try {
           const [d, w, records, tempo, coverage, reports] = await Promise.all([
             getJson("data.json"), getJson("web-sources.json"), getDisclosures(),
@@ -300,7 +302,7 @@ server.registerTool(
         } catch {
           return fail("Source temporarily unavailable.");
         }
-      },
+      }),
     );
   },
   {
@@ -313,4 +315,11 @@ server.registerTool(
   },
 );
 
-export { handler as GET, handler as POST };
+export { handler as GET };
+
+export function POST(request: Request) {
+  const url = new URL(request.url);
+  const sink = productionSink(url, process.env);
+  if (!sink) return handler(request);
+  return withCounts(url, event => after(() => sink(event)), () => handler(request));
+}

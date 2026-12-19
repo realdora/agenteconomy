@@ -1,3 +1,4 @@
+import { AssistantAccess } from "@/components/AssistantAccess";
 import { DASHBOARD_URL } from "@/lib/site-data";
 import Script from "next/script";
 import type { Metadata } from "next";
@@ -101,12 +102,11 @@ export default async function Home() {
       <DashboardTopics />
       </section>
       <LearnSection />
-      <section className="build wrap">
-      <h2>Use the data <em>in your own work.</em></h2>
-      <p>Get the public data feeds, connect via MCP or read the monthly report.</p>
+      <div className="ai-band wrap">
+      <AssistantAccess />
       <div className="actions">
       <a className="plain" href="/data">Read the API docs <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"></path></svg></a>
-      <a className="plain" href="/reports">Monthly reports <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"></path></svg></a></div></section></main>
+      <a className="plain" href="/reports">Monthly reports <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"></path></svg></a></div></div></main>
       </div>
       <Script src="/edition/home.js?v=open-ribbon-a" strategy="afterInteractive" />
       <FooterSection />

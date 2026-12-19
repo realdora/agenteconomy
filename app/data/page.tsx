@@ -1,3 +1,4 @@
+import { AssistantAccess } from "@/components/AssistantAccess";
 import { Endpoint } from "./Endpoint";
 import { feeds } from "@/lib/feed-catalog";
 import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
@@ -80,6 +81,8 @@ export default async function DataPage() {
           </Link>
         </section>
 
+        <AssistantAccess />
+
         {/* Live coverage stats */}
         <section className="mt-20 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-8">
@@ -138,20 +141,14 @@ export default async function DataPage() {
           </div>
         </section>
 
-        <section id="mcp" className="mt-16 scroll-mt-24 border-t border-[var(--line)] pt-12">
-          <h2 className="text-2xl font-medium mb-4">Connect an AI assistant</h2>
-          <p className="max-w-3xl leading-relaxed mb-4">
-            Choose the address your assistant supports. All tools are read-only and require no account or API key.
-          </p>
+        <section id="api" className="mt-16 scroll-mt-24 border-t border-[var(--line)] pt-12">
+          <h2 className="text-2xl font-medium mb-4">Developer access</h2>
+          <p className="max-w-3xl leading-relaxed mb-4">Use the same public data in another client or your own application.</p>
           <div className="grid gap-x-12 md:grid-cols-2 border-y border-[var(--line)]">
             <Endpoint label="MCP · Streamable HTTP" url={SITE_URL + "/api/mcp"} />
             <Endpoint label="OpenAPI 3.1" url={SITE_URL + "/openapi.json"} />
           </div>
-          <p className="mt-8 mb-2 text-[var(--muted)] text-sm">Try asking</p>
-          <blockquote className="font-display italic text-[25px] leading-snug max-w-3xl mb-6">
-            “How many jobs did Virtuals agents complete in the last seven days of data? Include the dates, networks and source.”
-          </blockquote>
-          <h3 className="font-medium text-lg">MCP tools</h3>
+          <h3 className="mt-8 font-medium text-lg">MCP tools</h3>
           <div className="divide-y divide-[var(--line)] mb-6">
             {[
               ["list_feeds", "Find the six public datasets and their source links."],

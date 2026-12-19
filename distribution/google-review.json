@@ -1,0 +1,23 @@
+{
+  "name": "AgentEconomy",
+  "description": "Explore AI agent payments, jobs and adoption using dated statistics, company disclosures and monthly reports with source links.",
+  "auth": "none",
+  "transport": "Streamable HTTP",
+  "website": "https://agenteconomy.to/data",
+  "privacy": "https://agenteconomy.to/data/privacy",
+  "terms": "https://agenteconomy.to/data/terms",
+  "supportEmail": "dora@dorajiang.com",
+  "capabilities": [
+    "Check a statistic against its sources",
+    "Compare job creation and completion across a reporting window",
+    "Read published monthly reports and their revisions"
+  ],
+  "examples": [
+    "AgentEconomy, show the latest completed week of Masumi transactions with its dates.",
+    "AgentEconomy, how many jobs were completed on Virtuals in the latest seven days of coverage?",
+    "Compare two measures in the latest AgentEconomy monthly report and cite the edition."
+  ],
+  "endpoint": "https://agenteconomy.to/api/mcp?via=gemini",
+  "icon": "icon.png",
+  "category": null
+}

@@ -39,7 +39,7 @@ const openapi = {
       "Use per-section dates for web data and observation dates for protocol activity. " +
       "The feed timestamp only indicates when the file was assembled. No account or API key required.",
     license: { name: "Open data — free to use and cite", url: `${SITE}/about` },
-    contact: { name: "AgentEconomy", url: SITE },
+    contact: { name: "AgentEconomy", url: SITE + "/data", email: "dora@dorajiang.com" },
   },
   servers: [{ url: SITE }],
   externalDocs: { url: SITE + "/data#mcp", description: "Read-only MCP tools and usage examples" },

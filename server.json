@@ -14,5 +14,13 @@
       "type": "streamable-http",
       "url": "https://agenteconomy.to/api/mcp"
     }
-  ]
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "supportEmail": "dora@dorajiang.com",
+      "openapi": "https://agenteconomy.to/openapi.json",
+      "privacy": "https://agenteconomy.to/data/privacy",
+      "terms": "https://agenteconomy.to/data/terms"
+    }
+  }
 }

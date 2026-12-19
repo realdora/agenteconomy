@@ -11,6 +11,7 @@ import "./styles/edition.css";
 import "./styles/routes.css";
 import "./styles/reports.css";
 import "./styles/updates.css";
+import "./styles/assistant.css";
 
 export const viewport = { colorScheme: "light", themeColor: "#faf8f4" };
 
@@ -112,7 +113,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
             <a href="/research/ucp-adoption"><strong>Is UCP adoption slowing?</strong><span>Explore 24 weekly scans and compare two ways to measure change.</span></a>
             <a href="/stats"><strong>Explore the new Stats directory</strong><span>Find a question, switch between charts and tables, and check the sources.</span></a>
-            <a href="/data#mcp"><strong>Ask an AI assistant about the data</strong><span>Find a statistic, check its sources or read a monthly report with our read-only MCP tools.</span></a>
+            <a href="/data#mcp"><strong>Ask an AI assistant about the data</strong><span>Set up ChatGPT, Claude or Gemini to check figures and find the sources behind them.</span></a>
             <a href="/citations"><strong>Who cites our data?</strong><span>Read how Sygnum Bank, Weiss Ratings and Cambrian used our data on agent payments and identities.</span></a>
             <a href="/reports"><strong>New monthly report covers</strong><span>Open a report and choose Share to save the new cover with three key figures.</span></a>
             <a href={DASHBOARD_URL + "/agent-supply"}><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>

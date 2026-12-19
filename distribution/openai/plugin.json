@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agenteconomy",
+  "version": "1.1.0",
+  "description": "Explore AI agent payments, jobs and adoption using dated statistics, company disclosures and monthly reports with source links.",
+  "author": {
+    "name": "AgentEconomy",
+    "email": "dora@dorajiang.com",
+    "url": "https://agenteconomy.to"
+  },
+  "homepage": "https://agenteconomy.to/data",
+  "repository": "https://github.com/realdora/agenteconomy",
+  "keywords": [
+    "AI agents",
+    "commerce",
+    "statistics",
+    "adoption",
+    "research"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AgentEconomy",
+        "shortDescription": "Explore AI agent activity with dates and sources",
+        "longDescription": "Explore AI agent payments, jobs and adoption using dated statistics, company disclosures and monthly reports with source links.",
+        "developerName": "AgentEconomy",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://agenteconomy.to/data",
+        "privacyPolicyURL": "https://agenteconomy.to/data/privacy",
+        "termsOfServiceURL": "https://agenteconomy.to/data/terms",
+        "defaultPrompt": [
+          "AgentEconomy, show the latest completed week of Masumi transactions with its dates.",
+          "AgentEconomy, how many jobs were completed on Virtuals in the latest seven days of coverage?",
+          "Compare two measures in the latest AgentEconomy monthly report and cite the edition."
+        ],
+        "brandColor": "#006F49",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}
