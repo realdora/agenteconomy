@@ -52,12 +52,15 @@ const website = previewSite === 'http://127.0.0.1:5188' && process.env.AE_LOCAL_
   ? previewSite : 'https://agenteconomy.to'
 const newsButton = `<button class="news-trigger" type="button" aria-controls="whats-new" aria-expanded="false" aria-label="What’s new" title="What’s new" data-updates><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6M4 15l2 6h4l-2-6"/></svg><span>What’s new</span></button>`
 // Keep Support the creator first. Update the entries and release version on both hosts for every product release.
-const newsPanel = `<aside id="whats-new" data-version="edition-citations-1219" aria-labelledby="news-heading" hidden>
+const newsPanel = `<aside id="whats-new" data-version="edition-stats-mcp-1219" aria-labelledby="news-heading" hidden>
   <div class="news-date">December 2026</div>
   <h2 id="news-heading">What’s new</h2>
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div class="news-entries">
     <button type="button" class="support-pin" data-creator aria-haspopup="dialog" aria-controls="creator"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+    <a href="${website}/research/ucp-adoption"><strong>Is UCP adoption slowing?</strong><span>Explore 24 weekly scans and compare two ways to measure change.</span></a>
+    <a href="${website}/stats"><strong>Explore the new Stats directory</strong><span>Find a question, switch between charts and tables, and check the sources.</span></a>
+    <a href="${website}/data#mcp"><strong>Ask an AI assistant about the data</strong><span>Set up ChatGPT, Claude or Gemini to check figures and find the sources behind them.</span></a>
     <a href="${website}/citations"><strong>Who cites our data?</strong><span>Read how Sygnum Bank, Weiss Ratings and Cambrian used our data on agent payments and identities.</span></a>
     <a href="${website}/reports"><strong>New monthly report covers</strong><span>Open a report and choose Share to save the new cover with three key figures.</span></a>
     <a href="/agent-supply"><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
@@ -78,13 +81,14 @@ const newsPanel = `<aside id="whats-new" data-version="edition-citations-1219" a
   </label>
 </aside>`
 
-const logo = '<a class="logo" href="/" aria-label="Agent Economy home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/transfer-light-static.svg"><img src="/assets/transfer-light.svg" alt="agenteconomy.to" width="1000" height="156"></picture></a>'
+const logo = `<a class="logo" href="${website}/" aria-label="Agent Economy home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/transfer-light-static.svg"><img src="/assets/transfer-light.svg" alt="agenteconomy.to" width="1000" height="156"></picture></a>`
 export function page(slug, title, content, nav, analytics, date, subtitle) {
   const overview=slug==='index'
   const group=nav.find(g=>g.items.some(([s])=>s===slug))
   return `<!doctype html><html lang="en" data-dark-mark="${wordmark('dark')}" data-light-mark="${wordmark('light')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">
 <link rel="icon" href="/assets/agent.svg"><link rel="canonical" href="https://dashboard.agenteconomy.to/${overview?'':slug}">
 <script>try{if(localStorage.getItem('ae.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<meta name="description" content="${(subtitle || title+' · AgentEconomy figures, sources and coverage.').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}">
 <title>${title} · Agent Economy Dashboard</title><style>${CSS}</style>${analytics}</head><body>
 <a class="skip" href="#main">Skip to data</a><div class="scrim"></div>
 <aside class="side" id="sidebar"><div class="brand">${logo}<button class="close" aria-label="Close navigation">${icon('close')}</button></div>

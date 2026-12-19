@@ -44,3 +44,16 @@ test('a non-default standard and USD volume use their own units and paths',()=>{
   const ucp=light.filename('standards',{...mode,field:'ucp'},undefined)
   assert.notEqual(ucp,light.filename('standards',{...mode,field:'mpp'},undefined))
 })
+
+test('standalone charts carry the source unit through aggregation',()=>{
+  for (const [title,unitText] of [
+    ['Daily x402 activity','EVM transactions and Solana transfers'],
+    ['ERC-8004 registrations per day','Mainnet registration events'],
+    ['ACP V2 completions per day','ACP V2 · EVM only'],
+    ['Legacy ACP memos per day','Base · multiple memos per job'],
+  ]) {
+    const s=render(feed,{title,unit:'Weekly'})
+    assert.ok(s.caption.includes(unitText))
+    assert.ok(light.figure(s,'').includes(unitText))
+  }
+})

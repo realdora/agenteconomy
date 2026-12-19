@@ -155,10 +155,14 @@ export function chartTools(dark){
       const partial=rows.some(r=>r.partial), missing=rows.some(r=>r.v==null)
       const displayTitle=unit&&unit!=='Daily'?title.replace(/^Daily /,unit+' ').replace(/per day$/,unit==='Weekly'?'per week':'per month'):title
       const total=!missing&&unit?fmt(sum(rows.map(r=>r.v))):null
+      const scope = title === 'Daily x402 activity' || stack ? 'EVM transactions and Solana transfers'
+        : title === 'ACP V2 completions per day' ? 'ACP V2 · EVM only'
+        : title === 'Legacy ACP memos per day' ? 'Base · multiple memos per job'
+        : title === 'ERC-8004 registrations per day' ? 'Mainnet registration events' : ''
       const caption=[stack?(share?'Share of '+(excluded.size?'selected ':'')+'x402 activity':'Daily x402 activity'+(excluded.size?' · Selected facilitators':'')):
-        unit?(total?total+' in total'+(title==='Daily x402 activity'?' · EVM transactions and Solana transfers':''):'Recorded '+unit.toLowerCase()+' totals'):
+        unit?(total?total+' in total':'Recorded '+unit.toLowerCase()+' totals'):
         title==='Domains by standard'?'Cloudflare Radar · Weekly domain scans':config.subtitle,
-        partial?'Partial periods included':'',missing?'Gaps indicate missing records':''].filter(Boolean).join(' · ')
+        scope,partial?'Partial periods included':'',missing?'Gaps indicate missing records':''].filter(Boolean).join(' · ')
       const shotTitle=field?displayTitle+' · '+field:displayTitle
       const s={rows,prefix,stack:names,palette:selected?.map(it=>colors()[it.i]),share,line,title:shotTitle,span,caption}
       return {s,visible,n,rows,share,line,fmt,last,prev,period,span,partial,missing,displayTitle,names}

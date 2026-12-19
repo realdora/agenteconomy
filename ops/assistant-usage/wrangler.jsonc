@@ -1,0 +1,10 @@
+{
+  "name": "agenteconomy-mcp-usage",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-09-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled": false},
+  "compatibility_flags": ["nodejs_compat"],
+  "analytics_engine_datasets": [{"binding":"COUNTS","dataset":"ae_mcp_calls"}]
+}

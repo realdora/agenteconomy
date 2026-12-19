@@ -147,8 +147,8 @@ export function render(r){
     '## 事件核对（包含打开面板）',table(['站点','事件','次数','用户'],r.overview)]
   return parts.join('\n\n')+'\n'
 }
-async function main(){
-  const env=process.env, file=env.GOOGLE_APPLICATION_CREDENTIALS, account=env.AE_CF_ACCOUNT_ID
+export function readClients(env=process.env){
+  const file=env.GOOGLE_APPLICATION_CREDENTIALS, account=env.AE_CF_ACCOUNT_ID
   let auth
   const ga=file?async(path,body)=>{
     auth??=await token(file)
@@ -156,6 +156,10 @@ async function main(){
   }:null
   const cloud=account&&/^[a-f0-9]{32}$/.test(account)&&env.AE_CF_ANALYTICS_READ_TOKEN?
     query=>json('https://api.cloudflare.com/client/v4/accounts/'+account+'/analytics_engine/sql',{method:'POST',headers:{Authorization:'Bearer '+env.AE_CF_ANALYTICS_READ_TOKEN,'Content-Type':'text/plain'},body:query}):null
+  return {ga,cloud}
+}
+async function main(){
+  const {ga,cloud}=readClients()
   const result=await collect(period(...process.argv.slice(2)),ga,cloud)
   process.stdout.write(render(result))
   if(!result.overview&&!result.loads)process.exitCode=1

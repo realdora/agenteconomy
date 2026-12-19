@@ -7,7 +7,7 @@ const ids={
   'Daily x402 activity':'activity','Activity by facilitator':'facilitators',
   'x402 by month':'x402-monthly','Olas transactions per week':'olas',
   'ACP V2 completions per day':'acp-v2','Legacy ACP memos per day':'acp-legacy',
-  'New ERC-8004 agents per day':'erc8004','Tempo MPP events per day':'tempo',
+  'ERC-8004 registrations per day':'erc8004','Tempo MPP events per day':'tempo',
   'Base agentic transactions per day':'base','Masumi transactions per week':'masumi',
   'Domains by standard':'standards','OpenRouter tokens per day':'inference'
 }
