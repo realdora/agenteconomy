@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:">
+<title>AgentEconomy · AI 调用统计</title>
+<style>
+@font-face{font-family:Geist;src:url(data:font/woff2;base64,__FONT_UI__)}
+@font-face{font-family:Mono;src:url(data:font/woff2;base64,__FONT_MONO__)}
+*{box-sizing:border-box}body{margin:0 auto;width:min(1140px,91%);background:#faf8f4;font:15px/1.5 Geist,"PingFang SC",sans-serif;color:#1c1b18;--green:#006f49;--muted:#62695f;--line:#d8dcd1;--panel:#fffefa}
+header,.row,.tabs,.stat,.hdr,.plot,.brand,.legend,.keys,.tab,.meta{display:flex;align-items:center}
+header,.row,.hdr,.stat,.meta{justify-content:space-between}
+header{border-bottom:1px solid var(--line);min-height:72px;gap:14px}
+.brand{font-size:23px;font-weight:720;letter-spacing:-.06em}.brand i{background:#008256;border-radius:48%;height:15px;width:15px;position:relative;margin:3px 1px 0}
+.brand i:before,.brand i:after{position:absolute;content:"";top:4px;left:4px;width:2.5px;height:7px;background:#faf8f4;border-radius:2px}.brand i:after{left:9px}
+small,.muted,.info,footer{color:var(--muted)}small,.mono{font:12px/1.55 Mono,monospace}
+#type{font-size:13px;border-radius:5px;padding:5px 10px;background:#e6eee6;color:#10563a}#type.demo{background:#faedce;color:#76480a}
+.hdr{margin:32px 0 24px;gap:14px}h1{font-size:clamp(28px,3.8vw,42px);line-height:1.2;letter-spacing:-.045em;margin:0 0 7px}
+.tabs{background:#ecece4;padding:3px;border-radius:8px;flex-shrink:0;gap:3px}button{font:inherit;background:none;border:0;color:inherit;cursor:pointer}
+.tabs button{padding:7px 14px;border-radius:6px;color:var(--muted)}button[aria-pressed=true]{color:var(--green);font-weight:590}.tabs [aria-pressed=true]{background:var(--panel);box-shadow:0 1px 4px #0001}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);padding:21px 0;border-block:1px solid var(--line)}
+.kpis>div{padding:0 26px;border-left:1px solid var(--line)}.kpis>div:first-child{padding-left:0;border-left:none}
+.kpis span{font-size:14px;color:var(--muted)}.kpis b{display:block;font-weight:580;font-size:clamp(30px,3.6vw,43px);letter-spacing:-.05em;line-height:1.35;font-variant-numeric:tabular-nums}.kpis>div:nth-child(2) b{color:var(--green)}
+section{padding:25px 0;border-bottom:1px solid var(--line)}h2{font-size:19px;letter-spacing:-.03em;margin:0}
+.legend{gap:6px;flex-wrap:wrap}.legend button{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;font-size:14px;border-radius:5px}.legend button[aria-pressed=true]{background:#e5eee5}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;flex-shrink:0}.legend .dot{margin:0}
+.row{flex-wrap:wrap;gap:10px}.meta{font-size:13px;gap:15px;margin-top:12px;flex-wrap:wrap}
+.plot{align-items:stretch;position:relative;height:218px;margin:18px 0 29px 35px;background:linear-gradient(to bottom,#e2e4da 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid #ced2c5}
+.plot button{position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;flex:1;padding:0;min-width:0}
+.plot button:hover,.plot button:focus-visible{background:#1c1b1810}.seg{width:77%;max-width:70px}.seg:last-of-type{border-radius:3px 3px 0 0}
+.tick,.num{position:absolute;font:11px/1.25 Mono,monospace;color:var(--muted)}.tick{top:calc(100% + 9px);white-space:nowrap}.num{right:calc(100% + 9px);transform:translateY(-50%)}
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:45px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;font-size:14px;border-bottom:1px solid #e6e5dc;padding:11px 0}th{font-size:12px;font-weight:500;color:var(--muted)}th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}
+.stat{gap:10px;display:grid;grid-template-columns:144px 1fr 50px;font-size:14px;margin:15px 0}.stat .bar{background:#e7e9e1;position:relative;height:10px;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#00805a}.stat b{font-weight:540;text-align:right}.info{font-size:13px;margin:12px 0 0}footer{font-size:13px;padding:19px 0 40px}.error{color:#953924}
+@media(max-width:850px){.cols{display:block}.kpis>div{padding:0 12px}.row{align-items:flex-start;flex-direction:column}.legend{gap:2px}.legend button{padding:7px 5px}}
+@media(max-width:590px){header{min-height:62px}.brand{font-size:20px}.brand i{transform:scale(.88);margin-inline:0}.hdr{margin:24px 0 19px;align-items:flex-start;flex-direction:column}.tabs{width:100%}.tabs button{flex:1}.kpis{grid-template-columns:1fr 1fr;row-gap:19px}.kpis>div:nth-child(odd){padding-left:0;border-left:0}.kpis>div:nth-child(even){padding-left:20px}.legend button{font-size:13px}.plot{height:170px;margin-left:28px}.tick{font-size:10px}.stat{grid-template-columns:122px 1fr 38px}.meta{gap:5px}.info,footer{line-height:1.65}th,td{font-size:13px}#type{font-size:11px;padding:4px 6px}}
+</style></head>
+<body>
+<header><div class="brand">agentec<i></i>nomy.to</div><div id="type"></div></header>
+<div class="hdr"><div><h1>AI 工具调用</h1><small id="range"></small></div><div class="tabs"><button data-days="7">近 7 天</button><button data-days="28">近 28 天</button></div></div>
+<div class="kpis" id="kpis"></div>
+<section><div class="row"><h2>每日调用量</h2><div class="legend"></div></div>
+<div class="meta"><span class="muted" id="scope"></span><span class="mono" id="detail" aria-live="polite"></span></div>
+<div class="plot"></div>
+<p class="info">来源按接入链接归类。用户可以转发或修改链接，无法据此验证实际客户端。直接接入和没有标记的请求归入「其他」。</p></section>
+<div class="cols"><section><h2>接入渠道</h2>
+<table><thead><tr><th>全部渠道</th><th>复制地址</th><th>成功</th><th>失败</th><th>成功率</th></tr></thead><tbody></tbody></table>
+<p class="info">复制成功仅代表保存了地址。一个连接能发起多次请求，复制量和调用量不构成转化率。</p>
+</section>
+<section><h2 id="rank"></h2><div id="tools"></div></section></div>
+<footer>只计通过参数校验并进入执行的工具调用。连接握手、工具列表请求、网站预览和本地测试均不计入。调用量不代表人数或引用次数。<br>来源为 Cloudflare Analytics Engine 和 GA4。数据不可用时显示 —，统计按 UTC+8 的完整自然日计算。<p id="missing" class="error"></p></footer>
+<script>
+const data=__COUNTS__;
+const $=q=>document.querySelector(q);
+const names={chatgpt:"ChatGPT",claude:"Claude",gemini:"Gemini",unknown:"其他"}, colors={chatgpt:"#00805c",claude:"#ca6849",gemini:"#5778c2",unknown:"#a0aaa4"};
+const labels=["数据目录","统计问答","月报","覆盖核查","协议目录","协议详情","外部数据源","企业披露","更新状态"];
+let days=7, selected="all";
+const num=v=>v==null?"—":v.toLocaleString("en-US");
+const pct=(n,total)=>total? (100*n/total).toFixed(1)+"%":"—";
+const sum=a=>a.reduce((s,n)=>s+n,0);
+const dot=c=>'<i class="dot" style="background:'+colors[c]+'"></i>';
+$("#type").className=data.demo?"demo":"";
+$("#type").textContent=data.demo?"演示数据 · 未上线":"内部报告"+(data.sampled?" · 抽样估算":"");
+if(data.demo)document.title="演示数据 · "+document.title;
+if(!data.calls||!data.copies)$("#missing").textContent=[!data.calls?"调用数据未接入。":"",!data.copies?"地址复制数据未接入。":""].join(" ");
+for(const ch of ["all",...Object.keys(names)]){
+ const b=document.createElement("button"); b.innerHTML=ch==="all"?"全部":dot(ch)+names[ch]; b.dataset.key=ch;
+ b.onclick=()=>{selected=ch;draw()}; $(".legend").append(b);
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{days=+b.dataset.days;draw()});
+function draw(){
+ const begin=28-days,dates=data.dates.slice(begin), chan=Object.keys(names);
+ const entries=(data.calls||[]).filter(r=>r[0]>=begin);
+ const count=(c,ok,t,i)=>data.calls?sum(entries.filter(r=>(c==="all"||r[1]===c)&&(!ok||r[3]===ok)&&(!t||r[2]===t)&&(i==null||r[0]===i)).map(r=>r[4])):null;
+ const copies=c=>!data.copies||c==="unknown"?null:sum(data.copies.filter(r=>r[0]>=begin&&(c==="all"||r[1]===c)).map(r=>r[2]));
+ const all=count(selected),ok=count(selected,"ok");
+ $("#range").textContent=dates[0]+" – "+dates.at(-1)+"  /  "+(names[selected]||"全部渠道");
+ document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.days===days));
+ document.querySelectorAll(".legend button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.key===selected));
+ $("#kpis").innerHTML=[["调用总量",num(all)],["成功返回",num(ok)],["成功率",pct(ok,all)],["复制接入地址",num(copies(selected))]].map(([k,v])=>"<div><span>"+k+"</span><b>"+v+"</b></div>").join("");
+ const plot=$(".plot");plot.replaceChildren();
+ const max=Math.max(4,...dates.map((d,i)=>count(selected,null,null,i+begin)));
+ const step=Math.ceil(max/4/(max>20?5:1))*(max>20?5:1);
+ if(data.calls)for(let k=0;k<=4;k++){const el=document.createElement("span");el.className="num";el.textContent=step*k;el.style.top=(100-25*k)+"%";plot.append(el)}
+ $("#scope").textContent=(names[selected]||"全部渠道")+" · "+(data.calls?"点选柱形查看当天明细":"暂无数据");
+ $("#detail").textContent="";
+ if(data.calls)dates.forEach((v,i)=>{
+  const b=document.createElement("button"),d=i+begin,desc=v.slice(5)+"　"+count(selected,null,null,d)+" 次 · 失败 "+count(selected,"error",null,d);
+  b.setAttribute("aria-label",desc); b.onfocus=b.onmouseenter=b.onclick=()=>$("#detail").textContent=desc;
+  for(const c of chan)if(selected==="all"||selected===c){
+   const n=count(c,null,null,d);if(!n)continue;
+   const seg=document.createElement("i");seg.className="seg";seg.style.background=colors[c];seg.style.height=n/step*25+"%";b.append(seg)
+  }
+  if(days===7||[1,6,11,16,21,26].includes(i)){const el=document.createElement("span");el.className="tick";el.textContent=v.slice(5).replace("-","/");b.append(el)}
+  plot.append(b); if(i===dates.length-1)$("#detail").textContent=desc;
+ });
+ document.querySelector("tbody").innerHTML=chan.map(c=>'<tr'+(selected===c?' style="font-weight:620"':'')+'><td>'+dot(c)+names[c]+'</td><td>'+num(copies(c))+'</td><td>'+num(count(c,"ok"))+'</td><td>'+num(count(c,"error"))+'</td><td>'+pct(count(c,"ok"),count(c))+'</td></tr>').join("");
+ $("#rank").textContent=(names[selected]||"全部渠道")+" · 使用最多的工具";
+ const top=data.tools.map((t,i)=>[labels[i],count(selected,null,t)]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $("#tools").innerHTML=top.map(([label,n])=>'<div class="stat"><span>'+label+'</span><div class="bar"><i style="width:'+100*n/(top[0][1]||1)+'%"></i></div><b>'+num(n)+'</b></div>').join("");
+}
+draw()
+</script></body></html>
