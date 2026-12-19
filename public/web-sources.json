@@ -1,60 +1,60 @@
 {
-  "updatedAt": "2026-12-19T16:40:16.041Z",
+  "updatedAt": "2026-12-19T20:58:13.182Z",
   "schema": 2,
   "staleSections": [
     "x402Services",
     "virtuals"
   ],
   "agentTokens": {
-    "asOf": "2026-12-19T16:40:16.351Z",
+    "asOf": "2026-12-19T20:58:13.469Z",
     "basket": [
-      {
-        "label": "Fetch (ASI)",
-        "symbol": "FET",
-        "note": "agent infrastructure",
-        "mcap": 212072941,
-        "price": 0.091856,
-        "change24h": 2.29644
-      },
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 209330103,
-        "price": 0.317917,
-        "change24h": 12.82526
+        "mcap": 208689888,
+        "price": 0.316972,
+        "change24h": 6.99024
+      },
+      {
+        "label": "Fetch (ASI)",
+        "symbol": "FET",
+        "note": "agent infrastructure",
+        "mcap": 205313412,
+        "price": 0.088822,
+        "change24h": 0.46391
       },
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 158073136,
-        "price": 0.066103,
-        "change24h": 3.82144
+        "mcap": 154818493,
+        "price": 0.064745,
+        "change24h": 1.13697
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9507787,
-        "price": 0.03103407,
-        "change24h": 2.16675
+        "mcap": 9607177,
+        "price": 0.03135835,
+        "change24h": 4.53503
       }
     ],
-    "basketMcap": 588983967,
-    "basketVol24h": 157520141,
+    "basketMcap": 578428970,
+    "basketVol24h": 156316558,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 2694824446,
-        "vol24h": 286940227,
-        "updatedAt": "2026-12-19T16:34:40.000Z"
+        "mcap": 2696766264,
+        "vol24h": 286090134,
+        "updatedAt": "2026-12-19T20:51:40.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 665266417,
-        "vol24h": 197983433,
-        "updatedAt": "2026-12-19T16:34:40.000Z"
+        "mcap": 656027951,
+        "vol24h": 200636672,
+        "updatedAt": "2026-12-19T20:51:40.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
@@ -79,14 +79,14 @@
     "note": "Coinbase x402 Bazaar. Only returned listings and observed hosts are counted. Listings do not prove payments."
   },
   "agentSupply": {
-    "asOf": "2026-12-18T21:43:52.906Z",
-    "officialMcpServers": 97893,
+    "asOf": "2026-12-19T21:00:32.544Z",
+    "officialMcpServers": 98970,
     "walk": {
-      "count": 97893,
-      "pages": 979,
+      "count": 98970,
+      "pages": 990,
       "exhausted": true,
-      "sha256": "2c91b3d3dcc70ec9f406a97dfbb08818e535c450049f26e0c5f49c4a248c56cb",
-      "startedAt": "2026-12-18T21:41:23.093Z",
+      "sha256": "0a9555813a847e641b4623c2d7cb3e0dd53ed58351c90a34caa3f6d0465103a3",
+      "startedAt": "2026-12-19T20:58:13.225Z",
       "method": "sequential-cursor"
     },
     "smitheryMcpServers": 20729,
@@ -95,8 +95,8 @@
     "note": "Official MCP Registry, latest version per unique name across all statuses. Smithery is a separate historical snapshot."
   },
   "virtuals": {
-    "launchedAgents": 60429,
-    "launchedAsOf": "2026-12-19T16:40:17.854Z",
+    "launchedAgents": 60453,
+    "launchedAsOf": "2026-12-19T20:58:15.441Z",
     "acpRegisteredAgents": 44684,
     "acpAsOf": "2026-12-17T05:00:48.388Z",
     "aggregates": {
@@ -167,7 +167,7 @@
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2026-12-19T16:40:26.559Z",
+    "asOf": "2026-12-19T20:58:16.964Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
@@ -487,13 +487,13 @@
     "note": "Transactions on the Masumi mainnet payment (escrow) contract, counted via Koios. Weekly series reconstructed from the contract’s on-chain transaction history (block timestamps, Monday-start UTC weeks). Cross-verified against the Masumi explorer on 2026-06-10."
   },
   "solanaAgents": {
-    "asOf": "2026-12-18T21:41:24.599Z",
+    "asOf": "2026-12-19T20:58:14.403Z",
     "registries": [
       {
         "key": "metaplex",
         "label": "Metaplex MPL Agent Identity",
         "program": "1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p",
-        "accounts": 1979
+        "accounts": 1980
       },
       {
         "key": "sati",
@@ -502,7 +502,7 @@
         "accounts": 1673
       }
     ],
-    "totalAccounts": 3652,
+    "totalAccounts": 3653,
     "note": "getProgramAccounts counts on Solana agent-registry programs (public RPC). Upper bound of registrations. By-registry breakdown for the census page; do not cite the Foundation \"9,000+\" marketing figure."
   },
   "standardsAdoption": {
@@ -1732,13 +1732,9 @@
     "note": "Weekly Cloudflare Radar domain counts. Dates are scan dates. Detection criteria and denominators differ by check. UCP can include partial implementations. Not payment counts."
   },
   "inferenceDemand": {
-    "asOf": "2026-12-18T21:41:23.760Z",
+    "asOf": "2026-12-19T20:58:13.426Z",
     "windowDays": 30,
     "days": [
-      {
-        "date": "2026-11-18",
-        "tokens": 56246144317233
-      },
       {
         "date": "2026-11-19",
         "tokens": 53852750499539
@@ -1853,10 +1849,14 @@
       },
       {
         "date": "2026-12-17",
-        "tokens": 58606060428204
+        "tokens": 58606555031659
+      },
+      {
+        "date": "2026-12-18",
+        "tokens": 48688554585340
       }
     ],
-    "totalTokens": 1175677659384868,
+    "totalTokens": 1168120564256430,
     "attribution": "Source: OpenRouter (openrouter.ai/rankings)",
     "note": "Daily token usage of top-50 public models on OpenRouter + aggregated other row (trailing default window). Provider-specific tokenizers — totals not comparable across models. Demand-side CONTEXT metric, not on-chain data."
   },
