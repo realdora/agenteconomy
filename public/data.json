@@ -3449,24 +3449,18 @@
     ]
   },
   "tempoMpp": {
-    "totalEvents": 48679,
-    "uniquePayers": 1876,
+    "totalEvents": 48681,
+    "uniquePayers": 1877,
     "uniquePayees": 92,
     "byType": {
-      "ChannelOpened": 24089,
+      "ChannelOpened": 24090,
       "CloseRequested": 3187,
       "ChannelExpired": 2997,
-      "ChannelClosed": 17206,
+      "ChannelClosed": 17207,
       "Settled": 385,
       "TopUp": 815
     },
     "daily": [
-      {
-        "day": "2026-08-15",
-        "events": 2,
-        "payers": 1,
-        "payees": 1
-      },
       {
         "day": "2026-08-16",
         "events": 18,
@@ -4000,17 +3994,23 @@
         "events": 26,
         "payers": 1,
         "payees": 1
+      },
+      {
+        "day": "2026-12-20",
+        "events": 2,
+        "payers": 1,
+        "payees": 1
       }
     ],
     "coverage": {
       "chain": 4217,
       "contract": "0x33b901018174ddabe4841042ab76ba85d4e24f25",
       "firstBlock": "9764000",
-      "headBlock": "54764065",
-      "headTs": 1797765740,
+      "headBlock": "54798578",
+      "headTs": 1797784228,
       "from": "2026-11-15",
       "through": "2026-12-19",
-      "logs": 48679
+      "logs": 48681
     }
   },
   "erc8004Registry": {
