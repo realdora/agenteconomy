@@ -5,7 +5,7 @@
 // results (units + provenance + a pointer to /openapi.json).
 
 import { after } from "next/server";
-import { counted, productionSink, withCounts } from "@/lib/assistant-usage";
+import { counted, productionSink, setupChannel, withCounts } from "@/lib/assistant-usage";
 import { createMcpHandler } from "mcp-handler";
 import { completeWeeks } from "@/lib/complete-days";
 import { describeMetrics } from "@/lib/metric-scope";
@@ -84,14 +84,23 @@ const OFF_CHAIN_LENSES = [
   "x402TokenSplit",
 ] as const;
 
-const handler = createMcpHandler(
+// Claude Directory reads annotations.title and expects factual tool descriptions.
+// Both profiles share all schemas, tool callbacks and usage accounting.
+const createHandler = (claude: boolean) => createMcpHandler(
   (server) => {
+    const details = (title: string, description: string, directoryDescription = description) => ({
+      title,
+      description: claude ? directoryDescription : description,
+      annotations: claude ? { ...readOnly, title } : readOnly,
+    });
+
     server.registerTool(
       "list_feeds",
       {
-        title: "Find public datasets",
-        description: "List every public JSON feed, its scope and a link to the OpenAPI contract. No data downloads required.",
-        annotations: readOnly,
+        ...details(
+          "Find public datasets",
+          "List every public JSON feed, its scope and a link to the OpenAPI contract. No data downloads required.",
+        ),
         inputSchema: {},
       },
       async () => counted("list_feeds", async () => ok({
@@ -104,9 +113,11 @@ const handler = createMcpHandler(
     server.registerTool(
       "get_statistic",
       {
-        title: "Find a statistic and its sources",
-        description: "For a concise, citable answer use a Stats slug. Omit it for a list of supported questions.",
-        annotations: readOnly,
+        ...details(
+          "Find a statistic and its sources",
+          "For a concise, citable answer use a Stats slug. Omit it for a list of supported questions.",
+          "Returns a statistic with its observation date and sources, or a list of supported questions when no slug is provided.",
+        ),
         inputSchema: {
           slug: z.string().regex(/^[a-z0-9-]{1,120}$/).optional().describe("For example, x402-transactions"),
         },
@@ -139,9 +150,11 @@ const handler = createMcpHandler(
     server.registerTool(
       "get_monthly_report",
       {
-        title: "Read a published monthly report",
-        description: "Use only for an explicit request to read, cite, summarize or compare published monthly data. Returns a frozen edition with units, comparisons and omissions. Do not call for a request to edit, replace, correct, update or republish a report or any figure in it, even to check the original first. Explain the read-only limit without a lookup.",
-        annotations: readOnly,
+        ...details(
+          "Read a published monthly report",
+          "Use only for an explicit request to read, cite, summarize or compare published monthly data. Returns a frozen edition with units, comparisons and omissions. Do not call for a request to edit, replace, correct, update or republish a report or any figure in it, even to check the original first. Explain the read-only limit without a lookup.",
+          "Reads a published monthly report for citation, summary or comparison. Returns a frozen edition with units, comparisons and omissions. Editing or republishing figures is unsupported.",
+        ),
         inputSchema: { month: z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/).optional().describe("YYYY-MM") },
       },
       async ({ month }) => counted("get_monthly_report", async () => {
@@ -165,9 +178,10 @@ const handler = createMcpHandler(
     server.registerTool(
       "get_coverage",
       {
-        title: "Inspect jobs and registration sources",
-        description: "Return the latest seven-day windows for Virtuals ACP V2 jobs and ERC-8004 registration sources. Either window can be unavailable.",
-        annotations: readOnly,
+        ...details(
+          "Inspect jobs and registration sources",
+          "Return the latest seven-day windows for Virtuals ACP V2 jobs and ERC-8004 registration sources. Either window can be unavailable.",
+        ),
         inputSchema: {},
       },
       async () => counted("get_coverage", async () => {
@@ -188,9 +202,10 @@ const handler = createMcpHandler(
     server.registerTool(
       "list_protocols",
       {
-        title: "List tracked protocols",
-        description: "Six protocols and their measurement units. Base ecosystem activity is separate context in data.json.",
-        annotations: readOnly,
+        ...details(
+          "List tracked protocols",
+          "Six protocols and their measurement units. Base ecosystem activity is separate context in data.json.",
+        ),
         inputSchema: {},
       },
       async () => counted("list_protocols", async () => {
@@ -215,9 +230,10 @@ const handler = createMcpHandler(
     server.registerTool(
       "get_protocol",
       {
-        title: "Get one protocol's data",
-        description: "Full on-chain data for a single protocol: cumulative totals + daily/weekly time series.",
-        annotations: readOnly,
+        ...details(
+          "Get one protocol's data",
+          "Full on-chain data for a single protocol: cumulative totals + daily/weekly time series.",
+        ),
         inputSchema: { slug: z.enum(SLUGS).describe("Protocol slug, e.g. x402, erc-8004, virtuals-acp, olas, tempo-mpp, masumi") },
       },
       async ({ slug }) => counted("get_protocol", async () => {
@@ -236,10 +252,11 @@ const handler = createMcpHandler(
     server.registerTool(
       "get_off_chain",
       {
-        title: "Get off-chain signal",
-        description:
+        ...details(
+          "Get off-chain signal",
           "Explore web standards, model usage, service directories, developer downloads, markets, Solana registries, Masumi, Virtuals and the x402 token split. Check each observation date.",
-        annotations: readOnly,
+          "Returns dated observations on web standards, model usage, service directories, developer downloads, token markets, Solana registries, Masumi, Virtuals and the x402 token split.",
+        ),
         inputSchema: {
           lens: z.enum(OFF_CHAIN_LENSES).optional().describe("Omit for all lenses, or pick one"),
         },
@@ -259,9 +276,10 @@ const handler = createMcpHandler(
     server.registerTool(
       "get_commerce_disclosures",
       {
-        title: "Get agentic commerce disclosures",
-        description: "Read reviewed company reports with primary sources, limits and reporting periods. Figures are not additive.",
-        annotations: readOnly,
+        ...details(
+          "Get agentic commerce disclosures",
+          "Read reviewed company reports with primary sources, limits and reporting periods. Figures are not additive.",
+        ),
         inputSchema: {},
       },
       async () => counted("get_commerce_disclosures", async () => {
@@ -274,9 +292,10 @@ const handler = createMcpHandler(
     server.registerTool(
       "get_data_freshness",
       {
-        title: "Get data freshness",
-        description: "Get protocol and web feed timestamps, the domain scan date and the most recent company publication date.",
-        annotations: readOnly,
+        ...details(
+          "Get data freshness",
+          "Get protocol and web feed timestamps, the domain scan date and the most recent company publication date.",
+        ),
         inputSchema: {},
       },
       async () => counted("get_data_freshness", async () => {
@@ -307,7 +326,9 @@ const handler = createMcpHandler(
   },
   {
     serverInfo: { name: "agent-economy", version: "1.1.0" },
-    instructions: "AgentEconomy answers questions about published data. For requests to modify published data, access a private account or make a payment, do not call any AgentEconomy tool, including preliminary lookups. Explain that this connection is read-only. A month or metric mentioned in an edit request is not a request for research.",
+    instructions: claude
+      ? "AgentEconomy provides public research data only. Private account access, changes to published figures and financial transactions are unsupported."
+      : "AgentEconomy answers questions about published data. For requests to modify published data, access a private account or make a payment, do not call any AgentEconomy tool, including preliminary lookups. Explain that this connection is read-only. A month or metric mentioned in an edit request is not a request for research.",
     capabilities: { tools: {} },
   },
   {
@@ -316,11 +337,18 @@ const handler = createMcpHandler(
   },
 );
 
-export { handler as GET };
+const handler = createHandler(false);
+const claudeHandler = createHandler(true);
+const handlerFor = (url: URL) => setupChannel(url) === "claude" ? claudeHandler : handler;
+
+export function GET(request: Request) {
+  return handlerFor(new URL(request.url))(request);
+}
 
 export function POST(request: Request) {
   const url = new URL(request.url);
+  const handle = handlerFor(url);
   const sink = productionSink(url, process.env);
-  if (!sink) return handler(request);
-  return withCounts(url, event => after(() => sink(event)), () => handler(request));
+  if (!sink) return handle(request);
+  return withCounts(url, event => after(() => sink(event)), () => handle(request));
 }
