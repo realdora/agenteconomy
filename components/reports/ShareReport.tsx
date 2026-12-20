@@ -6,7 +6,7 @@ import { reportURL } from "@/lib/distribution.mjs";
 import { trackUsage } from "@/lib/analytics-events";
 
 export function ShareReport({ details }: { details: ShareDetails }) {
-  const { month, title, text, url, image, alt, revision } = details;
+  const { month, title, text, url, image, alt, revision, feature } = details;
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState("");
   const [native, setNative] = useState(false);
@@ -49,13 +49,13 @@ export function ShareReport({ details }: { details: ShareDetails }) {
   const linkedIn = "https://www.linkedin.com/sharing/share-offsite/?" + new URLSearchParams({ url: tagged("linkedin_intent") });
   const link = tagged("copy_link");
   const post = text + "\n" + tagged("copy_post");
-  const [copyFallback, setCopyFallback] = useState(false);
+  const [copyFallback, setCopyFallback] = useState<"link" | "post" | null>(null);
 
   function open() {
     setStatus("");
     setPreview("");
     setFailed(false);
-    setCopyFallback(false);
+    setCopyFallback(null);
     setVisible(true);
     setNative(typeof navigator.share === "function");
     dialog.current?.showModal();
@@ -63,14 +63,14 @@ export function ShareReport({ details }: { details: ShareDetails }) {
   }
   async function copy(summary: boolean) {
     const value = summary ? post : link;
-    setCopyFallback(false);
+    setCopyFallback(null);
     try {
       await navigator.clipboard.writeText(value);
       setStatus(summary ? "Highlights and link copied" : "Link copied");
       report(summary ? "copy_post" : "copy_link");
     } catch {
       const field = dialog.current?.querySelector("textarea");
-      setCopyFallback(!summary);
+      setCopyFallback(summary ? "post" : "link");
       if (field) requestAnimationFrame(() => { field.focus(); field.select(); });
       setStatus("Select Copy to copy the highlighted text.");
     }
@@ -90,7 +90,7 @@ export function ShareReport({ details }: { details: ShareDetails }) {
           <path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2" />
         </svg>Share
       </button>
-      <dialog className="share-sheet" ref={dialog} aria-labelledby="share-title" onClose={()=>setVisible(false)}
+      <dialog className="share-sheet" data-insight={feature ? "" : undefined} ref={dialog} aria-labelledby="share-title" onClose={()=>setVisible(false)}
         onClick={e=>{if(e.target===e.currentTarget) dialog.current?.close();}}>
         <div className="share-content">
           <div className="share-head">
@@ -108,12 +108,14 @@ export function ShareReport({ details }: { details: ShareDetails }) {
             <a href={linkedIn} target="_blank" rel="noopener noreferrer" onClick={()=>report("linkedin_intent")}>LinkedIn ↗</a>
           </div>
           <div className="share-head">
-            <label htmlFor="post-text">{copyFallback ? "Report link" : "Suggested post"}</label>
-            <button type="button" onClick={()=>copy(true)}>Copy post</button>
+            <label htmlFor="post-text">{copyFallback === "link" ? "Report link" : "Suggested post"}</label>
+            <button type="button" onClick={()=>copy(true)}>{feature ? "Copy post + link" : "Copy post"}</button>
           </div>
-          <textarea id="post-text" readOnly value={copyFallback ? link : post} rows={4} onFocus={e=>e.currentTarget.select()} />
+          <textarea id="post-text" readOnly value={copyFallback === "link" ? link : feature && !copyFallback ? text : post}
+            rows={4} onFocus={e=>e.currentTarget.select()} />
           <div className="share-foot">
-            <span role="status">{status}</span>
+            <span role="status">{status || (feature &&
+              <a href={feature.source.url} target="_blank" rel="noopener noreferrer">{feature.source.company} · {feature.asOf} ↗</a>)}</span>
             {native && <button type="button" onClick={share}>More options…</button>}
           </div>
         </div>
