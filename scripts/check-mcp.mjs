@@ -25,6 +25,11 @@ try {
   await client.connect(new StreamableHTTPClientTransport(new URL("/api/mcp", origin)));
   assert.equal(client.getServerVersion().version, registry.version);
   const {tools} = await client.listTools();
+  assert.match(client.getInstructions() ?? "", /do not call any AgentEconomy tool/i);
+  const monthly = tools.find(t=>t.name==="get_monthly_report");
+  assert.match(monthly?.description ?? "", /read, cite, summarize or compare/i);
+  assert.match(monthly?.description ?? "", /do not call.*edit.*replace.*republish/i);
+  assert.deepEqual(Object.keys(monthly.inputSchema.properties), ["month"]);
   const dataPage = await (await get("/data")).text();
   const llms = await (await get("/llms.txt")).text();
   for (const t of tools) {
