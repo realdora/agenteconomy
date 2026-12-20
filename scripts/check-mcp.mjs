@@ -22,8 +22,18 @@ const get = async (path) => {
 };
 try {
   assert.deepEqual(registry.remotes, [{type:"streamable-http",url:"https://agenteconomy.to/api/mcp"}]);
+  const [icon] = registry.icons;
+  const iconUrl = new URL(icon.src);
+  assert.equal(iconUrl.origin, new URL(registry.remotes[0].url).origin);
+  const image = await get(iconUrl.pathname);
+  assert.equal(icon.mimeType, "image/png");
+  assert.equal(image.headers.get("content-type"), icon.mimeType);
+  const png = Buffer.from(await image.arrayBuffer());
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.deepEqual(icon.sizes, [`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`]);
   await client.connect(new StreamableHTTPClientTransport(new URL("/api/mcp", origin)));
   assert.equal(client.getServerVersion().version, registry.version);
+  await client.ping();
   const {tools} = await client.listTools();
   assert.match(client.getInstructions() ?? "", /do not call any AgentEconomy tool/i);
   const monthly = tools.find(t=>t.name==="get_monthly_report");

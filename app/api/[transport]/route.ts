@@ -7,6 +7,7 @@
 import { after } from "next/server";
 import { counted, productionSink, setupChannel, withCounts } from "@/lib/assistant-usage";
 import { createMcpHandler } from "mcp-handler";
+import registry from "@/server.json";
 import { completeWeeks } from "@/lib/complete-days";
 import { describeMetrics } from "@/lib/metric-scope";
 import { getCoverage } from "@/lib/coverage-feed";
@@ -325,7 +326,7 @@ const createHandler = (claude: boolean) => createMcpHandler(
     );
   },
   {
-    serverInfo: { name: "agent-economy", version: "1.1.0" },
+    serverInfo: { name: "agent-economy", version: registry.version },
     instructions: claude
       ? "AgentEconomy provides public research data only. Private account access, changes to published figures and financial transactions are unsupported."
       : "AgentEconomy answers questions about published data. For requests to modify published data, access a private account or make a payment, do not call any AgentEconomy tool, including preliminary lookups. Explain that this connection is read-only. A month or metric mentioned in an edit request is not a request for research.",
