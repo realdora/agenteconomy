@@ -23,7 +23,10 @@ export function LearnSection() {
     <section id="learn" className="reading wrap" aria-labelledby="reading-title">
       <div className="heading">
         <h2 id="reading-title">Learn<span>.</span></h2>
-        <a className="plain" href="/learn">All guides &amp; research <Arrow /></a>
+        <div className="reading-links">
+          <a className="plain" href="/research">Research <Arrow /></a>
+          <a className="plain" href="/learn">All guides <Arrow /></a>
+        </div>
       </div>
       <div className="reading-layout">
         <a className="reading-study" href={research.path}>

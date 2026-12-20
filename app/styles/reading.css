@@ -162,3 +162,13 @@
 @media(max-width:680px) {
   .reading-new .reading-meta,.reading-new strong { width:100%; }
 }
+
+.edition .reading-links { display: flex; align-items: center; gap: clamp(16px, 2.5vw, 36px); }
+@media (max-width: 570px) {
+  .edition .reading-links { font-size: 13px; gap: 12px; }
+  .edition .reading-links .plain { gap: 4px; }
+  .edition .reading-links svg { width: 15px; }
+}
+@media (max-width: 380px) {
+  .edition .reading-links svg { display: none; }
+}

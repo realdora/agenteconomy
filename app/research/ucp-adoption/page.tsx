@@ -26,7 +26,7 @@ export default function UcpStudy() {
   return <>
     <HeaderSection />
     <main id="overview" className="ae-route-page ucp-study">
-      <nav><a href="/learn">← Learn</a> / Original research</nav>
+      <nav><a href="/research">← All research</a></nav>
       <div className="ucp-hero">
         <header>
           <div className="ucp-byline">AgentEconomy · <time dateTime={study.published}>Dec 19, 2026</time></div>

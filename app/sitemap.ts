@@ -50,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   liveRoutes.push(
     {url:BASE+"/citations",lastModified:citations.reviewed},
     {url:BASE+"/learn",lastModified:learnUpdated},
+    {url:BASE+"/research",lastModified:[study.published,research.date].sort().at(-1)},
     {url:BASE+study.path,lastModified:study.published},
     {url:BASE+research.path,lastModified:research.date},
     ...lessons.map(g=>({url:BASE+lessonUrl(g),lastModified:g.reviewed}))

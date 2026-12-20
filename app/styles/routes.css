@@ -58,3 +58,10 @@
   body, html { background:white; }
   .ae-route-page { width:100%; padding:0; }
 }
+
+/* Keep both the Research and Learn links visible until the mobile menu takes over. */
+@media (min-width:901px) and (max-width:1180px) {
+  .edition .masthead > nav { gap:clamp(12px,calc(5vw - 33px),24px); font-size:13px }
+  .edition .masthead .wordmark img { width:clamp(155px,17vw,195px) }
+  .edition .masthead .open { font-size:13px; padding:9px 12px; gap:7px }
+}
