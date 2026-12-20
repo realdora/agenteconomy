@@ -1,0 +1,54 @@
+name: Search visibility review
+on:
+  schedule:
+    # 7, 14 and 28 days after Dec 20. The script also checks the year.
+    - cron: '37 16 27 12 *'
+    - cron: '37 16 3,17 1 *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: search-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.repository == 'realdora/agenteconomy' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: ops/search
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: plan
+        run: |
+          node --test ops/search/review.test.mjs
+          echo "due=$(node ops/search/review.mjs --due)" >> "$GITHUB_OUTPUT"
+      - name: Get temporary Search Console read access
+        id: auth
+        if: steps.plan.outputs.due == 'yes' || github.event_name == 'workflow_dispatch'
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          workload_identity_provider: ${{ vars.SEARCH_REVIEW_PROVIDER }}
+          service_account: ${{ vars.SEARCH_REVIEW_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 900s
+          access_token_scopes: https://www.googleapis.com/auth/webmasters.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Check coverage and traffic (manual runs never email)
+        if: steps.auth.outcome == 'success'
+        env:
+          GSC_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          REVIEW_FROM: ${{ github.event_name == 'schedule' && secrets.DATA_MONITOR_ALERT_FROM || '' }}
+          REVIEW_TO: ${{ github.event_name == 'schedule' && secrets.DATA_MONITOR_ALERT_TO || '' }}
+          RESEND_KEY: ${{ github.event_name == 'schedule' && secrets.DATA_MONITOR_RESEND_KEY || '' }}
+        run: node ops/search/review.mjs
