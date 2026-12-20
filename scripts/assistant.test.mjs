@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { counted,withCounts,productionSink,setupChannel } from "../lib/assistant-usage.ts";
-import { registryProof,googleProof } from "../lib/verification.ts";
+import { registryProof,googleProof,openAIProof } from "../lib/verification.ts";
 const url=new URL("https://agenteconomy.to/api/mcp?via=claude");
 const fake="t".repeat(34);
 const settings={AE_MCP_COUNTS_KEY:fake,AE_MCP_COUNTS_ENABLED:"1",VERCEL_ENV:"production"};
@@ -59,4 +59,39 @@ test("domain challenges default to unavailable, expose only public fields and ne
  assert.deepEqual(await res.json(),{verification_tokens:["sample-one","sample-two"]});
  const example=Buffer.alloc(32,7).toString("base64");
  assert.equal(await registryProof(example).text(),"v=MCPv1; k=ed25519; p="+example+"\n");
+});
+
+test("OpenAI challenge is one plain-text value or unavailable",async()=>{
+ const sample="A_Z-01234".repeat(5);
+ for(const invalid of [undefined,"",sample+"\n"," "+sample,JSON.stringify(sample),sample+","+sample,"a".repeat(129)]){
+   const response=openAIProof(invalid);
+   assert.equal(response.status,404);
+   assert.equal(await response.text(),"");
+   assert.equal(response.headers.get("cache-control"),"no-store");
+ }
+ const proof=openAIProof(sample);
+ assert.equal(proof.status,200);
+ assert.equal(proof.headers.get("content-type"),"text/plain; charset=utf-8");
+ assert.equal(proof.headers.get("x-robots-tag"),"noindex");
+ assert.equal(proof.headers.get("cache-control"),"no-store");
+ assert.equal(await proof.text(),sample);
+});
+
+test("OpenAI package includes a support page and eight distinct review cases for the registered tools",async()=>{
+ const plugin=JSON.parse(await readFile(new URL("../distribution/openai/plugin.json",import.meta.url),"utf8"));
+ const {interface:listing,review}=plugin.extensions["com.openai"];
+ assert(listing.shortDescription.trim().length>0 && listing.shortDescription.length<=30);
+ assert.equal(listing.supportURL,"https://agenteconomy.to/data/support");
+ const page=await readFile(new URL("../app/data/support/page.tsx",import.meta.url),"utf8");
+ assert(page.includes("mailto:"+plugin.author.email));
+ const {positive,negative}=review.test_cases;
+ assert.equal(positive.length,5);
+ assert.equal(negative.length,3);
+ const src=await readFile(new URL("../app/api/[transport]/route.ts",import.meta.url),"utf8");
+ const names=new Set(Array.from(src.matchAll(/server\.registerTool\(\s*"(\w+)"/g),m=>m[1]));
+ assert(positive.every(c=>names.has(c.tools_triggered)&&c.expected_behavior.trim()));
+ assert(negative.every(c=>!c.tools_triggered));
+ const cases=[...positive,...negative];
+ assert(cases.every(c=>c.description.trim()&&c.prompt.trim()));
+ assert.equal(new Set(cases.map(c=>c.prompt)).size,8);
 });
