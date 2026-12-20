@@ -30,6 +30,32 @@ try {
   assert.match(monthly?.description ?? "", /read, cite, summarize or compare/i);
   assert.match(monthly?.description ?? "", /do not call.*edit.*replace.*republish/i);
   assert.deepEqual(Object.keys(monthly.inputSchema.properties), ["month"]);
+  // Directory formatting must never change a tool's function or leak to other callers.
+  await Promise.all(["claude", "chatgpt", "gemini", "claude&via=chatgpt"].map(async via => {
+    const other = new Client({ name: "profile-check", version: "1.0.0" });
+    try {
+      await other.connect(new StreamableHTTPClientTransport(new URL("/api/mcp?via=" + via, origin)));
+      const actual = (await other.listTools()).tools;
+      if (via !== "claude") {
+        assert.deepEqual(actual, tools);
+        assert.equal(other.getInstructions(), client.getInstructions());
+        return;
+      }
+      assert.match(other.getInstructions(), /public research data only/);
+      assert.equal(actual.length, tools.length);
+      for (const [i, t] of actual.entries()) {
+        assert.equal(t.annotations.title, t.title);
+        assert.doesNotMatch(t.description, /explain|do not call|check each|use only/i);
+        const base = tools[i];
+        assert.deepEqual(t, {
+          ...base, description: t.description, annotations: { ...base.annotations, title: base.title }
+        });
+      }
+      assert.match(actual.find(t=>t.name==="get_monthly_report").description, /frozen edition/);
+    } finally {
+      await other.close();
+    }
+  }));
   const dataPage = await (await get("/data")).text();
   const llms = await (await get("/llms.txt")).text();
   for (const t of tools) {
