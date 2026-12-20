@@ -77,3 +77,31 @@ test('a fresh aggregate is reused without a second full walk',async()=>{
   assert.equal(r.aggregates.totalJobs,18)
   assert.deepEqual(r.staleParts,[])
 })
+test('JOB is independent, ends yesterday, never freshens a failed directory and has a DNS cooldown',async()=>{
+  const points=Array.from({length:10},(_,i)=>({timestamp:new Date(Date.parse('2026-12-08')+i*86400000).toISOString(),
+    value:i===9?999:100+i}))
+  let probes=0, metrics=0
+  const opts={...options(async url=>{
+    if(url.includes('acpx.')){probes++;throw Object.assign(Error('offline'),{cause:{code:'ENOTFOUND'}})}
+    return total(2)
+  }),getJobs:async()=>{metrics++;return {data:{datapoints:points}}}}
+  const r=await collectVirtuals(previous,opts)
+  assert.equal(r.platformJobs.through,'2026-12-16')
+  assert.equal(r.platformJobs.last7,7)
+  assert.equal(r.acpAsOf,old)
+  assert.equal(r.aggregates.totalJobs,18)
+  const next=await collectVirtuals(r,opts)
+  assert.equal(next.launchedAsOf,now)
+  assert.deepEqual([probes,metrics],[1,1])
+  for(const mutate of [rows=>rows.splice(4,1),rows=>rows[3].value=1,rows=>rows[2]=rows[1],rows=>rows[2].value=null]){
+    const rows=structuredClone(points)
+    mutate(rows)
+    const bad=await collectVirtuals(previous,{...opts,getJobs:async()=>({data:{datapoints:rows}})})
+    assert.equal(bad.platformJobs,undefined)
+    assert.equal(bad.platformJobsUnavailable,true)
+  }
+  const later=await collectVirtuals(next,{...opts,clock:()=>Date.parse(now)+86400000,getJobs:async()=>{throw Error('offline')}})
+  assert.equal(later.platformJobs.asOf,now)
+  assert.equal(later.platformJobsUnavailable,true)
+  assert.equal(probes,6)
+})

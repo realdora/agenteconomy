@@ -83,7 +83,7 @@ async function aggregate(n, get, sleep, clock) {
 
 // Launches, ACP registrations and the much slower aggregate walk can fail
 // independently. Missing observations never become zero or acquire a new date.
-export async function collectVirtuals(prev = {}, { get, sleep = wait, clock = Date.now, warn = () => {} }) {
+export async function collectVirtuals(prev = {}, { get, getJobs, sleep = wait, clock = Date.now, warn = () => {} }) {
   const out = {}, stale = []
   function failed(part, error) {
     stale.push(part)
@@ -101,12 +101,18 @@ export async function collectVirtuals(prev = {}, { get, sleep = wait, clock = Da
   }
   let canWalk = false
   try {
+    const remaining = Date.parse(prev.directoryRetryAt) - clock()
+    if (remaining > 0 && remaining <= 86400000) {
+      out.directoryRetryAt = prev.directoryRetryAt
+      throw Error('ACP directory DNS unavailable, next check at '+out.directoryRetryAt)
+    }
     const n = total(await get(acp+'?pagination%5BpageSize%5D=1'))
     if (!positive(n) || n > 200000) throw Error('Implausible ACP registration count')
     out.acpRegisteredAgents = n
     out.acpAsOf = iso(clock)
     canWalk = true
   } catch (error) {
+    if (error.cause?.code === 'ENOTFOUND') out.directoryRetryAt = new Date(clock()+86400000).toISOString()
     failed('registrations', error)
     if (positive(prev.acpRegisteredAgents)) {
       out.acpRegisteredAgents = prev.acpRegisteredAgents
@@ -120,8 +126,46 @@ export async function collectVirtuals(prev = {}, { get, sleep = wait, clock = Da
       catch (error) { failed('aggregates', error) }
     } else stale.push('aggregates')
   }
+  // Independent platform counter. It cannot replace directory totals, agent
+  // registrations or the count of EVM completion events.
+  if (getJobs) {
+    const source = 'https://api.acp.virtuals.io/metrics?metricType=JOB&granularity=1d'
+    const through = new Date(clock()-86400000).toISOString().slice(0,10)
+    if (prev.platformJobs?.source === source) out.platformJobs = prev.platformJobs
+    if (out.platformJobs?.through !== through) {
+      try {
+        const daily = jobIncrements((await getJobs(source))?.data?.datapoints, through)
+        out.platformJobs = {source, through, asOf:iso(clock), daily,
+          last7:daily.slice(-7).reduce((sum,r)=>sum+r.increment,0),
+          note:'Virtuals JOB counter changes. Separate from on-chain completed jobs.'}
+      } catch (error) {
+        out.platformJobsUnavailable = true
+        warn('platformJobs',error.cause?.code || error.message)
+      }
+    }
+  }
   out.staleParts = stale
   // Legacy consumers used this field for both headline counts.
   out.asOf = [out.launchedAsOf, out.acpAsOf].filter(Boolean).sort()[0] || null
   return out
+}
+
+export function jobIncrements(points, through) {
+  if (!Array.isArray(points)) throw Error('Missing Virtuals JOB series')
+  const end = Date.parse(through+'T00:00:00.000Z')
+  const daily = []
+  let last
+  for (const {timestamp,value} of points) {
+    const at = Date.parse(timestamp)
+    if (!Number.isFinite(at) || at % 86400000 || timestamp !== new Date(at).toISOString() ||
+        at > end+86400000 || (last && at !== last.at+86400000))
+      throw Error('Invalid Virtuals JOB dates')
+    if (at > end) { last = {at}; continue }
+    if (!Number.isSafeInteger(value) || value < 0 || (last && value < last.value))
+      throw Error('Invalid Virtuals JOB counter')
+    if (last) daily.push({day:timestamp.slice(0,10), increment:value-last.value})
+    last = {at,value}
+  }
+  if (daily.length < 7 || daily.at(-1).day !== through) throw Error('Incomplete Virtuals JOB window')
+  return daily.slice(-28)
 }

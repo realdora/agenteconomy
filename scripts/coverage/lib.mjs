@@ -194,3 +194,10 @@ export function checkSourceChains(stored, fresh, registry, {start, end}) {
   }
   return {verified, pending}
 }
+
+// A Dune cancellation can already be billable. A repeated scheduled run
+// must not spend again for that series. Explicit manual overrides stay separate.
+export function paidFailureToday(run, today) {
+  return run?.ok === false && run.lastErrorDay === today &&
+    Number.isFinite(run.lastErrorCredits) && run.lastErrorCredits > 0
+}

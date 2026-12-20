@@ -100,3 +100,10 @@ test('normal overlap restores late real source rows once and never modifies a fr
   assert.deepEqual(merged,[old[0],...fresh])
   assert.equal(rollupSources(merged,{registry:REG}).at(-1).total,6)
 })
+test('a billed failure is kept for today only, never blocks an unbilled or next-day collection',async()=>{
+  const {paidFailureToday}=await import('./lib.mjs')
+  const previous={ok:false,credits:0.055,lastErrorCredits:5.451575278,lastErrorDay:'2026-12-20'}
+  assert.equal(paidFailureToday(previous,'2026-12-20'),true)
+  assert.equal(paidFailureToday(previous,'2026-12-21'),false)
+  for(const cost of [undefined,null,0])assert.equal(paidFailureToday({...previous,lastErrorCredits:cost},'2026-12-20'),false)
+})

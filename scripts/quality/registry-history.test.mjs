@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {blocksRegistryChange,registryHistory,requireReviewedHistory,checkRegistryFold} from '../dune/registry-history.mjs'
+import {blocksRegistryChange,registryHistory,requireReviewedHistory,checkRegistryFold,explainHistory} from '../dune/registry-history.mjs'
 import {foldRegistryWindow,assertFoldCoverage} from '../dune/baseline-lib.mjs'
 
 const [d1,d2,d3,d4]=[6,7,8,9].map(n=>'2026-04-0'+n)
@@ -14,6 +14,10 @@ test('ERC-8004 uses the common complete window and recognizes only recorded diff
   assert.equal(h.comparedDays,3)
   assert.equal(h.matchedDays,2)
   assert.deepEqual(h.mismatches,[{day:d2,published:5928,sources:5931,reviewed:true}])
+  assert.deepEqual(explainHistory(h),{frozenRegistry:[{day:d2,shortfall:3}],sourceElysium:[],unresolved:[]})
+  assert.deepEqual(explainHistory({missing:[{day:d1}],mismatches:[
+    {day:'2026-11-28',published:1649,sources:1441},{day:d2,published:5928,sources:5932,reviewed:true}
+  ]}),{frozenRegistry:[],sourceElysium:[{day:'2026-11-28',shortfall:208}],unresolved:[d2,d1]})
   requireReviewedHistory(h)
   const copy=structuredClone(source)
   copy.daily[1].total++
