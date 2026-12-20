@@ -1,0 +1,88 @@
+name: Monthly share review
+on:
+  # Push runs the one approved November trial only. Scheduling belongs to main.
+  push:
+    branches: [feat/monthly-share-review-1219]
+  schedule:
+    - cron: '37 10 5,9,11,15,21,28 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: monthly-share-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      github.repository == 'realdora/agenteconomy' &&
+      ((github.event_name == 'schedule' && github.ref == 'refs/heads/main') ||
+       (github.actor == 'realdora' && github.triggering_actor == 'realdora' &&
+        ((github.event_name == 'push' && github.ref == 'refs/heads/feat/monthly-share-review-1219') ||
+         (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ops/monthly-review
+            public/monthly-reports.json
+            dashboard/disclosures.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && '7fbfd1088c595efd45561e95cf587ed0d8f5d4c3' || 'v4-nextjs-redesign' }}
+          persist-credentials: false
+          path: _website
+          sparse-checkout: |
+            scripts
+            app/og.png
+            components/reports
+            content
+            lib
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate review rules without mail access
+        run: node --test ops/monthly-review/review.test.mjs _website/scripts/report-insight.test.mjs
+      - name: Check frozen edition and delivery history
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node ops/monthly-review/plan.mjs
+      - name: Generate the review image and wording privately
+        if: steps.plan.outputs.key != ''
+        env:
+          MONTH: ${{ steps.plan.outputs.month }}
+        run: |
+          npm ci --prefix _website --ignore-scripts --no-audit --no-fund
+          node _website/scripts/draft-share.mjs public/monthly-reports.json dashboard/disclosures.json "$MONTH" review
+          node ops/monthly-review/notify.mjs --check
+      # Record a claim before contacting Resend. If acceptance is ambiguous,
+      # wait for an operator instead of retrying automatically. No draft is uploaded.
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.key != ''
+        with:
+          name: ${{ steps.plan.outputs.key }}-claim
+          path: receipt.txt
+          if-no-files-found: error
+          retention-days: 60
+      - name: Send one private review to the configured owner
+        if: steps.plan.outputs.key != ''
+        env:
+          ALERT_TO: ${{ secrets.DATA_MONITOR_ALERT_TO }}
+          ALERT_FROM: ${{ secrets.DATA_MONITOR_ALERT_FROM }}
+          RESEND_API_KEY: ${{ secrets.DATA_MONITOR_RESEND_KEY }}
+        run: node ops/monthly-review/notify.mjs --send
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.key != ''
+        with:
+          name: ${{ steps.plan.outputs.key }}-sent
+          path: receipt.txt
+          if-no-files-found: error
+          retention-days: 60
