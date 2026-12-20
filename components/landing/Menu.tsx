@@ -13,23 +13,35 @@ export function Menu({children}:{children:ReactNode}) {
         current.open = false;
       }
     };
+    const desktop = window.matchMedia("(min-width: 901px)");
+    const resetMenu = () => {
+      if (desktop.matches && menu.current) menu.current.open = false;
+    };
+    desktop.addEventListener("change", resetMenu);
     document.addEventListener("pointerdown", closeOutside, true);
     document.addEventListener("focusin", closeOutside);
     return () => {
+      desktop.removeEventListener("change", resetMenu);
       document.removeEventListener("pointerdown", closeOutside, true);
       document.removeEventListener("focusin", closeOutside);
     };
   }, []);
 
+  function dismiss() {
+    if (!menu.current) return;
+    menu.current.open = false;
+    menu.current.querySelector("summary")?.focus({ preventScroll: true });
+  }
+
   return <details ref={menu} className="mobile-nav"
-    onClick={e=>{if(e.target instanceof Element && e.target.closest("a")) e.currentTarget.open=false}}
-    onKeyDown={e=>{
-      if(e.key==="Escape"){
-        e.currentTarget.open=false;
-        e.currentTarget.querySelector("summary")?.focus();
-      }
-    }}>
+    onClick={event => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.matches(".menu-shade")) dismiss();
+      if (event.target.closest("a")) event.currentTarget.open = false;
+    }}
+    onKeyDown={event => { if (event.key === "Escape") dismiss(); }}>
     <summary aria-label="Navigation"><span/><span/></summary>
+    <div className="menu-shade" aria-hidden="true" />
     {children}
   </details>;
 }
