@@ -1,5 +1,13 @@
 # Daily data monitor (pilot)
 
+## December 19 · Group email by source incident
+
+The proposed policy `2026-12-19-source-incidents` leaves every individual diagnostic visible in authenticated status. The failed refresh and overdue timestamp of a web section now share one email. The legacy ACP directory serves both registrations and aggregate scans, so the two age thresholds (54 and 72 hours) share a single incident with its initial fallback. Virtuals launches have their own API and alert separately. See the [source review](../audit/verification-20261219/README.md).
+
+A source becomes eligible for another email after its last symptom clears. Missing feeds retain prior issues. The first regular inspection maps already accepted IDs and known affected parts to their corresponding incident keys. Existing pending deliveries retain the original retry payload and key. Provider acceptance, independent workflow failures, address coverage changes, facilitator thresholds and the Monday digest are unchanged.
+
+Run `node --test ops/monitor/*.test.mjs ops/audit/compare-virtuals.test.mjs` locally. For a separately approved release, preserve the live primary scheduler, cron triggers and secrets. Never deploy the checked-in off default to a primary Worker. Verify the policy after a natural callback, along with scheduler mode, receipts and pending mail state. Do not dispatch a job or send a test email for acceptance.
+
 ## December 17 · Incident mail and independent source dates
 
 Keep the existing callbacks and 07:17 UTC inspection. Send only new issues or expanded coverage gaps after the first alert. Store resolutions separately in the last 50 entries of `recentResolutions`. A recurrence can alert again. A feed outage cannot resolve the incidents it hides. Known facilitator drops appear once in the Monday daily check, even if callbacks arrive repeatedly. No routine daily reminders or separate all-clear email. The provider retry window is unchanged.
@@ -8,7 +16,7 @@ A new individual facilitator incident needs five complete reconciled days. Compa
 
 Virtuals launches, ACP registrations and ACP totals have independent dates and freshness checks. Keep incomplete scans out of the totals. The official MCP cursor must reach the end. Smithery is a dated historical record with no refresh deadline.
 
-Before a separately approved Worker release, verify and preserve the live schedule mode and triggers. The checked-in default is off. Deploying that default over a primary scheduler would stop automatic collection. After an ordinary inspection, verify `notificationPolicy=2026-12-17-incident-weekly` in authenticated status and compare the schedule and receipts. Do not trigger collection to test email.
+Before a separately approved Worker release, verify and preserve the live schedule mode and triggers. The checked-in default is off. Deploying that default over a primary scheduler would stop automatic collection. After an ordinary inspection, verify the released notification policy in authenticated status and compare the schedule and receipts. Do not trigger collection to test email.
 
 ## December 12 · Freshness checks prepared for deployment
 

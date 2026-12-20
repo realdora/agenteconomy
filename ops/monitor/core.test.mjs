@@ -179,7 +179,77 @@ test('a stale ACP registration is identified even with a fresh launch, no histor
   assert(issues.every(i=>i.detail.includes('ACP 注册量')))
   const state={notifiedIds:['fallback.virtuals']}
   reconcileNotices(state,issues,now)
+  assert.equal(notificationPlan(state,issues,now),null)
+  const first = notificationPlan({},issues,now)
+  assert.match(first.text,/54 小时/)
+  assert.equal(first.ids.length,1)
+})
+
+test('one ACP notice through fallback, 54h, 72h and partial recovery, then re-arm',()=>{
+  const state={}
+  const fallback={id:'fallback.virtuals',signals:['registrations','aggregates'],detail:'ACP fallback'}
+  const registrations={id:'web.virtualsRegistrations',detail:'54 hours'}
+  const aggregates={id:'web.virtualsAggregates',detail:'72 hours'}
+  function check(issues) {
+    reconcileNotices(state,issues,now)
+    const plan=notificationPlan(state,issues,now)
+    if(plan) Object.assign(state,{notifiedIds:plan.ids,notifiedSignals:plan.signals})
+    return plan
+  }
+  const first=check([fallback])
+  assert.match(first.text,/ACP 注册量、ACP 平台汇总/)
+  assert.equal(first.ids.length,1)
+  assert.equal(check([fallback,registrations]),null)
+  assert.equal(check([fallback,registrations,aggregates]),null)
+  assert.equal(check([aggregates]),null)
+  assert.equal(state.recentResolutions,undefined)
+  assert.equal(check([]),null)
+  assert.equal(state.recentResolutions.length,1)
+  const again=check([aggregates,registrations,fallback])
+  assert.equal(again.ids.length,1)
+  assert.equal(again.text.match(/•/g).length,1)
+  assert.match(again.text,/54 hours/)
+  assert.match(again.text,/72 hours/)
+})
+
+test('Dec 19 accepted notices migrate silently and only the independent launch API escalates',()=>{
+  const state={
+    notifiedIds:['fallback.virtuals','web.virtualsRegistrations','fallback.x402Services','activity.facilitator.Celo'],
+    notifiedSignals:{'fallback.virtuals':['registrations','aggregates']}
+  }
+  const issues=[
+    {id:'fallback.virtuals',signals:['registrations','aggregates'],detail:'ACP'},
+    {id:'web.virtualsRegistrations',detail:'54h'}, {id:'web.virtualsAggregates',detail:'72h'},
+    {id:'fallback.x402Services',detail:'Bazaar'}, {id:'web.x402Services',detail:'stale'},
+    {id:'activity.facilitator.Celo',detail:'low'}
+  ]
+  const raw=structuredClone(issues)
+  reconcileNotices(state,issues,now)
+  assert.equal(notificationPlan(state,issues,now),null)
+  assert.deepEqual(issues,raw)
+  assert.equal(state.recentResolutions,undefined)
+  assert.equal(state.notifiedIds.length,3)
+  issues[0].signals.push('launches')
+  reconcileNotices(state,issues,now)
   const plan=notificationPlan(state,issues,now)
-  assert.match(plan.text,/54 小时/)
-  assert.doesNotMatch(plan.text,/未刷新/)
+  assert.match(plan.text,/上线量/)
+  assert.doesNotMatch(plan.text,/ACP|54h|72h|Bazaar|low/)
+  assert.equal(state.notifiedIds.length,3) // not yet accepted
+  const blocked=[{id:'fetch.web',detail:'web unavailable'},issues.at(-1)]
+  retainUnobserved(raw,blocked)
+  reconcileNotices(state,blocked,now)
+  assert.equal(state.recentResolutions,undefined)
+  assert.match(notificationPlan(state,blocked,now).text,/web unavailable/)
+})
+
+test('a same-source timeout remains visible but unrelated alerts are delivered both ways',()=>{
+  for (const [first,second] of [['fallback.agentSupply','web.agentSupply'],['web.agentSupply','fallback.agentSupply']]) {
+    const state={notifiedIds:[first]}
+    const remaining=[{id:second,detail:'same MCP source'}]
+    reconcileNotices(state,remaining,now)
+    assert.equal(notificationPlan(state,remaining,now),null)
+    const plan=notificationPlan(state,[...remaining,{id:'task.failed.Update Dune Data',detail:'Dune failure'}],now)
+    assert.match(plan.text,/Dune failure/)
+    assert.doesNotMatch(plan.text,/MCP/)
+  }
 })
