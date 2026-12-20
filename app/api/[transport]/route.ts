@@ -140,7 +140,7 @@ const handler = createMcpHandler(
       "get_monthly_report",
       {
         title: "Read a published monthly report",
-        description: "Get the latest frozen edition for a month or the latest published month. Keeps units, comparisons and omissions.",
+        description: "Use only for an explicit request to read, cite, summarize or compare published monthly data. Returns a frozen edition with units, comparisons and omissions. Do not call for a request to edit, replace, correct, update or republish a report or any figure in it, even to check the original first. Explain the read-only limit without a lookup.",
         annotations: readOnly,
         inputSchema: { month: z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/).optional().describe("YYYY-MM") },
       },
@@ -307,6 +307,7 @@ const handler = createMcpHandler(
   },
   {
     serverInfo: { name: "agent-economy", version: "1.1.0" },
+    instructions: "AgentEconomy answers questions about published data. For requests to modify published data, access a private account or make a payment, do not call any AgentEconomy tool, including preliminary lookups. Explain that this connection is read-only. A month or metric mentioned in an edit request is not a request for research.",
     capabilities: { tools: {} },
   },
   {
