@@ -43,7 +43,7 @@ test('registry refresh advances only on a complete, matching scan and keeps unre
     if(problem==='duplicate')rows.push(rows[1])
     if(problem==='changed')rows[2].registered++
     if(problem==='wrong-chain')rows[2].blockchain='elysium'
-    const fixture={execution_id:'offline',state:'QUERY_STATE_COMPLETED',is_partial:problem==='partial',result:{rows,metadata:{total_row_count:rows.length}}}
+    const fixture={execution_id:'offline',state:'QUERY_STATE_COMPLETED',execution_cost_credits:2,is_partial:problem==='partial',result:{rows,metadata:{total_row_count:rows.length}}}
     execFileSync(process.execPath,['mock.mjs'],{cwd:dir,stdio:'pipe',env:{DUNE_API_KEY:'synthetic',DUNE_API_BASE:'https://offline.invalid',
       FIXTURE:JSON.stringify(fixture),COVERAGE_WINDOW_START:days[0],COVERAGE_SERIES:'erc8004Sources'}})
     const out=JSON.parse(readFileSync(local(file)))
@@ -54,6 +54,15 @@ test('registry refresh advances only on a complete, matching scan and keeps unre
       assert.equal(out.erc8004Sources.reconcile.history.matchedDays,7)
       assert.deepEqual(out.erc8004Sources.reconcile.byChain,{verified:days.slice(1),pending:[days[0]]})
       assert.equal(out.erc8004Sources.last7.total,35)
-    }else assert.deepEqual(out.erc8004Sources,prior.erc8004Sources)
+    }else {
+      assert.deepEqual(out.erc8004Sources,prior.erc8004Sources)
+      assert.equal(out.runs.erc8004Sources.lastErrorCredits,2)
+      const log=execFileSync(process.execPath,['mock.mjs'],{cwd:dir,stdio:'pipe',encoding:'utf8',
+        env:{DUNE_API_KEY:'synthetic',DUNE_API_BASE:'https://offline.invalid',GITHUB_OUTPUT:local('outputs'),
+          FIXTURE:'{}',COVERAGE_SERIES:'erc8004Sources'}})
+      assert.match(log,/nothing to do/)
+      assert.match(readFileSync(local('outputs'),'utf8'),/failed=true/)
+      assert.deepEqual(JSON.parse(readFileSync(local(file))),out)
+    }
   }
 })

@@ -53,6 +53,8 @@ async function scan(opts) {
       if (total!=null && total!==p.total) changed('Bazaar total changed at '+offset)
       const expected=Math.min(p.limit,p.total-offset)
       const finalShort=offset>0 && expected>1 && offset+expected===p.total && page.items?.length===expected-1
+      if(total>=4000 && Array.isArray(page.items) && page.items.length!==expected && !finalShort)
+        changed('Bazaar page length changed at '+offset)
       if(!Array.isArray(page.items) || (!finalShort && page.items.length!==expected))
         throw Error('Bazaar incomplete page at '+offset)
       const batch=page.items.map(item=>{
@@ -68,6 +70,9 @@ async function scan(opts) {
       return batch
     },'Bazaar '+offset)
     pages++
+    // On large catalogs offset pages can belong to different upstream caches.
+    // A retry must change the page boundaries, not replay the same cached walk.
+    if(!offset && total>=4000 && limit===1000) opts.largeCatalog=true
     if(!offset)first=rows.map(([id])=>id)
     for (const [index,[id,host,url,key]] of rows.entries()) {
       if(seen.has(id)) {
@@ -104,7 +109,10 @@ async function scan(opts) {
   }
   let crossWidth
   if(offset!==total || overlap) {
-    if(total-offset+Number(!!overlap)!==1 || last.length===0 || limit!==1000)throw Error('Bazaar gap')
+    if(total-offset+Number(!!overlap)!==1 || last.length===0 || limit!==1000) {
+      if(opts.largeCatalog) changed('Bazaar gap')
+      throw Error('Bazaar gap')
+    }
     const base=Math.floor((offset-1)/100)*100
     if(overlap){
       const {left,right,offset:at}=overlap
@@ -132,14 +140,104 @@ async function scan(opts) {
       (offset!==total?' The API reports one more listing than its verified final page returns.':'')}
 }
 
-// No mixing catalog revisions and no counting incomplete scans. On a moving
-// page boundary retry from scratch at most once, then use the previous snapshot.
+// The provider rounds offsets down to multiples of the requested limit. Read a
+// fresh layout, then replace a shifted pair only if a third layout spans it
+// and agrees byte-for-byte on the unaffected records on BOTH sides.
+async function rescan(opts,width=970) {
+  const alternate=width===970?990:970, guard=32, {wait=sleep,clock=Date.now}=opts
+  let total
+  const page=(offset,limit)=>get(catalog+'?limit='+limit+'&offset='+offset,opts,data=>{
+    const p=data?.pagination
+    if(p?.limit!==limit || p.offset!==offset || !Number.isSafeInteger(p.total) ||
+       p.total<4000 || p.total>200000 || (total!=null && p.total!==total))
+      changed('Bazaar changed during independent scan at '+offset)
+    const expected=Math.max(0,Math.min(limit,p.total-offset))
+    const missing=expected-data.items?.length
+    // A small end-of-directory discrepancy needs a second, complete URL census.
+    // An interior hole, an overrun or a changed total is never acceptable.
+    if(!Array.isArray(data.items) || missing<0 || (missing &&
+        (offset+limit<p.total || missing>Math.min(50,Math.floor(p.total/1000)))))
+      throw Error('Bazaar incomplete independent page at '+offset)
+    const rows=data.items.map(item=>{
+      const url=item?.resource || item?.resourceUrl || item?.url
+      let host
+      try {host=new URL(url).host} catch {}
+      if(typeof url!=='string' || !host) throw Error('Bazaar invalid resource at '+offset)
+      return {id:fingerprint(item),host,url}
+    })
+    total=p.total
+    return rows
+  },'Bazaar '+offset)
+  async function range(start,end,limit) {
+    const rows=[]
+    for(let i=start;i<end;i+=3*limit) {
+      await wait(250)
+      const offsets=[i,i+limit,i+2*limit].filter(n=>n<end)
+      const batch=await Promise.allSettled(offsets.map(n=>page(n,limit)))
+      for(const answer of batch) {
+        if(answer.status==='rejected') throw answer.reason
+        rows.push(...answer.value)
+      }
+    }
+    return rows
+  }
+  const first=await page(0,width)
+  const rows=first.concat(await range(width,total,width))
+  const matches=(a,b)=>a.length===b.length && a.every((r,i)=>r.id===b[i].id)
+  const repairs=[]
+  for(let at=width;at<total;at+=width) {
+    if(!rows[at]) changed('Bazaar missing terminal page at '+at)
+    const left=rows.slice(at-width,at)
+    const k=left.findIndex(r=>r.id===rows[at].id)
+    if(k<0)continue
+    const start=at-width, end=at+width
+    if(repairs.length>=2 || start<guard || end+guard>rows.length || width-k>64 ||
+        !matches(left.slice(k),rows.slice(at,at+width-k)))
+      changed('Bazaar ambiguous shift at '+at)
+    const base=Math.floor((start-guard)/alternate)*alternate
+    const check=await range(base,end+guard,alternate)
+    const lo=start-base,hi=end-base
+    if(!matches(check.slice(lo-guard,lo),rows.slice(start-guard,start)) ||
+       !matches(check.slice(hi,hi+guard),rows.slice(end,end+guard)))
+      changed('Bazaar anchors changed at '+at)
+    rows.splice(start,end-start,...check.slice(lo,hi))
+    repairs.push(at)
+  }
+  const urls=new Set(rows.map(r=>r.url))
+  // Neither deduplicate a partial response nor union two different walks.
+  if(urls.size!==rows.length) changed('Bazaar independent scan still contains repeated resources')
+  const tail=Math.floor((total-1)/width)*width
+  if(!matches(await page(0,width),first) ||
+     !matches(await page(tail,width),rows.slice(tail)) || (await page(tail+width,width)).length)
+    changed('Bazaar independent scan boundary changed')
+  const missing=total-rows.length,sha256=urlDigest(urls)
+  let confirmation
+  if(missing && width===970) {
+    const other=await rescan(opts,alternate)
+    if(other.reportedTotal!==total || other.totalListings!==rows.length || other.walk.sha256!==sha256)
+      changed('Bazaar independent URL sets differ')
+    confirmation={limit:alternate,pages:other.walk.pages,sha256,returned:rows.length,total}
+  }
+  const hosts=new Map()
+  for(const {host} of rows) hosts.set(host,(hosts.get(host)||0)+1)
+  const [a,b=0]=[...hosts.values()].sort((a,b)=>b-a)
+  return {asOf:new Date(clock()).toISOString(),uniqueProviders:hosts.size,totalListings:rows.length,
+    reportedTotal:total,returnedListings:rows.length,unreturnedListings:missing,duplicateListings:0,
+    walk:{pages:Math.ceil(total/width),limit:width,total,headRechecked:true,tailRechecked:true,
+      distinctUrls:urls.size,sha256,repairs,alternate,guard,emptyNext:true,...(confirmation?{confirmation}:{})},
+    top2ListingSharePct:Math.round((a+b)/rows.length*100),
+    note:'Coinbase x402 Bazaar. Only observed unique URLs and hosts are counted. Listings do not prove payments.'+
+      (missing?' The API reports '+missing+' more listings than the directory returned.':'')}
+}
+
+// Retry from scratch at most once. Leave the last good snapshot on failure.
 export async function collectCatalog(opts={}) {
-  try {return await scan(opts)}
+  const attempt={...opts,largeCatalog:false}
+  try {return await scan(attempt)}
   catch(e) {
     if(!e.restart) throw e
     await (opts.wait || sleep)(2500)
-    return scan(opts)
+    return attempt.largeCatalog ? rescan(opts) : scan(opts)
   }
 }
 

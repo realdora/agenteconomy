@@ -338,7 +338,7 @@ const catalogStale=quality.sources.find(s=>s.id==='x402Services').freshness==='r
 const catalogGap=w.x402Services.duplicateListings
   ? ' The API returned '+fmt(w.x402Services.returnedListings)+' rows. One listing appeared on two pages and was counted once.'
   : w.x402Services.unreturnedListings
-  ? ' The API reported '+fmt(w.x402Services.reportedTotal)+' listings. One entry was absent from both final-page checks and is excluded.' : ''
+  ? ' The API reported '+fmt(w.x402Services.reportedTotal)+' listings. We excluded '+fmt(w.x402Services.unreturnedListings)+' that the directory did not return.' : ''
 mkPage('agent-supply', 'Agent supply', `
 ${kpis([
   { l: 'Official MCP servers', v: mcpText, f: mcp?supplyDate('agentSupply'):'pagination unverified' },

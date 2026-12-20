@@ -18,11 +18,11 @@
 // Run: DUNE_API_KEY=xxx node scripts/fetch-coverage-extensions.mjs
 
 import {completeResults,mergeAcp} from './coverage/acp.mjs'
-import {registryHistory,requireReviewedHistory} from './dune/registry-history.mjs'
+import {registryHistory,requireReviewedHistory,explainHistory} from './dune/registry-history.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chooseWindow, mergeByDay, parseAcpRows, parseSourceRows, rollupSources, hostWeek, reconcileWithRegistry, checkSourceChains } from './coverage/lib.mjs'
+import { chooseWindow, mergeByDay, parseAcpRows, parseSourceRows, rollupSources, hostWeek, reconcileWithRegistry, checkSourceChains, paidFailureToday } from './coverage/lib.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(ROOT, 'public/coverage-extensions.json')
@@ -128,6 +128,11 @@ async function main() {
   for (const series of SERIES) {
     if (ONLY.length && !ONLY.includes(series.key)) continue
     const last = out.runs[series.key]
+    if (!FORCE && !OVERRIDE && paidFailureToday(last,today)) {
+      console.warn(series.key+': previous attempt already billed today, preserving failure and skipping retry')
+      failed = true
+      continue
+    }
     if (!FORCE && !OVERRIDE && last?.collectedDay === today && last?.ok) {
       console.log(`${series.key}: already collected today, skipped`)
       continue
@@ -137,8 +142,10 @@ async function main() {
     console.log(`${series.key}: window ${window.start} → ${window.end}`)
     const sql = fs.readFileSync(path.join(ROOT, series.sql), 'utf8').replaceAll('{{window_start}}', window.start)
     executed++
+    let billed
     try {
       const { rows, cost, executionId } = await executeSql(sql, QUERY_CAP)
+      billed = cost
       console.log(`${series.key}: ${rows.length} rows, ${cost.toFixed(3)} credits`)
       if (series.key === 'acpV2') {
         const {daily,emptyDays} = mergeAcp(stored, parseAcpRows(rows), window, executionId)
@@ -175,7 +182,8 @@ async function main() {
           method: 'Registered events on every Dune-indexed EVM chain, grouped by the host of the agent-card URI; testnets excluded',
           since: daily[0]?.day || window.start,
           last7: hostWeek(recentRows, REGISTRY, window.end),
-          reconcile: { comparedDays: check.compared, mismatches: check.mismatches, history, byChain },
+          reconcile: { comparedDays: check.compared, mismatches: check.mismatches, history, byChain,
+            historicalDifferences: explainHistory(history) },
           daily,
           recentRows,
         }
@@ -184,11 +192,11 @@ async function main() {
     } catch (error) {
       failed = true
       console.error(`${series.key}: FAILED — ${error.message}; previous values kept`)
-      out.runs[series.key] = { ...(last || {}), ok: false, lastError: String(error.message).slice(0, 300), lastErrorDay: today, lastErrorCredits: error.cost ?? null }
+      out.runs[series.key] = { ...(last || {}), ok: false, lastError: String(error.message).slice(0, 300), lastErrorDay: today, lastErrorCredits: error.cost ?? billed ?? null }
     }
   }
 
-  if (!executed) { console.log('nothing to do'); setOutput('failed', 'false'); return }
+  if (!executed) { console.log('nothing to do'); setOutput('failed', String(failed)); return }
   out.updatedAt = new Date().toISOString()
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n')
   console.log(`wrote ${path.relative(ROOT, OUT)}`)

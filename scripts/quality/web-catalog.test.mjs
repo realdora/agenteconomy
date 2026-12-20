@@ -130,3 +130,37 @@ test('long cooldown, gaps in npm days and invalid PyPI counts reject the section
     })),new RegExp(reason))
   }
 })
+// Simulate different revisions in upstream offset caches.
+function mixedPages(change=()=>{},missing=3) {
+  const total=6200
+  const rows=Array.from({length:total-missing},(_,i)=>({resource:'https://h'+i%4+'.example/'+i}))
+  return fixture(async url=>{
+    const p=new URL(url).searchParams, limit=Number(p.get('limit')),offset=Number(p.get('offset'))
+    let items=rows.slice(offset,offset+limit)
+    if(limit===1000 && offset===1000)items[1]=rows[999]
+    if(limit===970 && offset===2910)items=rows.slice(offset-8,offset-8+limit)
+    const result={pagination:{limit,offset,total},items}
+    change(result,limit,offset)
+    return Response.json(result)
+  })
+}
+test('repair a shifted block only between matching anchors, independently verify a small gap',async()=>{
+  const res=await collectCatalog(mixedPages())
+  assert.deepEqual(res.walk.repairs,[2910])
+  assert.equal(res.walk.confirmation.sha256,res.walk.sha256)
+  assert.equal(res.walk.confirmation.limit,990)
+  assert.deepEqual([res.totalListings,res.reportedTotal,res.unreturnedListings],[6197,6200,3])
+  const full=await collectCatalog(mixedPages(undefined,0))
+  assert.equal(full.totalListings,6200)
+  assert.equal(full.walk.confirmation,undefined)
+})
+test('reject moving anchors, conflicting URL sets, changed totals, interior holes and large gaps',async()=>{
+  for(const mutate of [
+    (p,l,o)=>{if(l===990 && o===990)p.items[949]={resource:'https://other.example/'}},
+    (p,l,o)=>{if(l===990 && !o)p.items[0]={resource:'https://other.example/'}},
+    (p,l,o)=>{if(l===970 && o===970)p.pagination.total--},
+    (p,l,o)=>{if(l===970 && o===970)p.items.pop()},
+    (p,l,o)=>{if(l===970 && o>=6200)p.items.push({resource:'https://other.example/'})}
+  ]) await assert.rejects(collectCatalog(mixedPages(mutate)),/Bazaar/)
+  await assert.rejects(collectCatalog(mixedPages(undefined,7)),/incomplete/)
+})

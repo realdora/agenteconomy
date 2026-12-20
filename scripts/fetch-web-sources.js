@@ -310,6 +310,7 @@ async function main() {
     ['agentSupply', () => collectSupply(prev.agentSupply, { get: getJsonRetry })],
     ['virtuals', () => collectVirtuals(prev.virtuals, {
       get: getJsonRetry,
+      getJobs: getJsonRetry,
       warn: (part, reason) => console.warn('::warning::Virtuals '+part+' unavailable:', reason),
     })],
     ['devAdoption', () => collectDownloads(prev.devAdoption)],

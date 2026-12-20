@@ -25,8 +25,14 @@ export function inspect(d,w,e,tempo,today) {
   const cat=w.x402Services
   if(cat.reportedTotal!==undefined || cat.unreturnedListings!==undefined) {
     const duplicates=cat.duplicateListings??0, returned=cat.returnedListings??cat.totalListings
+    const scan=cat.walk, second=scan?.confirmation
+    const confirmedGap=duplicates===0 && cat.unreturnedListings>0 &&
+      cat.unreturnedListings<=Math.min(50,Math.floor(cat.reportedTotal/1000)) &&
+      scan?.limit===970 && second?.limit===990 && second.pages===Math.ceil(cat.reportedTotal/990) &&
+      scan.tailRechecked===true && scan.emptyNext===true && second.returned===returned &&
+      second.total===cat.reportedTotal && second.sha256===scan.sha256 && scan.distinctUrls===returned
     if(!counts([cat.reportedTotal,cat.totalListings,cat.uniqueProviders,cat.unreturnedListings,duplicates,returned]) ||
-        !cat.uniqueProviders || duplicates+cat.unreturnedListings>1 ||
+        !cat.uniqueProviders || (duplicates+cat.unreturnedListings>1 && !confirmedGap) ||
         (duplicates && !(Number.isSafeInteger(cat.duplicateOffset) && cat.duplicateOffset>0 &&
           cat.duplicateOffset<returned && cat.duplicateOffset%1000===0)) ||
         cat.reportedTotal!==returned+cat.unreturnedListings || returned!==cat.totalListings+duplicates)
@@ -116,7 +122,7 @@ export function inspect(d,w,e,tempo,today) {
   add('tempoMpp','Tempo RPC','Channel events','Off-chain vouchers excluded','Type sum',tempo?.updatedAt)
   for(const [id,src,metric,limit,check,ttl] of [
     ['agentTokens','CoinGecko','Four-token market cap','Curated subset','Basket sum'],
-    ['x402Services','Coinbase Bazaar','Distinct hosts',cat.duplicateListings?'Repeated page boundary counted once':cat.unreturnedListings?'One unreturned listing excluded':'Listings, not paid services','Page boundaries'],
+    ['x402Services','Coinbase Bazaar','Distinct hosts',cat.duplicateListings?'Repeated page boundary counted once':cat.unreturnedListings?'Unreturned listings excluded':'Listings, not paid services','Page boundaries'],
     ['agentSupply','MCP Registry','Latest listings','All statuses','Terminal cursor'],
 
     ['devAdoption','npm + PyPI','Weekly downloads','Not unique developers','Package basket'],

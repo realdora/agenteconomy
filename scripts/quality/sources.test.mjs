@@ -101,3 +101,17 @@ test('historical Smithery and unavailable ACP do not mark fresh MCP or launches 
   assert.equal(src('virtualsAggregates').publication,'previous snapshot')
   assert(!q.issues.some(i=>i.includes('smithery')))
 })
+test('a larger Bazaar tail gap needs a second matching, complete URL census',()=>{
+  const d=read('data'), w=read('web-sources'), e=read('coverage-extensions'), t=read('tempo-data')
+  const hash='f'.repeat(64), total=53018, returned=53008
+  const confirmation={limit:990,sha256:hash,pages:54,returned,total}
+  Object.assign(w.x402Services,{reportedTotal:total,totalListings:returned,returnedListings:returned,
+    duplicateListings:0,unreturnedListings:10,walk:{limit:970,sha256:hash,pages:55,total,
+      headRechecked:true,tailRechecked:true,emptyNext:true,distinctUrls:returned,confirmation}})
+  const check=()=>inspect(d,w,e,t,'2026-12-20').errors
+  assert.deepEqual(check(),[])
+  for(const bad of [{sha256:'b'.repeat(64)},{pages:0},{limit:970},{returned:total},{total:returned}]){
+    w.x402Services.walk.confirmation={...confirmation,...bad}
+    assert.ok(check().includes('Invalid Bazaar page reconciliation'))
+  }
+})

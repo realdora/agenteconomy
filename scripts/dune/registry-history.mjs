@@ -58,6 +58,20 @@ export function registryHistory(frozen,registry,source,today) {
   return {from,through,comparedDays,matchedDays:comparedDays-mismatches.length,missing,mismatches}
 }
 
+// The Dec 14 event replay verified opposite sides of these discrepancies.
+// Compare exact pairs again before assigning a cause. Never net or book them.
+export function explainHistory(history) {
+  const result={frozenRegistry:[],sourceElysium:[],unresolved:[]}
+  for (const {day,published,sources} of history.mismatches) {
+    const pair=reviewed.get(day)
+    if (!pair || pair[0]!==published || pair[1]!==sources) result.unresolved.push(day)
+    else if (sources>published) result.frozenRegistry.push({day,shortfall:sources-published})
+    else result.sourceElysium.push({day,shortfall:published-sources})
+  }
+  result.unresolved.push(...history.missing.map(r=>r.day))
+  return result
+}
+
 // A 7D percentage compares two complete weeks. Old differences are disclosed
 // but only a gap or conflict inside these 14 days invalidates this comparison.
 export function blocksRegistryChange(history,latest) {
