@@ -11,6 +11,8 @@ Nothing in this directory publishes an app. The public support contact for all f
 
 ## Domain verification
 
+For OpenAI, set `AE_OPENAI_APPS_PUBLIC_CHALLENGE` in the website production environment to the public challenge from the active draft. Check that `/.well-known/openai-apps-challenge` serves only that value as plain text with no newline or redirect. Confirm domain ownership in the portal before running tool discovery. The package version can advance independently of the MCP server version.
+
 Only after approval, set `AE_GOOGLE_CONNECTED_PUBLIC_CHALLENGE` to the Google public challenge JSON including its verification_tokens array. Set `AE_MCP_REGISTRY_PUBLIC_KEY` to the base64-encoded public Ed25519 key. Never send or store a private signing key in the site. Check the HTTPS responses at `/.well-known/google-connected-apps` and `/.well-known/mcp-registry-auth` against the requested proofs. Each route returns 404 without valid configuration. Remove a public proof only after checking whether its provider still needs it.
 
 ## Acceptance

@@ -16,3 +16,9 @@ export function registryProof(publicKey?: string) {
     Buffer.from(publicKey,"base64").toString("base64")!==publicKey) return missing();
   return new Response("v=MCPv1; k=ed25519; p="+publicKey+"\n",{headers:{...headers,"Content-Type":"text/plain; charset=utf-8"}});
 }
+
+// OpenAI expects a single public challenge byte for byte, without a newline.
+export function openAIProof(token?: string) {
+  if (!token || !/^[A-Za-z0-9_-]{32,128}$/.test(token)) return missing();
+  return new Response(token, {headers:{...headers,"Content-Type":"text/plain; charset=utf-8"}});
+}
