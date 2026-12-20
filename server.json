@@ -3,7 +3,14 @@
   "name": "to.agenteconomy/data",
   "title": "AgentEconomy",
   "description": "Explore AI agent payments, jobs, adoption, commerce disclosures and monthly reports with sources.",
-  "version": "1.1.0",
+  "version": "1.1.1",
+  "icons": [
+    {
+      "src": "https://agenteconomy.to/agenteconomy-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
   "websiteUrl": "https://agenteconomy.to/data",
   "repository": {
     "url": "https://github.com/realdora/agenteconomy",
