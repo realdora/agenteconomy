@@ -1,0 +1,151 @@
+.research-index {
+  width: min(1240px, 90%);
+  margin: 0 auto;
+  --gutter: clamp(42px, 5vw, 78px);
+  --split: minmax(0, .91fr) minmax(0, 1fr);
+}
+.ri-title, .ri-story { display: grid; grid-template-columns: var(--split); column-gap: var(--gutter) }
+.ri-title { padding: clamp(38px, 4vw, 62px) 0 36px; align-items: end; border-bottom: 1.5px solid }
+.ri-title h1 { font-size: clamp(58px, 6vw, 88px); font-weight: 580; letter-spacing: -.071em; line-height: 1 }
+.ri-title h1 span { color: var(--green) }
+.ri-title p { color: var(--muted); max-width: 470px; font-size: clamp(17px, 1.38vw, 21px); letter-spacing: -.021em; line-height: 1.45; margin-bottom: 3px; text-wrap: pretty }
+.ri-story {
+  padding: clamp(36px, 3.65vw, 54px) 0;
+  border-bottom: 1px solid var(--line);
+  grid-template-areas: "copy figure" "links figure";
+  grid-template-rows: auto auto;
+}
+.ri-copy { grid-area: copy; align-self: end; }
+.ri-byline { display: flex; align-items: center; gap: 14px; font: 480 12px/1.5 var(--font-geist-mono); color: var(--muted) }
+.ri-byline span { text-transform: uppercase; color: var(--green); letter-spacing: .075em }
+.ri-byline time::before { content: ""; width: 3px; height: 3px; background: currentColor; display: inline-block; vertical-align: middle; margin-right: 14px; border-radius: 50% }
+.ri-copy h2 { font-size: clamp(40px, 4vw, 58px); font-weight: 555; letter-spacing: -.061em; line-height: 1.055; margin: 21px 0 18px; text-wrap: balance }
+.ri-copy h2 em { display: block; font: italic 400 1.1em/1.03 var(--font-denton); color: var(--green); letter-spacing: -.045em }
+.ri-copy h2 a:hover { color: var(--green) }
+.ri-copy p { color: var(--muted); font-size: clamp(16px,1.22vw,18px); letter-spacing: -.012em; max-width: 49ch; line-height: 1.56; text-wrap: pretty }
+.ri-actions { grid-area: links; display: flex; gap: clamp(18px,2vw,32px); align-self: start; padding-top: 24px }
+.ri-actions a, .ri-more a { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 530; color: var(--green); min-height: 44px }
+.ri-actions .ri-read { padding: 0 18px; color: white; background: var(--green); border-radius: 7px; gap: 15px }
+.ri-read:hover { background: #005939 }
+.ri-actions a:not(.ri-read):hover, .ri-more a:hover { text-decoration: underline; text-underline-offset: 4px }
+.ri-more { display: flex; justify-content: space-between; padding: 20px 0 52px }
+.ri-figure { grid-area: figure; align-self: stretch; display: grid; min-width: 0 }
+.ri-figure figure {
+  --pad: clamp(22px, 2.2vw, 34px);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: clamp(310px, 25.2vw, 365px);
+  padding: 0 var(--pad);
+  border-radius: 13px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ri-caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px }
+.ri-caption strong { font-weight: 575; font-size: clamp(15px,1.25vw,18px); letter-spacing: -.028em }
+.ri-chart { background: #dfefe6; color: #093e2d }
+.ri-caption [role=group] { display: flex; padding: 3px; border-radius: 8px; background: #cde4d8 }
+.ri-caption button { font-size: 13px; font-weight: 510; border-radius: 6px; min-height: 32px; padding: 0 12px; white-space: nowrap; color: #335948 }
+.ri-caption button[aria-pressed=true] { color: #005838; background: #fcfffa; box-shadow: 0 1px 3px #00392612 }
+.ri-caption button:hover { color: #002c1e }
+.ri-plot { display: flex; position: relative; margin: 24px 0 44px 31px; min-height: 125px; color: #436255; font: 430 11px/1.2 var(--font-geist-mono) }
+.ri-grid { position: absolute; width: 100%; border-bottom: 1px dashed #b3cebd }
+.ri-grid:first-child { border-bottom-style: solid; border-color: #9ebfae }
+.ri-grid span { position: absolute; right: calc(100% + 10px); transform: translateY(-45%) }
+.ri-bar { position: relative; width: 12.5%; display: flex; align-items: flex-end; justify-content: center }
+.ri-bar time { position: absolute; top: calc(100% + 9px); white-space: nowrap; text-align: center }
+.ri-bar div { width: 68%; background-color: #95c7af; border-radius: 4px 4px 0 0 }
+.ri-plot[data-average=false] .ri-mark { background-color: #006f49 }
+.ri-level { position: absolute; color: #004e32; width: 12.5%; text-align: center; right: 0 }
+.ri-level:nth-last-child(2) { right: 50% }
+.ri-level strong { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 14px; font-weight: 620 }
+.ri-plot[data-average=true] .ri-level { width: 48.5%; margin-right: .75%; border-bottom: 2px solid #006f49 }
+.ri-plot[data-average=true] .ri-level strong { background: #006f49; color: white; padding: 3px 7px; bottom: -1px; border-radius: 4px 4px 0 0 }
+.ri-chart-foot, .ri-legend { min-height: 58px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 1px solid #07583229; font-size: 14px }
+.ri-chart-foot > span { font: 450 12px var(--font-geist-mono) }
+.ri-chart-foot strong { font-weight: 580; letter-spacing: -.015em }
+.ri-receipts { background: #ebe8f6; color: #382e65 }
+.ri-receipts .ri-caption span { font: 500 14px var(--font-geist-mono) }
+.ri-papers { display: flex; align-self: center; justify-content: space-between; gap: 0; padding: 13px 0 20px }
+.ri-papers button { width: calc(100% / 7); display: grid; justify-items: center; gap: 10px; font: 450 11px var(--font-geist-mono); color: #60577f; border-radius: 5px }
+.ri-papers svg { width: 90%; overflow: visible; filter: drop-shadow(0 3px 2px #30266509) }
+.ri-papers button:is(:hover,[aria-pressed=true],:focus-visible) svg { transform: translateY(-8px); filter: drop-shadow(0 8px 4px #30266520) }
+.ri-papers button[aria-pressed=true] span { text-decoration: underline; text-underline-offset: 4px }
+.ri-legend { border-color: #382e652b; justify-content: flex-start; gap: 18px; font-size: 14px; min-height: 68px }
+.ri-legend span { display: flex; align-items: center; gap: 8px }
+.ri-legend span::before { content: ""; width: 11px; height: 11px; border-radius: 2px; background: #433776 }
+.ri-legend span + span::before { background: #fcfaff; border: 1px solid #a9a0c8 }
+.ri-legend a { line-height: 1.38; text-decoration: underline; text-underline-offset: 3px; font-weight: 500 }
+@media (prefers-reduced-motion:no-preference) {
+  .ri-bar div { transition: background-color .28s }
+  .ri-level { transition: bottom .32s ease, width .32s ease }
+  .ri-papers svg { transition: transform .24s ease, filter .24s ease }
+}
+@media (max-width: 1080px) {
+  .ri-chart-foot, .ri-legend, .ri-caption button { font-size: 12px }
+  .ri-chart-foot > span { font-size: 11px }
+  .ri-caption button { padding: 0 8px }
+  .ri-plot { font-size: 10px; margin-left: 25px }
+  .ri-level strong { font-size: 11px }
+  .ri-plot time { white-space: normal; max-width: 4ch }
+  .ri-plot { margin-bottom: 50px }
+  .ri-actions a { font-size: 14px }
+}
+@media (max-width: 925px) {
+  .research-index { --gutter: 30px }
+  .ri-title p, .ri-copy p { font-size: 15px }
+  .ri-copy h2 { font-size: 36px }
+  .ri-caption strong { max-width: 14ch; line-height: 1.15 }
+  .ri-figure figure { --pad: 17px }
+  .ri-chart-foot > span { max-width: 22ch }
+  .ri-chart-foot strong { text-align: right }
+  .ri-actions .ri-read { gap: 7px; padding: 0 12px }
+  .ri-actions { gap: 14px }
+  .ri-byline { font-size: 11px }
+}
+@media (max-width: 760px) {
+  .research-index { max-width: 570px }
+  .ri-title, .ri-story { display: block }
+  .ri-title { padding: 32px 0 24px }
+  .ri-title h1 { font-size: clamp(50px, 11vw, 65px) }
+  .ri-title p { margin: 13px 0 0; max-width: 44ch; font-size: 16px }
+  .ri-story { padding: 26px 0 30px }
+  .ri-copy h2 { margin: 15px 0 12px; font-size: clamp(34px, 8.5vw, 46px); text-wrap: pretty }
+  .ri-copy h2 em { display: inline-block }
+  .ri-copy p { max-width: none }
+  .ri-actions { padding-top: 17px; gap: 22px }
+  .ri-actions .ri-read { padding-inline: 15px; gap: 12px }
+  .ri-figure { margin-top: 20px }
+  .ri-figure figure { min-height: 0; --pad: clamp(13px,3.8vw,22px) }
+  .ri-caption { min-height: 65px; gap: 5px }
+  .ri-caption strong { max-width: none }
+  .ri-caption button { min-height: 33px; font-size: 11px }
+  .ri-plot { height: clamp(120px, 32vw, 168px); margin-top: 19px; margin-left: 19px }
+  .ri-grid span { right: calc(100% + 6px) }
+  .ri-level strong { font-size: 11px; letter-spacing: -.045em }
+  .ri-chart-foot > span { max-width: none }
+  .ri-chart-foot { min-height: 53px; gap: 6px }
+  .ri-chart-foot strong { max-width: 16ch }
+  .ri-legend { gap: 14px; min-height: 66px }
+  .ri-legend span { gap: 6px }
+  .ri-papers { padding-block: 15px }
+  .ri-more { padding: 8px 0 28px }
+  .ri-more a { font-size: 14px; gap: 4px }
+}
+@media (max-width: 425px) {
+  .ri-chart .ri-caption strong { font-size: 14px }
+  .ri-chart-foot > span { max-width: 18ch; text-wrap: balance }
+  .ri-chart-foot strong { max-width: 20ch; line-height: 1.28 }
+}
+@media (max-width: 370px) {
+  .ri-actions { gap: 14px }
+  .ri-actions a, .ri-more a { font-size: 13px }
+  .ri-actions .ri-read { padding-inline: 11px; gap: 8px }
+  .ri-byline, .ri-chart-foot > span { font-size: 10px }
+  .ri-caption button { padding-inline: 5px; font-size: 10.5px }
+  .ri-legend { font-size: 11px; gap: 10px; min-height: 73px }
+  .ri-caption strong { font-size: 14px }
+  .ri-chart .ri-caption strong { font-size: 13px }
+  .ri-level strong { font-size: 9.5px }
+  .ri-copy h2 em { display: block }
+  .ri-bar time { font-size: 9px }
+}

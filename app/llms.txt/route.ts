@@ -33,6 +33,7 @@ export async function GET() {
     "- [Statistics](https://agenteconomy.to/stats): Research questions with methods and data sources.",
     "",
     "## Learn and original research", "",
+    `- [Original research](${BASE}/research): Studies of agent payments and adoption with downloadable evidence.`,
     `- [Citations](${BASE}/citations): Original articles and research using AgentEconomy figures, including Sygnum Bank, Weiss Ratings and Cambrian.`,
     `- [Learn](${BASE}/learn): Guides to agent data, commerce and payments.`,
     `- [${study.title}](${BASE}${study.path}): ${study.finding} [24 weekly observations](${BASE}${study.path}/evidence.csv). Published ${study.published}.`,

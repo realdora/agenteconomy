@@ -21,11 +21,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openFromMenu(page) {
+  const top = await page.evaluate(() => window.scrollY);
   await page.locator(".mobile-nav summary").tap();
   await page.locator(".mobile-nav [data-updates]").tap();
   await expect(page.locator(".mobile-nav")).not.toHaveAttribute("open");
   await expect(page.locator("#whats-new")).toBeVisible();
   await expect(page.locator("#whats-new [data-dismiss]")).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(top);
 }
 
 test("the first tap still works when the framework is slow to load", async ({ page }) => {
@@ -150,4 +152,36 @@ test("the reminder stays accessible, remembers the choice and resets for a new e
   await expect(panel).toBeVisible();
   await expect(checkbox).toBeChecked();
   expect((await marker()).value).toBe("next-release");
+});
+
+test("the mobile menu gives every destination a full tap row, including What's new", async ({ page }) => {
+  await page.goto("/research");
+  const menu = page.locator(".mobile-nav");
+  const toggle = menu.locator("summary");
+  for (const [width, height] of [[320, 568], [700, 704], [812, 375]]) {
+    await page.setViewportSize({ width, height });
+    await toggle.tap();
+    const nav = menu.locator("nav");
+    await expect(nav.locator('a[aria-current="page"]')).toHaveText("Research");
+    await expect(nav.locator("[data-updates]")).toBeInViewport({ ratio: 1 });
+    const dimensions = await nav.evaluate(el => [...el.children].map(row => ({
+      height: row.getBoundingClientRect().height,
+      size: parseFloat(getComputedStyle(row).fontSize),
+    })));
+    for (const row of dimensions) {
+      expect(row.height).toBeGreaterThanOrEqual(48);
+      expect(row.size).toBeGreaterThanOrEqual(20);
+    }
+    await toggle.tap();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toggle.tap();
+  await page.touchscreen.tap(140, 760);
+  await expect(menu).not.toHaveAttribute("open");
+  await expect(page).toHaveURL(site + "/research");
+  await toggle.tap();
+  await menu.locator("a").first().focus();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(menu).not.toHaveAttribute("open");
 });

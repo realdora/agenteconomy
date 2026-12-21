@@ -14,7 +14,7 @@ export default function Learn(){
     mainEntity:{"@type":"ItemList",itemListElement:items.map((e,i)=>({"@type":"ListItem",position:i+1,name:e.title,url:SITE_URL+e.path}))}};
   return <><HeaderSection/><main className="lab" id="overview">
     <Library guides={lessons} feature={{path,title,date,summary,headline,companies:research.records.map(r=>r.company)}}/>
-    <div className="lab-trail"><a href={study.path}>Original research · {study.title} →</a><a href={study.path+"/evidence.csv"}>Download the evidence ↓</a></div>
+    <div className="lab-trail"><a href={study.path}>Original research · {study.title} →</a><a href="/research">All research →</a></div>
     <div className="lab-trail"><a href="/stats/what-is-the-agent-economy">What is the agent economy? →</a><a href="/stats">Browse statistics →</a></div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(json)}}/>
   </main><FooterSection/></>

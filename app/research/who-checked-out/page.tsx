@@ -16,7 +16,7 @@ export default function Article(){
     citation:s.records.map(r=>r.url),articleSection:"Agentic commerce"};
   const src=(id:string)=>s.records.find(r=>r.id===id)!.url;
   return <><HeaderSection/><main className="lab lab-story" id="overview">
-    <nav className="lab-bread"><a href="/learn">Learn</a><span>/</span>Original research</nav>
+    <nav className="lab-bread"><a href="/research">← All research</a></nav>
     <div className="lab-intro lab-report">
       <div><h1>{s.headline[0]}<br/><em>{s.headline[1]}</em></h1>
         <p>Three of seven announcements describe an agent making a purchase or payment, including controlled trials. None tells us what share of orders agents complete.</p>
@@ -47,7 +47,7 @@ export default function Article(){
         <a href={DASHBOARD_URL+"/agentic-commerce"}>Explore &amp; embed the chart →</a>
         <a href={s.path+"/evidence.csv"} download>Download the study data ↓</a></aside>
     </div>
-    <div className="lab-trail"><a href="/learn">← All guides</a><a href="/learn/agentic-commerce">What is agentic commerce? →</a></div>
+    <div className="lab-trail"><a href="/research">← All research</a><a href="/learn/agentic-commerce">What is agentic commerce? →</a></div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(json)}}/>
   </main><FooterSection/></>
 }
