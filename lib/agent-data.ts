@@ -1,4 +1,4 @@
-// Headline figures for /data. A missing feed shows a dash, never an old number.
+// Headline figures for /data. A failed read throws, so ISR keeps the last good page.
 import { getActivityFeed, getActivityWeb } from "./activity-feed";
 import { activityIndex } from "./activity";
 
@@ -9,16 +9,12 @@ export type AgentData = {
 };
 
 export async function getAgentData(): Promise<AgentData> {
-  try {
-    const [d, web] = await Promise.all([getActivityFeed(), getActivityWeb()]);
-    return {
-      updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : null,
-      totalEvents: activityIndex(d, web)?.total ?? null,
-      grossVolumeUsd: Number.isFinite(d.x402?.totalVolume) ? d.x402.totalVolume : null,
-    };
-  } catch {
-    return { updatedAt: null, totalEvents: null, grossVolumeUsd: null };
-  }
+  const [d, web] = await Promise.all([getActivityFeed(), getActivityWeb()]);
+  return {
+    updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : null,
+    totalEvents: activityIndex(d, web)?.total ?? null,
+    grossVolumeUsd: Number.isFinite(d.x402?.totalVolume) ? d.x402.totalVolume : null,
+  };
 }
 
 // Compact display only. Do not append a lower-bound sign to a rounded figure.
