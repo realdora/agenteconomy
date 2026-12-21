@@ -2,7 +2,7 @@
 :root{--surface:#f1f1ea;--rail:#f4f2eb;--choice:#fff;--hover:#e9f2eb;--button:#00744e;--water:url(/assets/transfer-light-static.svg)}
 [hidden]{display:none!important}
 .side{background:var(--rail)}
-.submit-source,.theme-switch,.date-choice,.capture,.dialog-top,.action-row,.action-row button,.chart-bottom,.stack-key,.stack-key span,.disclosure a,.org{display:flex;align-items:center}
+.submit-source,.theme-switch,.date-choice,.capture,.dialog-top,.action-row,.action-row button,.chart-bottom,.stack-key,.stack-key button,.disclosure a,.org{display:flex;align-items:center}
 .submit-source,.action-row button:first-child{background:var(--button);color:white;border-color:transparent}
 .submit-source{font:550 13px Geist,sans-serif;gap:7px;min-height:36px;border-radius:8px;padding:0 15px;white-space:nowrap}
 .submit-source span{margin-left:-4px}
