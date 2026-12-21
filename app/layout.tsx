@@ -68,7 +68,7 @@ function buildSiteJsonLd() {
         name: "AgentEconomy Data API",
         description: "Key-less JSON feeds and an MCP server (/api/mcp) for agents. See /openapi.json for the contract and /llms.txt for the agent index.",
         documentation: `${SITE_URL}/openapi.json`,
-        termsOfService: `${SITE_URL}/about`,
+        termsOfService: `${SITE_URL}/data/terms`,
         provider: { "@id": `${SITE_URL}/#organization` },
       },
     ],

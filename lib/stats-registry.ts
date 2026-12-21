@@ -172,7 +172,7 @@ const avgX402Size: StatDoc = {
   question: "What is the average x402 transaction size?",
   shortTitle: "Average x402 transaction size",
   seoDescription:
-    "The average x402 payment size in USD, computed from cumulative gross transfer volume over cumulative transactions, with the monthly trend and measurement caveats.",
+    "The average x402 payment in USD, calculated from cumulative gross transfer volume and transactions, with the monthly trend and its limits.",
   protocolSlug: "x402",
   related: ["x402-transactions", "how-many-ai-agents-are-onchain"],
   sources: [
@@ -386,7 +386,7 @@ const concentration: StatDoc = {
   question: "How concentrated is the agent economy?",
   shortTitle: "Agent economy concentration",
   seoDescription:
-    "How much of each agent-economy headline number comes from its largest single source — ERC-8004 registrations, x402 payments, Virtuals ACP jobs — and what is left without it. Measured daily.",
+    "How much of each headline figure comes from its largest source, and what is left without it. Covers ERC-8004, x402 and Virtuals ACP, measured daily.",
   related: ["erc-8004-agents", "x402-facilitators", "how-big-is-the-agent-economy"],
   sources: [
     { label: "agent economy coverage-extensions.json (registrations by source, ACP jobs)", url: "https://agenteconomy.to/coverage-extensions.json" },

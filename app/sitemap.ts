@@ -59,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = ["/methodology", "/about"].map((path) => ({
     url: `${BASE}${path}`,
-    lastModified: RESEARCH_UPDATED,
+    lastModified: "2026-12-22",
     changeFrequency: "monthly",
     priority: 0.6,
   }));

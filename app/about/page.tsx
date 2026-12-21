@@ -1,4 +1,4 @@
-import { pageMetadata } from "@/lib/seo";
+import { pageJsonLd, pageMetadata, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -53,9 +53,9 @@ export default function AboutPage() {
         {/* Why */}
         <section className="mt-24 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Why</div>
-          <p className="font-display italic text-[var(--ink)] text-[28px] leading-snug max-w-3xl mb-6">
+          <h2 className="font-display text-[28px] leading-snug max-w-3xl mb-6">
             How can we tell when people use agents?
-          </p>
+          </h2>
           <p className="text-[#3e443c] text-[16px] leading-relaxed max-w-3xl">
             A retailer can count orders that started in an AI service. A payment network might report a pilot or the number of participating banks. We publish those <Link href="/agentic-commerce" className="underline underline-offset-4">company disclosures</Link> alongside weekly web scans, service directories, model usage and public blockchain records. Each measure captures a different part of <Link href="/stats/what-is-the-agent-economy" className="underline underline-offset-4">the agent economy</Link>.
           </p>
@@ -67,7 +67,7 @@ export default function AboutPage() {
 
         {/* What we stand for */}
         <section className="mt-24 border-t border-[var(--line)] pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-10">What we stand for</div>
+          <h2 className="font-display text-[28px] leading-snug mb-10">What we stand for</h2>
           <div className="grid gap-x-10 gap-y-12 md:grid-cols-3">
             {PRINCIPLES.map((p) => (
               <div key={p.n}>
@@ -82,9 +82,9 @@ export default function AboutPage() {
         {/* Built in the open */}
         <section className="mt-24 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Built in the open</div>
-          <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-6">
+          <h2 className="font-display text-[28px] leading-snug max-w-3xl mb-6">
             An independent project — the code and the data are public.
-          </p>
+          </h2>
           <p className="text-[#3e443c] text-[16px] leading-relaxed max-w-3xl mb-8">
             @realdora_eth builds and maintains Agent Economy. Read how each source contributes to the dashboard or
             explore the public feeds yourself.
@@ -129,6 +129,9 @@ export default function AboutPage() {
         </section>
       </main>
       <FooterSection />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageJsonLd("AboutPage", "/about", metadata, {
+        mainEntity: { "@id": SITE_URL + "/#organization" },
+      }) }} />
     </>
   );
 }
