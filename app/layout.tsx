@@ -105,12 +105,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         {/* Keep Support the creator first. Update the entries and release version on both hosts for every product release. */}
-        <aside id="whats-new" data-version="edition-research-1221" aria-labelledby="news-heading" hidden>
+        <aside id="whats-new" data-version="edition-quality-1221" aria-labelledby="news-heading" hidden>
           <div className="news-date">December 2026</div>
           <h2 id="news-heading">What’s new</h2>
           <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
           <div className="news-entries">
             <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+            <a href="https://dashboard.agenteconomy.to/virtuals-acp"><strong>See when a figure was last verified</strong><span>Open the note beside a delayed or paused metric to check the date and see which figures are affected.</span></a>
             <a href="/research"><strong>Explore original research</strong><span>Compare trends in web adoption and see which companies reported agent payments. Download the data for each study.</span></a>
             <a href="/#overview"><strong>A roomier mobile menu</strong><span>Tap anywhere on a row to open a section. On short landscape screens, the menu fits in two columns.</span></a>
             <a href="/research/ucp-adoption"><strong>Is UCP adoption slowing?</strong><span>Explore 24 weekly scans and compare two ways to measure change.</span></a>
