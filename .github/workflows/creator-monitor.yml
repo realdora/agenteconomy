@@ -19,11 +19,17 @@ jobs:
       github.repository == 'realdora/agenteconomy' && github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && vars.CREATOR_MONITOR_ENABLED == '1') ||
        (github.event_name == 'workflow_dispatch' && github.actor == 'realdora' && github.triggering_actor == 'realdora'))
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
+    # Setup can fail before the script runs. The verdict jobs below check the
+    # output explicitly, including the case where no runner was allocated.
+    continue-on-error: true
     timeout-minutes: 10
-    outputs:
+    outputs: &probe-outputs
       code: ${{ steps.check.outputs.code }}
-    steps:
+    steps: &probe-steps
+      - name: Back off for one minute on the second machine
+        if: github.job == 'retry'
+        run: sleep 60
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -32,22 +38,49 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Install only the locked browser driver
+      - name: Install the locked browser driver and offline QR decoder
         working-directory: ops/creator-monitor
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Check both production sites and decode 11 QRs
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Check 11 destinations on each production site
         id: check
-        continue-on-error: ${{ github.event_name == 'schedule' }}
+        continue-on-error: true
         run: node ops/creator-monitor/probe.mjs
 
-  # Manual runs are always dry runs. No secret is available in the browser job.
-  report:
+  # A retry inside a script cannot recover a job that never got a runner.
+  # Only missing results and connectivity/runner failures qualify. A mismatch
+  # goes straight to the verdict, never to a second vote.
+  retry:
     needs: probe
+    if: >-
+      !cancelled() && needs.probe.result != 'skipped' &&
+      (needs.probe.outputs.code == '' || needs.probe.outputs.code == 'runner-0' ||
+       needs.probe.outputs.code == 'unavailable-0')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs: *probe-outputs
+    steps: *probe-steps
+
+  # A manual check has no email, state artifact, or credentials.
+  manual-result:
+    needs: [probe, retry]
+    if: >-
+      !cancelled() && needs.probe.result != 'skipped' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require a verified result
+        env:
+          RESULT: &verdict ${{ needs.retry.result == 'skipped' && needs.probe.outputs.code || needs.retry.outputs.code }}
+        run: test "$RESULT" = ok
+
+  report:
+    needs: [probe, retry]
     if: >-
       !cancelled() && needs.probe.result != 'skipped' && github.event_name == 'schedule' &&
       github.repository == 'realdora/agenteconomy' && github.ref == 'refs/heads/main' &&
       vars.CREATOR_MONITOR_ENABLED == '1'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 4
     permissions:
       contents: read
@@ -76,12 +109,12 @@ jobs:
           fi
       - name: Notify only on a new incident
         env:
-          RESULT: ${{ needs.probe.outputs.code }}
+          RESULT: *verdict
           RESEND_API_KEY: ${{ secrets.DATA_MONITOR_RESEND_KEY }}
           ALERT_TO: ${{ secrets.DATA_MONITOR_ALERT_TO }}
           ALERT_FROM: ${{ secrets.DATA_MONITOR_ALERT_FROM }}
         run: node ops/creator-monitor/notify.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: creator-status
           overwrite: true

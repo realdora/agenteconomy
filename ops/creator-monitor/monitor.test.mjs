@@ -40,6 +40,11 @@ test('notify once per incident, again after recovery, no address or untrusted te
     assert.equal(messages.length,n)
   }
   assert.equal(previous,'runner-0')
+  const firstIncident=JSON.parse(messages[0].body)
+  const interruption=JSON.parse(messages[2].body)
+  assert.match(firstIncident.subject,/立即核对/)
+  assert.match(interruption.subject,/巡检未完成/)
+  assert.notEqual(firstIncident.subject,interruption.subject)
   await assert.rejects(transition('ok','qr-1',mail,async()=>Response.json({}, {status:503})))
   await assert.rejects(transition('ok','qr-1',{},()=>assert.fail()))
 })
