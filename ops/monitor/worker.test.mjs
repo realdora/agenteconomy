@@ -117,6 +117,14 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.deepEqual(stale.issues.map(i=>i.id).sort(),['fallback.virtuals','web.virtualsAggregates','web.virtualsRegistrations'])
  assert.equal(sent.length,4)
  web.virtuals.staleParts.push('launches')
+ Object.assign(web.virtuals,{launchedAgents:60493,launchProblem:'unavailable',launchFailedScans:1})
+ for (let i=0;i<3;i++) {
+   const snapshot=await(await daily()).json()
+   assert.ok(snapshot.issues.find(x=>x.id==='fallback.virtuals').deferLaunch)
+   assert.equal(sent.length,4)
+ }
+ web.virtuals.launchFailedScans=2
+ await daily()
  await daily()
  assert.equal(sent.length,5)
  assert.match(sent[4].text,/上线量/)

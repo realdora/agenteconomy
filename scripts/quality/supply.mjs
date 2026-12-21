@@ -1,7 +1,7 @@
 import { walkMcp } from './registry-walk.mjs'
 
 const registry = 'https://registry.modelcontextprotocol.io/v0/servers'
-const virtuals = 'https://api.virtuals.io/api/virtuals'
+const launchHosts = ['api.virtuals.io', 'api2.virtuals.io']
 const acp = 'https://acpx.virtuals.io/api/agents'
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 const iso = clock => new Date(clock()).toISOString()
@@ -44,14 +44,39 @@ function total(page) {
   return value
 }
 
-async function launches(get, sleep) {
-  let n = 0
-  for (const chain of ['BASE', 'SOLANA', 'ETH']) {
-    n += total(await get(virtuals+'?filters%5Bchain%5D='+chain+'&pagination%5BpageSize%5D=1'))
-    await sleep(120)
+// Discard the whole partial scan on failure. Mixing hosts would combine
+// potentially different snapshots (or count the same chain twice).
+async function launches(get, sleep, prev) {
+  let invalid = false, reason
+  for (const host of launchHosts) {
+    const byChain = {}
+    try {
+      for (const chain of ['BASE', 'SOLANA', 'ETH']) {
+        const url = 'https://'+host+'/api/virtuals?filters%5Bchain%5D='+chain+'&pagination%5BpageSize%5D=1'
+        const page = await get(url)
+        const n = page?.meta?.pagination?.total
+        if (!positive(n) || page.meta.pagination.page !== 1 || !Array.isArray(page.data) ||
+            page.data.length !== 1 || page.data[0]?.chain !== chain) {
+          invalid = true
+          throw Error('Invalid Virtuals launch result for '+chain)
+        }
+        byChain[chain] = n
+        await sleep(120)
+      }
+      const launchedAgents = byChain.BASE + byChain.SOLANA + byChain.ETH
+      // An unexpected reset or jump needs review, even on a nominal HTTP 200.
+      if (!positive(launchedAgents) || (positive(prev.launchedAgents) &&
+          (launchedAgents < prev.launchedAgents/2 || launchedAgents > prev.launchedAgents*2))) {
+        invalid = true
+        throw Error('Discontinuous Virtuals launch count')
+      }
+      return {launchedAgents, launchHost:host, launchesByChain:byChain}
+    } catch (error) {
+      if (error instanceof SyntaxError) invalid = true
+      reason = error.cause?.code || error.message
+    }
   }
-  if (!positive(n)) throw Error('Virtuals launch count unavailable')
-  return n
+  throw Object.assign(Error(reason), {invalid})
 }
 
 async function aggregate(n, get, sleep, clock) {
@@ -90,13 +115,21 @@ export async function collectVirtuals(prev = {}, { get, getJobs, sleep = wait, c
     warn(part, error.cause?.code || error.message)
   }
   try {
-    out.launchedAgents = await launches(get, sleep)
+    Object.assign(out, await launches(get, sleep, prev))
+    out.launchFailedScans = 0
     out.launchedAsOf = iso(clock)
   } catch (error) {
+    // Count failed collection attempts here, never in the dashboard or the
+    // mail worker. Re-reading one snapshot cannot increase this counter.
+    const prior = prev.staleParts?.includes('launches') ? prev.launchFailedScans ?? 1 : 0
+    out.launchFailedScans = positive(prior) ? Math.min(prior+1, 2) : 1
+    out.launchProblem = error.invalid ? 'invalid' : 'unavailable'
     failed('launches', error)
     if (positive(prev.launchedAgents)) {
       out.launchedAgents = prev.launchedAgents
       out.launchedAsOf = prev.launchedAsOf || prev.asOf
+      if (prev.launchHost) out.launchHost = prev.launchHost
+      if (prev.launchesByChain) out.launchesByChain = prev.launchesByChain
     }
   }
   let canWalk = false
@@ -106,13 +139,19 @@ export async function collectVirtuals(prev = {}, { get, getJobs, sleep = wait, c
       out.directoryRetryAt = prev.directoryRetryAt
       throw Error('ACP directory DNS unavailable, next check at '+out.directoryRetryAt)
     }
-    const n = total(await get(acp+'?pagination%5BpageSize%5D=1'))
-    if (!positive(n) || n > 200000) throw Error('Implausible ACP registration count')
+    const n = (await get(acp+'?pagination%5BpageSize%5D=1'))?.meta?.pagination?.total
+    if (!positive(n) || n > 200000 || (positive(prev.acpRegisteredAgents) &&
+        (n < prev.acpRegisteredAgents/2 || n > prev.acpRegisteredAgents*2))) {
+      out.directoryProblem = 'invalid'
+      throw Error('Implausible ACP registration count')
+    }
     out.acpRegisteredAgents = n
     out.acpAsOf = iso(clock)
     canWalk = true
   } catch (error) {
     if (error.cause?.code === 'ENOTFOUND') out.directoryRetryAt = new Date(clock()+86400000).toISOString()
+    if (error instanceof SyntaxError) out.directoryProblem = 'invalid'
+    if (out.directoryRetryAt) out.directoryProblem = 'paused'
     failed('registrations', error)
     if (positive(prev.acpRegisteredAgents)) {
       out.acpRegisteredAgents = prev.acpRegisteredAgents

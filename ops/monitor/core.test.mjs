@@ -253,3 +253,25 @@ test('a same-source timeout remains visible but unrelated alerts are delivered b
     assert.doesNotMatch(plan.text,/MCP/)
   }
 })
+
+test('one transient launch failure is diagnostic only, never silences fresh ACP incidents or invalid data',()=>{
+  const f=feeds()
+  const v=f.web.virtuals
+  f.web.staleSections=['virtuals']
+  Object.assign(v,{launchedAsOf:new Date(now).toISOString(),launchedAgents:60493,
+    launchFailedScans:1,launchProblem:'unavailable',staleParts:['launches']})
+  const plan=()=>notificationPlan({},inspectFeeds(f,{},now).issues,now)
+  assert.equal(plan(),null)
+  v.staleParts.push('registrations')
+  assert.deepEqual(plan().ids,['incident.virtualsAcp'])
+  assert.doesNotMatch(plan().text,/上线量/)
+  v.staleParts.pop()
+  v.launchProblem='invalid'
+  assert.deepEqual(plan().ids,['web.virtuals'])
+  v.launchProblem='unavailable'
+  v.launchedAgents=0
+  assert.deepEqual(plan().ids,['web.virtuals'])
+  v.launchedAgents=60493
+  v.launchedAsOf=new Date(now-55*3600000).toISOString()
+  assert.match(plan().text,/54 小时/)
+})

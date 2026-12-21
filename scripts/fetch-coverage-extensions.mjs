@@ -169,7 +169,7 @@ async function main() {
         // A failed check is confined to this section. Preserve the last snapshot.
         const frozen=readJson(path.join(ROOT,'scripts/dune/baselines.json'),{})?.erc8004Registry
         const history=registryHistory(frozen,main,{daily,asOf:window.end},today)
-        requireReviewedHistory(history)
+        requireReviewedHistory(history,stored?.daily)
         if (!daily.length || daily.at(-1).day!==window.end ||
             freshRollup.some(row=>row.day<window.start || row.day>window.end) ||
             freshRollup.length!==(Date.parse(window.end)-Date.parse(window.start))/86400000+1)
