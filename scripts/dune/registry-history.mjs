@@ -80,7 +80,14 @@ export function blocksRegistryChange(history,latest) {
   return history.from>from || [...history.missing,...history.mismatches].some(r=>r.day>=from && r.day<=latest)
 }
 
-export function requireReviewedHistory(history){
+export function requireReviewedHistory(history,previousDaily){
+  // Keep old archives reproducible, but never silently accept the same
+  // historical shortfall again once the source table has caught up.
+  if(previousDaily){
+    const reverted=history.mismatches.find(row=>row.sources<row.published &&
+      previousDaily.some(r=>r.day===row.day && r.total===row.published))
+    if(reverted)throw Error('ERC-8004 source regression on '+reverted.day)
+  }
   const first=history.missing[0]??history.mismatches.find(row=>!row.reviewed)
   if(!history.comparedDays || first)throw Error('Unverified ERC-8004 history on '+(first?.day??'unknown day'))
 }

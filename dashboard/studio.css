@@ -211,3 +211,20 @@ body:has(dialog[open]){overflow:hidden}
  #snapshot [data-copy]:not([hidden])+[data-source-link]:has(+[data-share][hidden]),
  #snapshot .action-row:has([data-copy][hidden]) [data-share]:not([hidden]){grid-column:1/-1}
 }
+
+/* Metric-level data notes. The native popover escapes clipped KPI grids. */
+.quality-flag{display:block;width:fit-content;max-width:100%;margin-top:3px;min-height:26px;text-align:left;color:#8b5510;font-size:12px;line-height:1.35;font-weight:550;letter-spacing:0}
+.quality-flag:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#c78621;margin-right:6px;vertical-align:2px}
+.quality-flag span{font-weight:430;color:var(--muted);white-space:nowrap}
+.quality-flag:hover,.quality-flag:focus-visible{text-decoration:underline;text-underline-offset:3px}
+[data-theme=dark] .quality-flag{color:#f4c078}
+[data-theme=dark] .quality-flag:before{background:#eebd69}
+.quality-detail{margin:auto;padding:23px;width:min(355px,100% - 32px);max-height:85dvh;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 52px #09191024;background:var(--card);color:var(--ink);font:14px/1.55 Geist,system-ui,sans-serif;letter-spacing:0;text-align:left;text-transform:none;white-space:normal}
+.quality-detail::backdrop{background:#09191038}
+.quality-detail strong{font-size:20px;letter-spacing:-.04em;font-weight:600}
+.quality-detail p{margin-top:10px}
+.quality-detail small{display:block;color:var(--muted);margin-top:14px;font-size:12px}
+.quality-detail button{float:right;width:44px;height:44px;font:24px/1 system-ui;margin:-9px -10px 0 0;color:var(--muted)}
+.chart-period{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px}
+.chart-period .quality-flag,.hbar .quality-flag{margin:0}
+@media(max-width:700px){.quality-flag{font-size:11.5px;min-height:32px}}

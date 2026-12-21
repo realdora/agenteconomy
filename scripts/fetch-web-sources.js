@@ -309,7 +309,9 @@ async function main() {
     ['x402Services', () => collectCatalog()],
     ['agentSupply', () => collectSupply(prev.agentSupply, { get: getJsonRetry })],
     ['virtuals', () => collectVirtuals(prev.virtuals, {
-      get: getJsonRetry,
+      // Bound the primary + mirror path. Keep directory retries independent.
+      get: url => /^https:\/\/api2?\.virtuals\.io\//.test(url)
+        ? getJson(url, {timeout:10000}) : getJsonRetry(url),
       getJobs: getJsonRetry,
       warn: (part, reason) => console.warn('::warning::Virtuals '+part+' unavailable:', reason),
     })],

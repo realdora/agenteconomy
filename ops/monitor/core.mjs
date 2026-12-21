@@ -135,7 +135,12 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     if(Array.isArray(feeds.web.staleSections)) for(const key of feeds.web.staleSections)
       if (key === 'virtuals' && Array.isArray(v?.staleParts) && v.staleParts.length) {
         const parts = v.staleParts.filter(k => Object.hasOwn(virtualsLabels,k))
-        issues.push({id:'fallback.virtuals', signals:parts,
+        // One failed scan is visible in diagnostics but doesn't need an email.
+        // Never delay an expired snapshot, malformed payload or missing value.
+        const deferLaunch = parts.includes('launches') && v.launchFailedScans === 1 &&
+          v.launchProblem === 'unavailable' && Number.isSafeInteger(v.launchedAgents) &&
+          v.launchedAgents > 0 && !issues.some(issue => issue.id==='web.virtuals')
+        issues.push({id:'fallback.virtuals', signals:parts, ...(deferLaunch ? {deferLaunch:true} : {}),
           detail:'Virtuals '+parts.map(k=>virtualsLabels[k]).join('、')+' 未刷新。请查看各自的最后有效日期。'})
       } else add('fallback.'+key,key+' 本轮采集失败，仍在使用旧快照。')
     for (const key of webSections) freshness(`web.${key}`, feeds.web[key]?.asOf, key === 'standardsAdoption' ? 192 : 54)
@@ -208,6 +213,7 @@ function mailIncidents(issues) {
   const groups = new Map()
   for (const issue of issues) {
     for (const id of mailKeys(issue.id, issue.signals)) {
+      if (issue.id==='fallback.virtuals' && issue.deferLaunch && id==='web.virtuals') continue
       let entry = issue
       if (issue.id === 'fallback.virtuals' && id !== issue.id) {
         const labels = issue.signals.filter(part => virtualsKeys[part] === id)
