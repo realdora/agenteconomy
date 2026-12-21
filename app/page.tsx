@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
 };
 
-export default async function Home() {
-  const protocols = await getProtocolIndex();
+export default function Home() {
+  const protocols = getProtocolIndex();
   const protocolItemList = {
     "@type": "ItemList",
     "@id": `${SITE_URL}/#protocols`,

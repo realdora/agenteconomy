@@ -1,17 +1,15 @@
 // Shared fetch for the published feeds (data.json / web-sources.json).
 //
 // Every feed read goes through here so a hung upstream cannot stall an ISR
-// regeneration indefinitely. Callers keep their own try/catch and fall back to
-// their baked-in snapshot, so a timeout degrades to stale-but-honest data
-// rather than an error page.
+// regeneration indefinitely. A timeout rejects like any other failed read.
 //
 // Why a raced timer instead of AbortSignal: Next.js treats a `signal` on fetch
 // as an explicit opt-out of request deduplication — see the guard at the top of
 // `next/src/server/lib/dedupe-fetch.ts`, which passes any signal-bearing call
-// straight to the unpatched fetch. The homepage reads data.json three times
-// (agent-data, platform-data, protocol-index) and relies on that dedupe to
-// collapse them into one request, so adding a signal would triple real upstream
-// traffic. Racing a timer keeps the dedupe and the data cache intact.
+// straight to the unpatched fetch. A page and its metadata often read the same
+// feed, and that dedupe collapses them into one request. Adding a signal would
+// multiply real upstream traffic. Racing a timer keeps the dedupe and the data
+// cache intact.
 //
 // The tradeoff is that a timed-out request's socket is left to the runtime
 // rather than aborted. That is acceptable here: the platform reclaims it, and

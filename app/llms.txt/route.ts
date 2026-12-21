@@ -9,6 +9,8 @@ import { getReportCatalog, reportMonths, latestEdition } from "@/lib/report-cata
 import { meanings } from "@/lib/metric-scope";
 
 const BASE = "https://agenteconomy.to";
+// Keep serving the last good index if a feed is briefly unavailable.
+export const revalidate = 3600;
 
 export async function GET() {
   const [ctx, catalog] = await Promise.all([getStatsContext(), getReportCatalog()]);
