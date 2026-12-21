@@ -21,18 +21,20 @@ export async function transition(previous,current,env,send=fetch){
   if(code==='ok'||previous===code)return {code,sent:false}
   const [kind,index]=code.split('-')
   const pair=pairs[Number(index)]
+  const interrupted=kind==='runner'||kind==='unavailable'
+  const subject=interrupted?'[AgentEconomy] 收款巡检未完成，请复核':'[AgentEconomy] 收款信息异常，请立即核对'
   const {ALERT_TO,ALERT_FROM,RESEND_API_KEY,GITHUB_RUN_ID}=env
   if(!ALERT_TO||!ALERT_FROM||!RESEND_API_KEY||!/^\d+$/.test(GITHUB_RUN_ID))throw Error('Missing notification settings')
   const message=[
     reasons[kind],pair,
-    ['runner','unavailable'].includes(kind)?'检查中断本身不代表地址已被篡改。请检查最近一次巡检。':'请暂停使用可疑入口，并对照自己保管的原始收款信息核查最近的发布。',
+    interrupted?'两次尝试均未取得完整结果。暂时无法判断收款信息是否有变化。请检查最近一次巡检。':'请暂停使用可疑入口，并对照自己保管的原始收款信息核查最近的发布。',
     '本邮件不会提供收款地址或二维码。',
     'https://github.com/realdora/agenteconomy/actions/runs/'+GITHUB_RUN_ID
   ].filter(Boolean).join('\n')
   const r=await send('https://api.resend.com/emails',{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
     headers:{Authorization:'Bearer '+RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'creator-'+GITHUB_RUN_ID+'-'+code},
-    body:JSON.stringify({from:ALERT_FROM,to:[ALERT_TO],subject:'[AgentEconomy] 收款巡检异常',text:message})
+    body:JSON.stringify({from:ALERT_FROM,to:[ALERT_TO],subject,text:message})
   })
   if(!r.ok||!(await r.json()).id)throw Error('Notification rejected')
   return {code,sent:true}

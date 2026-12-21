@@ -3,7 +3,6 @@ import {mkdtempSync,rmSync,appendFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {setTimeout as wait} from 'node:timers/promises'
 import {inspectCard,codes,verify} from './card.mjs'
 
 const site='https://agenteconomy.to/'
@@ -39,7 +38,7 @@ async function open(browser,url) {
   return {page,pin,writes}
 }
 
-export async function inspect(browser,tmp){
+export async function inspect(browser){
   for(const url of [site,dashboard]){
     const {page,pin,writes}=await open(browser,url)
     const issue=url===site?'missing':'dashboard'
@@ -47,7 +46,7 @@ export async function inspect(browser,tmp){
     await pin.click()
     await page.locator('#creator[open]').waitFor()
     verify(page.url()===url && page.context().pages().length===1,issue)
-    verify(await inspectCard(page,writes,tmp)===11,'options')
+    verify(await inspectCard(page,writes)===11,'options')
     await page.close()
   }
   return 'ok'
@@ -58,19 +57,23 @@ async function once(){
   let browser
   try {
     browser=await chromium.launch({
-      executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,
+      channel:'chrome',headless:true,
       chromiumSandbox:true,timeout:20000,args:['--disable-background-networking','--disable-sync','--disable-extensions'],
       env:{PATH:'/usr/bin:/bin',HOME:process.env.HOME,TMPDIR:tmp}
     })
-    return await inspect(browser,tmp)
+    return await inspect(browser)
   }catch(e){return codes.includes(e.code)?e.code:'unavailable-0'}
-  finally{try{await browser?.close()}finally{rmSync(tmp,{force:true,recursive:true})}}
+  finally{
+    // Keep an observed mismatch even if the browser dies during shutdown.
+    await browser?.close().catch(()=>{})
+    rmSync(tmp,{force:true,recursive:true})
+  }
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   process.umask(0o077)
-  let code=await once()
-  if(code==='unavailable-0'){await wait(20000);code=await once()}
+  // The workflow owns the single retry, including failures before this script starts.
+  const code=await once()
   if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'code='+code+'\n')
   console.log(code==='ok'?'Verified 11 destinations on both website and Dashboard':'Creator check: '+code)
   if(code!=='ok')process.exitCode=1
