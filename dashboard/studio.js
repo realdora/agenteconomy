@@ -166,7 +166,8 @@
         try{await snapshot(s,config.figure)}catch{ $('.timeframe',card).textContent='Snapshot unavailable. Try again.' }
         finally{capture.disabled=false}
       }
-      $('.timeframe',card).textContent=[span,partial?'Partial periods included':'',missing?'Missing records':''].filter(Boolean).join(' · ')
+      $('.timeframe',card).textContent=[span,partial?'Partial periods included':''].filter(Boolean).join(' · ')
+      $('.gap-note',card).hidden=!missing
       const readout=$('.readout',card)
       if(card.closest('.daily')){
         const peak=visible.reduce((a,b)=>a.v>=b.v?a:b)

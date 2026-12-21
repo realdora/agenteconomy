@@ -1,3 +1,4 @@
+import {metricNote,registryNote,gaps} from './quality-note.mjs'
 import { publishFigures } from './figures.mjs'
 import { displayTokenShare } from '../scripts/dune/x402-contract.mjs'
 import {blocksRegistryChange,registryHistory,requireReviewedHistory} from '../scripts/dune/registry-history.mjs'
@@ -70,12 +71,31 @@ const closed = rows => complete(rows,dates.get(rows),todayUTC)
 const infDays=complete(w.inferenceDemand.days,w.inferenceDemand.asOf,todayUTC,'date').slice(-30)
 const mcpText=mcp?fmt(w.agentSupply.officialMcpServers):'—'
 const observation=id=>quality.sources.find(s=>s.id===id)
+const shortDay=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+let noteSeq=0
+function qualityFlag(note){
+  if(!note)return ''
+  const id='quality-'+(++noteSeq)
+  const {label,date,body}=note
+  const when=date?shortDay(date):''
+  return `<button type="button" class="quality-flag" popovertarget="${id}" title="${esc(body)}">${esc(label)}${date?'<span> · '+esc(when)+'</span>':''}</button>
+    <div class="quality-detail" id="${id}" popover="auto" role="dialog" aria-labelledby="${id}-title">
+      <button type="button" aria-label="Close data note" popovertarget="${id}" popovertargetaction="hide">×</button>
+      <strong id="${id}-title">${esc(label)}</strong>
+      <p>${esc(body)}</p>${date?'<small>Last verified · '+esc(date)+' UTC</small>':''}
+    </div>`
+}
+const noteFor=id=>metricNote(observation(id),w)
 const supplyDate=id=>{
   const source=observation(id)
   if(!source?.asOf || !/^\d{4}-\d{2}-\d{2}/.test(source.asOf)) return 'Unavailable'
   const historical=source.publication==='historical'
   const old=source.publication==='previous snapshot' || source.freshness==='review'
   return (historical?'Historical · ':old?'Last good · ':'As of ')+source.asOf.slice(0,10)
+}
+const supplyMeta=id=>{
+  const flag=noteFor(id)
+  return flag?{flag}:{f:supplyDate(id)}
 }
 const virtuals=w.virtuals || {}
 const totals=virtuals.aggregates
@@ -146,14 +166,14 @@ function chartBox(title, sub, series, {unit='compact',unit2,ranges,fields,def,li
   <div class="readout"><strong></strong><span></span><small></small></div>
   <div class="chartv" data-figure="${figure||''}" data-stack="${esc(JSON.stringify(stack))}" id="${id}" tabindex="0" role="group" aria-label="${title}. Use arrow keys to explore values." data-series="${esc(JSON.stringify(series))}" data-unit="${unit}" data-unit2="${unit2||'compact'}" data-default="${selected}" data-style="${line?'line':'bars'}"></div>
   ${stack?'<div class="stack-key"></div>':''}
-  <div class="chart-bottom"><span class="timeframe"></span><div class="chart-actions"><button type="button" class="reuse" aria-haspopup="dialog">${icon('code',16)} Embed &amp; cite</button><button class="capture">${icon('camera',16)} Snapshot</button></div></div>
+  <div class="chart-bottom"><div class="chart-period"><span class="timeframe"></span><div class="gap-note" hidden>${qualityFlag(gaps)}</div></div><div class="chart-actions"><button type="button" class="reuse" aria-haspopup="dialog">${icon('code',16)} Embed &amp; cite</button><button class="capture">${icon('camera',16)} Snapshot</button></div></div>
   </article>`
 }
 const hbars = (rows, unit = fmt) => rows.map(r => {
   const max = Math.max(...rows.map(x => x.value))
-  return `<div class="hbar"><div class="lbl">${esc(r.label)}</div><div class="track"><div class="fill" style="width:${max ? (r.value / max) * 100 : 0}%"></div></div><div class="val">${unit(r.value)}${r.note ? ` · ${esc(r.note)}` : ''}</div></div>`
+  return `<div class="hbar"><div class="lbl">${esc(r.label)}${qualityFlag(r.flag)}</div><div class="track"><div class="fill" style="width:${max ? (r.value / max) * 100 : 0}%"></div></div><div class="val">${unit(r.value)}${r.note ? ` · ${esc(r.note)}` : ''}</div></div>`
 }).join('')
-const kpis = items => `<div class="kpis" style="--n:${items.length}">${items.map(k => `<div class="kpi"><div class="l">${esc(k.l)}</div><div class="v">${k.v}</div>${k.f ? `<div class="f">${esc(k.f)}</div>` : ''}</div>`).join('')}</div>`
+const kpis = items => `<div class="kpis" style="--n:${items.length}">${items.map(k => `<div class="kpi"><div class="l">${esc(k.l)}</div><div class="v">${k.v}</div>${k.f ? `<div class="f">${esc(k.f)}</div>` : ''}${qualityFlag(k.flag)}</div>`).join('')}</div>`
 const sec = (kick, h, inner, id) => `<div class="sec"${id ? ` id="${esc(id)}"` : ''}><div class="section-title"><h2>${h.replace(/\.$/, "")}</h2><span>${kick}</span></div>${inner}</div>`
 const fnotes = list => `<div class="sec"><div class="fnote"><div class="fnote-h">Reading the data</div><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`
 const PROTO_ORDER = ['x402', 'olas', 'virtuals-acp', 'erc-8004', 'tempo-mpp', 'base-agentic', 'masumi']
@@ -254,12 +274,12 @@ protoPage('olas', {
 })
 protoPage('virtuals-acp', {
   kpiItems: [
-    { l: 'Completed jobs · 7D', v: acp?fmt(acp.completed):'—', f: acp?'EVM · through '+acp.to:'Window unverified' },
+    { l: 'Completed jobs · 7D', v: acp?fmt(acp.completed):'—', f: acp?'EVM · through '+shortDay(acp.to):'Window unverified', flag:noteFor('acpV2') },
     { l: 'Legacy memos', v: compact(d.virtualsAcp.totalMemos), f: fmt(d.virtualsAcp.totalMemos) },
-    { l: `Daily memos · ${acpC.at(-1).day.slice(5)}`, v: fmt(acpC.at(-1).memos), f: 'last legacy observation' },
-    { l: 'Unique senders · same day', v: fmt(acpC.at(-1).senders), f: 'addresses, not people' },
-    { l: 'Gross agentic value', v: totals ? '$' + compact(totals.grossAgenticUsd) : '—', f: supplyDate('virtualsAggregates') },
-    { l: 'Total jobs', v: totals ? compact(totals.totalJobs) : '—', f: supplyDate('virtualsAggregates') },
+    { l: `Daily memos · ${shortDay(acpC.at(-1).day)}`, v: fmt(acpC.at(-1).memos), f: 'last legacy observation' },
+    { l: 'Senders · '+shortDay(acpC.at(-1).day), v: fmt(acpC.at(-1).senders), f: 'unique addresses' },
+    { l: 'Gross agentic value', v: totals ? '$' + compact(totals.grossAgenticUsd) : '—', ...supplyMeta('virtualsAggregates') },
+    { l: 'Total jobs', v: totals ? compact(totals.totalJobs) : '—', ...supplyMeta('virtualsAggregates') },
   ],
   charts: [
     ...(acp ? [{html:chartBox('ACP V2 completions per day','EVM · Job completion events · UTC',
@@ -270,7 +290,7 @@ protoPage('virtuals-acp', {
 })
 protoPage('erc-8004', {
   kpiItems: [
-    { l: 'Registration events', v: compact(d.erc8004Registry.totalAgents), f: fmt(d.erc8004Registry.totalAgents) },
+    { l: 'Registration events', v: compact(d.erc8004Registry.totalAgents), f: fmt(d.erc8004Registry.totalAgents), flag:registryNote(quality) },
     { l: 'Chains', v: d.erc8004Registry.chainsTracked, f: 'mainnets only' },
     { l: 'Largest chain', v: esc(d.erc8004Registry.chains[0].name), f: fmt(d.erc8004Registry.chains[0].agents) + ' registrations' },
     { l: `Daily · ${regC.at(-1).day.slice(5)}`, v: fmt(regC.at(-1).agents), f: 'latest complete day' },
@@ -307,7 +327,7 @@ protoPage('masumi', {
     { l: 'Escrow transactions', v: compact(w.masumi.totalTxs), f: fmt(w.masumi.totalTxs) },
     { l: 'Chain', v: 'Cardano', f: 'mainnet payment contract' },
     ...(masumiW.length ? [{ l: `Weekly · week of ${masumiW.at(-1).week.slice(5)}`, v: compact(masumiW.at(-1).txs), f: fmt(masumiW.at(-1).txs) }] : []),
-    { l: 'As of', v: new Date(w.masumi.asOf).toISOString().slice(5, 10), f: 'refreshed with the feed' },
+    { l: 'As of', v: new Date(w.masumi.asOf).toISOString().slice(5, 10), f: 'latest observation', flag:noteFor('masumi') },
   ],
   charts: masumiW.length ? [{ kick: 'Weekly', h2: 'Weekly escrow activity.', html: chartBox('Masumi transactions per week', 'Weekly totals · week starting Monday', masumiW.slice(-52).map(r => ({ l: r.week, v: r.txs })), { ranges: ['8W', '26W'], def: '26W' }) }] : [],
   split: null,
@@ -326,14 +346,13 @@ mkPage('market', 'Market', `
 ${kpis([
   { l: 'Agent token basket mcap', v: '$' + compact(w.agentTokens.basketMcap), f: '4 curated tokens' },
   { l: 'Basket 24h volume', v: '$' + compact(w.agentTokens.basketVol24h), f: 'trading volume' },
-  { l: 'As of', v: new Date(w.agentTokens.asOf).toISOString().slice(5, 10), f: 'refreshed 6-hourly' },
+  { l: 'As of', v: new Date(w.agentTokens.asOf).toISOString().slice(5, 10), f: 'six-hour schedule', flag:noteFor('agentTokens') },
 ])}
 ${sec('Token basket', 'Market cap and daily change', `<div class="card" style="padding:6px 18px"><table><thead><tr><th>Token</th><th>Role</th><th style="text-align:right">Market cap</th><th style="text-align:right">24h</th></tr></thead><tbody>
 ${w.agentTokens.basket.map(t => `<tr><td class="p">${esc(t.label)} <span class="role" style="display:inline">· ${esc(t.symbol)}</span></td><td class="role">${esc(t.note)}</td><td class="num">$${compact(t.mcap)}</td><td class="num" style="color:${t.change24h >= 0 ? 'var(--live)' : 'var(--down)'}">${t.change24h >= 0 ? '+' : ''}${Number(t.change24h).toFixed(2)}%</td></tr>`).join('')}
 </tbody></table></div>`)}
 ${fnotes([`Curated basket (FET/KITE/VIRTUAL/OLAS) — deliberately NOT CoinGecko's broad "AI Agents" category ($${compact(w.agentTokens.categories[0]?.mcap || 0)}, memecoin-contaminated), which is shown here only as reference.`, 'Market data is off-chain context, kept apart from measured on-chain activity.'])}`)
 const catalogShare = w.x402Services.top2ListingSharePct ?? w.x402Services.top2SharePct
-const sourceStamp=key=>(w.staleSections?.includes(key)?'Last good · ':'As of ')+(w[key].asOf?.slice(0,10)||'unknown')
 const catalogStale=quality.sources.find(s=>s.id==='x402Services').freshness==='review'
 const catalogGap=w.x402Services.duplicateListings
   ? ' The API returned '+fmt(w.x402Services.returnedListings)+' rows. One listing appeared on two pages and was counted once.'
@@ -341,17 +360,17 @@ const catalogGap=w.x402Services.duplicateListings
   ? ' The API reported '+fmt(w.x402Services.reportedTotal)+' listings. We excluded '+fmt(w.x402Services.unreturnedListings)+' that the directory did not return.' : ''
 mkPage('agent-supply', 'Agent supply', `
 ${kpis([
-  { l: 'Official MCP servers', v: mcpText, f: mcp?supplyDate('agentSupply'):'pagination unverified' },
+  { l: 'Official MCP servers', v: mcpText, ...supplyMeta('agentSupply') },
   { l: 'Smithery servers', v: observation('smithery')?compact(w.agentSupply.smitheryMcpServers):'—', f: supplyDate('smithery') },
-  { l: 'Virtuals launched', v: virtuals.launchedAgents?compact(virtuals.launchedAgents):'—', f: supplyDate('virtuals') },
-  { l: 'x402 provider domains', v: fmt(w.x402Services.uniqueProviders), f: sourceStamp('x402Services') },
-  { l: 'Solana agent accounts', v: w.solanaAgents?fmt(w.solanaAgents.totalAccounts):'—', f: 'upper bound' },
+  { l: 'Virtuals launched', v: virtuals.launchedAgents?compact(virtuals.launchedAgents):'—', ...supplyMeta('virtuals') },
+  { l: 'x402 provider domains', v: fmt(w.x402Services.uniqueProviders), ...supplyMeta('x402Services') },
+  { l: 'Solana agent accounts', v: w.solanaAgents?fmt(w.solanaAgents.totalAccounts):'—', f: 'upper bound', flag:noteFor('solanaAgents') },
 ])}
 ${sec('Supply by source', 'Where agents and services register.', `<div class="card pad">${hbars([
-  ...(mcp?[{ label: 'Official MCP registry', value: w.agentSupply.officialMcpServers }]:[]),
-  ...(virtuals.launchedAgents?[{ label: 'Virtuals launched agents', value: virtuals.launchedAgents }]:[]),
-  ...(virtuals.acpRegisteredAgents?[{ label: 'Virtuals ACP · '+supplyDate('virtualsRegistrations'), value: virtuals.acpRegisteredAgents }]:[]),
-  { label: 'x402 provider domains', value: w.x402Services.uniqueProviders },
+  ...(mcp?[{ label: 'Official MCP registry', flag:noteFor('agentSupply'), value: w.agentSupply.officialMcpServers }]:[]),
+  ...(virtuals.launchedAgents?[{ label: 'Virtuals launched agents', flag:noteFor('virtuals'), value: virtuals.launchedAgents }]:[]),
+  ...(virtuals.acpRegisteredAgents?[{ label: 'Virtuals ACP'+(noteFor('virtualsRegistrations')?'':' · '+supplyDate('virtualsRegistrations')), flag:noteFor('virtualsRegistrations'), value: virtuals.acpRegisteredAgents }]:[]),
+  { label: 'x402 provider domains', flag:noteFor('x402Services'), value: w.x402Services.uniqueProviders },
   ...(w.solanaAgents?.registries ?? []).map(r => ({ label: r.label, value: r.accounts })),
 ], compact)}</div>`)}
 ${fnotes(['The official MCP count uses a complete registry scan. The Smithery figure comes from the last available directory snapshot.',...(catalogStale?['Bazaar refresh incomplete. Provider and listing counts use the previous snapshot from '+esc(w.x402Services.asOf.slice(0,10))+' UTC.']:[]),'Directories overlap in unknown proportion — never sum across rows.', 'Solana counts come directly from on-chain registry programs — an upper bound of registrations, not active agents.', `We counted ${fmt(w.x402Services.totalListings)} listings across ${fmt(w.x402Services.uniqueProviders)} provider domains.${catalogGap}${catalogShare == null ? "" : ` The two largest hosts account for about ${fmt(catalogShare)}% of listings.`} Listing counts fluctuate more than the number of providers.`])}`)
@@ -362,7 +381,7 @@ mkPage('agentic-commerce', 'Agentic commerce', commercePage(sa,chartBox,esc))
 mkPage('standards-adoption', 'Standards adoption', `
 ${kpis([
   { l: 'Domains scanned', v: compact(sa.meta.successfulDomains), f: `of ${compact(sa.meta.totalDomains)} attempted` },
-  { l: 'Scan week', v: `week of ${esc(sa.meta.date.slice(5))}`, f: 'Cloudflare Radar · weekly' },
+  { l: 'Scan week', v: `week of ${esc(sa.meta.date.slice(5))}`, f: 'Cloudflare Radar · weekly', flag:noteFor('standardsAdoption') },
   { l: 'Standards tracked', v: AGENT_CHECKS.filter(([key])=>Number.isFinite(saMap[key])).length, f: 'agent-facing checks' },
 ])}
 ${sec('Agent standards on the open web', 'Domains by standard', `<div class="card pad"><div class="chart-sub" style="margin-bottom:6px">Domains exposing each standard · week of ${esc(sa.meta.date)}</div>${hbars(AGENT_CHECKS.map(([k, l]) => ({ label: l, value: saMap[k] })).filter(r=>Number.isFinite(r.value)), fmt)}</div>`)}
@@ -371,9 +390,9 @@ ${fnotes([`Weekly scan of ${fmt(sa.meta.successfulDomains)} popular domains by C
 
 mkPage('demand-developers', 'Demand & developers', `
 ${kpis([
-  { l: `Inference · ${infDays.length} days`, v: compact(infDays.reduce((s2, r) => s2 + r.tokens, 0)), f: 'OpenRouter, tokenizer-specific' },
+  { l: `Inference · ${infDays.length} days`, v: compact(infDays.reduce((s2, r) => s2 + r.tokens, 0)), f: 'OpenRouter, tokenizer-specific', flag:noteFor('inferenceDemand') },
   { l: `Daily tokens · ${infDays.at(-1).date.slice(5)}`, v: compact(infDays.at(-1).tokens), f: 'latest full day' },
-  { l: 'SDK downloads / week', v: compact(w.devAdoption.totalWeeklyAvg4w), f: sourceStamp('devAdoption') },
+  { l: 'SDK downloads / week', v: compact(w.devAdoption.totalWeeklyAvg4w), ...supplyMeta('devAdoption') },
 ])}
 ${sec('Demand side', 'Inference volume, day by day.', chartBox('OpenRouter tokens per day', 'Daily demand · OpenRouter', infDays.map(r => ({ l: r.date, v: r.tokens })), { ranges: ['7D', '30D'], def: '30D' }), 'ai-demand')}
 ${sec('Supply side · developers', 'Payment-SDK adoption.', `<div class="card" style="padding:6px 18px"><table><thead><tr><th>Package</th><th>Registry</th><th style="text-align:right">Weekly avg</th></tr></thead><tbody>
