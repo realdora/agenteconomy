@@ -1,5 +1,6 @@
 import { AssistantAccess } from "@/components/AssistantAccess";
 import { Endpoint } from "./Endpoint";
+import { compilation, feedRights, radarInput, usage } from "@/lib/dataset-rights";
 import { feeds } from "@/lib/feed-catalog";
 import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -47,8 +48,8 @@ export default async function DataPage() {
     dataset: feeds.map(([file, description, name]) => ({
       "@type": "Dataset", "@id": SITE_URL + "/data#" + file, name, description,
       url: SITE_URL + "/" + file,
-      creator: { "@id": SITE_URL + "/#organization" },
-      license: SITE_URL + "/about", isAccessibleForFree: true,
+      ...compilation(feedRights[file]),
+      ...(file === "web-sources.json" ? { isBasedOn: radarInput } : {}),
       ...(file === "data.json" && data.updatedAt ? {dateModified: data.updatedAt} : {}),
       distribution: { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: SITE_URL + "/" + file },
     })),
@@ -104,13 +105,13 @@ export default async function DataPage() {
         <section className="mt-24 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Public feeds</div>
           <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-8">
-            Choose a feed to open the JSON. No API key or signup required.
+            All six feeds are free to read. <a className="text-[var(--green)] underline" href={usage}>Check source licenses before reuse.</a>
           </p>
           <div className="divide-y divide-[var(--line)]">
             {feeds.map(([file, summary]) => (
               <div key={file} className="grid gap-2 py-5 md:grid-cols-[270px_1fr]">
                 <a className="font-mono text-[15px] text-[#006f49] hover:underline w-fit" href={"/" + file}>{file} ↗</a>
-                <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-2xl">{summary}</p>
+                <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-2xl">{summary} <a className="text-[var(--green)] hover:underline" aria-label={"Reuse terms for " + file} href={usage + "#" + feedRights[file]}>Reuse terms →</a></p>
               </div>
             ))}
           </div>

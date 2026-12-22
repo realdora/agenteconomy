@@ -48,11 +48,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   liveRoutes.push(
+    {url:BASE+"/data/usage-v1",lastModified:"2026-12-21"},
     {url:BASE+"/citations",lastModified:citations.reviewed},
     {url:BASE+"/learn",lastModified:learnUpdated},
-    {url:BASE+"/research",lastModified:[study.published,research.date].sort().at(-1)},
-    {url:BASE+study.path,lastModified:study.published},
-    {url:BASE+research.path,lastModified:research.date},
+    {url:BASE+"/research",lastModified:[study.revised,research.revised].sort().at(-1)},
+    {url:BASE+study.path,lastModified:study.revised},
+    {url:BASE+research.path,lastModified:research.revised},
     ...lessons.map(g=>({url:BASE+lessonUrl(g),lastModified:g.reviewed}))
   );
 

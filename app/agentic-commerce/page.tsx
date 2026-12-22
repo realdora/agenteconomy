@@ -1,5 +1,6 @@
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
+import { study } from "@/lib/ucp-study";
 import { commerceScan, getDisclosures, commerceModified } from "@/lib/commerce";
 import { getActivityWeb } from "@/lib/activity-feed";
 import { asOfLabel, fmt } from "@/lib/stats-data";
@@ -48,7 +49,7 @@ export default async function Commerce() {
       <section className="research-scan" aria-labelledby="web-scan">
         <div>
           <h2 id="web-scan">Web adoption</h2>
-          <p><a href="https://radar.cloudflare.com/ai-insights">Cloudflare Radar ↗</a>{scan && <> · <time dateTime={scan.date}>{asOfLabel(scan.date)}</time></>}</p>
+          <p><a href="https://radar.cloudflare.com/ai-insights">Cloudflare Radar ↗</a> · <a href="/data/usage-v1#web">CC BY-NC 4.0</a>{scan && <> · <time dateTime={scan.date}>{asOfLabel(scan.date)}</time></>}</p>
         </div>
         <div>
           {scan ? <>
@@ -76,7 +77,7 @@ export default async function Commerce() {
           </div>
         </article>) : <p>Company disclosures are temporarily unavailable. <a href={DASHBOARD_URL + path}>Check the dashboard ↗</a></p>}
       </section>
-      <div className="research-links"><a href="/research/ucp-adoption">Is UCP adoption slowing? →</a><a href="/research/who-checked-out">Who checked out? Read our study →</a><a href="/methodology">How we measure →</a><a href="/data">Explore the data API →</a></div>
+      <div className="research-links"><a href={study.path}>{study.title} →</a><a href="/research/who-checked-out">How AI shapes what we buy →</a><a href="/methodology">How we measure →</a><a href="/data">Explore the data API →</a></div>
     </main>
     <FooterSection />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(collection) }} />

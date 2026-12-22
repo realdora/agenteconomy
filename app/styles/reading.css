@@ -1,7 +1,7 @@
-/* The home page pairs one study with three short routes into Learn. */
+/* Research and Learn follow the same editorial grid as the dashboard topics. */
 .edition .reading {
   border-top: 1px solid var(--line);
-  padding-block: clamp(54px, 5.25vw, 80px) clamp(66px, 7vw, 110px);
+  padding-block: clamp(54px, 5.25vw, 80px) clamp(66px, 6vw, 90px);
 }
 .edition .reading .heading {
   flex-direction: row;
@@ -10,11 +10,6 @@
 }
 .edition .reading .plain { min-height: 44px; margin-block: -8px }
 .reading h2 span { color: var(--green) }
-.reading-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: clamp(34px, 4vw, 62px);
-}
 .reading-meta {
   display: flex;
   align-items: center;
@@ -35,140 +30,101 @@
   border-radius: 50%;
   margin: 0 10px 2px;
 }
-.edition .reading-study {
+.study-spread {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
-  column-gap: 6px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 14px;
-  padding: clamp(26px, 2.75vw, 40px);
-  color: #fffdf6;
-  background: #005e43;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 44px);
 }
-.edition .reading-study:hover { color: #fffdf6 }
-.reading-study::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: radial-gradient(#a9e3be .76px, transparent .94px) center / 18px 18px;
-  opacity: .24;
-}
-.reading-study .reading-meta { grid-column: 1 / -1; color: #baf2cf }
-.reading-study h3 {
-  grid-column: 1 / -1;
-  margin: clamp(17px, 1.65vw, 26px) 0 9px;
-  font-size: clamp(30px, 3.2vw, 46px);
-  line-height: 1.07;
-  font-weight: 555;
-  letter-spacing: -.05em;
-  text-wrap: balance;
-}
-.reading-study h3 em {
-  display: block;
-  color: #c4f7cc;
-  font: italic 400 1.13em/1.06 var(--font-denton);
-  letter-spacing: -.043em;
-}
-.reading-illustration {
-  grid-area: 3 / 2;
-  place-self: end;
-  width: min(100%, 19vw, 257px);
-  margin: 0 -2% -3% 0;
-  color: #b9efc8;
-}
-.reading-illustration svg { width: 100%; display: block }
-.reading-action {
-  grid-area: 3 / 1;
+.study-cover { border-radius: 13px; overflow: hidden }
+.study-cover svg { display: block; width: 100% }
+.study-link .reading-meta { margin-block: 23px 10px; color: var(--green) }
+.study-link time { color: var(--muted); letter-spacing: .025em }
+.edition .study-link h3 {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  letter-spacing: -.015em;
-  font-weight: 525;
-  margin-top: auto;
+  gap: 10px;
+  font-size: clamp(25px, 2.65vw, 39px);
+  letter-spacing: -.048em;
+  line-height: 1.14;
+}
+.study-link h3 em {
+  color: var(--green);
+  font: italic 400 1.14em/1 var(--font-denton);
+  letter-spacing: -.045em;
+}
+.study-link:first-child h3 em { display: block }\n.study-link h3 svg { color: var(--green); flex: none; width: .72em; height: .72em; margin-right: 3px }
+.study-link p {
+  margin-top: 12px;
+  max-width: 55ch;
+  font-size: clamp(16px, 1.26vw, 18px);
+  line-height: 1.52;
+  letter-spacing: -.012em;
+  color: #565c52;
+  text-wrap: pretty;
 }
 .reading-guides {
   display: grid;
-  grid-auto-rows: 1fr;
-  border-block: 1px solid var(--line);
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: clamp(24px, 3vw, 44px);
 }
-.reading-guides li + li { border-top: 1px solid var(--line) }
 .reading-guides a {
   display: grid;
   height: 100%;
-  grid-template-columns: 19% 1fr auto;
-  gap: clamp(15px, 1.75vw, 26px);
+  grid-template-columns: 24% 1fr;
+  gap: clamp(14px, 1.35vw, 20px);
   align-items: center;
-  padding-block: 18px;
-  padding-right: 5px;
 }
-.reading-guides h3 {
-  font-size: clamp(20px, 1.72vw, 25px);
-  line-height: 1.16;
-  font-weight: 555;
-  letter-spacing: -.036em;
+.reading-guides .lab-tile { aspect-ratio: 1; border-radius: 10px }
+.reading-guides .lab-tile svg { width: 115% }
+.edition .reading-guides h3 {
+  font-size: clamp(18px, 1.47vw, 22px);
+  line-height: 1.2;
+  letter-spacing: -.034em;
   margin-top: 7px;
   text-wrap: balance;
 }
-.reading-guides a > svg { color: var(--green) }
+.reading-guides a > svg { display: none; color: var(--green) }
 @media (prefers-reduced-motion: no-preference) {
-  .reading .plain svg, .reading-action svg, .reading-guides a > svg { transition: transform .24s ease }
-  .reading .lab-tile svg, .reading-illustration { transition: transform .55s cubic-bezier(.22,.7,.25,1) }
-  .reading .plain:is(:hover, :focus-visible) svg,
-  .reading-study:is(:hover, :focus-visible) .reading-action svg,
-  .reading-guides a:is(:hover, :focus-visible) > svg { transform: translateX(4px) }
-  .reading-guides a:is(:hover, :focus-visible) .lab-tile svg { transform: scale(1.09) rotate(-5deg) }
-  .reading-study:is(:hover, :focus-visible) .reading-illustration { transform: translateY(-5px) rotate(-3deg) }
+  .reading .plain svg, .study-link h3 svg, .reading-guides a > svg { transition: transform .24s ease }
+  .reading .plain:is(:hover, :focus-visible) svg, .reading-guides a:is(:hover, :focus-visible) > svg {
+    transform: translateX(4px);
+  }
+  .study-link:is(:hover, :focus-visible) h3 svg { transform: translate(2px,-2px) }
+  .study-lens, .study-slip, .study-card, .reading .lab-tile svg {
+    transition: transform .6s cubic-bezier(.22,.7,.25,1);
+    transform-origin: center;
+  }
+  .study-link:is(:hover, :focus-visible) .study-lens { transform: translate(-24px,10px) rotate(-5deg) }
+  .study-link:is(:hover, :focus-visible) .study-slip { transform: translate(10px,-5px) rotate(-4deg) }
+  .study-link:is(:hover, :focus-visible) .study-card { transform: translate(-12px,0) rotate(-5deg) }
+  .reading-guides a:is(:hover, :focus-visible) .lab-tile svg { transform: scale(1.08) }
+}
+@media (min-width: 1001px) {
+  .edition .reading-guides h3 { min-height: 2lh }
 }
 @media (max-width: 1000px) {
-  .reading-layout { column-gap: 3.5% }
-  .reading-guides a { padding-block: 14px; gap: 14px }
-  .reading-guides h3 { font-size: 19px }
-  .reading-meta { font-size: 10.5px }
-  .reading-study h3 { font-size: 2.95vw }
-  .reading-action { font-size: 14px; gap: 7px }
+  .reading-guides { grid-template-columns: 1fr; gap: 0 }
+  .reading-guides li + li { border-top: 1px solid var(--line) }
+  .reading-guides a { grid-template-columns: 88px 1fr auto; padding-block: 17px; gap: 22px }
+  .reading-guides li:first-child a { padding-top: 0 }
+  .reading-guides li:last-child a { padding-bottom: 0 }
+  .reading-guides .lab-tile { aspect-ratio: 1.25 }
+  .reading-guides a > svg { display: block; margin-right: 3px }
+  .edition .reading-guides h3 { font-size: 21px }
 }
 @media (max-width: 760px) {
-  .edition .reading { padding: 48px 0 54px }
-  .reading-layout { grid-template-columns: minmax(0,1fr); gap: 12px }
-  .reading-guides { border-top: 0 }
-  .reading-guides a { padding-block: 17px; grid-template-columns: min(21%, 104px) 1fr auto }
-  .reading-guides h3 { font-size: clamp(17px, 3.45vw, 22px); margin-top: 5px }
-  .reading-study h3 { font-size: clamp(24px, 6.7vw, 40px); margin: 16px 0 8px }
-  .reading-illustration { width: min(100%, 41vw, 245px) }
-  .edition .reading-study { padding: clamp(21px, 5.8vw, 34px) }
-}
-@media (max-width: 420px) {
-  .edition .reading .heading { margin-bottom: 20px; gap: 8px }
-  .reading-guides a { column-gap: 11px; padding-right: 2px }
+  .edition .reading { padding-block: 44px 50px }
+  .edition .reading .heading { margin-bottom: 22px }
+  .study-spread { grid-template-columns: 1fr; gap: 36px }
+  .study-link .reading-meta { margin-block: 17px 7px }
+  .edition .study-link h3 { font-size: clamp(22px, 6.7vw, 34px) }
+  .study-link p { font-size: 16px; max-width: none; margin-top: 8px }
+  .study-cover { border-radius: 10px }
+  .reading-guides a { grid-template-columns: 22% 1fr auto; gap: 15px }
+  .reading-guides .lab-tile { aspect-ratio: 1.1 }
   .reading-guides a > svg { width: 16px }
+  .edition .reading-guides h3 { font-size: clamp(17px, 4.5vw, 21px) }
   .reading-meta { font-size: 10px; letter-spacing: .035em }
   .reading-meta :is(time, span)::before { margin-inline: 7px }
-  .reading-action { font-size: 13px; gap: 5px }
-}
-
-.reading-new {
-  display:flex; flex-wrap:wrap; align-items:center; gap:9px 22px;
-  padding:22px 0; border-top:1px solid var(--line); margin-top:26px;
-  font-size:15px; color:var(--muted);
-}
-.reading-new strong { color:var(--ink); font-size:22px; font-weight:550; letter-spacing:-.03em; }
-.reading-new svg { margin-left:auto; color:var(--green); }
-.reading-new:hover strong { color:var(--green); }
-@media(max-width:680px) {
-  .reading-new .reading-meta,.reading-new strong { width:100%; }
-}
-
-.edition .reading-links { display: flex; align-items: center; gap: clamp(16px, 2.5vw, 36px); }
-@media (max-width: 570px) {
-  .edition .reading-links { font-size: 13px; gap: 12px; }
-  .edition .reading-links .plain { gap: 4px; }
-  .edition .reading-links svg { width: 15px; }
-}
-@media (max-width: 380px) {
-  .edition .reading-links svg { display: none; }
 }

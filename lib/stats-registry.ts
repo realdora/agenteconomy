@@ -882,7 +882,7 @@ const standardsAdoption: StatDoc = {
   related: ["how-many-mcp-servers-are-there", "how-many-ai-agents-are-onchain", "x402-transactions"],
   sources: [
     { label: "AgentEconomy · web and network sources", url: "https://agenteconomy.to/web-sources.json" },
-    { label: "Cloudflare Radar — AI Insights (agent readiness)", url: "https://radar.cloudflare.com/ai-insights" },
+    { label: "Cloudflare Radar · Agent Readiness · CC BY-NC 4.0", url: "https://radar.cloudflare.com/ai-insights" },
     { label: "Is It Agent Ready?", url: "https://isitagentready.com" },
   ],
   sections: [
@@ -1135,7 +1135,7 @@ const whatIsAgentEconomy: StatDoc = {
   related: ["which-agent-standards-are-actually-adopted", "how-many-mcp-servers-are-there", "how-much-ai-inference-demand-is-there", "how-many-developers-are-building-ai-agents", "how-big-is-the-agent-economy", "x402-transactions"],
   sources: [
     { label: "Company announcements and their reporting periods", url: "https://agenteconomy.to/agentic-commerce" },
-    { label: "Cloudflare Radar · AI Insights", url: "https://radar.cloudflare.com/ai-insights" },
+    { label: "Cloudflare Radar · AI Insights · CC BY-NC 4.0", url: "https://radar.cloudflare.com/ai-insights" },
     { label: "MCP Registry · available servers", url: "https://registry.modelcontextprotocol.io/" },
     { label: "AgentEconomy · web scans, usage and directories", url: "https://agenteconomy.to/web-sources.json" },
     { label: "AgentEconomy · protocol activity", url: "https://agenteconomy.to/data.json" },
@@ -1464,7 +1464,7 @@ const tokenMarketCap: StatDoc = {
   related: ["how-big-is-the-agent-economy", "how-much-money-do-ai-agents-move", "olas-transactions"],
   sources: [
     { label: "agent economy web-sources.json (off-chain feed)", url: "https://agenteconomy.to/web-sources.json" },
-    { label: "CoinGecko (source for token market data)", url: "https://www.coingecko.com/" },
+    { label: "Powered by CoinGecko", url: "https://www.coingecko.com/" },
   ],
   sections: [
     {

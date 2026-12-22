@@ -257,6 +257,41 @@ test('the first UCP edition uses consecutive weeks and equally weighted, unround
   assert.equal((last.after-last.before).toFixed(2),'0.22');
 });
 
+test('the UCP scan appendix compares weekly means across three disjoint blocks',()=>{
+  const {scans,blocks,opening,middle,closing,coverage,loss,recovery,adjusted,aboveClose,study,regainedShare}=load('./ucp-study');
+  assert.deepEqual(blocks.flatMap(b=>b.rows),scans);
+  assert.deepEqual(blocks.map(b=>b.rows.length),[8,8,8]);
+  assert.ok(scans.every(row=>row.attempted>=row.scanned));
+  assert.deepEqual(blocks.map(b=>b.ucp),[7377,4883.75,5866.75]);
+  assert.deepEqual(blocks.map(b=>b.scanned),[108480.625,108546,115929.125]);
+  assert.deepEqual(blocks.map(b=>b.rate.toFixed(2)),['6.78','4.50','5.06']);
+  assert.ok(Math.max(...opening.rows.map(r=>r.scanned))<Math.min(...closing.rows.map(r=>r.scanned)));
+  assert.equal(aboveClose,6);
+  assert.equal(coverage.toFixed(1),'6.9');
+  assert.equal(loss.toFixed(1),'20.5');
+  assert.equal(recovery.toFixed(1),'20.1');
+  assert.equal(Math.round(regainedShare),39);
+  assert.equal(Math.round(adjusted.ucp),5277);
+  assert.equal((100*(closing.ucp/adjusted.ucp-1)).toFixed(1),'11.2');
+  assert.match(study.finding,/Universal Commerce Protocol \(UCP\).*Google/);
+  assert.match(study.definition,/Universal Commerce Protocol \(UCP\).*AI assistants.*online stores/);
+});
+
+test('a cart transfer reports no purchase outcome, including on a paid order',()=>{
+  const {cartOutcome,subtotal}=load('./ucp-cart');
+  assert.equal(subtotal,50);
+  assert.deepEqual(cartOutcome(false,true),{storeOrders:1,googlePurchases:null});
+  assert.deepEqual(cartOutcome(false,false),{storeOrders:0,googlePurchases:null});
+  assert.deepEqual(cartOutcome(true,true),{storeOrders:1,googlePurchases:1});
+  assert.deepEqual(cartOutcome(true,false),{storeOrders:0,googlePurchases:0});
+});
+
+test('long-run UCP direction holds across all matched start and end windows',()=>{
+  const {sensitivity}=load('./ucp-study');
+  assert.deepEqual(sensitivity.map(s=>s.weeks),[4,5,6,7,8,9,10,11,12]);
+  assert.ok(sensitivity.every(s=>s.scans>0 && s.detections<0 && s.points<0));
+});
+
 test('growth keeps the last closed month even before a new partial bucket appears',()=>{
   const build=getStatDoc('is-x402-growing').build;
   const monthly=['Aug 26','Sep 26','Oct 26','Nov 26'].map((month,i)=>({month,txs:100-i,vol:45}));

@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 5174",
-    "build": "next build",
+    "build": "next build && node scripts/check-datasets.mjs",
     "start": "next start -H 127.0.0.1 -p 5174",
     "start:lan": "next start -H 0.0.0.0 -p 5174",
     "typecheck": "tsc --noEmit",

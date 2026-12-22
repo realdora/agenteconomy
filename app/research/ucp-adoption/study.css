@@ -2,11 +2,40 @@
 .ucp-study nav a,.ucp-hero header a,.ucp-study p a {color:var(--green);font-weight:550}
 .ucp-study p a {text-decoration:underline;text-underline-offset:3px}
 .ucp-hero,.ucp-body {display:grid;grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);gap:clamp(34px,6vw,90px);padding:clamp(28px,4vw,62px) 0}
-.ucp-hero {align-items:center}
-.ucp-study h1 {font-size:clamp(52px,5.3vw,83px);line-height:1;font-weight:575;letter-spacing:-.06em;margin:19px 0 24px;text-wrap:balance}
+.ucp-hero {align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:5%}
+.ucp-study h1 {font-size:clamp(31px,3.12vw,47px);line-height:1;font-weight:575;letter-spacing:-.06em;margin:19px 0 24px;text-wrap:balance}
 .ucp-study em {font:italic 1.05em/1 var(--font-denton);color:var(--green)}
-.ucp-study h1 em {display:block}
-.ucp-hero header p,.ucp-body aside p {font-size:clamp(17px,1.35vw,21px);line-height:1.55;color:var(--muted);max-width:48ch;margin-bottom:24px}
+.ucp-study h1 em {display:block;letter-spacing:-.045em;text-wrap:balance}
+.ucp-hero header h2 {font-size:clamp(20px,1.65vw,24px);letter-spacing:-.03em;line-height:1.25;margin:0 0 8px;scroll-margin-top:24px}
+.ucp-hero header p:first-of-type {margin-bottom:12px;color:#303b34}
+.ucp-study p {text-wrap:pretty}
+.ucp-body h2 {text-wrap:balance;margin:11px 0 0}
+.ucp-hero header p {font-size:clamp(17px,1.35vw,21px);line-height:1.55;color:var(--muted);max-width:49ch;margin-bottom:16px}
+.ucp-hero header strong {font-weight:560;color:var(--ink)}
+.ucp-body {scroll-margin-top:20px;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
+.ucp-body header span {color:var(--green);font:500 13px var(--font-geist-mono);text-transform:uppercase;letter-spacing:.075em}
+.ucp-study .ucp-body>div>p:first-child {margin:0}
+.ucp-study .ucp-body .ucp-routes {border-block:1px solid #aebfb4;border-collapse:collapse;table-layout:fixed;margin:22px 0}
+.ucp-study .ucp-routes :is(th,td) {text-align:left;padding:13px 10px;line-height:1.3;letter-spacing:-.012em}
+.ucp-study .ucp-routes th:first-child {width:39%}
+.ucp-study .ucp-routes th {font-weight:540}
+.ucp-study .ucp-routes thead {color:var(--muted)}
+.ucp-study .ucp-routes tr:last-child td {color:#005a3e;background:#e1efe6;font-weight:570}
+.ucp-study .scan-chart {margin:20px 0;max-width:700px}
+.ucp-study details>p:last-child {margin-bottom:20px}
+.ucp-study #evidence details table {max-width:720px}
+.ucp-study #evidence details+details {margin-top:5px}
+.ucp-study #evidence details:first-of-type {border-top:1px solid var(--line)}
+.ucp-study .ucp-meaning {border-top:2px solid var(--green)}
+.ucp-study .ucp-body p strong {color:var(--ink);font-weight:590}
+.ucp-study .ucp-body table {margin-top:20px;font-variant-numeric:tabular-nums}
+.ucp-study #evidence summary {font-size:clamp(15px,1.3vw,18px);color:var(--green)}
+.ucp-study summary:focus-visible {outline-offset:3px}
+.ucp-study #evidence .ucp-compare {max-width:730px;margin:20px 0}
+.ucp-study #evidence .ucp-compare p {font-size:13px}
+.ucp-study #evidence {scroll-margin-top:22px}
+.ucp-study .ucp-byline {font-size:13px}
+.ucp-study #evidence>p {overflow-wrap:anywhere}
 .ucp-compare {background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.1vw,30px);container-type:inline-size}
 .ucp-compare figcaption,.ucp-compare [role=group] {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ucp-compare figcaption {justify-content:space-between;font-size:21px;font-weight:560;letter-spacing:-.025em}
@@ -29,18 +58,16 @@
 .ucp-outcome div:last-child b {color:var(--green)}
 .ucp-compare p {color:var(--muted);font-size:13px;margin-top:12px}
 .ucp-body,.ucp-study #evidence {border-top:1px solid var(--line)}
-.ucp-body aside strong {display:block;font-size:clamp(54px,6.6vw,100px);color:var(--green);font-weight:540;line-height:1;letter-spacing:-.055em;margin-bottom:14px}
-.ucp-body aside p {max-width:28ch}
 .ucp-study h2 {font-size:clamp(25px,2.4vw,35px);line-height:1.12;letter-spacing:-.04em;font-weight:555}
 .ucp-study p+h2,.ucp-study details+h2 {margin-top:37px}
-.ucp-body article p,.ucp-study #evidence p {font-size:clamp(16px,1.3vw,18px);line-height:1.65;color:#41473e;margin-top:15px;max-width:70ch}
+.ucp-body>div p,.ucp-study #evidence p {font-size:clamp(16px,1.3vw,18px);line-height:1.65;color:#41473e;margin-top:15px;max-width:70ch}
 .ucp-study #evidence {padding-top:35px}
 .ucp-study #evidence .ae-hero-cta {margin-top:20px}
 .ucp-study details {margin-top:20px;border-bottom:1px solid var(--line)}
 .ucp-study summary {cursor:pointer;font-weight:550;padding:12px 0}
 .ucp-study table {width:100%;margin-bottom:20px}
-.ucp-study #evidence :is(th,td) {text-align:right;width:auto;padding:8px 2px;font-size:clamp(13px,1.25vw,16px);border-top:1px solid var(--line);font-weight:470}
-.ucp-study #evidence th:first-child {text-align:left}
+.ucp-study :is(th,td) {text-align:right;width:auto;padding:8px 2px;font-size:clamp(13px,1.25vw,16px);border-top:1px solid var(--line);font-weight:470}
+.ucp-study th:first-child {text-align:left}
 @container(max-width:445px) {
   .ucp-bars b {font-size:clamp(9px,3.35cqi,12px);letter-spacing:-.03em}
   .ucp-bars time {max-width:26px;line-height:1.3}
@@ -49,6 +76,12 @@
 }
 @media (max-width:910px) {
   .ucp-hero,.ucp-body {grid-template-columns:minmax(0,1fr);gap:22px}
-  .ucp-hero header p,.ucp-body aside p {max-width:100%;margin-bottom:12px}
+  .ucp-body {gap:16px}
+  .ucp-hero header p {max-width:100%;margin-bottom:12px}
+  .ucp-study h1 {font-size:clamp(34px,6.1vw,49px);margin:14px 0 16px}
 }
-@media (max-width:500px) { .ucp-study h1 {font-size:clamp(42px,11vw,56px)} }
+@media (max-width:500px) {
+  .ucp-study h1 {font-size:clamp(25px,7.8vw,39px)}
+  .ucp-study .ucp-routes :is(th,td) {padding:10px 5px}
+  .ucp-body header span {font-size:12px}
+}

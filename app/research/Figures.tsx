@@ -2,49 +2,7 @@
 
 import { useState } from "react";
 import { trackUsage } from "@/lib/analytics-events";
-import { scans, last, pct, day } from "@/lib/ucp-study";
 import { research, evidence } from "@/lib/learn";
-
-const weeks = scans.slice(-8);
-const steps = [0, 2, 4, 6];
-const top = Math.max(...steps);
-const monthDay = (n: number) => day(weeks[n].date);
-
-export function AdoptionChart() {
-  const [average, setAverage] = useState(false);
-  const a = average ? last.before : last.prior;
-  const b = average ? last.after : last.rate;
-  function select(mode: boolean) {
-    if (mode === average) return;
-    setAverage(mode);
-    trackUsage("chart_interaction", { action: mode ? "compare_means" : "compare_dates", ae_content: "ucp-adoption" });
-  }
-  const range = (n: number) => average ? monthDay(n-3) + " – " + monthDay(n) : monthDay(n);
-  return <figure className="ri-chart">
-    <figcaption className="ri-caption">
-      <strong>UCP detection</strong>
-      <div role="group" aria-label="Compare UCP detection rates">
-        <button type="button" aria-pressed={!average} onClick={() => select(false)}>Two dates</button>
-        <button type="button" aria-pressed={average} aria-label="4-week averages" onClick={() => select(true)}>4-week avg.</button>
-      </div>
-    </figcaption>
-    <div className="ri-plot" data-average={average} role="img"
-      aria-label={"UCP detection in weekly Cloudflare scans. " + weeks.map(w => day(w.date) + ", " + pct(w.rate)).join(". ")}>
-      {steps.map(n => <span className="ri-grid" key={n} style={{ bottom: n / top * 100 + "%" }}><span>{n}%</span></span>)}
-      {weeks.map((row, i) => <div key={row.date} className="ri-bar">
-        <div className={i%4 === 3 ? "ri-mark" : ""} style={{height: row.rate/top*100 + "%"}} />
-        <time dateTime={row.date}>{day(row.date)}</time>
-      </div>)}
-      {[a,b].map((rate, i) => <div key={i} className="ri-level" style={{bottom: rate / top * 100 + "%"}}>
-        <strong>{rate.toFixed(3)}%</strong>
-      </div>)}
-    </div>
-    <div aria-live="polite" className="ri-chart-foot">
-      <span>{range(3)} → {range(7)}</span>
-      <strong title="Change is calculated before rounding the two rates.">{b > a ? "+" : "−"}{Math.abs(b-a).toFixed(2)} <span>percentage points</span></strong>
-    </div>
-  </figure>;
-}
 
 const receipts = [...research.records].sort((a,b) => Number(b.group==="action") - Number(a.group==="action"));
 const agentCount = receipts.filter(row => row.group==="action").length;
@@ -67,7 +25,7 @@ export function CheckoutEvidence() {
   const item=receipts.find(r=>r.id===(hovered ?? chosen));
   return <figure className="ri-receipts" onPointerLeave={()=>setHovered(null)}>
     <figcaption className="ri-caption">
-      <strong>Reports of agent payments</strong>
+      <strong>Agent checkout workflows</strong>
       <span>{agentCount} of {receipts.length}</span>
     </figcaption>
     <div role="group" className="ri-papers" aria-label="Company announcements">
@@ -86,7 +44,7 @@ export function CheckoutEvidence() {
     </div>
     <div className="ri-legend" aria-live="polite">
       {item ? <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title} ↗</a>
-        : <><span>Agent made a payment</span><span>Other evidence</span></>}
+        : <><span>Agent workflow</span><span>Other evidence</span></>}
     </div>
   </figure>;
 }

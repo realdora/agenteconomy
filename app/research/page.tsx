@@ -3,7 +3,8 @@ import { FooterSection } from "@/components/landing/FooterSection";
 import { research, stamp } from "@/lib/learn";
 import { study } from "@/lib/ucp-study";
 import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
-import { AdoptionChart, CheckoutEvidence } from "./Figures";
+import { CheckoutEvidence } from "./Figures";
+import CartExample from "./ucp-adoption/CartExample";
 import "./index.css";
 
 const title = "Research on AI agents, payments and commerce";
@@ -12,15 +13,15 @@ export const metadata = pageMetadata("/research", title + " | AgentEconomy", des
 
 const articles = [
   {
-    path: study.path, date: study.published, topic: "Web adoption",
-    title: study.title, headline: <>Is UCP adoption <em>slowing?</em></>,
-    summary: "The share of sites showing Google’s Universal Commerce Protocol fell from November 16 to December 14. Compare four-week averages and the trend reverses.",
-    Figure: AdoptionChart,
+    path: study.path, date: study.published, topic: "AI shopping · UCP",
+    title: study.title, headline: <>{study.headline[0]} <em>{study.headline[1]}</em></>,
+    summary: study.finding,
+    Figure: CartExample,
   },
   {
     path: research.path, date: research.date, topic: "Agentic commerce",
     title: research.title, headline: <>{research.headline[0]} <em>{research.headline[1]}</em></>,
-    summary: "Of seven company announcements, three described an agent making a purchase or payment, including controlled trials. None gave the share of orders placed by agents.",
+    summary: "Shoppers say AI recommendations have led them to switch brands. What can we learn about those decisions from the orders retailers see?",
     Figure: CheckoutEvidence,
   },
 ];
@@ -57,7 +58,7 @@ export default function ResearchIndex() {
           <div className="ri-figure"><Figure /></div>
           <div className="ri-actions">
             <a className="ri-read" href={path} aria-label={"Read the study — " + title}>Read the study <Arrow /></a>
-            <a href={path + "/evidence.csv"} aria-label={"Download CSV — " + title} download><Arrow download />Download CSV</a>
+            <a href={path + "/evidence.csv"} aria-label={"Download CSV — " + title} download><Arrow download />{path === study.path ? "Web scans CSV" : "Download CSV"}</a>
           </div>
         </article>
       ))}

@@ -23,7 +23,7 @@ export function renderQueue({asOf,rows,study,flags,checked}){
   <small>${g.due} 复核 · 每 ${g.reviewDays} 天 · 上次 ${g.reviewed}</small></summary>
   <p>${({x402:"核对协议流程、交易计数单位和支付结算条件。",ucp:"核对标准定义、网站扫描覆盖和结账能力的区别。",listings:"核对去重和分页规则，保留文中的历史数字与日期。",agents:"核对注册口径，区分身份、活跃度和人数。"})[g.metric]}检查答案和测验是否仍成立。</p>
   ${g.sources.map(s=>source(s.url,s.name)).join("")}</details>`).join("")}
-  <h2>原创研究</h2><details open><summary>Who checked out?<small>2026-12-14 留档 · ${status}</small></summary>
+  <h2>原创研究</h2><details open><summary>How AI shapes what we buy<small>2026-12-14 留档 · ${status}</small></summary>
   ${flags.map(f=>'<p>'+what[f.kind]+' · '+esc(f.id)+' '+esc(f.fields.join(", "))+'</p>').join("")}
   <p>这里对照的是本地披露文件。原网页仍需人工打开核对。发现更正就标注原因和日期，新样本另开一期。</p>
   ${study.map(r=>source(r.url,r.company+" · "+r.date+" · "+r.observed)).join("")}</details>

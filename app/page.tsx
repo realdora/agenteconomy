@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { CitedBy } from "@/components/landing/CitedBy";
 import { SourceWall } from "@/components/landing/SourceWall";
 import { DashboardCards } from "@/components/landing/DashboardCards";
+import { ResearchSection } from "@/components/landing/ResearchSection";
 import { LearnSection } from "@/components/landing/LearnSection";
 import { DashboardTopics } from "@/components/landing/DashboardTopics";
 import { FooterSection } from "@/components/landing/FooterSection";
@@ -57,6 +58,7 @@ export default async function Home() {
           { "@type": "CollectionPage", name: "Citations", url: SITE_URL + "/citations" },
           { "@type": "WebPage", name: "What is the agent economy?", url: SITE_URL + GUIDE_PATH },
           { "@type": "CollectionPage", name: "Agentic commerce", url: SITE_URL + "/agentic-commerce" },
+          { "@type": "CollectionPage", name: "Research", url: SITE_URL + "/research" },
           { "@type": "CollectionPage", name: "Learn", url: SITE_URL + "/learn" },
           { "@type": "CollectionPage", name: "Agent economy stats", url: SITE_URL + "/stats" },
         ],
@@ -101,6 +103,7 @@ export default async function Home() {
       <DashboardCards />
       <DashboardTopics />
       </section>
+      <ResearchSection />
       <LearnSection />
       <div className="ai-band wrap">
       <AssistantAccess />

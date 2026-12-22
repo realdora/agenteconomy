@@ -255,7 +255,7 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
                 {computed?.usesMasumi && <> and <a href="/web-sources.json">web-sources.json</a></>}.
               </p>}
               {doc.slug.startsWith("x402-") && <Link href="/learn/agent-transactions" className="stat-link">What counts as a transaction? <ArrowRightIcon /></Link>}
-              {doc.slug === "which-agent-standards-are-actually-adopted" && <Link href="/research/ucp-adoption" className="stat-link">UCP across eight weeks <ArrowRightIcon /></Link>}
+              {doc.slug === "which-agent-standards-are-actually-adopted" && <Link href="/research/ucp-adoption#evidence" className="stat-link">UCP across 24 weeks <ArrowRightIcon /></Link>}
               <Link href="/methodology" className="stat-link">How we measure <ArrowRightIcon /></Link>
             </div>
             <div className="stat-reference">

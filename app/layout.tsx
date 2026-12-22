@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { study } from "@/lib/ucp-study";
 import { CreatorSupport } from "@/components/CreatorSupport";
 import "./styles/creator.css";
 import Script from "next/script";
@@ -112,9 +113,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="news-entries">
             <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
             <a href="https://dashboard.agenteconomy.to/virtuals-acp"><strong>See when a figure was last verified</strong><span>Open the note beside a delayed or paused metric to check the date and see which figures are affected.</span></a>
-            <a href="/research"><strong>Explore original research</strong><span>Compare trends in web adoption and see which companies reported agent payments. Download the data for each study.</span></a>
+            <a href="/research"><strong>Explore original research</strong><span>Follow how AI shapes shopping decisions and which purchases show up in the data.</span></a>
             <a href="/#overview"><strong>A roomier mobile menu</strong><span>Tap anywhere on a row to open a section. On short landscape screens, the menu fits in two columns.</span></a>
-            <a href="/research/ucp-adoption"><strong>Is UCP adoption slowing?</strong><span>Explore 24 weekly scans and compare two ways to measure change.</span></a>
+            <a href={study.path}><strong>{study.title}</strong><span>{study.finding}</span></a>
             <a href="/stats"><strong>Explore the new Stats directory</strong><span>Find a question, switch between charts and tables, and check the sources.</span></a>
             <a href="/data#mcp"><strong>Ask an AI assistant about the data</strong><span>Set up ChatGPT, Claude or Gemini to check figures and find the sources behind them.</span></a>
             <a href="/citations"><strong>Who cites our data?</strong><span>Read how Sygnum Bank, Weiss Ratings and Cambrian used our data on agent payments and identities.</span></a>
@@ -122,7 +123,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <a href={DASHBOARD_URL + "/agent-supply"}><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
             <a href={DASHBOARD_URL + "/x402#activity"}><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>
             <a href="/learn"><strong>Learn</strong><span>Explore the full collection of guides and research behind our homepage picks.</span></a>
-            <a href="/research/who-checked-out"><strong>Who checked out?</strong><span>What seven company announcements reveal about AI shopping.</span></a>
+            <a href="/research/who-checked-out"><strong>How AI shapes what we buy</strong><span>Why shoppers switch brands even when they place the order themselves.</span></a>
             <a href={DASHBOARD_URL + "/x402#activity"}><strong>Embed &amp; cite charts</strong><span>Share a chart that updates with the dashboard or keep a fixed copy.</span></a>
             <a href={GUIDE_PATH}><strong>What is the agent economy?</strong><span>Follow an agent from finding a service to paying for it, with links to the data behind each step.</span></a>
             <a href={DASHBOARD_URL + "/#submit-source"}><strong>Submit a source</strong><span>Suggest a dataset, report or protocol directly from the dashboard.</span></a>

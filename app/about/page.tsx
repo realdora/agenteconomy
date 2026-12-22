@@ -21,7 +21,7 @@ const PRINCIPLES = [
   {
     n: "02",
     title: "Open by default",
-    body: "The JSON feeds are free to read without an account or API key. Use them in your research, cite them or build on them.",
+    body: "The JSON feeds are free to read without an account or API key. Cite the original sources and check their terms before reusing the data.",
   },
   {
     n: "03",
@@ -106,7 +106,7 @@ export default function AboutPage() {
         {/* Connect */}
         <section className="mt-24 border-t border-[var(--line)] pt-12 flex flex-col items-start gap-6">
           <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-2xl">
-            Open, free, and one request away — come build on it.
+            Explore the data and <a href="/data/usage-v1" className="underline">check source licenses</a>.
           </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <a href={DASHBOARD_URL} className="ae-hero-cta">
