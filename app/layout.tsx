@@ -106,14 +106,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         {/* Keep Support the creator first. Update the entries and release version on both hosts for every product release. */}
-        <aside id="whats-new" data-version="edition-quality-1221" aria-labelledby="news-heading" hidden>
+        <aside id="whats-new" data-version="edition-research-1222" aria-labelledby="news-heading" hidden>
           <div className="news-date">December 2026</div>
           <h2 id="news-heading">What’s new</h2>
           <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
           <div className="news-entries">
             <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+            <a href="/research"><strong>Two revised studies on AI shopping</strong><span>See why an AI-assisted sale can look like a click, and how AI shapes what people buy before they reach checkout.</span></a>
+            <a href="/data/usage-v1"><strong>Check the terms before you reuse data</strong><span>See which license or terms apply to each source. Cloudflare Radar data carries a non-commercial license.</span></a>
             <a href="https://dashboard.agenteconomy.to/virtuals-acp"><strong>See when a figure was last verified</strong><span>Open the note beside a delayed or paused metric to check the date and see which figures are affected.</span></a>
-            <a href="/research"><strong>Explore original research</strong><span>Follow how AI shapes shopping decisions and which purchases show up in the data.</span></a>
             <a href="/#overview"><strong>A roomier mobile menu</strong><span>Tap anywhere on a row to open a section. On short landscape screens, the menu fits in two columns.</span></a>
             <a href={study.path}><strong>{study.title}</strong><span>{study.finding}</span></a>
             <a href="/stats"><strong>Explore the new Stats directory</strong><span>Find a question, switch between charts and tables, and check the sources.</span></a>
