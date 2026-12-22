@@ -55,13 +55,18 @@ export function checkDatasets(pages, expected = []) {
   return { pages: pages.size, datasets: rows.length, csv: downloads.size };
 }
 
+// Next keeps prerendered output in app/ locally, and in
+// route-cache/<kind>/<hash>/$/ when a platform adapter runs, as on Vercel.
+export const builtPath = file => file.match(/^(?:app|route-cache\/[^/]+\/[^/]+\/\$)\/(.+)$/)?.[1];
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const root = ".next/server/app", pages = new Map();
+  const root = ".next/server", pages = new Map();
   const expected = [...feeds.keys()].map(file => "/data " + origin + "/" + file);
   for (const file of readdirSync(root, { recursive: true })) {
-    if (file.endsWith(".html")) pages.set("/" + file.slice(0,-5), readFileSync(join(root,file),"utf8"));
-    if (file.startsWith("research/") && file.endsWith("/evidence.csv.body")) {
-      const route = "/" + file.slice(0,-5);
+    const path = builtPath(file);
+    if (path?.endsWith(".html")) pages.set("/" + path.slice(0,-5), readFileSync(join(root,file),"utf8"));
+    if (path?.startsWith("research/") && path.endsWith("/evidence.csv.body")) {
+      const route = "/" + path.slice(0,-5);
       expected.push(route.slice(0,-"/evidence.csv".length) + " " + origin + route);
     }
   }

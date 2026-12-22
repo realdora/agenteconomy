@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkDatasets } from "./check-datasets.mjs";
+import { builtPath, checkDatasets } from "./check-datasets.mjs";
 
 const csv = "https://agenteconomy.to/research/test/evidence.csv";
 const valid = {
@@ -20,4 +20,11 @@ test("check the rendered datasets inside nested catalogs", () => {
   assert.throws(() => run({...valid,creator:{"@type":"Organization"}}), /creator/);
   assert.throws(() => run({...valid,distribution:null}), /No matching Dataset/);
   assert.throws(() => run(valid,["/data missing"]), /Missing Dataset distribution/);
+});
+
+test("finds prerendered files in the local and Vercel build layouts", () => {
+  assert.equal(builtPath("app/data.html"), "data.html");
+  assert.equal(builtPath("route-cache/APP_PAGE/7fea87/$/data.html"), "data.html");
+  assert.equal(builtPath("route-cache/APP_ROUTE/c0ac48/$/research/ucp-adoption/evidence.csv.body"), "research/ucp-adoption/evidence.csv.body");
+  assert.equal(builtPath("pages/404.html"), undefined);
 });
