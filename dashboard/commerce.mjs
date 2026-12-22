@@ -1,6 +1,9 @@
 import {readFileSync} from 'node:fs'
 import {icon} from './ui.mjs'
 const disclosures=JSON.parse(readFileSync(new URL('./disclosures.json',import.meta.url)))
+// Radar's API data has its own licence, so name it wherever the counts appear.
+export const radarCredit='<p class="chart-sub">Weekly counts from <a href="https://radar.cloudflare.com/ai-insights" target="_blank" rel="noopener noreferrer">Cloudflare Radar</a>, licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>.</p>'
+
 // Only reviewed, public fields. The dashboard and research site share this file.
 export function commerceFeed() {
   return disclosures.map(({id,company,date,type,value,label,period,title,fact,limit,url}) =>
@@ -19,7 +22,7 @@ export function commercePage(sa,chart,esc){
     <a target="_blank" rel="noopener noreferrer" href="${esc(e.url)}">Read the announcement ${icon('open',14)}</a></div>
   </details>`).join('')
   return `<p class="subtitle">Track commerce standards on the web and see what companies have reported.</p>
-   ${fields.length?chart('Domains by standard','Cloudflare Radar · Weekly scans · A domain can expose more than one standard.',data,{fields,ranges:['8W','16W','ALL'],def:'ALL',line:true}):''}
+   ${fields.length?chart('Domains by standard','Cloudflare Radar · Weekly scans · A domain can expose more than one standard.',data,{fields,ranges:['8W','16W','ALL'],def:'ALL',line:true})+radarCredit:''}
    <section class="news-list"><div class="section-title"><h2>Company disclosures</h2>
    <select aria-label="Filter by company" id="company"><option value="">All companies</option>${[...new Set(disclosures.map(e=>e.company))].sort().map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
    <p class="chart-sub">Dated announcements · Figures cover different periods and can’t be added together.</p>
