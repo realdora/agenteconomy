@@ -31,7 +31,7 @@ jobs:
           node-version: '24'
 
       - name: Install deps (viem)
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Re-scan Tempo RPC → tempo-data.json
         run: node scripts/index-tempo.mjs public/tempo-data.json

@@ -27,6 +27,8 @@ on:
         type: boolean
         default: false
 
+permissions: {}
+
 jobs:
   ping:
     runs-on: ubuntu-latest

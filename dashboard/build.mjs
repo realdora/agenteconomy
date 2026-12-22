@@ -6,7 +6,7 @@ import {blocksRegistryChange,registryHistory,requireReviewedHistory} from '../sc
 import {tempoDays} from '../scripts/quality/tempo.mjs'
 import {inspect, complete} from '../scripts/quality/sources.mjs'
 import { page, icon } from './ui.mjs'
-import { commercePage, breakdown, commerceFeed } from './commerce.mjs'
+import { commercePage, breakdown, commerceFeed, radarCredit } from './commerce.mjs'
 import { overviewPage } from './overview.mjs'
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from 'fs'
 import { join, dirname } from 'path'
@@ -386,7 +386,7 @@ ${kpis([
 ])}
 ${sec('Agent standards on the open web', 'Domains by standard', `<div class="card pad"><div class="chart-sub" style="margin-bottom:6px">Domains exposing each standard · week of ${esc(sa.meta.date)}</div>${hbars(AGENT_CHECKS.map(([k, l]) => ({ label: l, value: saMap[k] })).filter(r=>Number.isFinite(r.value)), fmt)}</div>`)}
 ${sec('Web-infra context', 'Common web standards', `<div class="card pad">${hbars([['robotsTxt', 'robots.txt'], ['robotsTxtAiRules', 'robots.txt AI rules'], ['sitemap', 'sitemap'], ['oauthDiscovery', 'OAuth discovery'], ['contentSignals', 'content signals']].map(([k, l]) => ({ label: l, value: saMap[k] })).filter(r=>Number.isFinite(r.value)), fmt)}</div>`)}
-${fnotes([`Weekly scan of ${fmt(sa.meta.successfulDomains)} popular domains by Cloudflare Radar — figures describe the scan week, not a single day.`, 'Denominators differ per check (x402 only meaningful for paid-content sites) — never compare shares across standards without this footnote.', 'UCP figure is suspected over-detection upstream; treat as ceiling.'])}`)
+${fnotes([`Weekly scan of ${fmt(sa.meta.successfulDomains)} popular domains by Cloudflare Radar — figures describe the scan week, not a single day.`, 'Denominators differ per check (x402 only meaningful for paid-content sites) — never compare shares across standards without this footnote.', 'UCP figure is suspected over-detection upstream; treat as ceiling.'])}${radarCredit}`)
 
 mkPage('demand-developers', 'Demand & developers', `
 ${kpis([
