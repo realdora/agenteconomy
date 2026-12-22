@@ -1,0 +1,35 @@
+figure.scan-chart {background:#e0efe6;color:#0a3f30;container-type:inline-size;padding:0 clamp(16px,2.1vw,30px);border-radius:14px;min-width:0;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;justify-content:center}
+.scan-chart figcaption {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0 0;flex-wrap:wrap}
+.scan-chart figcaption strong {font-size:clamp(17px,3.8cqi,22px);line-height:1.2;font-weight:575;letter-spacing:-.03em}
+.scan-chart [role=group] {display:flex;background:#cce3d6;border-radius:8px;padding:3px}
+.scan-chart button {border-radius:6px;min-height:36px;font-weight:525;color:#325646;padding:0 clamp(9px,2cqi,16px);font-size:14px}
+.scan-chart button[aria-pressed=true] {color:#005738;background:#fcfffb;box-shadow:0 1px 3px #00392612}
+.scan-chart button:hover {color:#002b20}
+.scan-unit {margin:23px 0 16px;font-size:clamp(13px,2.75cqi,15px);line-height:1.4;color:#39594a;text-wrap:pretty}
+.scan-blocks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
+.scan-block {text-align:center}
+.scan-block strong {font-size:clamp(18px,5.25cqi,34px);font-weight:550;letter-spacing:-.05em;line-height:1.1}
+.scan-block:last-child strong,.scan-diff strong {color:#006843}
+.scan-columns {position:relative;display:flex;align-items:end;gap:2%;height:clamp(90px,22cqi,147px);border-bottom:1px solid #799e8e;margin-top:8px}
+.scan-columns span {flex:1;background:#8bbfa7;border-radius:3px 3px 0 0}
+.scan-block:last-child span[title] {background:#26936b}
+.scan-columns i {position:absolute;width:100%;border-top:2px solid #00452e;box-shadow:0 1px 0 #e0efe675;pointer-events:none}
+.scan-dates {font:450 clamp(10px,2.28cqi,13px)/1.4 var(--font-geist-mono);color:#365646;margin:9px auto 20px;letter-spacing:-.035em}
+.scan-dates span {white-space:nowrap}
+.scan-diff {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 0 17px;border-top:1px solid #16503633;font-size:clamp(13px,2.8cqi,15px)}
+.scan-diff strong {font-weight:580;font-size:clamp(19px,4.2cqi,25px);letter-spacing:-.04em}
+@media (prefers-reduced-motion:no-preference) {
+ .scan-columns span {transition:height .3s ease}
+ .scan-columns i {transition:bottom .3s ease}
+}
+@container(max-width:455px) {
+ .scan-chart figcaption {padding-top:18px}
+ .scan-chart [role=group] {width:100%}
+ .scan-chart button {flex:1 0 auto;padding:0 4px;font-size:13px}
+ .scan-unit {margin:16px 0 13px}
+}
+@container(max-width:325px) {
+ .scan-dates {max-width:8ch;text-wrap:balance;margin-bottom:14px}
+ .scan-chart button {font-size:12px}
+ .scan-blocks {gap:3%}
+}

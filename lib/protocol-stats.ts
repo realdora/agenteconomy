@@ -223,16 +223,12 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
   }
 }
 
+// No fallback figures here on purpose: stale numbers presented as live is the
+// exact failure mode this module exists to remove. A failed read throws, so ISR
+// keeps the last good page.
 export async function getProtocolStats(slug: string): Promise<ProtocolStats | null> {
-  try {
-    const d = slug === "masumi" ? await getActivityWeb() : await getActivityFeed();
-    if (!d) return null;
-    const c = slug === "erc-8004" || slug === "virtuals-acp" ? await getCoverage() : null;
-    return buildStats(slug, d, c);
-  } catch {
-    // No fallback figures here on purpose: stale numbers presented as live is the
-    // exact failure mode this module exists to remove. The page renders the prose
-    // and points at /data instead.
-    return null;
-  }
+  const d = slug === "masumi" ? await getActivityWeb() : await getActivityFeed();
+  if (!d) throw new Error("web-sources.json is unavailable");
+  const c = slug === "erc-8004" || slug === "virtuals-acp" ? await getCoverage() : null;
+  return buildStats(slug, d, c);
 }

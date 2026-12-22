@@ -1,5 +1,5 @@
 import { ArchiveMark, IssuePrint } from "@/components/reports/Print";
-import { pageMetadata } from "@/lib/seo";
+import { pageJsonLd, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -25,6 +25,15 @@ export default async function ReportsIndex() {
     .map(ym => buildMonthlyReport(ym, ctx))
     .filter(report => report !== null);
 
+  const list = {
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: [latest, ...archive].filter(Boolean).map((r, i) => ({
+        "@type": "ListItem", position: i + 1, url: `${SITE}/reports/${r.ym}`,
+        name: `State of the Agent Economy — ${r.monthName}`,
+      })),
+    },
+  };
   const payments = latest?.metrics.find(m=>m.id==="x402Txs");
   const volume = latest?.metrics.find(m=>m.id==="x402Volume");
   return (
@@ -79,6 +88,7 @@ export default async function ReportsIndex() {
         </aside>
       </main>
       <FooterSection />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageJsonLd("CollectionPage", "/reports", metadata, list) }} />
     </>
   );
 }

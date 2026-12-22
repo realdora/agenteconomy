@@ -1,7 +1,8 @@
-// Shared data plumbing for the /stats answer pages. Both feeds fetched with
-// hourly ISR — a stats page must never show a number older than the pipeline.
+// Shared data plumbing for the /stats answer pages. If a feed is down this
+// throws: ISR then keeps serving the last good page, and a deploy stops instead
+// of publishing gaps, 404s or an old snapshot.
 
-import { FALLBACK as WEB_FALLBACK, type WebSourcesData } from "./web-sources";
+import type { WebSourcesData } from "./web-sources";
 import { activityIndex } from "./activity";
 import { getActivityFeed, getActivityWeb } from "./activity-feed";
 import { getCoverage, type CoverageSummary } from "./coverage-feed";
@@ -10,7 +11,7 @@ import { getCoverage, type CoverageSummary } from "./coverage-feed";
 export type RawAgentData = any;
 
 export type StatsContext = {
-  data: RawAgentData | null;
+  data: RawAgentData;
   web: WebSourcesData;
   index: ReturnType<typeof activityIndex>;
   coverage: CoverageSummary;
@@ -18,11 +19,12 @@ export type StatsContext = {
 
 export async function getStatsContext(): Promise<StatsContext> {
   const [data, web, coverage] = await Promise.all([
-    getActivityFeed().catch(() => null),
+    getActivityFeed(),
     getActivityWeb(),
     getCoverage(),
   ]);
-  return { data, web: web ?? WEB_FALLBACK, coverage, index: activityIndex(data, web) };
+  if (!web) throw new Error("web-sources.json is unavailable");
+  return { data, web, coverage, index: activityIndex(data, web) };
 }
 
 export const fmt = (v: unknown): string => {

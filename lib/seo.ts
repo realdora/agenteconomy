@@ -30,3 +30,20 @@ export function pageMetadata(path: string, title: string, description: string): 
     },
   };
 }
+
+// Page-level structured data for the reference pages (about, methodology, reports).
+export function pageJsonLd(type: string, path: string, metadata: Metadata, extra: object = {}, more: object[] = []) {
+  const url = SITE_URL + path;
+  return safeJsonLd({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": type, "@id": url + "#page", url,
+        name: metadata.title, description: metadata.description, inLanguage: "en",
+        isPartOf: { "@id": SITE_URL + "/#website" }, publisher: { "@id": SITE_URL + "/#organization" },
+        ...extra,
+      },
+      ...more,
+    ],
+  });
+}

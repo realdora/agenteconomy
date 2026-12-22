@@ -17,7 +17,6 @@ import { getDisclosures } from "@/lib/commerce";
 
 import { feeds } from "@/lib/feed-catalog";
 import { getStatsContext } from "@/lib/stats-data";
-import { FALLBACK as WEB_FALLBACK } from "@/lib/web-sources";
 import { availableStatDocs, getStatDoc } from "@/lib/stats-registry";
 import { getReportCatalog, latestEdition, reportMonths } from "@/lib/report-catalog";
 
@@ -128,8 +127,6 @@ const createHandler = (claude: boolean) => createMcpHandler(
           const doc = slug && getStatDoc(slug);
           if (slug && !doc) return fail("Unknown statistic. Omit slug to list available questions.");
           const ctx = await getStatsContext();
-          // Never present bundled website fallback figures as a current answer.
-          if (!ctx.data || ctx.web === WEB_FALLBACK) return fail("A required source is unavailable. Try again later.");
           const docs = availableStatDocs(ctx);
           if (!doc) return ok({
             questions: docs.map(({ slug, question, topic }) => ({ slug, question, topic, url: SITE + "/stats/" + slug })),
@@ -144,7 +141,7 @@ const createHandler = (claude: boolean) => createMcpHandler(
             methodology: SITE + "/methodology",
             freshness: { webFeedStaleSections: ctx.web.staleSections ?? [], protocolFeedUpdatedAt: ctx.data.updatedAt },
           });
-        } catch { return fail("Statistic temporarily unavailable."); }
+        } catch { return fail("A required source is unavailable. Try again later."); }
       }),
     );
 

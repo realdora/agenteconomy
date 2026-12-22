@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 5174",
-    "build": "next build",
+    "build": "next build && node scripts/check-datasets.mjs",
     "start": "next start -H 127.0.0.1 -p 5174",
     "start:lan": "next start -H 0.0.0.0 -p 5174",
     "typecheck": "tsc --noEmit",
@@ -13,11 +13,11 @@
     "deploy": "vercel --prod --yes && node scripts/indexnow.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.26.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "mcp-handler": "^1.1.0",
-    "next": "^16.0.10",
+    "next": "^16.5.3",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "zod": "^3.25.76"
@@ -31,5 +31,10 @@
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "mcp-handler": {
+      "@modelcontextprotocol/sdk": "$@modelcontextprotocol/sdk"
+    }
   }
 }

@@ -1,4 +1,5 @@
 "use client";
+import { executionNote } from "@/lib/checkout-analysis";
 import {useState} from "react";
 import {evidence,research,stamp} from "@/lib/learn";
 export default function Study(){
@@ -19,7 +20,7 @@ export default function Study(){
     <div className="lab-evidence-list">{items.map(r=><details key={r.id} id={r.id}>
       <summary><span><img width="23" height="23" src={"/edition/org-"+r.company.toLowerCase()+".svg"} alt=""/>{r.company}</span>
         <span>{r.observed}</span><time dateTime={r.date}>{stamp(r.date)}</time><b aria-hidden="true"/></summary>
-      <div><p>{r.fact}</p><p><strong>Limit</strong> {r.limit}</p>
+      <div><p>{r.fact}</p><p><strong>Checkout evidence</strong> {executionNote(r.id)}.</p><p><strong>Limit</strong> {r.limit}</p>
         <a href={r.url}>Read the original disclosure ↗</a></div>
     </details>)}</div>
   </section>

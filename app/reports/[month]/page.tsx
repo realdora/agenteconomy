@@ -38,13 +38,15 @@ export async function generateMetadata({ params }: ReportPageProps): Promise<Met
   const share = shareDetails(edition);
   const { title, url: canonical } = share;
   const description = share.text.replace("\n", " · ");
+  // The title already names the month, so search results lead with the findings.
+  const summary = share.feature?.facts ?? description;
   // Keep the shared URL canonical. Crawlers in Preview can check the staged image.
   const base = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
     ? `https://${process.env.VERCEL_URL}` : SITE;
   const image = { url: base + share.image, width: 1200, height: 630, alt: share.alt };
   return {
     title,
-    description,
+    description: summary,
     alternates: { canonical },
     openGraph: {
       type: "article",

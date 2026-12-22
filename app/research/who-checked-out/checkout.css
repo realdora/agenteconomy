@@ -1,0 +1,95 @@
+.checkout .lab-intro {grid-template-columns:1.26fr 1fr;gap:6%;padding:36px 0 48px}
+.checkout .lab-intro h1 {font-size:clamp(28px,3.55vw,49px);margin-top:22px;text-wrap:balance}
+.checkout .lab-intro h1 em {display:block}
+.checkout .lab-intro p a {text-decoration:underline;text-underline-offset:3px}
+.checkout .lab-intro .lab-label {color:var(--green)}
+.checkout .shop-byline {font-size:14px;color:var(--muted)}
+.checkout .lab-columns {grid-template-columns:minmax(0,1fr) 25%;gap:10%}
+.checkout .lab-prose p strong {color:inherit;letter-spacing:-.02em}
+.checkout .lab-prose p em {font:italic 500 1em var(--font-geist-sans);color:inherit;letter-spacing:inherit}
+.checkout .lab-prose section {margin-bottom:46px;scroll-margin-top:24px}
+.checkout :is(.lab-study,.shop-split,.checkout-chart) a {color:var(--green);text-underline-offset:3px}
+.checkout .lab-metric {position:sticky;top:36px;background:none;border-top:1px solid var(--ink);border-radius:0;padding:16px 0}
+.checkout .lab-metric a {padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+.checkout .lab-metric .lab-label {margin-bottom:10px}
+.checkout-chart,.shop-split {background:#e2f0e9;padding:clamp(18px,2.4vw,32px);border-radius:14px;color:#143e32;font-size:14px;line-height:1.5}
+.checkout-chart figcaption,.shop-split figcaption {letter-spacing:-.03em;font-weight:600;font-size:clamp(18px,1.42vw,21px);line-height:1.23;margin-bottom:6px}
+.checkout-chart small,.shop-split small {display:block;margin-top:20px;color:#436458;font-size:13px;line-height:1.5}
+.shop-task {margin-top:19px;font-weight:510}
+.shop-task>div:first-child {display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.shop-task b,.shop-axis {font:500 14px/1.35 var(--font-geist-mono)}
+.shop-task>div:last-child {margin-top:6px;border-radius:2px;background:#d1e4d9}
+.shop-task i {display:block;background:#006747;height:12px;border-radius:2px}
+.shop-task:nth-last-child(3) i {background:#6d8d80}
+.shop-axis {margin-top:6px;display:flex;justify-content:space-between;color:#436458;font-size:11px}
+.checkout .lab-intro strong {letter-spacing:-.02em}
+.checkout .lab-prose .checkout-chart {margin:25px 0}
+.shop-key {margin:20px 0 12px;display:flex;gap:22px}
+.shop-key span,.shop-line {display:flex;align-items:center;gap:8px;font-size:14px}
+.shop-key span:before,.shop-line:before {content:"";width:10px;height:10px;border-radius:2px;background:#7aa695}
+.shop-key span+span:before,.shop-line:before {background:#006747}
+.shop-pair {margin-top:14px;font-weight:540}
+.shop-pair>div {display:flex;align-items:center;gap:9px;padding-right:44px;font:500 13px/1.26 var(--font-geist-mono);margin-top:4px}
+.shop-pair i {background:#7aa695;height:10px;border-radius:0 2px 2px 0;flex-shrink:0}
+.shop-pair div+div i {background:#006747}
+.shop-pair b {font-weight:550}
+.shop-split {margin:25px 0;background:#f0ede3;color:#30372e}
+.shop-stat {font-size:42px;font-weight:570;letter-spacing:-.055em;line-height:1.2;margin:16px 0}
+.shop-stat span {font-size:16px;letter-spacing:-.018em;font-weight:470}
+.shop-track {margin-bottom:16px;background:#b15728;border-radius:4px;overflow:hidden}
+.shop-track i {display:block;background:#006747;height:24px;border-right:2px solid #f0ede3}
+.shop-line b {margin-left:auto;font:550 14px/1.4 var(--font-geist-mono);white-space:nowrap}
+.shop-line+.shop-line {margin-top:6px}
+.shop-line+.shop-line:before {background:#b15728}
+.shop-line:before {flex-shrink:0}
+.shop-count {margin:28px 0;background:#e6f1eb;color:#113e31;border-radius:14px;padding:clamp(18px,2.2vw,30px);container-type:inline-size;scroll-margin-top:24px}
+.shop-count figcaption {font-size:clamp(19px,3.8cqi,23px);font-weight:575;line-height:1.2;letter-spacing:-.035em;text-wrap:pretty}
+.shop-count dl {margin:18px 0 14px;border-block:1px solid #134d362f}
+.shop-count dl>div {display:grid;grid-template-columns:1fr 44%;align-items:center;gap:14px;padding:15px 0}
+.shop-count dl>div+div {border-top:1px solid #134d361a}
+.shop-count dt {font-size:clamp(15px,2.5cqi,17px);line-height:1.35;letter-spacing:-.015em;font-weight:470;text-wrap:pretty}
+.shop-count dd {display:flex;align-items:center;gap:clamp(12px,3cqi,22px)}
+.shop-seven {flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.shop-seven i {background:#c6dfd2;height:13px;border-radius:3px}
+.shop-seven .filled {background:var(--green)}
+.shop-tally {font-variant-numeric:tabular-nums;font-weight:590;font-size:21px;line-height:1.1;white-space:nowrap}
+.shop-tally span {color:#465f54;font-size:15px;font-weight:450}
+.shop-count small {display:block;color:#385748;font-size:14px;line-height:1.55;text-wrap:pretty}
+@container(max-width:550px){
+ .shop-count dl>div {display:block;padding:13px 0}
+ .shop-count dd {margin-top:7px;gap:20px}
+ .shop-seven i {height:10px}
+ .shop-tally {font-size:18px}
+ .shop-tally span {font-size:14px}
+}
+.checkout .lab-prose .shop-conclusion {border-top:2px solid var(--green);padding-top:25px;margin-bottom:12px}
+.checkout .lab-study {border-top:1px solid var(--line);margin-top:35px}
+.checkout #method p {font-size:16px;line-height:1.65;color:#495147}
+@media(max-width:900px){
+ .checkout .lab-intro {grid-template-columns:1fr 1fr;gap:4%}
+ .checkout .lab-columns {gap:6%}
+}
+@media(max-width:760px){
+ .checkout .lab-intro {padding:23px 0 27px}
+ .checkout .lab-intro h1 {font-size:clamp(26px,7.4vw,48px);margin-top:13px}
+ .checkout .shop-byline {font-size:13px}
+ .checkout-chart {margin-top:24px}
+ .checkout .lab-metric {position:static;grid-row:auto}
+ .checkout .lab-columns {display:block}
+ .checkout .lab-columns:first-of-type .lab-metric {display:none}
+ .checkout .lab-prose section {margin-bottom:32px}
+ .shop-stat span {font-size:15px}
+ .shop-line,.shop-line b {font-size:13px}
+ .shop-stat {font-size:35px}
+ .checkout .lab-sources {margin-bottom:30px}
+}
+@media print{
+ .checkout .lab-metric,.checkout .lab-bread,.checkout .lab-trail,.checkout .copy-citation,.checkout .lab-result {display:none}
+ .checkout .lab-columns {display:block}
+ .checkout .lab-intro {display:grid;grid-template-columns:1fr 1fr}
+ .checkout .lab-intro h1 {font-size:36px}
+ .checkout .lab-prose p,.checkout #method p,.checkout .lab-intro p {font-size:11pt}
+ .checkout {width:100%;padding:0;print-color-adjust:exact}
+ .checkout figure,.shop-count,.checkout details,.checkout .lab-sources {break-inside:avoid}
+ .checkout h2 {break-after:avoid}
+}
