@@ -16,6 +16,8 @@ export const metadata = pageMetadata(path, title, description);
 
 export default async function Commerce() {
   const [web, entries] = await Promise.all([getActivityWeb(), getDisclosures()]);
+  // Keep serving the last good page while a feed is unreachable.
+  if (!web || !entries) throw new Error("Commerce feeds unavailable");
   const scan = commerceScan(web?.standardsAdoption);
   const collection = {
     "@context": "https://schema.org",
