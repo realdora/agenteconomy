@@ -50,7 +50,7 @@ export default function UcpStudy() {
         <section className="ucp-body" id="handoff">
           <header><span>Checkout</span><h2>How Google counts a $50 sale</h2></header>
           <div>
-            <p>For eligible products in the US, <a href={study.shopper}>Google offers two ways to pay</a>. Shoppers can finish their purchase on the store’s website or check out directly on Google.</p>
+            <p>In the US, <a href={study.shopper}>Google offers two ways to pay</a>. For eligible products from participating stores, shoppers can check out directly on Google. For other stores, they finish their purchase on the store’s website.</p>
             <p>Assume the shopper buys both shirts for $50 before tax. Here’s <a href={study.reporting}>what the retailer sees in Google’s reports</a> depending on where the shopper pays.</p>
             <table className="ucp-routes">
               <caption className="sr-only">How the retailer and Google record the same $50 purchase at two different checkouts</caption>
