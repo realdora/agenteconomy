@@ -54,6 +54,19 @@ The site is built to be read by machines as much as by people.
 MCP endpoint  https://agenteconomy.to/api/mcp
 ```
 
+### Search and API access
+
+Link readers to [the data guide](https://agenteconomy.to/data#mcp). Keep connection URLs as copyable text.
+Googlebot and Bingbot skip the MCP transports (`/api/mcp`, `/api/sse`, `/api/message`) and the
+submission endpoint (`/api/sources`), including query strings. The sitemap lists public pages.
+The six feeds, OpenAPI, `llms.txt`, and platform verification paths remain crawlable.
+
+These are crawler preferences. They do not change HTTP access. A GET to the stateless MCP
+endpoint returns 405 by design. Check a connection with the SDK before treating it as an outage.
+Run `node --test scripts/robots.test.mjs` and `node scripts/check-mcp.mjs http://127.0.0.1:5174`
+against a local build. After release, check the deployed `/robots.txt` and inspect the exact
+URL in Search Console. A previously discovered endpoint may still appear as excluded.
+
 ## Methodology
 
 On-chain metrics are built from public chain activity: pull public data, decode and normalize events, aggregate comparable metrics, publish `data.json`. Source metadata is exposed in the feed. The project rule is simple: every headline number traces to a feed, and nothing is fabricated. See [agenteconomy.to/methodology](https://agenteconomy.to/methodology).

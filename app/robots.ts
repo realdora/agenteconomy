@@ -1,10 +1,22 @@
 import type { MetadataRoute } from "next";
 
-// Every crawler is welcome, including AI search and training bots. One rule keeps
-// them on the same terms: a bot named in its own group ignores the "*" group.
+// Protocol transports and the submission form aren't search landing pages.
+// Match the exact path, query variants (including ?via=...) and trailing slash.
+// A bare prefix would also block unrelated names such as /api/mcp-guide.
+const servicePaths = ["/api/mcp", "/api/sse", "/api/message", "/api/sources"];
+const publicAccess = { allow: "/" };
+
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/" },
+    rules: [
+      // Named crawlers use their own group instead of inheriting "*".
+      {
+        userAgent: ["Googlebot", "bingbot"],
+        ...publicAccess,
+        disallow: servicePaths.flatMap(path => [path + "$", path + "?", path + "/"]),
+      },
+      { userAgent: "*", ...publicAccess },
+    ],
     sitemap: "https://agenteconomy.to/sitemap.xml",
   };
 }
