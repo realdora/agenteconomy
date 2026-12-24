@@ -22,6 +22,14 @@ const get = async (path) => {
 };
 try {
   assert.deepEqual(registry.remotes, [{type:"streamable-http",url:"https://agenteconomy.to/api/mcp"}]);
+  // Crawling policy must not turn protocol requests into HTML or redirects.
+  for (const suffix of ["", "?via=chatgpt", "?via=claude", "?via=gemini"]) {
+    const probe = await fetch(new URL("/api/mcp" + suffix, origin), {
+      headers: { Accept: "text/event-stream" }, redirect: "error",
+    });
+    assert.equal(probe.status, 405, suffix);
+    assert.equal((await probe.json()).jsonrpc, "2.0");
+  }
   const [icon] = registry.icons;
   const iconUrl = new URL(icon.src);
   assert.equal(iconUrl.origin, new URL(registry.remotes[0].url).origin);
