@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 const load = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const { featured, coverage, community, reviewed } = JSON.parse(load("content/citations.json"));
 
-test("featured marks identify six distinct publications in the archive", () => {
-  assert.deepEqual(featured, ["sygnum", "fireblocks", "weiss", "defiant", "insider", "eco"]);
+test("featured marks identify seven distinct publications in the archive", () => {
+  assert.deepEqual(featured, ["rothschild", "sygnum", "fireblocks", "weiss", "defiant", "insider", "eco"]);
   for (const id of [...featured, "cambrian"]) {
     const { logo } = coverage.find(item => item.id === id);
     assert.ok(logo.width > 0 && logo.height > 0);
@@ -34,4 +34,15 @@ test("citations have original links, a metric note and accurate date labels", ()
     } else assert.ok(community.includes(item));
   }
   assert.match(coverage.find(c => c.id === "cambrian").note, /ERC-8004/);
+});
+
+test("the asset manager links to its ERC-8004 footnote and the other additions stay in the directory", () => {
+  const item = coverage.find(c => c.id === "rothschild");
+  assert.equal(new URL(item.url).hostname, "am.eu.rothschildandco.com");
+  assert.equal(item.published, "2026-12-08");
+  assert.match(item.note, /Footnote 8.*ERC-8004/);
+  for (const id of ["goat-network", "ai-token-insights", "sinapsi", "agents-welcome"]) {
+    assert.ok([...coverage, ...community].some(c => c.id === id));
+    assert.ok(!featured.includes(id));
+  }
 });

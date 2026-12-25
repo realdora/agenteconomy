@@ -405,6 +405,7 @@
 .edition .citation-marks a{display:grid;place-items:center;min-height:52px;min-width:0;border-radius:2px}
 .edition .citation-marks img{height:auto;max-width:100%;opacity:.85;mix-blend-mode:multiply;transition:opacity .18s}
 .edition .citation-marks a:is(:hover,:focus-visible) img{opacity:1}
+.edition .cite-rothschild img{width:clamp(132px,13.4vw,183px)}
 .edition .cite-sygnum img{width:clamp(103px,10.4vw,145px)}
 .edition .cite-fireblocks img{width:clamp(112px,11.3vw,157px)}
 .edition .cite-weiss img{width:clamp(92px,9vw,126px);filter:grayscale(1) brightness(.15)}
@@ -418,6 +419,8 @@
 }
 @media(max-width:760px){
   .edition .citation-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px}
+  .edition .citation-marks .cite-rothschild{grid-column:1/-1}
+  .edition .cite-rothschild img{width:183px}
   .edition .cite-sygnum img{width:123px}
   .edition .cite-fireblocks img{width:133px}
   .edition .cite-weiss img{width:107px}

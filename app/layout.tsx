@@ -112,6 +112,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
           <div className="news-entries">
             <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+            <a href="/citations"><strong>Who cites our data?</strong><span>See how Rothschild &amp; Co Asset Management cited ERC-8004 registrations and how GOAT Network charted x402 payments.</span></a>
             <a href="/research"><strong>Two revised studies on AI shopping</strong><span>See why an AI-assisted sale can look like a click, and how AI shapes what people buy before they reach checkout.</span></a>
             <a href="/data/usage-v1"><strong>Check the terms before you reuse data</strong><span>See which license or terms apply to each source. Cloudflare Radar data carries a non-commercial license.</span></a>
             <a href="https://dashboard.agenteconomy.to/virtuals-acp"><strong>See when a figure was last verified</strong><span>Open the note beside a delayed or paused metric to check the date and see which figures are affected.</span></a>
@@ -119,7 +120,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <a href={study.path}><strong>{study.title}</strong><span>{study.finding}</span></a>
             <a href="/stats"><strong>Explore the new Stats directory</strong><span>Find a question, switch between charts and tables, and check the sources.</span></a>
             <a href="/data#mcp"><strong>Ask an AI assistant about the data</strong><span>Set up ChatGPT, Claude or Gemini to check figures and find the sources behind them.</span></a>
-            <a href="/citations"><strong>Who cites our data?</strong><span>Read how Sygnum Bank, Weiss Ratings and Cambrian used our data on agent payments and identities.</span></a>
             <a href="/reports/2026-11"><strong>Share November’s findings</strong><span>The new share card pairs payment and registration trends with Visa’s issuer figures.</span></a>
             <a href={DASHBOARD_URL + "/agent-supply"}><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
             <a href={DASHBOARD_URL + "/x402#activity"}><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>
