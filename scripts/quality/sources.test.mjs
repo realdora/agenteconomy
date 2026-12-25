@@ -98,7 +98,9 @@ test('historical Smithery and unavailable ACP do not mark fresh MCP or launches 
   assert.equal(src('agentSupply').publication,'snapshot')
   assert.equal(src('virtuals').publication,'snapshot')
   assert.equal(src('virtualsRegistrations').publication,'previous snapshot')
-  assert.equal(src('virtualsAggregates').publication,'previous snapshot')
+  assert.equal(src('virtualsAggregates').publication,'historical')
+  assert.equal(src('virtualsAggregates').asOf,w.virtuals.aggregates.asOf)
+  assert(!q.issues.some(i=>i.includes('aggregates')||i.includes('virtualsAggregates')))
   assert(!q.issues.some(i=>i.includes('smithery')))
 })
 test('a larger Bazaar tail gap needs a second matching, complete URL census',()=>{

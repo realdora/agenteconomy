@@ -1,3 +1,5 @@
+import {catalogErrors} from './catalog-health.mjs'
+import {historicalTotals} from './virtuals-history.mjs'
 import {radarIssues} from '../commerce/radar-state.mjs'
 import {acpWindow} from '../coverage/acp.mjs'
 import {x402ContractIssues} from '../dune/x402-contract.mjs'
@@ -21,23 +23,8 @@ export function inspect(d,w,e,tempo,today) {
   const smithery=w.agentSupply.smitheryMcpServers
   const smitheryDate=w.agentSupply.smitheryAsOf || w.agentSupply.asOf
   const historical=Number.isSafeInteger(smithery) && smithery>0 && valid(day(smitheryDate))
-  if(w.x402Services.uniqueProviders>w.x402Services.totalListings) errors.push('Bazaar totals inconsistent')
-  const cat=w.x402Services
-  if(cat.reportedTotal!==undefined || cat.unreturnedListings!==undefined) {
-    const duplicates=cat.duplicateListings??0, returned=cat.returnedListings??cat.totalListings
-    const scan=cat.walk, second=scan?.confirmation
-    const confirmedGap=duplicates===0 && cat.unreturnedListings>0 &&
-      cat.unreturnedListings<=Math.min(50,Math.floor(cat.reportedTotal/1000)) &&
-      scan?.limit===970 && second?.limit===990 && second.pages===Math.ceil(cat.reportedTotal/990) &&
-      scan.tailRechecked===true && scan.emptyNext===true && second.returned===returned &&
-      second.total===cat.reportedTotal && second.sha256===scan.sha256 && scan.distinctUrls===returned
-    if(!counts([cat.reportedTotal,cat.totalListings,cat.uniqueProviders,cat.unreturnedListings,duplicates,returned]) ||
-        !cat.uniqueProviders || (duplicates+cat.unreturnedListings>1 && !confirmedGap) ||
-        (duplicates && !(Number.isSafeInteger(cat.duplicateOffset) && cat.duplicateOffset>0 &&
-          cat.duplicateOffset<returned && cat.duplicateOffset%1000===0)) ||
-        cat.reportedTotal!==returned+cat.unreturnedListings || returned!==cat.totalListings+duplicates)
-      errors.push('Invalid Bazaar page reconciliation')
-  }
+  const cat=w.x402Services??{}
+  errors.push(...catalogErrors(cat))
   function check(rows,key,field,name) {
     if(!rows?.length || rows.some((r,i)=>!valid(r[key]) || (i && rows[i-1][key]>=r[key]) || !counts([r[field]])))
       errors.push(name+' invalid, unordered or duplicate observations')
@@ -67,7 +54,8 @@ export function inspect(d,w,e,tempo,today) {
   if(!mcp) issues.push('MCP cursor exhaustion unverified')
   for(const k of w.staleSections||[]) {
     if(k==='virtuals' && w.virtuals?.staleParts?.length) {
-      issues.push('Virtuals last confirmed values shown for '+w.virtuals.staleParts.join(', '))
+      const parts=w.virtuals.staleParts.filter(k=>k!=='aggregates'||!historicalTotals(w.virtuals))
+      if(parts.length)issues.push('Virtuals last confirmed values shown for '+parts.join(', '))
     } else issues.push(k+' failed on last refresh')
   }
   const reg=complete(d.erc8004Registry.daily,d.erc8004Registry.asOf,today)
@@ -138,17 +126,17 @@ export function inspect(d,w,e,tempo,today) {
   })
   add('virtuals','Virtuals API','Launched agents','Base, Solana and Ethereum','Chain totals',w.virtuals?.launchedAsOf || w.virtuals?.asOf)
   add('virtualsRegistrations','Virtuals ACP API','Registered agents','Platform scope','Reported total',w.virtuals?.acpAsOf || w.virtuals?.asOf)
-  add('virtualsAggregates','Virtuals ACP API','Sum of per-agent jobs','May count both parties','Page count',w.virtuals?.aggregates?.asOf,72)
+  if(historicalTotals(w.virtuals)) sources.push({
+    id:'virtualsAggregates',source:'Virtuals ACP API',metric:'Historical per-agent job and value totals',
+    limitation:'Some records may lack totals. A job may appear on both sides.',
+    check:'Last saved directory snapshot',reference:'scripts/fetch-web-sources.js',
+    asOf:w.virtuals.aggregates.asOf,freshness:'historical',publication:'historical',ttlHours:null
+  })
+  else add('virtualsAggregates','Virtuals ACP API','Sum of per-agent jobs','May count both parties','Page count',w.virtuals?.aggregates?.asOf,72)
   const catalogSource=sources.find(r=>r.id==='x402Services')
   if(catalogSource.publication==='previous snapshot') catalogSource.freshness='review'
   if(cat.walk!=null){
     const c=cat.walk
-    if(!counts([c.limit,c.pages,c.total,c.distinctUrls]) || c.limit<20 || c.limit>1000 || c.limit%10 ||
-       c.total!==cat.reportedTotal || c.total>200000 || c.pages!==Math.ceil(c.total/c.limit) ||
-       c.distinctUrls<cat.uniqueProviders || c.distinctUrls>cat.totalListings ||
-       c.headRechecked!==true || !/^[0-9a-f]{64}$/.test(c.sha256) ||
-       (cat.duplicateListings && (c.limit!==1000 || ![90,110,130,170,190].includes(c.crossWidth) || !(cat.duplicateOffset%c.crossWidth))))
-      errors.push('Bazaar catalog evidence inconsistent')
     catalogSource.check='Listing identities, URL digest, page widths, totals and first-page recheck'
     catalogSource.walk=c
   }

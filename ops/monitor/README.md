@@ -1,5 +1,15 @@
 # Daily data monitor (pilot)
 
+## December 25 · Catalog scans and historical observations
+
+The `2026-12-25-catalog-scans` policy reads the committed web snapshot on each successful Web Sources callback. The separate public snapshot check watches publication health. Monitor inspections, page builds and repeated callbacks never increment the collector's `x402CatalogCheck.failedScans`.
+
+- **Bazaar.** A small change in the reported count during an independent scan can use the existing single 60-second retry. Restart from the beginning with a 90-second recovery budget. Keep the last complete snapshot when validation fails. A single unstable scan with a valid snapshot under 24 hours old stays in status. Notify on the second failed scan or once the snapshot reaches 24 hours at inspection. Missing evidence, unverifiable failures and chain gaps remain actionable immediately.
+- **Virtuals.** Keep dated directory totals when the upstream returns null measurements. Continue checking registrations and launches independently. Only a complete validated walk restores current directory totals. Other API failures, malformed counts and missing archives still alert.
+- **ERC-8004.** Recheck exact pairs and show historical differences separately. Missing observations, changed discrepancies or a return of the repaired Elysium shortfall require review. The early reference in `scripts/quality/registry-review.mjs` is read-only. Never add the difference to the published total.
+
+After separate release approval, check the first normal Web Sources run for `x402CatalogCheck` and `virtuals.aggregateStatus` before updating the Worker. Preserve the active scheduler mode, triggers, secrets and receipt store. Verify status and deduplication after a natural callback. No manual collection or test email is needed.
+
 ## December 19 · Group email by source incident
 
 The proposed policy `2026-12-19-source-incidents` leaves every individual diagnostic visible in authenticated status. The failed refresh and overdue timestamp of a web section now share one email. The legacy ACP directory serves both registrations and aggregate scans, so the two age thresholds (54 and 72 hours) share a single incident with its initial fallback. Virtuals launches have their own API and alert separately. See the [source review](../audit/verification-20261219/README.md).

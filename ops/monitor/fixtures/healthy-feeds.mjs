@@ -14,6 +14,10 @@ export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
     baseAgentic:{totalTxs:10000},virtualsAcp:{totalMemos:10000},erc8004Registry:{totalAgents:10000},olas:{totalTxs:10000}
   }
   const web=Object.fromEntries(['agentTokens','x402Services','agentSupply','virtuals','devAdoption','masumi','solanaAgents','standardsAdoption','inferenceDemand','x402TokenSplit'].map(key=>[key,{asOf:iso}]))
+  web.updatedAt=iso
+  Object.assign(web.x402Services,{uniqueProviders:100,totalListings:5000,reportedTotal:5000,
+    returnedListings:5000,unreturnedListings:0,duplicateListings:0,
+    walk:{limit:1000,pages:5,total:5000,distinctUrls:5000,headRechecked:true,sha256:'b'.repeat(64)}})
   const weeks=[]
   for(let n=Date.parse('2026-07-06');n<=Date.parse(iso);n+=7*864e5)
     weeks.push({date:new Date(n).toISOString().slice(0,10),scanned:100,attempted:110,counts:{ucp:12,acp:2,ap2:0,x402:2,mpp:4}})
@@ -27,6 +31,9 @@ export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
     extensions[key]={asOf:end,daily:[{day:end}]}
     extensions.runs[key]={ok:true,collectedDay:iso.slice(0,10),window:{start:end,end}}
   }
+  extensions.erc8004Sources.daily[0].total=10
+  extensions.erc8004Sources.reconcile={mismatches:[],history:{from:end,through:end,comparedDays:1,
+    matchedDays:1,missing:[],mismatches:[]}}
   return {extensions,canonical,apex:structuredClone(canonical),dashboard:structuredClone(canonical),web,tempo:{updatedAt:iso},
     payaiSupported:{kinds:[{network:'solana',extra:{feePayer:'2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4'}}]},
     coinbaseRegistry:{source:`[Network.BASE]: [{ address: '${address}', tokens: [] }], [Network.SOLANA]: []`},

@@ -19,7 +19,8 @@
 
 import { checkedTokenSplit, displayTokenShare } from './dune/x402-contract.mjs'
 import { collectRadar } from './commerce/radar.mjs'
-import { collectCatalog, collectDownloads } from './quality/web-catalog.mjs'
+import { catalogCheck, collectCatalog, collectDownloads } from './quality/web-catalog.mjs'
+import { expectedArchive } from './quality/virtuals-history.mjs'
 import { collectSupply, collectVirtuals, historicalSmithery } from './quality/supply.mjs'
 import { writeFileSync, readFileSync } from 'fs'
 import { join, dirname } from 'path'
@@ -326,6 +327,8 @@ async function main() {
   out.staleSections = []
   let fulfilled = 0
   sections.forEach(([key], i) => {
+    if(key==='x402Services') out.x402CatalogCheck=catalogCheck(prev.x402CatalogCheck,results[i],
+      new Date().toISOString(),process.env.GITHUB_RUN_ID)
     if (results[i].status === 'fulfilled') { out[key] = results[i].value; fulfilled += 1 }
     else {
       console.warn(`::warning::${key} failed:`, results[i].reason?.message)
@@ -339,7 +342,8 @@ async function main() {
     }
   })
 
-  if (out.virtuals?.staleParts?.length && !out.staleSections.includes('virtuals')) out.staleSections.push('virtuals')
+  if (out.virtuals?.staleParts?.some(part=>part!=='aggregates'||!expectedArchive(out.virtuals)) &&
+      !out.staleSections.includes('virtuals')) out.staleSections.push('virtuals')
 
   if (fulfilled === 0) throw new Error('all web sources failed and no prior data to reuse')
 
@@ -371,7 +375,8 @@ async function main() {
   }
   if (out.virtuals) {
     console.log(`  Virtuals: ${out.virtuals.launchedAgents?.toLocaleString() ?? 'unavailable'} launched, ${out.virtuals.acpRegisteredAgents?.toLocaleString() ?? 'unavailable'} ACP agents` +
-      (out.virtuals.aggregates ? `, gross $${out.virtuals.aggregates.grossAgenticUsd.toLocaleString()}, ${out.virtuals.aggregates.totalJobs.toLocaleString()} jobs` : ''))
+      (out.virtuals.aggregateStatus==='verified' ? `, gross $${out.virtuals.aggregates.grossAgenticUsd.toLocaleString()}, ${out.virtuals.aggregates.totalJobs.toLocaleString()} jobs`
+        : `, directory totals: ${out.virtuals.aggregateStatus||'unverified'} (${out.virtuals.aggregates?.asOf||'no verified date'})`))
   }
   if (out.devAdoption) {
     console.log(`  dev adoption: ${out.devAdoption.totalWeeklyAvg4w.toLocaleString()} weekly downloads (4w avg, ${out.devAdoption.components.length} packages)`)
