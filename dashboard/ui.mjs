@@ -58,6 +58,7 @@ const newsPanel = `<aside id="whats-new" data-version="edition-research-1222" ar
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div class="news-entries">
     <button type="button" class="support-pin" data-creator aria-haspopup="dialog" aria-controls="creator"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+    <a href="${website}/citations"><strong>Who cites our data?</strong><span>See how Rothschild &amp; Co Asset Management cited ERC-8004 registrations and how GOAT Network charted x402 payments.</span></a>
     <a href="${website}/research"><strong>Two revised studies on AI shopping</strong><span>See why an AI-assisted sale can look like a click, and how AI shapes what people buy before they reach checkout.</span></a>
     <a href="${website}/data/usage-v1"><strong>Check the terms before you reuse data</strong><span>See which license or terms apply to each source. Cloudflare Radar data carries a non-commercial license.</span></a>
     <a href="https://dashboard.agenteconomy.to/virtuals-acp"><strong>See when a figure was last verified</strong><span>Open the note beside a delayed or paused metric to check the date and see which figures are affected.</span></a>
@@ -65,7 +66,6 @@ const newsPanel = `<aside id="whats-new" data-version="edition-research-1222" ar
     <a href="${website}/research/ucp-adoption"><strong>Why an AI-assisted sale can look like a click</strong><span>The Universal Commerce Protocol (UCP) lets shoppers fill a cart on Google and pay on a store’s website. Google’s cart transfer report can’t tell a sale from an abandoned cart.</span></a>
     <a href="${website}/stats"><strong>Explore the new Stats directory</strong><span>Find a question, switch between charts and tables, and check the sources.</span></a>
     <a href="${website}/data#mcp"><strong>Ask an AI assistant about the data</strong><span>Set up ChatGPT, Claude or Gemini to check figures and find the sources behind them.</span></a>
-    <a href="${website}/citations"><strong>Who cites our data?</strong><span>Read how Sygnum Bank, Weiss Ratings and Cambrian used our data on agent payments and identities.</span></a>
     <a href="${website}/reports/2026-11"><strong>Share November’s findings</strong><span>The new share card pairs payment and registration trends with Visa’s issuer figures.</span></a>
     <a href="/agent-supply"><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
     <a href="/x402#activity"><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>
@@ -102,6 +102,10 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
 <section class="press" aria-labelledby="cited-title">
   <div class="h"><span id="cited-title">Cited by</span><a class="press-all" href="${website}/citations">View all citations ${icon('open',13)}</a></div>
   <div class="press-marks">
+    <a class="cite-rothschild" href="https://am.eu.rothschildandco.com/en/news/blockchain-cryptography-under-scrutiny-adoption-accelerating/" target="_blank" rel="noopener noreferrer"
+      title="Rothschild &amp; Co Asset Management · Blockchain: Cryptography under scrutiny, adoption accelerating" aria-label="Rothschild &amp; Co Asset Management · Blockchain: Cryptography under scrutiny, adoption accelerating (opens in a new tab)">
+      <img src="/assets/rothschild-am.svg" alt="Rothschild &amp; Co Asset Management" width="241" height="43">
+    </a>
     <a class="cite-sygnum" href="https://www.sygnum.com/blog/2026/12/15/why-correspondent-banks-could-be-the-first-to-face-disruption-from-stablecoins/" target="_blank" rel="noopener noreferrer"
       title="Sygnum Bank · Why correspondent banks could be the first to face disruption from stablecoins" aria-label="Sygnum Bank · Why correspondent banks could be the first to face disruption from stablecoins (opens in a new tab)">
       <img src="/assets/sygnum.svg" alt="Sygnum Bank" width="638" height="108">

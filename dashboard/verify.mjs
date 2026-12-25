@@ -38,8 +38,10 @@ for (const [url,html] of pages) {
   assert.match(content,/<div class="news-entries">\s*<button [^>]*class="support-pin" data-creator [^>]*aria-controls="creator">/,url)
   const press = content.match(/<section class="press"[\s\S]*?<\/section>/)?.[0] ?? ''
   const sources = [...press.matchAll(/<a class="cite-([a-z]+)" href="(https:\/\/[^"]+)" target="_blank" rel="noopener noreferrer"/g)]
-  assert.deepEqual(sources.map(m=>m[1]),['sygnum','fireblocks','weiss','defiant','insider','eco'],url)
-  assert.equal(new Set(sources.map(m=>new URL(m[2]).hostname)).size,6,url)
+  assert.deepEqual(sources.map(m=>m[1]),['rothschild','sygnum','fireblocks','weiss','defiant','insider','eco'],url)
+  assert.equal(new Set(sources.map(m=>new URL(m[2]).hostname)).size,sources.length,url)
+  assert.equal(new URL(sources[0][2]).hostname,'am.eu.rothschildandco.com',url)
+  assert.match(press, /src="\/assets\/rothschild-am\.svg"/, url)
   const archive = press.match(/class="press-all" href="([^"]+)"/)?.[1]
   assert.ok(archive && new URL(archive).pathname==='/citations' && content.includes('href="'+archive+'"><strong>Who cites our data?</strong>'),url)
   const home = new URL('/', archive).href
