@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {collectCatalog,collectDownloads,retryDelay} from './web-catalog.mjs'
+import {collectCatalog,collectDownloads,retryDelay,urlDigest} from './web-catalog.mjs'
 
 const now=Date.parse('2026-12-14T09:00:00Z')
 const fixture=(request,delays=[])=>({request,clock:()=>now,wait:async ms=>delays.push(ms)})
@@ -131,18 +131,18 @@ test('long cooldown, gaps in npm days and invalid PyPI counts reject the section
   }
 })
 // Simulate different revisions in upstream offset caches.
-function mixedPages(change=()=>{},missing=3) {
-  const total=6200
-  const rows=Array.from({length:total-missing},(_,i)=>({resource:'https://h'+i%4+'.example/'+i}))
+const resource=i=>'https://h'+i%4+'.example/'+i
+function mixedPages(change=()=>{},missing=3,{total=6200,shift=2910,delays=[]}={}) {
+  const rows=Array.from({length:total-missing},(_,i)=>({resource:resource(i)}))
   return fixture(async url=>{
     const p=new URL(url).searchParams, limit=Number(p.get('limit')),offset=Number(p.get('offset'))
     let items=rows.slice(offset,offset+limit)
     if(limit===1000 && offset===1000)items[1]=rows[999]
-    if(limit===970 && offset===2910)items=rows.slice(offset-8,offset-8+limit)
+    if(limit===970 && offset===shift)items=rows.slice(offset-8,offset-8+limit)
     const result={pagination:{limit,offset,total},items}
     change(result,limit,offset)
     return Response.json(result)
-  })
+  },delays)
 }
 test('repair a shifted block only between matching anchors, independently verify a small gap',async()=>{
   const res=await collectCatalog(mixedPages())
@@ -154,7 +154,7 @@ test('repair a shifted block only between matching anchors, independently verify
   assert.equal(full.totalListings,6200)
   assert.equal(full.walk.confirmation,undefined)
 })
-test('reject moving anchors, conflicting URL sets, changed totals, interior holes and large gaps',async()=>{
+test('reject moving anchors, conflicting URL sets, changed totals, holes next to a shifted block and large gaps',async()=>{
   for(const mutate of [
     (p,l,o)=>{if(l===990 && o===990)p.items[949]={resource:'https://other.example/'}},
     (p,l,o)=>{if(l===990 && !o)p.items[0]={resource:'https://other.example/'}},
@@ -163,4 +163,117 @@ test('reject moving anchors, conflicting URL sets, changed totals, interior hole
     (p,l,o)=>{if(l===970 && o>=6200)p.items.push({resource:'https://other.example/'})}
   ]) await assert.rejects(collectCatalog(mixedPages(mutate)),/Bazaar/)
   await assert.rejects(collectCatalog(mixedPages(undefined,7)),/incomplete/)
+})
+
+test('53,806 listings: refill offset 52380 with two aligned reads, independently of a shift at 32010',async()=>{
+  const total=53806, calls=[], delays=[]
+  const result=await collectCatalog(mixedPages((page,limit,offset)=>{
+    calls.push([limit,offset])
+    assert.equal(offset%limit,0)
+    if(limit===970 && offset===52380)page.items.splice(400,2)
+  },0,{total,shift:32010,delays}))
+  assert.equal(calls.filter(([l,o])=>l===970 && o===52380).length,3)
+  assert.deepEqual(calls.filter(([l])=>l===980),[[980,51940],[980,52920]])
+  assert.deepEqual(calls.slice(-3),[[970,0],[970,53350],[970,54320]])
+  assert.deepEqual(result.walk.refilledPages,[{offset:52380,missing:2,limit:980}])
+  assert.deepEqual(result.walk.repairs,[32010])
+  assert.equal(result.walk.sha256,urlDigest(Array.from({length:total},(_,i)=>resource(i))))
+  assert.deepEqual([result.totalListings,result.unreturnedListings,result.duplicateListings,result.uniqueProviders],
+    [total,0,0,4])
+  assert(!delays.includes(60000))
+})
+
+test('a refill cannot disguise changed neighbors, revised records, duplicate URLs or bad pagination',async()=>{
+  for(const fault of ['left','right','partial','duplicate','total','overrun','adjacent']){
+    const delays=[]
+    const opts=mixedPages((page,limit,offset)=>{
+      if(limit===970 && (offset===1940 || (fault==='adjacent' && offset===2910)))page.items.pop()
+      if(limit!==940)return
+      const at={left:1908,right:2941,partial:2480}[fault]
+      if(at>=offset && at<offset+limit)page.items[at-offset]={...page.items[at-offset],price:2}
+      if(offset!==2820)return
+      if(fault==='duplicate')page.items[2909-offset]={resource:resource(42)}
+      if(fault==='total')page.pagination.total++
+      if(fault==='overrun')page.items.push({resource:resource(9999)})
+    },0,{shift:null,delays})
+    await assert.rejects(collectCatalog(opts),/Bazaar/,fault)
+    assert.equal(delays.filter(d=>d===60000).length,['duplicate','overrun'].includes(fault)?1:0,fault)
+  }
+})
+
+test('an empty interior page can be replaced, but a tail gap still needs the matching second census',async()=>{
+  for(const conflict of [false,true]){
+    const attempt=collectCatalog(mixedPages((p,l,o)=>{
+      if(l===970 && o===1940)p.items=[]
+      if(l===990 && o===1980)p.items.pop()
+      if(conflict && l===990 && o===3960)p.items[1]={resource:resource(9999)}
+    },3,{shift:null}))
+    if(conflict)await assert.rejects(attempt,/independent URL sets differ/)
+    else {
+      const result=await attempt
+      assert.deepEqual(result.walk.refilledPages,[{offset:1940,missing:970,limit:940}])
+      assert.deepEqual(result.walk.confirmation.refilledPages,[{offset:1980,missing:1,limit:950}])
+      assert.equal(result.walk.confirmation.sha256,result.walk.sha256)
+      assert.equal(result.unreturnedListings,3)
+    }
+  }
+})
+
+test('a residual duplicate or incomplete refill gets one delayed scan from zero, never a union',async()=>{
+  for(const fault of ['repeat','short','persistent']){
+    const delays=[], after=[]
+    const attempt=collectCatalog(mixedPages((page,limit,offset)=>{
+      if(delays.includes(60000)) {
+        after.push([limit,offset])
+        if(fault!=='persistent')return
+      }
+      if(limit===970 && offset===1940){
+        if(fault==='short')page.items.pop()
+        else page.items[3]={resource:resource(100),price:3}
+      }
+      if(fault==='short' && limit===940 && offset===2820)page.items.pop()
+    },0,{shift:null,delays}))
+    if(fault==='persistent')await assert.rejects(attempt,/repeated resources/)
+    else {
+      const result=await attempt
+      assert.equal(result.walk.delayedRetryMs,60000)
+      assert.equal(result.walk.refilledPages,undefined)
+      assert.equal(result.walk.sha256,urlDigest(Array.from({length:6200},(_,i)=>resource(i))))
+    }
+    assert.equal(delays.filter(d=>d===60000).length,1)
+    assert.deepEqual(after[0],[970,0])
+    assert.equal(after.filter(([l,o])=>l===970 && o===1940).length,1)
+  }
+})
+
+test('a tail overrun gets a fresh census, never silent truncation to the reported total',async()=>{
+  const delays=[]
+  const result=collectCatalog(mixedPages((p,l,o)=>{
+    if(l===970 && o===5820)for(let i=0;i<5;i++)p.items.push({resource:resource(6200+i)})
+  },0,{shift:null,delays}))
+  await assert.rejects(result,/expected 380, got 385/)
+  assert.equal(delays.filter(d=>d===60000).length,1)
+})
+
+test('a concurrent upstream cooldown wins over a repairable hole, and the extra scan has a deadline',async()=>{
+  for(const cooldown of [true,false]){
+    let time=now
+    const delays=[]
+    const opts=mixedPages((p,l,o)=>{
+      if(l===970 && o===970) {
+        if(cooldown)p.items.pop()
+        else p.items[7]={resource:resource(1)}
+      }
+    },0,{shift:null,delays})
+    const request=opts.request
+    opts.clock=()=>time
+    opts.request=async url=>{
+      if(cooldown && url.endsWith('limit=970&offset=1940'))
+        return new Response('',{status:429,headers:{'retry-after':'120'}})
+      if(delays.includes(60000))time+=90001
+      return request(url)
+    }
+    await assert.rejects(collectCatalog(opts),cooldown?/cooldown/:/recovery time exhausted/)
+    assert.equal(delays.includes(60000),!cooldown)
+  }
 })
