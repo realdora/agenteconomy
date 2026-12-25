@@ -27,7 +27,8 @@ the reporting organization. Source links are in `dashboard/disclosures.json`.
 
 ## Citations added December 2026
 
+- Rothschild & Co Asset Management, [official masthead](https://am.eu.rothschildandco.com/img/logo.svg) from the [article citing ERC-8004 in footnote 8](https://am.eu.rothschildandco.com/en/news/blockchain-cryptography-under-scrutiny-adoption-accelerating/).
 - Sygnum, [vector wordmark](https://wp.logos-download.com/wp-content/uploads/2023/02/Sygnum_Digital_Banking_Logo.svg) framed to the visible artwork and compared with the [joint release with PKB](https://www.pkb.ch/wp-content/uploads/2024/03/20230312_PKB-SYGNUM-Press-Release_EN-1.pdf).
 - Weiss Ratings, [official masthead](https://cdn.weissratings.com/website/media/production/logos/logo.svg?rv=2026.12.18.0854).
 
-Match the website’s six featured publishers in `content/citations.json`. Each logo links to the original coverage. The website hosts the full list at `/citations`.
+Match the website’s seven featured publishers in `content/citations.json`. Each logo links to the original coverage. The website hosts the full list at `/citations`.
