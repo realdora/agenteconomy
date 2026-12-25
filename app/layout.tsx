@@ -115,7 +115,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <a href="/citations"><strong>Who cites our data?</strong><span>See how Rothschild &amp; Co Asset Management cited ERC-8004 registrations and how GOAT Network charted x402 payments.</span></a>
             <a href="/research"><strong>Two revised studies on AI shopping</strong><span>See why an AI-assisted sale can look like a click, and how AI shapes what people buy before they reach checkout.</span></a>
             <a href="/data/usage-v1"><strong>Check the terms before you reuse data</strong><span>See which license or terms apply to each source. Cloudflare Radar data carries a non-commercial license.</span></a>
-            <a href="https://dashboard.agenteconomy.to/virtuals-acp"><strong>Current figures and historical data</strong><span>Check the last Bazaar refresh, see which Virtuals totals are historical and review past ERC-8004 differences.</span></a>
+            <a href={DASHBOARD_URL + "/virtuals-acp"}><strong>Current figures and historical data</strong><span>Check the last Bazaar refresh, see which Virtuals totals are historical and review past ERC-8004 differences.</span></a>
             <a href="/#overview"><strong>A roomier mobile menu</strong><span>Tap anywhere on a row to open a section. On short landscape screens, the menu fits in two columns.</span></a>
             <a href={study.path}><strong>{study.title}</strong><span>{study.finding}</span></a>
             <a href="/stats"><strong>Explore the new Stats directory</strong><span>Find a question, switch between charts and tables, and check the sources.</span></a>
