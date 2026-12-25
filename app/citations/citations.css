@@ -12,6 +12,7 @@
 .ref-row{display:grid;grid-template-columns:16% minmax(0,1fr) max-content 22px;gap:clamp(20px,2.6vw,42px);align-items:center;padding:27px 2px;border-bottom:1px solid var(--line)}
 .ref-publisher{display:flex;align-items:center;letter-spacing:-.03em;font-size:17px;font-weight:585;line-height:1.2}
 .ref-publisher img{height:auto;max-width:84%;mix-blend-mode:multiply;opacity:.9}
+.ref-publisher.cite-rothschild img{max-width:100%}
 .ref-publisher.cite-insider img{width:72px}
 .ref-publisher.cite-eco img{width:75px}
 .ref-publisher.cite-cambrian img{width:145px;filter:brightness(.16) grayscale(1)}

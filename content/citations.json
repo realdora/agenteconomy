@@ -1,6 +1,7 @@
 {
-  "reviewed": "2026-12-19",
+  "reviewed": "2026-12-25",
   "featured": [
+    "rothschild",
     "sygnum",
     "fireblocks",
     "weiss",
@@ -9,6 +10,14 @@
     "eco"
   ],
   "coverage": [
+    {
+      "id": "goat-network",
+      "publisher": "GOAT Network",
+      "url": "https://www.goat.network/news/the-state-of-agent-payments-2026",
+      "title": "The State of Agent Payments 2026",
+      "note": "GOAT Network used our monthly x402 figures to chart how transaction counts and transfer volume changed over 2026.",
+      "published": "2026-12-21"
+    },
     {
       "id": "weiss",
       "publisher": "Weiss Ratings",
@@ -34,6 +43,27 @@
         "width": 638,
         "height": 108
       }
+    },
+    {
+      "id": "rothschild",
+      "publisher": "Rothschild & Co Asset Management",
+      "url": "https://am.eu.rothschildandco.com/en/news/blockchain-cryptography-under-scrutiny-adoption-accelerating/",
+      "title": "Blockchain: Cryptography under scrutiny, adoption accelerating",
+      "note": "Footnote 8 cites our count of 2.37 million ERC-8004 registrations across 24 blockchains on December 1, 2026.",
+      "published": "2026-12-08",
+      "logo": {
+        "file": "rothschild-am.svg",
+        "width": 241,
+        "height": 43
+      }
+    },
+    {
+      "id": "ai-token-insights",
+      "publisher": "AI Token Insights",
+      "url": "https://www.aitokeninsights.com/data/x402-agent-payments/",
+      "title": "x402 agent payments: cumulative settlement",
+      "note": "AI Token Insights used our x402 transaction counts and transfer volume to calculate the average amount per transaction.",
+      "published": "2026-12-03"
     },
     {
       "id": "eco",
@@ -102,6 +132,22 @@
     }
   ],
   "community": [
+    {
+      "id": "agents-welcome",
+      "publisher": "Agents Welcome",
+      "url": "https://agentswelcome.dev/updates",
+      "title": "Changelog",
+      "note": "The December 23 update explains how the expansion of our x402 coverage from seven chains to twelve affects comparisons with July.",
+      "updated": "2026-12-23"
+    },
+    {
+      "id": "sinapsi",
+      "publisher": "Sinapsi",
+      "url": "https://sinapsi.wiki/w/agent-economy/p/overview/",
+      "title": "How Do AI Agents Pay Each Other and Get Paid?",
+      "note": "Sinapsi cites our x402 totals and explains why some transfers, including tests and repeat calls, may never lead to a purchase.",
+      "updated": "2026-12-21"
+    },
     {
       "id": "dev",
       "publisher": "Nightshift on DEV",

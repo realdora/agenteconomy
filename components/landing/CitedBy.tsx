@@ -2,8 +2,8 @@ import citations from "@/content/citations.json";
 
 const featured = citations.featured.map(id => {
   const item = citations.coverage.find(entry => entry.id === id);
-  if (!item) throw new Error(`Missing featured citation ${id}`);
-  return item;
+  if (!item?.logo) throw new Error(`Missing featured citation ${id}`);
+  return { ...item, logo: item.logo };
 });
 
 export function CitedBy() {

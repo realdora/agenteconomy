@@ -36,7 +36,7 @@ export async function GET() {
     "",
     "## Learn and original research", "",
     `- [Original research](${BASE}/research): Studies of agent payments and adoption with downloadable evidence.`,
-    `- [Citations](${BASE}/citations): Original articles and research using AgentEconomy figures, including Sygnum Bank, Weiss Ratings and Cambrian.`,
+    `- [Citations](${BASE}/citations): Original articles and research using AgentEconomy figures, including Rothschild & Co Asset Management, Sygnum Bank and Weiss Ratings.`,
     `- [Learn](${BASE}/learn): Guides to agent data, commerce and payments.`,
     `- [${study.title}](${BASE}${study.path}): ${study.finding} [24 weekly UCP web scans](${BASE}${study.path}/evidence.csv). Published ${study.published}. Revised ${study.revised}.`,
     `- [${research.title}](${BASE}${research.path}): ${research.summary} Updated ${research.revised}.`,

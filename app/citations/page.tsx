@@ -5,7 +5,7 @@ import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 import "./citations.css";
 
 const title = "Citations of AgentEconomy data | Research and reporting";
-const description = "Read how Sygnum Bank, Weiss Ratings, Fireblocks and other publishers use AgentEconomy data on x402 payments and ERC-8004 registrations.";
+const description = "See how Rothschild & Co Asset Management, Sygnum Bank and other publishers use AgentEconomy data on AI agent payments and registrations.";
 export const metadata = pageMetadata("/citations", title, description);
 
 type Citation = {
@@ -42,6 +42,7 @@ const structured = {
         "@type": "CreativeWork",
         url: entry.url,
         name: entry.title,
+        publisher: { "@type": "Organization", name: entry.publisher },
         datePublished: entry.published,
         dateModified: entry.updated,
       },
