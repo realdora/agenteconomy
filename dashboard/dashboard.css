@@ -95,6 +95,11 @@ h1{font-size:29px}h2{font-size:19px;letter-spacing:-.025em}
 .hbar{padding:10px 0;gap:15px;font-size:13px}.hbar .lbl{width:185px;overflow-wrap:anywhere}.track{flex:1;height:9px;border-radius:3px;background:#f1f1ea}.fill{height:100%;border-radius:inherit;background:#25aa7a}.val{width:115px;text-align:right;font-size:13px;font-weight:550}
 .fnote{color:#595f56;line-height:1.75;font-size:13px;max-width:880px}
 .fnote ul{padding-left:17px}.fnote li{margin-top:7px}.fnote li::marker{color:var(--brand)}
+.registry-review{max-width:660px;font-size:13px;line-height:1.55;color:var(--muted);margin-top:12px}
+.registry-review summary{cursor:pointer;color:var(--brand);font-weight:550;padding:12px 0}
+.registry-review table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(11px,3vw,13px)}
+.registry-review th,.registry-review td{padding:7px 2px;text-align:right;border-bottom:1px solid var(--line);font-weight:450}
+.registry-review th:first-child{text-align:left}
 .pn,.foot{border-top:1px solid var(--line);margin-top:36px;padding-top:21px;font-weight:530;font-size:13px;color:var(--brand)}
 .foot{gap:20px;font-size:12px;color:var(--muted)}.foot a:first-child{margin-right:auto;display:flex;gap:6px;align-items:center}
 table{width:100%;border-collapse:collapse;font-size:13px}

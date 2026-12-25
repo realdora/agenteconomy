@@ -157,3 +157,23 @@ test('a directory reset holds the previous registration count and does not walk 
     assert.equal(r.launchedAgents,120)
   }
 })
+
+test('null totals archive only the saved directory, then a complete walk restores the metric',async()=>{
+  const scan=(prev,other)=>collectVirtuals(prev,options(async url=>url.includes('fields')
+    ?{...total(2),data:[agent(1),other]}:total(url.includes('filters')?40:2)))
+  const bad=await scan(previous,{...agent(2),totalJobCount:null,successfulJobCount:1127})
+  assert.equal(bad.aggregateStatus,'historical')
+  assert.equal(bad.aggregateProblem,'missing-fields')
+  assert.deepEqual(bad.aggregates,previous.aggregates)
+  assert.equal(bad.acpAsOf,now)
+  const good=await scan(bad,agent(2))
+  assert.equal(good.aggregateStatus,'verified')
+  assert.equal(good.aggregateProblem,undefined)
+  assert.equal(good.aggregates.totalJobs,6)
+  assert.deepEqual(good.staleParts,[])
+  const corrupt=await scan(previous,{...agent(2),totalJobCount:null,grossAgenticAmount:-1})
+  assert.equal(corrupt.aggregateProblem,'unverified')
+  const cold=await scan({}, {...agent(2),totalJobCount:null})
+  assert.equal(cold.aggregateStatus,'unavailable')
+  assert.equal(cold.aggregates,undefined)
+})

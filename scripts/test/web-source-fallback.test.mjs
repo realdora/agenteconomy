@@ -16,6 +16,7 @@ test('failed web sections stay dated while an independent mirror refreshes even 
   const local=file=>join(dir,file)
   for(const name of ['public/data.json','scripts/fetch-web-sources.js','scripts/dune/x402-contract.mjs',
     'scripts/quality/supply.mjs','scripts/quality/web-catalog.mjs','scripts/quality/registry-walk.mjs',
+    'scripts/quality/virtuals-history.mjs',
     ...['radar.mjs','radar-state.mjs','radar-seed.json','watch.mjs','sources.mjs'].map(k=>'scripts/commerce/'+k)]){
     mkdirSync(dirname(local(name)),{recursive:true})
     copyFileSync(join(root,name),local(name))
@@ -28,6 +29,7 @@ test('failed web sections stay dated while an independent mirror refreshes even 
   prev.agentSupply.smitheryAsOf='2000-01-01T00:00:00Z'
   delete prev.commerceMonitor
   delete prev.x402TokenSplit
+  delete prev.x402CatalogCheck
   const fixture=[
     'globalThis.fetch=async()=>new Response("",{status:429,headers:{"retry-after":"3600"}})',
     'globalThis.setTimeout=(fn)=>setImmediate(fn)',
@@ -40,6 +42,8 @@ test('failed web sections stay dated while an independent mirror refreshes even 
     writeFileSync(local('public/web-sources.json'),JSON.stringify(prev))
     execFileSync(process.execPath,['offline.mjs'],{cwd:dir,env:{},timeout:12000,stdio:'pipe'})
     const out=read(local('public/web-sources.json'))
+    assert.equal(out.x402CatalogCheck.failedScans,1)
+    assert.equal(out.x402CatalogCheck.problem,'unverified')
     for(const key of ['devAdoption','x402Services']){
       assert(out.staleSections.includes(key))
       assert.deepEqual(out[key],prev[key])

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {collectCatalog,collectDownloads,retryDelay,urlDigest} from './web-catalog.mjs'
+import {catalogCheck,collectCatalog,collectDownloads,retryDelay,urlDigest} from './web-catalog.mjs'
 
 const now=Date.parse('2026-12-14T09:00:00Z')
 const fixture=(request,delays=[])=>({request,clock:()=>now,wait:async ms=>delays.push(ms)})
@@ -197,7 +197,7 @@ test('a refill cannot disguise changed neighbors, revised records, duplicate URL
       if(fault==='overrun')page.items.push({resource:resource(9999)})
     },0,{shift:null,delays})
     await assert.rejects(collectCatalog(opts),/Bazaar/,fault)
-    assert.equal(delays.filter(d=>d===60000).length,['duplicate','overrun'].includes(fault)?1:0,fault)
+    assert.equal(delays.filter(d=>d===60000).length,['duplicate','overrun','total'].includes(fault)?1:0,fault)
   }
 })
 
@@ -275,5 +275,66 @@ test('a concurrent upstream cooldown wins over a repairable hole, and the extra 
     }
     await assert.rejects(collectCatalog(opts),cooldown?/cooldown/:/recovery time exhausted/)
     assert.equal(delays.includes(60000),!cooldown)
+  }
+})
+
+test('one new census for drift in either independent width, including a one-short tail',async()=>{
+  for(const width of [970,990]) {
+    const delays=[],after=[],total=54943
+    const result=await collectCatalog(mixedPages((p,l,o)=>{
+      if(delays.includes(60000))after.push([l,o])
+      else if(l===width && o===(width===970?54320:15840)){
+        p.pagination.total--
+        if(width===970)p.items.pop()
+      }
+    },width===990?1:0,{total,shift:null,delays}))
+    assert.equal(delays.filter(d=>d===60000).length,1)
+    assert.deepEqual(after[0],[970,0])
+    assert.equal(result.walk.restartedAfterDrift.observed,54942)
+    assert.equal(result.walk.restartedAfterDrift.expected,54943)
+    assert.equal(result.walk.limit,970)
+    assert.equal(result.totalListings,width===990?54942:54943)
+    if(width===990)assert.equal(result.walk.confirmation.sha256,result.walk.sha256)
+  }
+})
+test('a change between the two independent scans restarts both from scratch',async()=>{
+  const delays=[]
+  const result=await collectCatalog(mixedPages((p,l,o)=>{
+    if(l===990 && !o && !delays.includes(60000))p.pagination.total++
+  },1,{shift:null,delays}))
+  assert.equal(delays.filter(d=>d===60000).length,1)
+  assert.deepEqual(result.walk.restartedAfterDrift,{limit:990,offset:0,expected:6200,observed:6201})
+  assert.equal(result.walk.confirmation.sha256,result.walk.sha256)
+})
+test('continuous drift stops after one retry and keeps an auditable scan count',async()=>{
+  const delays=[]
+  const result=await Promise.allSettled([collectCatalog(mixedPages((p,l,o)=>{
+    if(l===970&&o===970)p.pagination.total++
+  },0,{shift:null,delays}))])
+  assert.equal(result[0].status,'rejected')
+  assert.equal(delays.filter(d=>d===60000).length,1)
+  const at=new Date(now).toISOString()
+  const first=catalogCheck({},result[0],at,'1234')
+  assert.deepEqual(first,{checkedAt:at,runId:'1234',failedScans:1,problem:'total-drift',
+    drift:{limit:970,offset:970,expected:6200,observed:6201}})
+  assert.equal(catalogCheck(first,result[0],at,'1234').failedScans,1)
+  const second=catalogCheck(first,result[0],at,'1235')
+  assert.equal(second.failedScans,2)
+  assert.deepEqual(catalogCheck(second,{status:'fulfilled'},at,'1236'),{checkedAt:at,runId:'1236',failedScans:0})
+})
+test('pagination errors, jumps and a concurrent rate limit defeat a drift retry',async()=>{
+  for(const fault of ['limit','offset','jump','url','cooldown']){
+    const delays=[]
+    const opts=mixedPages((p,l,o)=>{
+      if(l!==970 || o!==970)return
+      p.pagination.total+=fault==='jump'?80:1
+      if(['limit','offset'].includes(fault))p.pagination[fault]++
+      if(fault==='url')p.items[0]={}
+    },0,{shift:null,delays})
+    const request=opts.request
+    opts.request=url=>fault==='cooldown'&&url.endsWith('limit=970&offset=1940')
+      ?new Response('',{status:429,headers:{'retry-after':'120'}}):request(url)
+    await assert.rejects(collectCatalog(opts),/Bazaar/)
+    assert(!delays.includes(60000),fault)
   }
 })

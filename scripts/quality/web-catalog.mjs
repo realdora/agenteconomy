@@ -145,19 +145,45 @@ async function scan(opts) {
 }
 
 const unstablePage=message=>Object.assign(Error(message),{retryCatalog:true})
+
+// Keep scan state beside the snapshot. A failed walk must not change its
+// timestamp, counts or evidence. Never persist URLs or exception bodies.
+export function catalogCheck(previous,result,checkedAt,runId) {
+  const check={checkedAt}
+  if (/^[1-9]\d{0,19}$/.test(runId)) check.runId=String(runId)
+  if(result.status==='fulfilled') return {...check,failedScans:0}
+  const prior=previous?.failedScans
+  const failures=Number.isSafeInteger(prior) && prior>0 ? prior : 0
+  const same=check.runId && check.runId===previous?.runId && failures
+  const e=result.reason
+  return {...check,failedScans:same?failures:Math.min(failures+1,Number.MAX_SAFE_INTEGER),
+    problem:e?.drift?'total-drift':e?.retryCatalog?'unstable-page':'unverified',
+    ...(e?.drift?{drift:e.drift}:{})}
+}
 // The provider rounds offsets down to multiples of the requested limit.
 // Only replace a short page or shifted pair between matching anchors.
-async function rescan(opts,width=970) {
+async function rescan(opts,width=970,expectedTotal) {
   const alternate=width===970?990:970, guard=32, {wait=sleep,clock=Date.now}=opts
   const maxRepairs=2
-  let total
+  let total=expectedTotal
   const page=(offset,limit,settings=opts)=>get(catalog+'?limit='+limit+'&offset='+offset,settings,data=>{
     const p=data?.pagination
     if(p?.limit!==limit || p.offset!==offset || !Number.isSafeInteger(p.total) ||
-       p.total<4000 || p.total>200000 || (total!=null && p.total!==total))
-      changed('Bazaar changed during independent scan at '+offset)
+       p.total<4000 || p.total>200000)
+      changed('Bazaar invalid independent pagination at '+offset+' (width '+limit+')')
     const expected=Math.max(0,Math.min(limit,p.total-offset))
     if(!Array.isArray(data.items))throw Error('Bazaar missing items at '+offset)
+    if(total!=null && p.total!==total) {
+      const drift={offset,limit,expected:total,observed:p.total}
+      const message='Bazaar total changed at '+offset+' (width '+limit+', expected '+total+', got '+p.total+')'
+      // Only a small, otherwise valid revision can restart a census. Never
+      // retry this page in isolation or carry a repair into a new revision.
+      if(Math.abs(p.total-total)>Math.min(50,Math.floor(total/1000)) ||
+         data.items.length!==expected || data.items.some(row=>{
+           try { return !new URL(row?.resource || row?.resourceUrl || row?.url).host } catch { return true }
+         })) changed(message)
+      throw Object.assign(unstablePage(message),{restart:true,drift})
+    }
     const missing=expected-data.items.length
     const interior=offset>0 && offset+limit<p.total
     // A small end-of-directory discrepancy needs a second, complete URL census.
@@ -261,7 +287,7 @@ async function rescan(opts,width=970) {
   const missing=total-rows.length,sha256=urlDigest(urls)
   let confirmation
   if(missing && width===970) {
-    const other=await rescan(opts,alternate)
+    const other=await rescan(opts,alternate,total)
     if(other.reportedTotal!==total || other.totalListings!==rows.length || other.walk.sha256!==sha256)
       changed('Bazaar independent URL sets differ')
     confirmation={limit:alternate,pages:other.walk.pages,sha256,returned:rows.length,total}
@@ -280,8 +306,7 @@ async function rescan(opts,width=970) {
       (missing?' The API reports '+missing+' more listings than the directory returned.':'')}
 }
 
-// Keep the normal walk and quick layout change. Only a persistent size mismatch
-// or duplicate in the independent walk warrants one delayed, fresh census.
+// One shared recovery budget, including drift in a confirmation or repair.
 export async function collectCatalog(opts={}) {
   const attempt={...opts,largeCatalog:false}
   const {wait=sleep,clock=Date.now}=opts
@@ -296,8 +321,9 @@ export async function collectCatalog(opts={}) {
     if(!e.retryCatalog) throw e
     const delay=60000
     await wait(delay)
-    const result=await rescan({...opts,deadline:clock()+90000})
+    const result=await rescan({...opts,deadline:Math.min(opts.deadline??Infinity,clock()+90000)})
     result.walk.delayedRetryMs=delay
+    if(e.drift) result.walk.restartedAfterDrift=e.drift
     return result
   }
 }

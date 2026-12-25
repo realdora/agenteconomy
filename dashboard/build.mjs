@@ -1,4 +1,6 @@
 import {metricNote,registryNote,gaps} from './quality-note.mjs'
+import {registryReview} from '../scripts/quality/registry-review.mjs'
+import {usableTotals} from '../scripts/quality/virtuals-history.mjs'
 import { publishFigures } from './figures.mjs'
 import { displayTokenShare } from '../scripts/dune/x402-contract.mjs'
 import {blocksRegistryChange,registryHistory,requireReviewedHistory} from '../scripts/dune/registry-history.mjs'
@@ -40,10 +42,7 @@ if(extensions?.erc8004Sources){
     const latest=complete(d.erc8004Registry.daily,d.erc8004Registry.asOf,todayUTC).at(-1)?.day
     quality.registryChangeBlocked=blocksRegistryChange(history,latest) || extensions.runs?.erc8004Sources?.ok!==true
     requireReviewedHistory(history)
-    if(history.mismatches.length){
-      registryNotes.push(`The card-host scan and the registry differ on ${history.mismatches.length} of ${history.comparedDays} complete days compared through ${history.through}. The registration total uses the registry alone.`)
-      quality.issues.push('ERC-8004 · '+registryNotes[0])
-    }
+    quality.registryReview=registryReview(extensions.erc8004Sources,history)
   }catch{
     quality.registryChangeBlocked=true
     quality.host=null
@@ -98,7 +97,9 @@ const supplyMeta=id=>{
   return flag?{flag}:{f:supplyDate(id)}
 }
 const virtuals=w.virtuals || {}
-const totals=virtuals.aggregates
+const totals=usableTotals(virtuals.aggregates)?virtuals.aggregates:null
+const totalsCurrent=totals && observation('virtualsAggregates').publication==='snapshot' &&
+  observation('virtualsAggregates').freshness==='within window'
 const pageDate={'x402':d.x402.asOf,'erc-8004':d.erc8004Registry.asOf,'virtuals-acp':acp?.to||d.virtualsAcp.asOf,
  'base-agentic':d.baseAgentic.asOf,'olas':d.olas.asOf,'tempo-mpp':tempo?.updatedAt,'masumi':w.masumi.asOf,
  'agentic-commerce':w.standardsAdoption.meta.date, market:w.agentTokens.asOf,'standards-adoption':w.standardsAdoption.meta.date,'agent-supply':w.agentSupply.asOf,
@@ -212,12 +213,13 @@ const overview = overviewPage({ registryChangeBlocked:quality.registryChangeBloc
 writeFileSync(join(DIST, 'index.html'), shell('index', 'Agent economy overview', overview))
 
 // ── protocol pages ───────────────────────────────────────────────────────────
-function protoPage(slug, { kpiItems, charts = [], split, noteList }) {
+function protoPage(slug, { kpiItems, charts = [], split, noteList, history='' }) {
   const body = `
 ${kpis(kpiItems)}
 ${charts.map(c => c.html).join('')}
 ${split ? sec(split.kick || 'Split', split.h2, `<div class="card pad" id="distribution">${split.html}</div>`) : ''}
 ${fnotes(noteList)}
+${history}
 ${prevNext(slug)}`
   writeFileSync(join(DIST, `${slug}.html`), shell(slug, PROTO_NAMES[slug], body))
 }
@@ -272,23 +274,35 @@ protoPage('olas', {
   split: { kick: 'Chains', h2: 'Chain distribution.', html: hbars(d.olas.chains.map(c => ({ label: c.name, value: c.txs })), compact) },
   noteList: ['Olas services run continuously — the tracked unit is autonomous-agent transaction activity, not payments.', 'Gnosis dominance is a property of the measured source; read the aggregate curve as mostly Gnosis.'],
 })
+const jobs28=acp?.daily.length===28 ? acp.daily.reduce((sum,row)=>sum+row.completed,0) : null
 protoPage('virtuals-acp', {
   kpiItems: [
     { l: 'Completed jobs · 7D', v: acp?fmt(acp.completed):'—', f: acp?'EVM · through '+shortDay(acp.to):'Window unverified', flag:noteFor('acpV2') },
-    { l: 'Legacy memos', v: compact(d.virtualsAcp.totalMemos), f: fmt(d.virtualsAcp.totalMemos) },
-    { l: `Daily memos · ${shortDay(acpC.at(-1).day)}`, v: fmt(acpC.at(-1).memos), f: 'last legacy observation' },
-    { l: 'Senders · '+shortDay(acpC.at(-1).day), v: fmt(acpC.at(-1).senders), f: 'unique addresses' },
-    { l: 'Gross agentic value', v: totals ? '$' + compact(totals.grossAgenticUsd) : '—', ...supplyMeta('virtualsAggregates') },
-    { l: 'Total jobs', v: totals ? compact(totals.totalJobs) : '—', ...supplyMeta('virtualsAggregates') },
+    { l: 'Completed jobs · 28D', v: Number.isSafeInteger(jobs28)?fmt(jobs28):'—',
+      f: Number.isSafeInteger(jobs28)?'EVM · through '+shortDay(acp.to):'Window unverified' },
+    { l: 'ACP registrations', v: virtuals.acpRegisteredAgents?fmt(virtuals.acpRegisteredAgents):'—', ...supplyMeta('virtualsRegistrations') },
+    { l: 'Virtuals launched', v: virtuals.launchedAgents?fmt(virtuals.launchedAgents):'—', ...supplyMeta('virtuals') },
   ],
   charts: [
     ...(acp ? [{html:chartBox('ACP V2 completions per day','EVM · Job completion events · UTC',
       calendar(acp.daily,'completed',28),{ranges:['7D','28D'],def:'28D'})}] : []),
     ...(acp?[{html:sec('EVM · '+acp.from+' – '+acp.to,'ACP V2 job events',`<div class="card pad">${hbars(['created','funded','submitted','completed','rejected'].map(k=>({label:k,value:acp[k]})))}<p class="chart-sub">Base, Robinhood Chain and Arc. Counts track events during the window. Jobs can span windows. Solana is excluded.</p></div>`)}]:[]),{ kick: 'Daily', h2: 'Daily commerce memos.', html: chartBox('Legacy ACP memos per day', 'Base · Gray columns indicate days without a record', calendar(acpC,'memos',90), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
   split: null,
-  noteList: ['A memo is a lifecycle step (request → negotiation → transaction → evaluation), not a completed sale — memo counts overstate completed commerce.', 'Memo counts are decoded from on-chain NewMemo events; gross value and jobs are summed across every registered agent\'s public record — both independently computed, neither taken from the platform\'s own stats page.'],
+  noteList: [
+    'Completed jobs count ACP V2 events on EVM chains. Registration and launch figures come from separate Virtuals directories.',
+    `The legacy tracker recorded ${fmt(d.virtualsAcp.totalMemos)} memos. Each memo represents one step in a job. On ${acpC.at(-1).day}, ${fmt(acpC.at(-1).senders)} addresses sent ${fmt(acpC.at(-1).memos)} memos.`,
+    ...(totals ? [`${totalsCurrent?'Directory totals':'Historical snapshot'} · ${totals.asOf.slice(0,10)} · $${fmt(totals.grossAgenticUsd)} in gross agentic value and ${fmt(totals.totalJobs)} jobs. ${totalsCurrent?'':'Some agents lack complete figures, so current totals are unavailable. '}A job may appear in both parties’ records.`] : [])
+  ],
 })
+const review=quality.registryReview
+const historyTable=review?.differences.length ? `<details class="registry-review">
+  <summary>Historical differences · ${review.differences.length} days</summary>
+  <p>Across ${fmt(review.comparedDays)} days compared through ${esc(review.through)}, the source breakdown counts ${fmt(review.extra)} more registrations than the registry. The published total still uses the registry alone.</p>
+  <table><thead><tr><th scope="col">Date</th><th scope="col">Registry</th><th scope="col">Sources</th><th scope="col">Gap</th></tr></thead>
+  <tbody>${review.differences.map(r=>`<tr><th scope="row">${esc(r.day)}</th><td>${fmt(r.published)}</td><td>${fmt(r.sources)}</td><td>+${fmt(r.sources-r.published)}</td></tr>`).join('')}</tbody></table>
+</details>` : ''
 protoPage('erc-8004', {
+  history:historyTable,
   kpiItems: [
     { l: 'Registration events', v: compact(d.erc8004Registry.totalAgents), f: fmt(d.erc8004Registry.totalAgents), flag:registryNote(quality) },
     { l: 'Chains', v: d.erc8004Registry.chainsTracked, f: 'mainnets only' },

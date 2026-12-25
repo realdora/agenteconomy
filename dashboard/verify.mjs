@@ -107,6 +107,18 @@ assert.equal(acpCharts.length,audit.acp ? 1 : 0,'ACP V2 chart must match the ver
 assert.equal(virtualsHTML.includes('data-figure="acp-v2"'),!!audit.acp)
 assert.equal(virtualsHTML.includes('<h2>ACP V2 completions per day</h2>'),!!audit.acp)
 assert.ok(virtualsHTML.includes('data-figure="acp-legacy"'),'Keep legacy memo activity separate')
+const verified28=audit.acp?.daily.length===28 ? audit.acp.daily.reduce((sum,row)=>sum+row.completed,0) : null
+assert.ok(virtualsHTML.includes('Completed jobs · 28D</div><div class="v">'+
+  (Number.isSafeInteger(verified28)?verified28.toLocaleString('en-US'):'—')+'</div>'))
+if(audit.sources.find(s=>s.id==='virtualsAggregates').publication==='historical'){
+  assert.ok(virtualsHTML.includes('Historical snapshot · '+web.virtuals.aggregates.asOf.slice(0,10)))
+  assert.ok(!virtualsHTML.includes('class="l">Gross agentic value'))
+}
+if(audit.registryReview?.differences.length) {
+  const history=pages.get('/erc-8004').split('<details class="registry-review">')[1].split('</details>')[0]
+  assert.ok(history.includes(audit.registryReview.extra.toLocaleString('en-US')))
+  for(const row of audit.registryReview.differences)assert.ok(history.includes('>'+row.day+'</th>'))
+}
 if(audit.acp) {
   assert.ok(overview.includes('>'+audit.acp.completed.toLocaleString('en-US')+'</strong><span>Completed jobs · 7D'))
   assert.equal(audit.acp.daily.slice(-7).reduce((sum,r)=>sum+r.completed,0),audit.acp.completed)

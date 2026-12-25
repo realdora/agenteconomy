@@ -43,14 +43,19 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  const web=fixture.web
  for(const key of ['agentTokens','x402Services','agentSupply','virtuals','devAdoption','masumi','solanaAgents','standardsAdoption','inferenceDemand','x402TokenSplit'])web[key]={...(web[key]||{}),asOf:iso}
  const registry=`[Network.BASE]: [${data.x402.coverage.coinbaseBaseAddresses.map(a=>`{ address: '${a}' , tokens: [] }`).join(',')}], [Network.SOLANA]: []`
- let broken=true;const sent=[]
+ let broken=true,webPublished;const sent=[]
+ const rawScans=[]
  globalThis.fetch=async(url,options)=>{
   if(String(url)==='https://api.resend.com/emails'){sent.push(JSON.parse(options.body));return Response.json({id:'test-mail-'+sent.length})}
   if(String(url)==='https://facilitator.payai.network/supported')return Response.json(fixture.payaiSupported)
   if(String(url).includes('coinbase.ts'))return new Response(registry)
   if(String(url).includes('/stats/'))return new Response(`<p>recorded ${latest.txs} transactions on ${latest.day}, the latest complete UTC day</p>`)
   if(String(url).includes('coverage-extensions'))return Response.json(fixture.extensions)
-  if(String(url).includes('web-sources'))return Response.json(web)
+  if(String(url).includes('web-sources')){
+   const raw=new URL(url).hostname==='raw.githubusercontent.com'
+   if(raw && new URL(url).search)rawScans.push(new URL(url).searchParams.get('run'))
+   return Response.json(raw?web:webPublished??web)
+  }
   if(String(url).includes('tempo-data'))return Response.json({updatedAt:iso})
   const current=structuredClone(data);if(broken)delete current.x402.coverage
   return Response.json(current)
@@ -80,7 +85,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,2)
  assert.deepEqual(memory.get('state').notifiedIds,[])
  assert(memory.get('state').recentResolutions.some(r=>r.id==='hold.x402Daily'))
- assert.equal(memory.get('state').notificationPolicy,'2026-12-19-source-incidents')
+ assert.equal(memory.get('state').notificationPolicy,'2026-12-25-catalog-scans')
  assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
  // A healthy data file alone cannot prove that today's requested job completed.
  env.DUNE_RECOVERY='primary'
@@ -130,6 +135,32 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.match(sent[4].text,/上线量/)
  assert.doesNotMatch(sent[4].text,/ACP/)
 
+ // A public build can lag the collector. Only successive independent scans
+ // count, even if the successful job callback is replayed.
+ web.virtuals={asOf:iso,aggregates:{asOf:iso}}
+ web.staleSections=[]
+ assert.deepEqual((await (await daily()).json()).issues,[])
+ const scan=async(id,count)=>{
+   web.staleSections=count?['x402Services']:[]
+   web.x402CatalogCheck={checkedAt:iso,runId:String(id),failedScans:count,...(count?{problem:'total-drift'}:{})}
+   const response=await worker.fetch(new Request('https://worker/event',{
+     method:'POST',headers:{Authorization:'Bearer admin-key'},
+     body:JSON.stringify({name:'Update Web Sources',id,completedAt:iso,conclusion:'success'})
+   }),env)
+   return response.json()
+ }
+ webPublished=structuredClone(web)
+ assert.equal((await scan(4020,1)).issues[0].deferCatalog,true)
+ assert.equal((await scan(4020,1)).skipped,'duplicate/older event')
+ assert.equal(sent.length,5)
+ await scan(4021,2)
+ assert.equal(sent.length,6)
+ assert.match(sent[5].text,/actions\/runs\/4021/)
+ webPublished=structuredClone(web)
+ assert.deepEqual((await scan(4022,0)).issues,[])
+ assert.deepEqual(rawScans,['4020','4021','4022'])
+ assert.equal(sent.length,6)
+ assert.deepEqual(memory.get('state').notifiedIds,[])
 })
 
 test('only the dedicated scheduled event can reach recovery and it is off by default',async()=>{

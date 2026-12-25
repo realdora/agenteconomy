@@ -23,7 +23,7 @@ test('unverified figures, rejected changes, incomplete listings and delays have 
 })
 test('historical differences do not discredit current weeks, unverified comparisons take priority',()=>{
   const registryHistory={mismatches:[{}],comparedDays:259,through:'2026-12-20'}
-  assert.equal(registryNote({registryHistory}).label,'History note')
+  assert.equal(registryNote({registryHistory}),undefined)
   assert.equal(registryNote({registryHistory,registryChangeBlocked:true}).label,'Under review')
   assert.equal(registryNote({registryHistory:{mismatches:[]}}),undefined)
 })

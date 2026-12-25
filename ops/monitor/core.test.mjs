@@ -275,3 +275,86 @@ test('one transient launch failure is diagnostic only, never silences fresh ACP 
   v.launchedAsOf=new Date(now-55*3600000).toISOString()
   assert.match(plan().text,/54 小时/)
 })
+
+test('one catalog fluctuation is quiet, two scans notify once, a successful scan re-arms',()=>{
+  const f=feeds(),s={},w=f.web
+  const inspect=()=>{
+    const {issues}=inspectFeeds(f,{},now)
+    reconcileNotices(s,issues,now)
+    const p=notificationPlan(s,issues,now)
+    if(p)s.notifiedIds=p.ids
+    return p
+  }
+  w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:1,problem:'total-drift',runId:'1234'}
+  w.staleSections=['x402Services']
+  assert.ok(inspectFeeds(f,{},now).issues.find(i=>i.deferCatalog))
+  for(let i=0;i<4;i++)assert.equal(inspect(),null)
+  w.x402CatalogCheck.failedScans=2
+  const first=inspect()
+  assert.match(first.text,/服务目录.*连续 2 次.*日表.*2026-09-14.*runs\/1234/)
+  assert.deepEqual(first.ids,['web.x402Services'])
+  assert.equal(inspect(),null)
+  w.x402Services.asOf=new Date(now-25*3600000).toISOString()
+  assert.equal(inspect(),null)
+  w.x402Services.asOf=w.updatedAt
+  w.staleSections=[];w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:0}
+  assert.equal(inspect(),null)
+  assert.equal(s.recentResolutions.at(-1).id,'web.x402Services')
+  w.staleSections=['x402Services']
+  w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:2,problem:'unstable-page'}
+  assert.deepEqual(inspect().ids,['web.x402Services'])
+})
+test('a stale website cannot manufacture a new failed scan; hard failures and 24 hours are never deferred',()=>{
+  const f=feeds()
+  f.webPublished=structuredClone(f.web)
+  f.webPublished.staleSections=['x402Services']
+  const plan=()=>notificationPlan({},inspectFeeds(f,{},now).issues,now)
+  assert.equal(plan(),null)
+  f.web.staleSections=['x402Services']
+  f.web.x402CatalogCheck={checkedAt:f.web.updatedAt,failedScans:1,problem:'unstable-page'}
+  const cat=f.web.x402Services
+  cat.asOf=new Date(now-24*3600000).toISOString()
+  assert.deepEqual(plan().ids,['web.x402Services'])
+  cat.asOf=f.web.updatedAt
+  f.canonical.x402.daily.splice(-3,1)
+  assert(plan().ids.includes('gap.x402Daily'))
+  assert.doesNotMatch(plan().text,/服务目录/)
+  f.web.x402CatalogCheck.problem='unverified'
+  assert(plan().ids.includes('web.x402Services'))
+  f.web.x402CatalogCheck.problem='total-drift'
+  cat.walk.sha256='bad'
+  assert(plan().ids.includes('web.catalogIntegrity'))
+  delete f.web.x402Services
+  assert(plan().ids.includes('web.catalogIntegrity'))
+  f.webPublished.updatedAt=new Date(now-25*3600000).toISOString()
+  assert(plan().ids.includes('publish.webSnapshot'))
+  f.webPublished=null
+  assert(plan().ids.includes('fetch.webPublished'))
+})
+test('expected historical totals stay separate from a real ACP outage or malformed aggregate',()=>{
+  const f=feeds(),v=f.web.virtuals
+  const plan=()=>notificationPlan({},inspectFeeds(f,{},now).issues,now)
+  const old='2026-09-01T00:00:00Z'
+  Object.assign(v,{aggregateStatus:'historical',aggregateProblem:'missing-fields',acpAsOf:v.asOf,
+    acpRegisteredAgents:100,staleParts:['aggregates'],aggregates:{asOf:old,totalJobs:200,successfulJobs:190,agentsScanned:99,grossAgenticUsd:2000}})
+  assert.equal(plan(),null)
+  f.web.staleSections=['virtuals'];v.staleParts.push('registrations')
+  assert.match(plan().text,/注册量/)
+  assert.doesNotMatch(plan().text,/汇总/)
+  v.aggregateProblem='unverified'
+  assert.match(plan().text,/汇总/)
+  v.aggregates.successfulJobs=201
+  assert(plan().ids.includes('web.virtualsIntegrity'))
+})
+test('new, missing or changed ERC-8004 differences alert even when the producer claims review',()=>{
+  const f=feeds(),s=f.extensions.erc8004Sources,h=s.reconcile.history
+  const ids=()=>inspectFeeds(f,{},now).issues.map(i=>i.id)
+  assert.deepEqual(ids(),[])
+  h.matchedDays=0
+  h.mismatches=[{day:h.from,published:5,sources:10,reviewed:true}]
+  assert(ids().includes('coverage.erc8004History'))
+  h.mismatches=[];h.missing=[{day:h.from}]
+  assert(ids().includes('coverage.erc8004History'))
+  s.reconcile=null
+  assert(ids().includes('coverage.erc8004History'))
+})

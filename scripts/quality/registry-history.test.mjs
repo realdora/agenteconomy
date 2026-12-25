@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {blocksRegistryChange,registryHistory,requireReviewedHistory,checkRegistryFold,explainHistory} from '../dune/registry-history.mjs'
 import {foldRegistryWindow,assertFoldCoverage} from '../dune/baseline-lib.mjs'
+import {registryReview} from './registry-review.mjs'
 
 const [d1,d2,d3,d4]=[6,7,8,9].map(n=>'2026-04-0'+n)
 const frozen={cutoff:d2,totalAgents:1,chains:[{name:'Base',agents:1}],daily:[{day:d1,agents:1}]}
@@ -77,4 +78,47 @@ test('only disagreements in the two displayed weeks block the weekly change',()=
   assert.equal(blocksRegistryChange(h,h.through),true)
   assert.equal(blocksRegistryChange(h,'2026-12-12'),true)
   assert.equal(registryHistory(frozen,registry,source,d3).through,d2)
+})
+
+test('the frozen March comparison adds only disclosure, and archived changes require review',()=>{
+  // Freeze only the observed counts needed for the comparison. A future
+  // reconciliation in public data must not rewrite this regression scenario.
+  const opening=[
+    1,null,null,6,13708,8118,1174,106,108,1547,3183,614,2477,639,13955,605,3329,400,
+    548,765,3222,1740,5516,3883,310,381,621,8886,434,205,735,1962,1558,743,916,
+    5458,5758,7734,6672,2903,2413,2601,2219,2357,2502,1669,2005,1990,1954,4186,
+    3991,2407,2748,1783,1863,1755,1749,1402,3459,1604,1436,2487,3508,1078,1269,
+    1096,1039,1021,938,613,739
+  ]
+  const mismatches=[['04-07',5928,5931],['05-05',303,1032],['07-04',1203,6582],['09-16',2983,3010]]
+    .map(([date,published,sources])=>({day:'2026-'+date,published,sources,reviewed:true}))
+  const history={from:d1,through:'2026-12-24',comparedDays:263,matchedDays:259,missing:[],mismatches}
+  const daily=Array.from({length:opening.length+history.comparedDays},(_,i)=>{
+    const day=new Date(Date.UTC(2026,0,25+i)).toISOString().slice(0,10)
+    const total=i<opening.length?opening[i]:(mismatches.find(r=>r.day===day)?.sources??100)
+    return {day,total}
+  }).filter(r=>r.total!=null)
+  const s={since:'2026-01-25',asOf:history.through,daily,reconcile:{history}}
+  const input=structuredClone(s)
+  const review=registryReview(s)
+  assert.deepEqual(s,input)
+  assert.equal(review.comparedDays,s.reconcile.history.comparedDays+69)
+  assert.equal(review.extra,6148)
+  assert.deepEqual(review.differences.map(r=>r.sources-r.published),[1,1,2,2,4,3,729,5379,27])
+  for(const date of ['2026-03-12','2026-03-16','2026-07-04']){
+    const bad=structuredClone(s)
+    bad.daily.find(r=>r.day===date).total++
+    assert.throws(()=>registryReview(bad))
+  }
+  const bad=structuredClone(s)
+  bad.reconcile.history.mismatches[0].published++
+  assert.throws(()=>registryReview(bad))
+  const missing=structuredClone(s)
+  missing.daily.shift()
+  assert.throws(()=>registryReview(missing))
+  const regression=structuredClone(s)
+  regression.reconcile.history.mismatches.push({day:'2026-11-28',published:1649,sources:1441,reviewed:true})
+  regression.reconcile.history.matchedDays--
+  regression.daily.find(r=>r.day==='2026-11-28').total=1441
+  assert.throws(()=>registryReview(regression))
 })

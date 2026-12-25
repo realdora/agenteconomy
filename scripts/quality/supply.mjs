@@ -1,4 +1,5 @@
 import { walkMcp } from './registry-walk.mjs'
+import {usableTotals} from './virtuals-history.mjs'
 
 const registry = 'https://registry.modelcontextprotocol.io/v0/servers'
 const launchHosts = ['api.virtuals.io', 'api2.virtuals.io']
@@ -87,23 +88,29 @@ async function aggregate(n, get, sleep, clock) {
     const data = await get(acp+'?pagination%5BpageSize%5D=100&pagination%5Bpage%5D='+page+'&'+fields)
     if (total(data) !== n || data.meta.pagination.page !== page || !Array.isArray(data.data) ||
         data.data.length !== Math.min(100, n-seen.size)) throw Error('ACP page changed during enumeration')
+    let incomplete=false
     for (const row of data.data) {
       const id = row.id ?? row.documentId
       if (id == null || !String(id).trim() || seen.has(String(id))) throw Error('ACP listing identity missing or repeated')
       seen.add(String(id))
       const [usd, count, ok] = [row.grossAgenticAmount, row.totalJobCount, row.successfulJobCount].map(value =>
-        typeof value === 'number' || (typeof value === 'string' && value.trim()) ? Number(value) : NaN)
-      if (!Number.isFinite(usd) || usd < 0 || !Number.isSafeInteger(count) || count < 0 ||
-          !Number.isSafeInteger(ok) || ok < 0 || ok > count) throw Error('Invalid ACP agent totals')
+        value===null ? null : typeof value === 'number' || (typeof value === 'string' && value.trim()) ? Number(value) : NaN)
+      if ((usd!==null && (!Number.isFinite(usd) || usd<0)) ||
+          [count,ok].some(n=>n!==null && (!Number.isSafeInteger(n)||n<0)) ||
+          (count!==null && ok!==null && ok>count)) throw Error('Invalid ACP agent totals')
+      if ([usd,count,ok].includes(null)) { incomplete=true; continue }
       gross += usd
       jobs += count
       successful += ok
     }
+    if(incomplete) throw Object.assign(Error('Missing ACP measurements on page '+page),{missingFields:true})
     await sleep(120)
   }
   if (seen.size !== n) throw Error('Incomplete ACP agent walk')
-  return { asOf: iso(clock), grossAgenticUsd: Math.round(gross), totalJobs: jobs,
+  const result={ asOf: iso(clock), grossAgenticUsd: Math.round(gross), totalJobs: jobs,
     successfulJobs: successful, agentsScanned: seen.size, note: 'Sum of public ACP agent records. A job may appear on both sides.' }
+  if(!usableTotals(result))throw Error('Invalid ACP aggregate')
+  return result
 }
 
 // Launches, ACP registrations and the much slower aggregate walk can fail
@@ -159,10 +166,14 @@ export async function collectVirtuals(prev = {}, { get, getJobs, sleep = wait, c
     }
   }
   if (prev.aggregates) out.aggregates = prev.aggregates
-  if (!fresh(out.aggregates?.asOf, clock)) {
+  if (!fresh(out.aggregates?.asOf, clock) || prev.aggregateStatus==='historical') {
     if (canWalk) {
       try { out.aggregates = await aggregate(out.acpRegisteredAgents, get, sleep, clock) }
-      catch (error) { failed('aggregates', error) }
+      catch (error) {
+        out.aggregateProblem=error.missingFields?'missing-fields':'unverified'
+        if(error.missingFields && usableTotals(out.aggregates)) stale.push('aggregates')
+        else failed('aggregates', error)
+      }
     } else stale.push('aggregates')
   }
   // Independent platform counter. It cannot replace directory totals, agent
@@ -184,6 +195,8 @@ export async function collectVirtuals(prev = {}, { get, getJobs, sleep = wait, c
     }
   }
   out.staleParts = stale
+  out.aggregateStatus = !usableTotals(out.aggregates) ? 'unavailable' :
+    stale.includes('aggregates') ? 'historical' : 'verified'
   // Legacy consumers used this field for both headline counts.
   out.asOf = [out.launchedAsOf, out.acpAsOf].filter(Boolean).sort()[0] || null
   return out

@@ -1,4 +1,7 @@
 import {radarIssues} from '../../scripts/commerce/radar-state.mjs'
+import {catalogErrors} from '../../scripts/quality/catalog-health.mjs'
+import {expectedArchive,usableTotals} from '../../scripts/quality/virtuals-history.mjs'
+import {registryReview} from '../../scripts/quality/registry-review.mjs'
 import { validDay } from '../../scripts/dune/x402-contract.mjs'
 import { completeX402Days, inspectX402Coverage, inspectX402Page, inspectPayaiSolana } from './coverage.mjs'
 export const WORKFLOWS = ['Update Dune Data', 'Update Tempo Data', 'Update Web Sources', 'Update Dashboard']
@@ -16,6 +19,31 @@ export function monitorHealthy(state, now, emailEnabled) {
   const todayRequired = now >= Date.parse(`${today}T08:17:00Z`)
   return emailEnabled && !state.deliveryError && age(state.lastDailyAt, now) < 30 &&
     (!todayRequired || String(state.lastDailyAt).slice(0, 10) === today)
+}
+
+// Failed scans are counted by the producer, never per site build or inspection.
+function inspectCatalog(web,data,now) {
+  const cat=web.x402Services, check=web.x402CatalogCheck
+  const stale=Array.isArray(web.staleSections) && web.staleSections.includes('x402Services')
+  const hours=age(cat?.asOf,now)
+  const invalid=!Number.isFinite(hours) || hours< -1 || catalogErrors(cat).length ||
+    !cat?.walk || (web.staleSections!=null && !Array.isArray(web.staleSections)) ||
+    (check && (!Number.isSafeInteger(check.failedScans) || check.failedScans<0 ||
+      Boolean(stale)!==(check.failedScans>0) || !(Date.parse(check.checkedAt)>=Date.parse(cat.asOf)) ||
+      age(check.checkedAt,now)< -1))
+  const day=completeX402Days(data,now).at(-1)?.day
+  const ledger=day?'链上日表最后完整日为 '+day+' UTC。':'链上日表状态待核实。'
+  if(invalid) return {id:'web.catalogIntegrity',detail:'x402 服务目录缺少可核验的快照或分页证据异常。'+ledger}
+  if(!stale && hours<24)return
+  const count=check?.failedScans
+  const transient=['total-drift','unstable-page'].includes(check?.problem)
+  const deferCatalog=stale && transient && count===1 && hours<24
+  const reason=check?.problem==='total-drift'?'扫描时目录总数变化。':check?.problem==='unstable-page'?'分页不稳定。':''
+  return {id:stale?'fallback.x402Services':'web.x402Services',...(deferCatalog?{deferCatalog:true}:{}),
+    detail:'x402 服务目录暂未更新。'+reason+(count?'连续 '+count+' 次未通过检查。':'')+
+      '最后有效时间 '+cat.asOf+'。'+ledger+
+      (typeof check?.runId==='string' && /^[1-9]\d{0,19}$/.test(check.runId)?
+        ' https://github.com/realdora/agenteconomy/actions/runs/'+check.runId:'')}
 }
 
 export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
@@ -105,13 +133,39 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
         add('window.'+key,key+' 的采集状态、查询窗口或数据日期不一致。')
       } else through(key,cutoff,utc(now-72*HOUR))
     }
+    const src=ext.erc8004Sources
+    if(ext.runs?.erc8004Sources?.ok===true){
+      try {
+        const check=src.reconcile
+        if(check.mismatches.length || check.historicalDifferences?.unresolved?.length ||
+           check.historicalDifferences?.sourceElysium?.length) throw Error('New difference')
+        registryReview(src)
+      } catch {
+        add('coverage.erc8004History','ERC-8004 出现新的历史差异、回退或缺失。请核对注册主表和来源明细，未自动回填。')
+      }
+    }
+  }
+  // Web sources are collected and served on different schedules. The old
+  // public file is never evidence of another failed collection.
+  const published=feeds.webPublished
+  if(Object.hasOwn(feeds,'webPublished') && (!published || published.error))
+    add('fetch.webPublished','无法读取公开的 Web 数据快照。')
+  else if(published){
+    freshness('publish.webSnapshot',published.updatedAt,24)
+    if(catalogErrors(published.x402Services).length || !published.x402Services?.walk)
+      add('publish.catalog','公开的 x402 服务目录缺少有效的快照。')
   }
   if (feeds.tempo && !feeds.tempo.error) freshness('source.tempo', feeds.tempo.updatedAt, 30)
   if (feeds.web && !feeds.web.error) {
     const v = feeds.web.virtuals
     freshness('web.virtuals',v?.launchedAsOf || v?.asOf,54)
     freshness('web.virtualsRegistrations',v?.acpAsOf || v?.asOf,54)
-    freshness('web.virtualsAggregates',feeds.web.virtuals?.aggregates?.asOf,72)
+    const archive=expectedArchive(v)
+    if(!archive) freshness('web.virtualsAggregates',v?.aggregates?.asOf,72)
+    if(v?.aggregateStatus && !usableTotals(v.aggregates))
+      add('web.virtualsIntegrity','Virtuals ACP 汇总没有可核验的历史记录。')
+    const catalog=inspectCatalog(feeds.web,data,now)
+    if(catalog)issues.push(catalog)
     const days=feeds.web.inferenceDemand?.days
     const inferenceEnd=Array.isArray(days)?days.filter(r=>validDay(r?.date)&&r.date<today).at(-1)?.date:null
     through('inferenceDemand',inferenceEnd,utc(now-72*HOUR))
@@ -132,9 +186,11 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
       if(previous.radarWeek && radar.meta.date<previous.radarWeek) add('radar.regression','Radar 数据回退到 '+radar.meta.date+'。')
       else if(radar.meta.date<=today) observations.radarWeek=radar.meta.date
     }
-    if(Array.isArray(feeds.web.staleSections)) for(const key of feeds.web.staleSections)
+    if(Array.isArray(feeds.web.staleSections)) for(const key of feeds.web.staleSections) {
+      if(key==='x402Services')continue
       if (key === 'virtuals' && Array.isArray(v?.staleParts) && v.staleParts.length) {
-        const parts = v.staleParts.filter(k => Object.hasOwn(virtualsLabels,k))
+        const parts = v.staleParts.filter(k => Object.hasOwn(virtualsLabels,k) && !(archive && k==='aggregates'))
+        if(archive && v.staleParts.every(part=>part==='aggregates'))continue
         // One failed scan is visible in diagnostics but doesn't need an email.
         // Never delay an expired snapshot, malformed payload or missing value.
         const deferLaunch = parts.includes('launches') && v.launchFailedScans === 1 &&
@@ -143,7 +199,9 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
         issues.push({id:'fallback.virtuals', signals:parts, ...(deferLaunch ? {deferLaunch:true} : {}),
           detail:'Virtuals '+parts.map(k=>virtualsLabels[k]).join('、')+' 未刷新。请查看各自的最后有效日期。'})
       } else add('fallback.'+key,key+' 本轮采集失败，仍在使用旧快照。')
-    for (const key of webSections) freshness(`web.${key}`, feeds.web[key]?.asOf, key === 'standardsAdoption' ? 192 : 54)
+    }
+    for (const key of webSections) if(key!=='x402Services')
+      freshness(`web.${key}`, feeds.web[key]?.asOf, key === 'standardsAdoption' ? 192 : 54)
   }
   return { issues: [...new Map(issues.map(i => [i.id, i])).values()], observations: { ...previous, ...observations } }
 }
@@ -178,7 +236,8 @@ export function retainUnobserved(previous, issues) {
   const dependencies = {
     canonical: /^(contract\.|registry\.|activity\.|value\.|drop\.|hold\.|shape\.|gap\.|source\.(?!extensions|tempo)|coverage\.x402|page\.|publish\.)/,
     web: /^(web\.|fallback\.|radar\.|commerce\.|coverage\.inferenceDemand)/,
-    extensions: /^(source\.extensions|window\.|coverage\.(acpV2|erc8004Sources))/,
+    webPublished: /^publish\.(webSnapshot|catalog)/,
+    extensions: /^(source\.extensions|window\.|coverage\.(acpV2|erc8004Sources|erc8004History))/,
     tempo: /^source\.tempo$/,
     apex: /^publish\.apex\./,
     dashboard: /^publish\.dashboard\./,
@@ -212,6 +271,7 @@ function mailKeys(id, parts) {
 function mailIncidents(issues) {
   const groups = new Map()
   for (const issue of issues) {
+    if(issue.id==='fallback.x402Services' && issue.deferCatalog)continue
     for (const id of mailKeys(issue.id, issue.signals)) {
       if (issue.id==='fallback.virtuals' && issue.deferLaunch && id==='web.virtuals') continue
       let entry = issue
