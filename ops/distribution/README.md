@@ -37,6 +37,12 @@ node ops/distribution/report.mjs 28 2026-12-14
 
 The optional end date is inclusive. The default is yesterday in the GA property time zone, Asia/Shanghai. Both sources use those calendar days. GA4 calculates unique users over the requested period. Row counts overlap. Analytics Engine loads are weighted by the sample interval. The report flags incomplete sources and truncation. An exit code of 1 indicates that neither source could be read. The CLI writes Markdown to stdout and sends no email.
 
+### US Direct traffic
+
+The same private report now includes GA4 traffic on both production hosts with country US, session source `(direct)` and session medium `(none)`. It requests the original totals, a suspected automation cohort and the remaining traffic separately. The December 2026 cohort covers Chrome 146.0.7680.177 or 152.0.7977.13 on Windows, plus Linux at 1280×1280. Review these patterns as browser versions change. They cannot establish that a visitor is a bot or a person.
+
+Each row counts unique users over the full interval. A person using two devices can appear in both groups. The final column includes users who scrolled or took an action, counted once. Empty event results are zero. Suppressed, sampled or unavailable figures are marked unknown. This is query-time segmentation only. No GA4 filters, tracking changes, access rules, public data, scheduled jobs or emails are involved.
+
 ## Local verification
 
 After preparing the usual local feeds, run the following from the repository root.

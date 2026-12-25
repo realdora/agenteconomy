@@ -12,6 +12,59 @@ const list=(fieldName,values)=>({filter:{fieldName,inListFilter:{values}}})
 const domain=list('hostName',['agenteconomy.to','dashboard.agenteconomy.to'])
 const field=name=>'customEvent:'+name
 
+// Reporting only. These device patterns observed in December 2026 can include people.
+const and=(...expressions)=>({andGroup:{expressions}})
+const observedDevices={orGroup:{expressions:[
+  and(list('operatingSystem',['Windows']),list('browser',['Chrome']),
+    list('browserVersion',['146.0.7680.177','152.0.7977.13'])),
+  and(list('operatingSystem',['Linux']),list('screenResolution',['1280x1280'])),
+]}}
+const deliberate=[...events,'open_dashboard','chart_interaction','data_access_click','click','ai_connect']
+const directGroups=[
+  ['原始总量',[]],
+  ['疑似自动化',[observedDevices]],
+  ['其余访问',[{notExpression:observedDevices}]],
+]
+
+async function usDirect({startDate,endDate},ga,notices){
+  const base=[domain,list('countryId',['US']),list('sessionSource',['(direct)']),list('sessionMedium',['(none)'])]
+  // Query each group and each event union independently. A user can visit on multiple devices.
+  return Promise.all(directGroups.map(async ([label,filters])=>{
+    const request=(names,extra=[])=>({
+      dateRanges:[{startDate,endDate}],metrics:names.map(name=>({name})),
+      dimensionFilter:and(...base,...filters,...extra),
+    })
+    const requests=[
+      request(['totalUsers','sessions','engagedSessions','screenPageViews']),
+      request(['totalUsers'],[list('eventName',deliberate)]),
+      request(['totalUsers'],[list('eventName',[...deliberate,'scroll'])]),
+    ]
+    try{
+      const {reports}=await ga(':batchRunReports',{requests})
+      if(reports?.length!==requests.length)throw Error('Incomplete batch')
+      return [label,...reports.flatMap(({metadata:m,rows=[],rowCount,metricHeaders},i)=>{
+        const {metrics}=requests[i]
+        if(m?.timeZone!=='Asia/Shanghai'||rows.length>1||rowCount>rows.length)
+          throw Error('Unexpected GA response')
+        if(m.subjectToThresholding||m.dataLossFromOtherRow||m.samplingMetadatas?.length){
+          notices.push('美国 Direct 有数据受隐私阈值、抽样或截断影响，相关数字未显示。')
+          return metrics.map(()=>'未知')
+        }
+        // GA4 omits both headers and rows when a valid filter matches no events.
+        if(!rows.length)return metrics.map(()=>0)
+        if(metricHeaders?.length!==metrics.length||metrics.some((v,j)=>v.name!==metricHeaders[j].name))
+          throw Error('Unexpected metrics')
+        const values=rows[0].metricValues.map(v=>Number(v.value))
+        if(values.length!==metrics.length||values.some(v=>!Number.isSafeInteger(v)||v<0))throw Error('Bad metrics')
+        return values
+      })]
+    }catch{
+      notices.push('美国 Direct 部分数据未取得，未知值不代表零。')
+      return [label,...requests.flatMap(r=>r.metrics.map(()=>'未知'))]
+    }
+  }))
+}
+
 // The shared GA property uses Asia/Shanghai (UTC+8). Use the same calendar days for both sources.
 export function period(days=7,end) {
   const size=Number(days), offset=8*3600000, day=86400000
@@ -82,6 +135,7 @@ export async function collect(range,ga,cloud) {
     }
   }catch{result.notices.push('GA4 有查询未完成，请核对只读权限、时区及维度。')}
   else result.notices.push('未连接 GA4。')
+  if(ga)result.usDirect=await usDirect(range,ga,result.notices)
   if(cloud)try{
     const rows=(await cloud(sql(range))).data
     if(!Array.isArray(rows)||!rows.every(r=>['external','unknown'].includes(r.category)&&Number(r.loads)>0))throw Error('Incomplete response')
@@ -135,6 +189,10 @@ export function render(r){
       ['通过分享链接到访的用户',unique(r.landings)],
       ['在分享月报页点击 Dashboard 的用户',unique(r.toDashboard)],
     ]),
+    '## 美国 Direct · 官网和 Dashboard',
+    table(['访问分组','去重用户','会话','互动会话','浏览','主动操作用户','含滚动用户'],r.usDirect),
+    '疑似自动化仅表示匹配 2026 年 12 月观察到的三组设备特征。其余访问仍可能含自动化。原始总量包含全部访问，各行由 GA4 独立统计，用户可能跨组。数据未过滤，访问未封禁。',
+    '主动操作包括点击、图表操作、打开分享面板、复制引用等。最后一列合并主动操作与滚动后去重。互动会话按 GA4 定义统计。这些行为均不能验证真人身份。',
     '## 分享与引用操作',
     'GA4 在所选时段内去重，排除仅打开面板的用户。各行人数有重叠。下载点击、系统响应和打开社交平台都不能证明内容已公开发布。',
     table(['功能','操作','内容','次数','用户'],r.actions),
