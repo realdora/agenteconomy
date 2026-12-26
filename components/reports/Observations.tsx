@@ -1,6 +1,7 @@
 import type { ReportEdition } from "@/lib/report-catalog";
 import { fmt, usd } from "@/lib/stats-data";
 import { Fragment } from "react";
+import { ObservationPlot } from "./ObservationPlot";
 
 const shortNames:Record<string,string> = {
   ercRegistrations: "ERC-8004", baseTransactions: "Base", acpMemos: "Virtuals ACP",
@@ -39,27 +40,12 @@ export function Observations({metrics}:{metrics:Metric[]}) {
               <label htmlFor={id}>{shortNames[m.id] ?? m.label}</label>
               <figure id={id+"-bars"}>
                 <figcaption>{m.label} <span>{weekly ? "Weekly" : "Daily"}</span></figcaption>
-                <div className="plot">
-                  <div className="scale" aria-hidden="true">
-                    {[ceiling,ceiling/2,0].map(v=><span key={v}>{format(v)}</span>)}
-                  </div>
-                  <div className="columns-plot" data-grain={m.grain}>
-                    {rows.map(({date,value},j)=>{
-                      const at = dateLabel(date);
-                      const label = (weekly ? "Week of " : "") + at;
-                      return (
-                        <button key={date} type="button" className="observation"
-                          aria-label={label + ", " + format(value)}
-                          data-position={j/rows.length < .26 ? "left" : j/rows.length > .74 ? "right" : "middle"}>
-                          <i style={{height:`${value/ceiling*100}%`}} />
-                          <span className="datum">{label} · <b>{format(value)}</b></span>
-                          {(weekly || ticks.includes(j)) &&
-                            <span aria-hidden="true" className={ticks.indexOf(j)%2===1 ? "tick tick-secondary" : "tick"}>{at}</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <ObservationPlot label={m.label} grain={weekly ? "week" : "day"}
+                  scale={[ceiling,ceiling/2,0].map(v=>format(v))}
+                  points={rows.map(({date,value},j)=>({
+                    at:dateLabel(date), value:format(value), height:value/ceiling*100,
+                    tick:weekly || ticks.includes(j), secondary:ticks.indexOf(j)%2===1,
+                  }))} />
                 <p>{weekly ? "Each bar covers a complete week beginning on the date shown." : "Each bar shows one UTC day."} Only metrics with dated daily or weekly records appear here.</p>
               </figure>
             </Fragment>
