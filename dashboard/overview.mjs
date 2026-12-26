@@ -113,7 +113,7 @@ export function overviewPage({ registryChangeBlocked,d,w,acp,shares,totalEvents,
   ${shares.length?`<p><a href="/x402#distribution">${esc(shares[0].label)} · ${shares[0].value}% of tracked x402 activity on ${date(lastDay.day)} · ${fmt(shares[0].count)} of ${fmt(lastDay.txs)} records. ↗</a></p>`:''}</section>
   <div class="daily">${daily}</div>
   <section class="sec" id="protocols"><div class="section-title"><h2>Protocol index</h2><span>On-chain · ${IDX.length} families</span></div>
-  <div class="ledger card"><div class="ledger-row headings"><button data-sort="name">Protocol ${icon('sort',13)}</button><button data-sort="total">All time ${icon('sort',13)}</button><span>Latest</span><span>Change</span><span>Trend</span></div>
+  <div class="ledger card"><div class="ledger-row headings"><button data-sort="name" aria-controls="entries">Protocol ${icon('sort',13)}</button><button data-sort="total" data-dir="desc" aria-label="All time sorted descending" aria-controls="entries">All time ${icon('sort',13)}</button><span>Latest</span><span>Change</span><span>Trend</span></div>
   <div id="entries">${sorted.map(r=>{
     const {last,delta,period,plot}=metrics[r.slug]
     return `<a class="ledger-row" href="/${r.slug}" data-name="${PROTO_NAMES[r.slug]}" data-total="${r.ev}" title="${esc(r.role)}">

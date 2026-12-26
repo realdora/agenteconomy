@@ -153,20 +153,31 @@
     const excluded=new Set()
     const mode={field:$('[data-field].on',card)?.dataset.field||'v',range:box.dataset.default,scale:'count',style:box.dataset.style}
     const heading=$('h2',card),title=heading.textContent, picker=$('.date-choice',card)
-    let custom,prevWidth,prevHeight
+    const reading=$('.chart-reading',card)
+    let custom,prevWidth,prevHeight,inspected
     function draw(animate=true){
       const field=$('[data-field].on',card)?.textContent, unit=grain?.value
       const config={...box.dataset,subtitle:$('.chart-sub',card)?.textContent}
       const {s,visible,n,rows,share,line,fmt,last,prev,period,span,partial,missing,displayTitle,names}=
         view({data,title,stack,config,mode,unit,custom,excluded,field})
       heading.textContent=displayTitle
+      const interval=[span,partial?'Partial periods included':''].filter(Boolean).join(' · ')
+      box.setAttribute('aria-label',[s.title,stack?(share?'Share':'Counts'):null,interval,
+        'Use arrow keys to explore values.'].filter(Boolean).join('. '))
+      if(picker){
+        const label=custom?'Custom date range, '+between(custom.start,custom.end):'Date range, '+span
+        picker.setAttribute('aria-label',label)
+        picker.title=label
+        picker.classList.toggle('on',!!custom)
+        picker.setAttribute('aria-pressed',String(!!custom))
+      }
       $('.reuse',card).onclick=()=>openReuse({s,custom,excluded,mode,unit,config,card})
       capture.onclick=async()=>{
         capture.disabled=true
         try{await snapshot(s,config.figure)}catch{ $('.timeframe',card).textContent='Snapshot unavailable. Try again.' }
         finally{capture.disabled=false}
       }
-      $('.timeframe',card).textContent=[span,partial?'Partial periods included':''].filter(Boolean).join(' · ')
+      $('.timeframe',card).textContent=interval
       $('.gap-note',card).hidden=!missing
       const readout=$('.readout',card)
       if(card.closest('.daily')){
@@ -189,7 +200,7 @@
       if(stack){
         const legend=$('.stack-key',card)
         if(!legend.children.length){
-          legend.innerHTML=stack.map((name,i)=>`<button aria-pressed="true" type="button"><i></i>${escape(name)}</button>`).join('')
+          legend.innerHTML=stack.map(name=>`<button aria-pressed="true" type="button"><i></i><span>${escape(name)}</span><b></b><small></small></button>`).join('')
           for(const [i,b] of $$('button',legend).entries())b.onclick=()=>{
             if(excluded.has(i))excluded.delete(i)
             else if(excluded.size===stack.length-1)excluded.clear()
@@ -203,18 +214,42 @@
         }
       }
       const W=prevWidth=Math.max(160,box.clientWidth),H=prevHeight=box.clientHeight||220
+      // Keep values below narrow plots, even as the cursor crosses the centre.
+      const docked=W<520
+      reading.hidden=!docked
+      box.classList.toggle('docked',docked)
+      const entries=$$('.stack-key button',card).map(button=>[$('b',button),$('small',button)])
+      function read(row){
+        $('span',reading).textContent=period(row)
+        $('strong',reading).textContent=(excluded.size?'Selected · ':'')+fmt(row.v)
+        let j=0
+        for(const [i,[count,percent]] of entries.entries()){
+          // parts contains only the visible series, in original legend order.
+          const value=excluded.has(i)?null:row.parts[j++]
+          count.textContent=value==null?'—':fmt(value)
+          percent.textContent=value==null||!row.v?'—':(value*100/row.v).toFixed(2)+'%'
+        }
+      }
       const {body,x,y,top,base,step,left,mark}=plot(s,W,H)
       box.innerHTML=`<div class="watermark" aria-hidden="true" style="left:${mark.x}px;top:${mark.y}px;width:${mark.width}px;height:${mark.height}px"></div><svg width="${W}" height="${H}" class="${animate&&!reduced.matches?'reveal-series':''}" aria-hidden="true">${body}<g class="cursor" visibility="hidden"><path d="M0 ${top}V${base}" stroke="currentColor" opacity=".55" stroke-dasharray="3 3"/><circle r="4" fill="currentColor" stroke="white"/></g></svg><div class="tip" role="status"></div>`
       const marker=$('.cursor',box),tip=$('.tip',box)
       let active=n-1
-      function show(i){
-        $('svg',box).classList.remove('reveal-series')
+      function show(i,restoring=false){
         active=Math.min(n-1,Math.max(0,i))
         const row=rows[active],px=x(active),py=y(share?100:row.v)
+        if(row.l===inspected&&marker.getAttribute('visibility')==='visible')return
+        inspected=row.l
+        if(!restoring)$('svg',box).classList.remove('reveal-series')
         marker.setAttribute('transform','translate('+px+' 0)')
         marker.setAttribute('visibility','visible')
         $('circle',marker).setAttribute('visibility',stack||row.v==null?'hidden':'inherit')
         $('circle',marker).setAttribute('cy',py)
+        if(docked){
+          read(row)
+          tip.textContent=period(row)+' · '+fmt(row.v)+(stack?' · '+names.map((name,j)=>
+            name+' '+(share?(row.v?(row.parts[j]*100/row.v).toFixed(2)+'%':'n/a'):fmt(row.parts[j]))).join(', '):'')
+          return
+        }
         tip.textContent=period(row)+' · '+fmt(row.v)
         if(stack)names.forEach((name,j)=>{
           const item=document.createElement('span')
@@ -236,10 +271,25 @@
         tip.style.top=ty+'px'
         tip.style.opacity=1
       }
-      const hide=()=>{marker.setAttribute('visibility','hidden');tip.style.opacity=0}
-      box.onpointermove=box.onpointerdown=e=>show(Math.round((e.clientX-box.getBoundingClientRect().left-left)/step-(line?0:.5)))
-      box.onpointerleave=e=>{if(e.pointerType!=='touch')hide()}
-      box.onblur=hide;box.onfocus=()=>show(active)
+      const hide=()=>{
+        inspected=undefined
+        marker.setAttribute('visibility','hidden')
+        tip.style.opacity=0
+        tip.textContent=''
+        if(docked)read(last)
+      }
+      const previous=inspected==null?-1:rows.findIndex(r=>r.l===inspected)
+      if(previous>=0)show(previous,true)
+      else {inspected=undefined;if(docked)read(last)}
+      box.onpointermove=box.onpointerdown=e=>{
+        if(!e.isPrimary)return
+        if(e.type==='pointerdown'&&e.pointerType!=='mouse')box.setPointerCapture(e.pointerId)
+        show(Math.round((e.clientX-box.getBoundingClientRect().left-left)/step-(line?0:.5)))
+      }
+      box.onpointercancel=hide
+      box.onpointerleave=e=>{if(e.pointerType==='mouse'&&!docked)hide()}
+      box.onblur=()=>{if(!docked)hide()}
+      box.onfocus=()=>show(active)
       box.onkeydown=e=>{
         if(e.key==='Escape')hide()
         if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
@@ -250,7 +300,7 @@
     const select=(group,button)=>$$('.pill',group).forEach(b=>{b.classList.toggle('on',b===button);b.setAttribute('aria-pressed',String(b===button))})
     for(const button of $$('.pill',card))button.onclick=e=>{
       const key=Object.keys(mode).find(k=>button.dataset[k])
-      if(key==='range'){custom=null;picker?.classList.remove('on')}
+      if(key==='range')custom=null
       mode[key]=button.dataset[key]
       select(button.parentElement,button)
       if(e.isTrusted&&window.aeTrack)window.aeTrack('chart_interaction',{page_type:'dashboard',interaction:key==='field'?'metric':key,selection:mode[key]})
@@ -270,7 +320,7 @@
         custom={start:start.value,end:end.value}
         const b=$('[data-range]',card)
         if(b)select(b.parentElement,null)
-        picker.classList.add('on');dlg.close();draw()
+        dlg.close();draw()
       }
       dlg.showModal()
     }

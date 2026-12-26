@@ -160,12 +160,13 @@ function chartBox(title, sub, series, {unit='compact',unit2,ranges,fields,def,li
     ${fields?group(fields.map((f,i)=>button('field',f.field,f.label,!i))):''}
     ${byDay?'<select class="grain" aria-label="Group observations"><option>Daily</option><option>Weekly</option><option>Monthly</option></select>':''}
     ${available?.length>1?group(available.map(r=>button('range',r,r,r===selected))):''}
-    ${dated?`<button class="date-choice" title="Date range" aria-label="Date range">${icon('calendar',15)}</button>`:''}
+    ${dated?`<button class="date-choice" title="Date range" aria-label="Date range" aria-haspopup="dialog" aria-controls="dates" aria-pressed="false">${icon('calendar',15)}</button>`:''}
     ${stack?group([button('scale','count','#',true,'Counts'),button('scale','share','%',false,'Share')]):group(['line','bars'].map((type,i)=>button('style',type,icon(type,15),i===Number(!line),i?'Bar chart':'Line chart')))}
   </div></div>
   ${sub ? `<div class="chart-sub">${sub}</div>` : ''}
   <div class="readout"><strong></strong><span></span><small></small></div>
   <div class="chartv" data-figure="${figure||''}" data-stack="${esc(JSON.stringify(stack))}" id="${id}" tabindex="0" role="group" aria-label="${title}. Use arrow keys to explore values." data-series="${esc(JSON.stringify(series))}" data-unit="${unit}" data-unit2="${unit2||'compact'}" data-default="${selected}" data-style="${line?'line':'bars'}"></div>
+  <div class="chart-reading" hidden><span></span><strong></strong></div>
   ${stack?'<div class="stack-key"></div>':''}
   <div class="chart-bottom"><div class="chart-period"><span class="timeframe"></span><div class="gap-note" hidden>${qualityFlag(gaps)}</div></div><div class="chart-actions"><button type="button" class="reuse" aria-haspopup="dialog">${icon('code',16)} Embed &amp; cite</button><button class="capture">${icon('camera',16)} Snapshot</button></div></div>
   </article>`

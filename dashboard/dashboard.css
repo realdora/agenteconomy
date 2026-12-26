@@ -303,7 +303,13 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
 .headings{background:#f1f0ea;padding-block:12px;font-size:11px}
 .headings button{display:flex;align-items:center;justify-content:end;gap:5px;text-transform:inherit;letter-spacing:inherit}
 .headings button:first-child{justify-content:start}
+.ledger .headings{padding-block:0}
+.headings button{min-height:44px;width:100%}
+.headings button:focus-visible{outline-offset:-3px}
 .headings button[data-dir]{color:var(--brand)}
+.headings button[data-dir] .icon{display:none}
+.headings button[data-dir]::after{content:"↓";font-size:14px;line-height:1}
+.headings button[data-dir=asc]::after{content:"↑"}
 .ledger a:hover{background:#eef5ed}
 .ledger a:focus-visible{outline-offset:-3px}
 .context{gap:0}
