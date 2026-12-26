@@ -1,65 +1,68 @@
 {
-  "updatedAt": "2026-12-26T12:37:09.457Z",
+  "updatedAt": "2026-12-26T21:30:02.728Z",
   "schema": 2,
-  "staleSections": [],
+  "staleSections": [
+    "x402Services"
+  ],
   "agentTokens": {
-    "asOf": "2026-12-26T12:37:10.093Z",
+    "asOf": "2026-12-26T21:30:05.609Z",
     "basket": [
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 211828309,
-        "price": 0.321744,
-        "change24h": -2.33423
+        "mcap": 210315493,
+        "price": 0.319441,
+        "change24h": -1.85108
       },
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 188850260,
-        "price": 0.063245,
-        "change24h": -1.20054
+        "mcap": 188857219,
+        "price": 0.063247,
+        "change24h": -1.09667
       },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 183085862,
-        "price": 0.079281,
-        "change24h": -3.24588
+        "mcap": 182334512,
+        "price": 0.078881,
+        "change24h": -2.73933
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9619973,
-        "price": 0.03135806,
-        "change24h": -2.11934
+        "mcap": 9694130,
+        "price": 0.0316423,
+        "change24h": 0.52501
       }
     ],
-    "basketMcap": 593384404,
-    "basketVol24h": 68983778,
+    "basketMcap": 591201354,
+    "basketVol24h": 61403787,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 2921977460,
-        "vol24h": 159787800,
-        "updatedAt": "2026-12-26T12:32:40.000Z"
+        "mcap": 2952322594,
+        "vol24h": 151897095,
+        "updatedAt": "2026-12-26T21:25:50.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 634430846,
-        "vol24h": 86808794,
-        "updatedAt": "2026-12-26T12:32:40.000Z"
+        "mcap": 631239253,
+        "vol24h": 76427514,
+        "updatedAt": "2026-12-26T21:25:50.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402CatalogCheck": {
-    "checkedAt": "2026-12-26T12:39:31.330Z",
-    "runId": "51948705016",
-    "failedScans": 0
+    "checkedAt": "2026-12-26T21:32:36.045Z",
+    "runId": "52011407490",
+    "failedScans": 1,
+    "problem": "unverified"
   },
   "x402Services": {
     "asOf": "2026-12-26T12:39:31.330Z",
@@ -93,14 +96,14 @@
     "note": "Coinbase x402 Bazaar. Only observed unique URLs and hosts are counted. Listings do not prove payments."
   },
   "agentSupply": {
-    "asOf": "2026-12-25T22:36:19.325Z",
-    "officialMcpServers": 106200,
+    "asOf": "2026-12-26T21:32:36.045Z",
+    "officialMcpServers": 107298,
     "walk": {
-      "count": 106200,
-      "pages": 1063,
+      "count": 107298,
+      "pages": 1073,
       "exhausted": true,
-      "sha256": "b86c5680602c8e9183d7fc2282ec1adb3ee0d3fb35f97c33dd36a9020ab14249",
-      "startedAt": "2026-12-25T22:33:51.774Z",
+      "sha256": "7d96734c439f05b498df6ab84051011a5b7a41e0f56387b7f2fbcddfdee311e2",
+      "startedAt": "2026-12-26T21:30:02.769Z",
       "method": "sequential-cursor"
     },
     "smitheryMcpServers": 20729,
@@ -109,17 +112,17 @@
     "note": "Official MCP Registry, latest version per unique name across all statuses. Smithery is a separate historical snapshot."
   },
   "virtuals": {
-    "launchedAgents": 60474,
+    "launchedAgents": 60475,
     "launchHost": "api.virtuals.io",
     "launchesByChain": {
-      "BASE": 59854,
+      "BASE": 59855,
       "SOLANA": 618,
       "ETH": 2
     },
     "launchFailedScans": 0,
-    "launchedAsOf": "2026-12-26T12:37:11.861Z",
+    "launchedAsOf": "2026-12-26T21:30:04.721Z",
     "acpRegisteredAgents": 44703,
-    "acpAsOf": "2026-12-26T12:37:12.333Z",
+    "acpAsOf": "2026-12-26T21:30:05.382Z",
     "aggregates": {
       "asOf": "2026-12-16T16:52:40.745Z",
       "grossAgenticUsd": 429985260,
@@ -254,63 +257,63 @@
       "aggregates"
     ],
     "aggregateStatus": "historical",
-    "asOf": "2026-12-26T12:37:11.861Z"
+    "asOf": "2026-12-26T21:30:04.721Z"
   },
   "devAdoption": {
-    "asOf": "2026-12-25T13:18:11.139Z",
-    "totalWeeklyAvg4w": 1525847,
+    "asOf": "2026-12-26T21:32:07.443Z",
+    "totalWeeklyAvg4w": 1539513,
     "components": [
       {
         "registry": "npm",
         "pkg": "@x402/core",
-        "weeklyAvg4w": 782706
+        "weeklyAvg4w": 794406
       },
       {
         "registry": "npm",
         "pkg": "x402",
-        "weeklyAvg4w": 508393
+        "weeklyAvg4w": 510410
       },
       {
         "registry": "npm",
         "pkg": "@coinbase/x402",
-        "weeklyAvg4w": 88862
+        "weeklyAvg4w": 89347
       },
       {
         "registry": "pypi",
         "pkg": "x402",
-        "weeklyAvg4w": 86092
+        "weeklyAvg4w": 85280
       },
       {
         "registry": "pypi",
         "pkg": "cdp-sdk",
-        "weeklyAvg4w": 48906
+        "weeklyAvg4w": 48707
       },
       {
         "registry": "npm",
         "pkg": "@virtuals-protocol/acp-node",
-        "weeklyAvg4w": 4545
+        "weeklyAvg4w": 5024
       },
       {
         "registry": "npm",
         "pkg": "@virtuals-protocol/acp-node-v2",
-        "weeklyAvg4w": 4148
+        "weeklyAvg4w": 4141
       },
       {
         "registry": "npm",
         "pkg": "agent0-sdk",
-        "weeklyAvg4w": 2067
+        "weeklyAvg4w": 2069
       },
       {
         "registry": "pypi",
         "pkg": "virtuals-acp",
-        "weeklyAvg4w": 128
+        "weeklyAvg4w": 129
       }
     ],
     "basketVersion": 1,
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2026-12-26T12:37:14.432Z",
+    "asOf": "2026-12-26T21:30:05.655Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
