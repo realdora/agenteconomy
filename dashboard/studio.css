@@ -23,6 +23,10 @@
 .chartv text{fill:var(--muted)}
 .tip span{display:block;white-space:pre;margin-top:4px}
 .tip{z-index:2;line-height:1.55;width:max-content}
+.chartv{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.chartv.docked .tip{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;top:0;left:0}
+.chart-reading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;margin-top:12px;padding:9px 12px;border-radius:7px;background:var(--surface);font-size:13px;font-weight:510}
+.chart-reading strong{font-size:15px;letter-spacing:-.02em;color:var(--brand);font-weight:600}
 .controls,.pills{max-width:100%}
 select,.date-choice,.pills{border-radius:7px;background:var(--surface);color:var(--muted)}
 select,.date-choice{font:510 12px Geist,sans-serif;min-height:31px;padding:0 8px;cursor:pointer;border:1px solid var(--line)}
@@ -35,7 +39,8 @@ select:hover,.date-choice:hover,.date-choice.on{color:var(--brand);border-color:
 .stack-key{gap:7px 21px;flex-wrap:wrap;margin:18px 0 0 12px}
 .stack-key button{font-size:12px;gap:7px}
 .stack-key i{width:9px;height:9px;border-radius:2px}
-#activity{scroll-margin:20px}
+.chart[id]{scroll-margin-top:20px}
+@media(max-width:860px){.chart[id]{scroll-margin-top:70px}}
 dialog{background:var(--card);color:var(--ink);padding:24px;width:min(460px,94vw);margin:auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 16px 70px #071a1633;max-height:92dvh}
 dialog::backdrop{background:#0d211d73;backdrop-filter:blur(4px)}
 body:has(dialog[open]){overflow:hidden}
@@ -160,6 +165,14 @@ body:has(dialog[open]){overflow:hidden}
 .stack-key button:hover{background:var(--hover)}
 .stack-key [aria-pressed=false]{text-decoration:line-through;color:var(--muted)}
 .stack-key [aria-pressed=false] i{opacity:.25}
+.stack-key :is(b,small){display:none}
+.chart-reading:not([hidden])+.stack-key{display:grid;grid-template-columns:100%;margin:7px 0 0;gap:0}
+.chart-reading:not([hidden])+.stack-key button{display:grid;grid-template-columns:9px minmax(0,1fr) max-content 5.4em;min-height:39px;padding:5px 8px;text-align:left;font-size:13px;overflow-wrap:anywhere}
+.chart-reading:not([hidden])+.stack-key :is(b,small){display:block;font:500 12px var(--mono);text-align:right}
+.chart-reading:not([hidden])+.stack-key small{color:var(--muted)}
+.chart-reading:not([hidden])+.stack-key [aria-pressed=false]{text-decoration:none}
+.chart-reading:not([hidden])+.stack-key [aria-pressed=false] span{text-decoration:line-through}
+[data-theme=dark] .headings button[data-dir]{color:var(--brand)}
 [data-theme=dark] .press-marks img{mix-blend-mode:screen}
 [data-theme=dark] :is(.context a>div,.prose p,.ledger-row .role,.news-date,th,.path){color:var(--muted)}
 [data-theme=dark] :is(code,.method,.key,.track,tbody tr:hover){background:var(--surface)}
