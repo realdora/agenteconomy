@@ -85,7 +85,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,2)
  assert.deepEqual(memory.get('state').notifiedIds,[])
  assert(memory.get('state').recentResolutions.some(r=>r.id==='hold.x402Daily'))
- assert.equal(memory.get('state').notificationPolicy,'2026-12-25-catalog-scans')
+ assert.equal(memory.get('state').notificationPolicy,'2026-12-26-catalog-identity')
  assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
  // A healthy data file alone cannot prove that today's requested job completed.
  env.DUNE_RECOVERY='primary'
@@ -140,9 +140,9 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  web.virtuals={asOf:iso,aggregates:{asOf:iso}}
  web.staleSections=[]
  assert.deepEqual((await (await daily()).json()).issues,[])
- const scan=async(id,count)=>{
+ const scan=async(id,count,proof={problem:'total-drift'})=>{
    web.staleSections=count?['x402Services']:[]
-   web.x402CatalogCheck={checkedAt:iso,runId:String(id),failedScans:count,...(count?{problem:'total-drift'}:{})}
+   web.x402CatalogCheck={checkedAt:iso,runId:String(id),failedScans:count,...(count?proof:{})}
    const response=await worker.fetch(new Request('https://worker/event',{
      method:'POST',headers:{Authorization:'Bearer admin-key'},
      body:JSON.stringify({name:'Update Web Sources',id,completedAt:iso,conclusion:'success'})
@@ -161,6 +161,20 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.deepEqual(rawScans,['4020','4021','4022'])
  assert.equal(sent.length,6)
  assert.deepEqual(memory.get('state').notifiedIds,[])
+ const shifted={problem:'page-shift',shift:{offset:31040,guard:32,before:1,after:1}}
+ await scan(4023,1,shifted)
+ assert.equal(sent.length,6)
+ await scan(4024,2,shifted)
+ assert.equal(sent.length,7)
+ await scan(4025,3,{problem:'identity-change'})
+ assert.equal(sent.length,8)
+ assert.match(sent[7].text,/关键字段.*4025/)
+ await scan(4026,4,{problem:'identity-change'})
+ assert.equal(sent.length,8)
+ await scan(4027,0)
+ await scan(4028,1,{problem:'url-change'})
+ assert.equal(sent.length,9)
+ assert.match(sent[8].text,/服务网址.*4028/)
 })
 
 test('only the dedicated scheduled event can reach recovery and it is off by default',async()=>{
