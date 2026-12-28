@@ -1,5 +1,15 @@
 # Daily data monitor (pilot)
 
+## December 28 · Official Bazaar total and independent checks
+
+The proposed `2026-12-28-bazaar-snapshots` policy makes Coinbase's declaration the only listings total on the Agent Supply page. The current scan stores the number and its observation time in `x402CatalogCheck.reported`. The table shows a dash if that reading is unavailable. Older successful snapshots can supply their own reported total. The expanded domain breakdown uses the dated, verified `x402Services` snapshot. Failed walks leave that snapshot unchanged.
+
+A well-formed overfull final 970-wide page keeps its first response in the walk. After the existing 60-second pause, check the last page up to three times within the existing recovery deadline. When the discrepancy clears, start a complete census from zero. Never publish probe rows.
+
+- `reference-drift` is a diagnostic only. All positions must be accounted for. Allow at most one identical adjacent overlap at a page boundary. Compare distinct URLs with the declaration from that walk. The maximum net surplus is 0.01% rounded down, with a minimum allowance of two. Later probes must retain the original total and the complete ordered suffix. Growth in those probes is subject to the same bound. The monitor independently checks counts and overlap position. Repeated occurrences stay quiet while the domain scan is under 24 hours old.
+- `tail-shift` requires an unchanged total, at least 32 original rows, an exact ordered suffix through every probe, growth of 1–32 rows and excess no greater than the smaller of 100 or 0.2% of the declared count. The first-failure delay below still applies to these and other routine pagination issues.
+- Changed terms, unknown duplicates, invalid declarations and unsupported large discrepancies still warrant immediate notification. A declaration cannot reset the domain scan clock. Scheduling, chain jobs and notification destinations remain unchanged.
+
 ## December 26 · Bazaar record comparison and incident escalation
 
 The proposed `2026-12-26-catalog-identity` policy keeps the existing schedule and delivery channel. The collector ignores only top-level string titles and descriptions and string or integer refresh timestamps (`lastUpdated`) when rechecking observations. A stable comparison still includes the exact URL, identifier, method, payment terms and unknown fields. Duplicate detection in the initial walk uses the entire response record. The optional `walk.displayChanges` counts comparison events, which may include the same listing twice.

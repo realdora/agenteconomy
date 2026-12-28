@@ -475,3 +475,86 @@ test('a fresh file cannot conceal missing Tempo scope, a stale chain head or a p
   retainUnobserved([{id:'coverage.tempo'}],unavailable)
   assert.ok(unavailable.some(i=>i.id==='coverage.tempo'))
 })
+
+test('a valid tail mismatch explains the incident without weakening an immediate warning',()=>{
+  const f=feeds(), w=f.web
+  w.staleSections=['x402Services']
+  const tail={limit:970,offset:60140,total:60647,expected:507,received:573}
+  w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:1,problem:'unverified',tail}
+  const current=()=>inspectFeeds(f,{},now).issues.find(i=>i.id==='fallback.x402Services')
+  assert.match(current().detail,/Coinbase.*60647.*507.*573.*66.*上次/)
+  assert.ok(!current().deferCatalog)
+  assert.deepEqual(current().signals,['delay','unverified'])
+  tail.received='573'
+  assert.doesNotMatch(current().detail,/60647/)
+  tail.received=573
+  w.x402CatalogCheck.problem='identity-change'
+  assert.match(current().detail,/条款/)
+  assert.ok(!current().deferCatalog)
+})
+
+test('a declared total can explain drift but never renew the verified clock or hide a real incident',()=>{
+  const f=feeds(), w=f.web, state={}
+  const tail={limit:970,offset:60140,total:60647,expected:507,received:575,matched:573}
+  w.staleSections=['x402Services']
+  const reported={total:60647,asOf:w.updatedAt}
+  const check=w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:1,problem:'tail-shift',tail,reported}
+  const mail=()=>{
+    const issues=inspectFeeds(f,{},now).issues
+    reconcileNotices(state,issues,now)
+    const p=notificationPlan(state,issues,now)
+    if(p){state.notifiedIds=p.ids;state.notifiedSignals=p.signals}
+    return p
+  }
+  assert.equal(mail(),null)
+  check.failedScans=2
+  assert.match(mail().text,/末尾 573 条.*连续 2 次/)
+  assert.equal(mail(),null)
+  check.problem='identity-change'
+  assert.match(mail().text,/关键字段/)
+  assert.equal(mail(),null)
+  check.problem='tail-shift'
+  check.failedScans=1
+  const deferred=()=>inspectFeeds(f,{},now).issues.find(i=>i.deferCatalog)
+  assert.ok(deferred())
+  tail.matched=0
+  assert(!deferred())
+  tail.matched=573
+  w.x402Services.asOf=new Date(now-24*3600000).toISOString()
+  assert(!deferred())
+  reported.total=-1
+  assert.deepEqual(mail().ids,['web.catalogIntegrity'])
+})
+
+test('same-walk two-listing difference stays internal, regardless of earlier totals or repeat callbacks',()=>{
+  const f=feeds(), w=f.web
+  w.staleSections=['x402Services']
+  const c=w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:2,problem:'reference-drift',
+    reported:{total:61143,asOf:w.updatedAt},tail:{offset:61110,limit:970,total:61143,expected:33,received:37,matched:36},
+    reference:{distinct:61145,returned:61146,repeatAt:6790}}
+  const inspect=()=>inspectFeeds(f,{},now).issues
+  const mail=()=>notificationPlan({},inspect(),now)
+  assert.match(inspect().find(i=>i.deferCatalog).detail,/61143.*61145/)
+  assert.equal(mail(),null)
+  c.failedScans=3
+  assert.equal(mail(),null)
+  for(const [object,key,value] of [[c.reference,'repeatAt',6791],[c.reference,'distinct',61146],
+    [c.tail,'received',52],[c.reported,'total',61144],[c,'reference',undefined],
+    [c,'problem','identity-change'],[c,'problem','repeated-url'],[c,'reported',undefined]]){
+    const old=object[key]
+    object[key]=value
+    assert.deepEqual(mail()?.ids,['web.x402Services'],key)
+    object[key]=old
+  }
+  for(const delta of [3,6,7]){
+    c.tail.received=c.tail.matched=33+delta+1
+    c.reference.distinct=61143+delta
+    c.reference.returned=c.reference.distinct+1
+    assert.equal(Boolean(mail()),delta>6)
+  }
+  c.tail.received=c.tail.matched=36
+  c.reference.distinct=61145
+  c.reference.returned=61146
+  w.x402Services.asOf=new Date(now-24*3600000).toISOString()
+  assert.match(mail().text,/提供方域名.*61143.*61145/)
+})

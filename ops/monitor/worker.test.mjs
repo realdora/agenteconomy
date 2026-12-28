@@ -85,7 +85,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,2)
  assert.deepEqual(memory.get('state').notifiedIds,[])
  assert(memory.get('state').recentResolutions.some(r=>r.id==='hold.x402Daily'))
- assert.equal(memory.get('state').notificationPolicy,'2026-12-26-catalog-identity')
+ assert.equal(memory.get('state').notificationPolicy,'2026-12-28-bazaar-snapshots')
  assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
  // A healthy data file alone cannot prove that today's requested job completed.
  env.DUNE_RECOVERY='primary'

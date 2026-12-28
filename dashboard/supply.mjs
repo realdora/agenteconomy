@@ -1,12 +1,11 @@
+import {reportedCatalog,catalogErrors} from '../scripts/quality/catalog-health.mjs'
 import {icon} from './ui.mjs'
-import {protocolMark} from './marks.mjs'
 
 // A directory page can span several refresh windows, including archived sources.
 export function supplyPage({w,observation,noteFor,esc,fmt}){
-  const {virtuals:v={},agentSupply:m,solanaAgents:s,x402Services:x}=w
+  const {virtuals:v={},agentSupply:m,solanaAgents:s,x402Services:x={}}=w
   const valid=n=>Number.isSafeInteger(n)&&n>=0
-  function date(id){
-    const stamp=observation(id)?.asOf
+  function date(stamp){
     if(!Number.isFinite(Date.parse(stamp)))return '<span class="when">—</span>'
     const iso=stamp.slice(0,10)
     const label=new Date(iso).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',
@@ -22,7 +21,7 @@ export function supplyPage({w,observation,noteFor,esc,fmt}){
     const description=published?body:id==='agentSupply'?'MCP pagination unverified. The full registry count is unavailable.':'No verified count is available.'
     return `<details class="record" data-source="${id}">
       <summary><span class="r-name">${name}</span><span class="r-unit">${unit}${flags}</span>
-        ${date(id)}<strong>${published?fmt(count):'—'}</strong>${icon('down')}</summary>
+        ${date(row?.asOf)}<strong>${published?fmt(count):'—'}</strong>${icon('down')}</summary>
       <div class="explain">${note&&published?`<p>${esc(note.body)}</p>`:''}<p>${description}</p>${published?extra:''}</div>
     </details>`
   }
@@ -32,6 +31,32 @@ export function supplyPage({w,observation,noteFor,esc,fmt}){
   function breakdown(items,total){
     if(!items.length||items.some(([,n])=>!valid(n))||items.reduce((sum,[,n])=>sum+n,0)!==total)return ''
     return `<div class="splits">${items.map(([label,n])=>`<div><span>${esc(label)}</span><b>${fmt(n)}</b></div>`).join('')}</div>`
+  }
+  // The main row is the first-party declaration. Only the expanded domain
+  // breakdown depends on our last usable walk, which can have an older date.
+  function bazaar(){
+    const report=reportedCatalog(w)
+    const source=observation('x402Services')
+    const domains=source && source.publication!=='withheld' && !catalogErrors(x).length &&
+      typeof x.asOf==='string' && Number.isFinite(Date.parse(x.asOf))
+    const stamp=iso=>{
+      if(!iso.includes('T'))return date(iso)
+      const t=new Date(iso)
+      const day=t.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',
+        ...(iso.slice(0,4)!==w.updatedAt.slice(0,4)?{year:'numeric'}:{})})
+      return `<time datetime="${esc(iso)}">${esc(day)} · ${t.toISOString().slice(11,16)} UTC</time>`
+    }
+    const share=x?.top2ListingSharePct??x?.top2SharePct
+    const insight=domains&&Number.isFinite(share)&&share>=0&&share<=100?`<div class="insight">
+      <div class="blocks" aria-hidden="true">${'<i class="full"></i>'.repeat(Math.round(share))}${'<i></i>'.repeat(100-Math.round(share))}</div>
+      <p>Top two domains · <b>${fmt(share)}%</b> of listings</p></div>`:''
+    return `<details class="record" id="listings" data-source="x402Services">
+      <summary><span class="r-name">x402 Bazaar</span><span class="r-unit">Service listings${report?'':'<em>Unavailable</em>'}</span>
+        ${date(report?.asOf)}<strong>${report?fmt(report.total):'—'}</strong>${icon('down')}</summary>
+      <div class="explain">${report?`Reported by Coinbase · ${stamp(report.asOf)}`:'No current total from Coinbase.'}</div>
+      ${domains?`<div class="catalog-domains"><div><p><b>${fmt(x.uniqueProviders)}</b> provider domains</p>
+        <p>Domain scan · ${stamp(x.asOf)}</p></div>${insight}</div>`:''}
+    </details>`
   }
   const agents=group('AI agents','agents',[
     record('virtuals','Virtuals','Agents launched',v.launchedAgents,
@@ -49,25 +74,8 @@ export function supplyPage({w,observation,noteFor,esc,fmt}){
       'The registry scan counts each server name once, using its latest version. All statuses count.'),
     record('smithery','Smithery','Listed servers',m.smitheryMcpServers,
       'The last available Smithery snapshot includes servers that may also appear in the official registry.'),
-    record('x402Services','x402 Bazaar','Provider domains',x.uniqueProviders,
-      'We group listings by host. One operator can use several domains, and a single domain can list many services.',
-      {extra:`<a class="detail-link" href="#listings">See listing details ${icon('down')}</a>`})
+    bazaar()
   ])
-  const share=x.top2ListingSharePct??x.top2SharePct
-  const insight=Number.isFinite(share)&&share>=0&&share<=100?`<div class="insight">
-    <div class="blocks" aria-hidden="true">${'<i class="full"></i>'.repeat(Math.round(share))}${'<i></i>'.repeat(100-Math.round(share))}</div>
-    <p>The top two hosts account for about <b>${fmt(share)}%</b> of listings.</p></div>`:''
-  const notes=[]
-  if(observation('x402Services').freshness==='review')
-    notes.push('Bazaar refresh incomplete. Provider and listing counts use the previous snapshot from '+esc(x.asOf.slice(0,10))+' UTC.')
-  if(x.duplicateListings)notes.push(`The API returned ${fmt(x.returnedListings)} rows. Repeated listings were counted once.`)
-  if(x.unreturnedListings)notes.push(`The API reported ${fmt(x.reportedTotal)} listings. We excluded ${fmt(x.unreturnedListings)} that the directory did not return.`)
   return `<p class="supply-note">Counts can overlap. Registrations and listings don’t measure active use.</p>
-    ${agents}${tools}
-    <section class="feature" id="listings"><div class="statement">
-      <div class="eyebrow">${protocolMark('x402')} x402 Bazaar · ${date('x402Services')}</div>
-      <h2><strong>${fmt(x.totalListings)}</strong> <em>listings</em></h2>
-      <p>on <b>${fmt(x.uniqueProviders)}</b> provider domains</p>
-      ${notes.map(text=>`<p class="reading-status">${text}</p>`).join('')}
-    </div>${insight}</section>`
+    ${agents}${tools}`
 }

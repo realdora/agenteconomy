@@ -1,5 +1,6 @@
 // Public, unauthenticated sources. Keep retries local to these two sections.
 import {createHash} from 'node:crypto'
+import {referenceMargin} from './catalog-health.mjs'
 const DAY = 86400000
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const isoDay = ms => new Date(ms).toISOString().slice(0,10)
@@ -124,6 +125,7 @@ async function scan(opts) {
       seen.add(id)
       hosts.set(host,(hosts.get(host)||0)+1)
     }
+    if(!offset)opts.recordHead(total,rows)
     offset+=rows.length
     last=rows
     if(rows.length<limit)break
@@ -178,7 +180,7 @@ async function scan(opts) {
 // Retry eligibility and email urgency are separate. A failed second census
 // containing conflicting data must not be silenced as a routine short page.
 const unstablePage=(message,problem='unstable-page')=>Object.assign(Error(message),{retryCatalog:true,problem})
-const pagingOnly=e=>e?.problem==='unstable-page' || e?.problem==='page-shift'
+const pagingOnly=e=>['unstable-page','page-shift','reference-drift'].includes(e?.problem)
 const conflict=(a,b)=>a.length===b.length && a.every((r,i)=>r.url===b[i].url)
   ?'identity-change':'url-change'
 
@@ -201,7 +203,11 @@ function shiftedAnchors(check,lo,hi,left,right) {
 export function catalogCheck(previous,result,checkedAt,runId) {
   const check={checkedAt}
   if (/^[1-9]\d{0,19}$/.test(runId)) check.runId=String(runId)
-  if(result.status==='fulfilled') return {...check,failedScans:0}
+  if(result.status==='fulfilled') {
+    const cat=result.value
+    if(cat?.reportedTotal)check.reported={total:cat.reportedTotal,asOf:cat.asOf}
+    return {...check,failedScans:0}
+  }
   const prior=previous?.failedScans
   const failures=Number.isSafeInteger(prior) && prior>0 ? prior : 0
   const same=check.runId && check.runId===previous?.runId && failures
@@ -209,6 +215,9 @@ export function catalogCheck(previous,result,checkedAt,runId) {
   return {...check,failedScans:same?failures:Math.min(failures+1,Number.MAX_SAFE_INTEGER),
     problem:e?.drift?'total-drift':e?.problem||'unverified',
     ...(e?.shift?{shift:e.shift}:{}),
+    ...(e?.tail?{tail:e.tail}:{}),
+    ...(e?.reference?{reference:e.reference}:{}),
+    ...(e?.reported?{reported:e.reported}:{}),
     ...(e?.drift?{drift:e.drift}:{})}
 }
 // The provider rounds offsets down to multiples of the requested limit.
@@ -243,9 +252,21 @@ async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
     // A small end-of-directory discrepancy needs a second, complete URL census.
     // Never trim an overrun to the reported total, even on the last page.
     const small=expected>0 && Math.abs(missing)<=Math.min(50,Math.floor(p.total/1000))
-    if(missing<0 || (missing && !interior && (!offset || !small)))
-      throw unstablePage('Bazaar incomplete independent page at '+offset+' (expected '+expected+', got '+data.items.length+')',
+    if(missing<0 || (missing && !interior && (!offset || !small))) {
+      const error=unstablePage('Bazaar incomplete independent page at '+offset+' (expected '+expected+', got '+rows.length+')',
         small?'unstable-page':'unverified')
+      // Record only counts from a well-formed last page. Never retain URLs,
+      // treat the observed end as a total, or downgrade a large discrepancy.
+      if(limit===970 && offset>0 && expected>0 && missing<0 && rows.length<=limit) {
+        error.tail={offset,limit,total:p.total,expected,received:rows.length}
+        // Keep the first well-formed response from this walk. Later probes
+        // must never replace it in place with a different directory revision.
+        error.restart=true
+        // Ephemeral identities, never copied into catalogCheck or alerts.
+        Object.defineProperty(error,'tailRows',{value:rows})
+      }
+      throw error
+    }
     // Let get() retry this exact page first. Only well-formed short interior
     // responses qualify for a bounded repair, never a changed total or HTTP error.
     if(interior && missing)
@@ -264,6 +285,30 @@ async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
       // Never let a repairable hole mask a sibling's throttle or invalid response.
       const fatal=batch.find(a=>a.status==='rejected' && !a.reason?.retryCatalog)
       if(fatal) throw fatal.reason
+      const terminal=batch.find(a=>a.status==='rejected' && a.reason.tail)
+      if(terminal) {
+        if(gaps.length || batch.some(a=>a!==terminal && a.status==='rejected'))
+          throw unstablePage('Bazaar incomplete interior and terminal pages','unverified')
+        // Compare only rows from this walk. One identical record repeated
+        // across a page boundary can explain a tiny net surplus. It does
+        // not make the walk publishable as a verified provider snapshot.
+        const error=terminal.reason
+        const observed=first.concat(rows,...batch.filter(a=>a.status==='fulfilled').map(a=>a.value),error.tailRows)
+        const seen=new Set()
+        let repeatAt=0
+        for(const [i,row] of observed.entries()){
+          if(seen.has(row.url)){
+            if(repeatAt || i%limit || row.id!==observed[i-1].id)
+              throw unstablePage('Bazaar independent scan still contains repeated resources','repeated-url')
+            repeatAt=i
+          }
+          seen.add(row.url)
+        }
+        if(width===limit && start===limit && end===total && observed.length===error.tail.offset+error.tail.received &&
+           seen.size>=total && seen.size-total<=referenceMargin(total)){
+          error.reference={returned:observed.length,distinct:seen.size,repeatAt}
+        } else if(repeatAt)throw unstablePage('Bazaar repeated boundary with unexplained surplus','repeated-url')
+      }
       const invalid=batch.find(a=>a.status==='rejected' && !a.reason.shortPage && a.reason.problem==='unverified')
       if(invalid) throw invalid.reason
       for(const answer of batch) {
@@ -278,6 +323,7 @@ async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
     return rows
   }
   const first=await page(0,width)
+  opts.recordHead(total,first)
   const rows=first.concat(await range(width,total,width))
   const compare=comparison(), {matches}=compare
   const repairs=[], windows=[]
@@ -371,8 +417,84 @@ async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
       (missing?' The API reports '+missing+' more listings than the directory returned.':'')}
 }
 
+// A moving directory can outgrow its cached total for minutes. Before
+// a retry or to classify a final overrun, check the last page in isolation.
+// These probes can never populate a snapshot.
+async function waitForTail(opts,failure,maxProbes=3) {
+  const {clock=Date.now,wait=sleep,deadline}=opts
+  const {limit,offset}=failure.tail
+  let last=failure, ids=failure.tailRows.map(r=>r.id), intact=true
+  const identities=new Map(failure.tailRows.map(r=>[r.url,r.id]))
+  const initial=ids.length
+  for(let n=1;n<=maxProbes;n++) {
+    const probe=await get(catalog+'?limit='+limit+'&offset='+offset,opts,data=>{
+      const p=data?.pagination
+      if(p?.limit!==limit || p.offset!==offset || !Number.isSafeInteger(p.total) ||
+          p.total<4000 || p.total>200000 || !Array.isArray(data.items) || data.items.length>limit)
+        changed('Bazaar invalid tail probe at '+offset)
+      const rows=data.items.map(item=>listing(item,offset))
+      const urls=new Set(rows.map(r=>r.url))
+      if(urls.size!==data.items.length)changed('Bazaar repeated URL in tail probe at '+offset,'repeated-url')
+      const expected=p.total-offset
+      // The boundary moved to another page, or the overrun cleared. Start
+      // from zero, including all normal short-page and identity checks.
+      if(expected<=0 || expected>=limit || data.items.length<=expected)return null
+      // Even a one-row surplus can coincide with a real change in terms.
+      // Do not let the normal small-overrun allowance suppress that signal.
+      for(const row of rows) {
+        if(identities.has(row.url) && identities.get(row.url)!==row.id)
+          changed('Bazaar conflicting identity in tail probe at '+offset,'identity-change')
+        identities.set(row.url,row.id)
+      }
+      return {tail:{offset,limit,total:p.total,expected,received:rows.length},ids:rows.map(r=>r.id)}
+    },'Bazaar tail probe')
+    if(!probe)return n
+    const {tail}=probe
+    // A longer tail alone proves nothing. Require every original identity and
+    // every intermediate observation to remain an exact suffix in order.
+    const delta=probe.ids.length-ids.length
+    intact &&= tail.total===failure.tail.total && delta>=0 && ids.every((id,i)=>probe.ids[i+delta]===id)
+    ids=probe.ids
+    const excess=tail.received-tail.expected
+    const severe=!intact || !pagingOnly(last) || excess>Math.min(50,Math.floor(tail.total/1000))
+    last=Object.assign(unstablePage('Bazaar incomplete independent page at '+offset+
+      ' (expected '+tail.expected+', got '+tail.received+')',severe?'unverified':'unstable-page'),{tail})
+    // Leave at least a minute for a fresh scan within the original deadline.
+    if(n===maxProbes || clock()+10000>deadline-60000) {
+      // This evidence changes notification urgency only. A failed walk
+      // cannot replace counts, verified time, URL digest or provider share.
+      if(intact && failure.reference && ids.length-initial<=referenceMargin(tail.total)){
+        last.problem='reference-drift'
+        last.reference=failure.reference
+        tail.matched=initial
+      } else if(intact && initial>=32 && ids.length>initial && ids.length-initial<=32 &&
+         excess<=Math.min(100,Math.floor(tail.total/500))) {
+        last.problem='tail-shift'
+        tail.matched=initial
+      }
+      throw last
+    }
+    await wait(10000)
+  }
+}
+
 // One shared recovery budget, including drift in a confirmation or repair.
 export async function collectCatalog(opts={}) {
+  // Save what Coinbase actually declared on the most recent valid first page.
+  // Never infer a new total from offset + length, or re-date a previous walk.
+  let reported
+  function recordHead(total,rows) {
+    if(rows.length && new Set(rows.map(r=>r.url)).size===rows.length)
+      reported={total,asOf:new Date((opts.clock??Date.now)()).toISOString()}
+  }
+  try {return await collectWithRecovery({...opts,recordHead})}
+  catch(error) {
+    if(reported && error instanceof Error)error.reported=reported
+    throw error
+  }
+}
+
+async function collectWithRecovery(opts) {
   const attempt={...opts,largeCatalog:false}
   const {wait=sleep,clock=Date.now}=opts
   try {return await scan(attempt)}
@@ -386,14 +508,23 @@ export async function collectCatalog(opts={}) {
     if(!e.retryCatalog) throw e
     const delay=60000
     await wait(delay)
-    let result
-    try {result=await rescan({...opts,deadline:Math.min(opts.deadline??Infinity,clock()+90000)})}
-    catch(retry) {
+    const recovery={...opts,deadline:Math.min(opts.deadline??Infinity,clock()+90000)}
+    let result,probes
+    try {
+      if(e.tail)probes=await waitForTail(recovery,e)
+      result=await rescan(recovery)
+    } catch(retry) {
       // Only a successful census can clear an unresolved integrity failure.
       if(!pagingOnly(e) && pagingOnly(retry))throw e
+      // Drift can clear before the retry, with the first small overrun
+      // arriving on that final walk. Confirm only its tail, never start a
+      // third census or promote these rows to a verified snapshot.
+      if(retry.problem==='unstable-page' && retry.reference && clock()<recovery.deadline)
+        await waitForTail(recovery,retry,1)
       throw retry
     }
     result.walk.delayedRetryMs=delay
+    if(probes)result.walk.tailProbes=probes
     if(e.drift) result.walk.restartedAfterDrift=e.drift
     if(e.shift) result.walk.restartedAfterShift=e.shift
     return result

@@ -1,7 +1,7 @@
 import {tempoDays} from '../../scripts/quality/tempo.mjs'
 import {dualCoverage} from '../../scripts/quality/tempo-contracts.mjs'
 import {radarIssues} from '../../scripts/commerce/radar-state.mjs'
-import {catalogErrors} from '../../scripts/quality/catalog-health.mjs'
+import {catalogErrors,reportedCatalog,referenceMargin} from '../../scripts/quality/catalog-health.mjs'
 import {expectedArchive,usableTotals} from '../../scripts/quality/virtuals-history.mjs'
 import {registryReview} from '../../scripts/quality/registry-review.mjs'
 import { validDay } from '../../scripts/dune/x402-contract.mjs'
@@ -55,11 +55,32 @@ function inspectCatalog(web,data,now) {
   const day=completeX402Days(data,now).at(-1)?.day
   const ledger=day?'链上日表最后完整日为 '+day+' UTC。':'链上日表状态待核实。'
   if(invalid) return {id:'web.catalogIntegrity',detail:'x402 服务目录缺少可核验的快照或分页证据异常。'+ledger}
-  if(!stale && hours<24)return
   const count=check?.failedScans
   const shifted=check?.problem==='page-shift' && ordinaryShift(check.shift)
-  const transient=['total-drift','unstable-page'].includes(check?.problem) || shifted
-  const deferCatalog=stale && transient && count===1 && hours<24
+  const t=check?.tail
+  const overflow=['unstable-page','unverified','tail-shift','reference-drift'].includes(check?.problem) && t?.limit===970 &&
+    [t.total,t.offset,t.expected,t.received].every(Number.isSafeInteger) &&
+    t.total>=4000 && t.total<=200000 && t.offset>0 && t.offset%970===0 &&
+    t.total-t.offset===t.expected && t.expected>0 && t.received>t.expected && t.received<=t.limit
+  const report=reportedCatalog(web)
+  const invalidReport=check?.reported!==undefined && !report
+  if(invalidReport)return {id:'web.catalogIntegrity',detail:'Coinbase 目录声明的总数或时间无效，请核对本轮来源。'+ledger}
+  if(!stale && hours<24)return
+  const moving=check?.problem==='tail-shift' && overflow && report?.total===t.total &&
+    Number.isSafeInteger(t.matched) && t.matched>=32 && t.matched>t.expected &&
+    t.received>t.matched && t.received-t.matched<=32 &&
+    t.received-t.expected<=Math.min(100,Math.floor(t.total/500))
+  // Only a same-walk reference can show a small discrepancy. Comparing
+  // today's declaration with an older accepted snapshot would mix dates.
+  const ref=check?.reference
+  const minor=check?.problem==='reference-drift' && overflow && report?.total===t.total && ref!=null &&
+    [ref.returned,ref.distinct,ref.repeatAt,t.matched].every(Number.isSafeInteger) &&
+    t.matched>t.expected && t.received>=t.matched && t.received-t.matched<=referenceMargin(t.total) &&
+    ref.returned===t.offset+t.matched && ref.distinct>=t.total && ref.distinct-t.total<=referenceMargin(t.total) &&
+    (ref.repeatAt===0 ? ref.returned===ref.distinct :
+      ref.returned===ref.distinct+1 && ref.repeatAt>0 && ref.repeatAt<=t.offset && ref.repeatAt%t.limit===0)
+  const transient=['total-drift','unstable-page'].includes(check?.problem) || shifted || moving || minor
+  const deferCatalog=stale && transient && (count===1 || minor) && hours<24
   const reasons=new Map([
     ['total-drift','扫描时目录总数变化。'],
     ['unstable-page','分页返回条数不稳定。'],
@@ -67,12 +88,16 @@ function inspectCatalog(web,data,now) {
     ['identity-change','同一网址的服务标识、条款或其他关键字段变化，请核对。'],
     ['repeated-url','独立复核仍发现重复网址。']
   ])
-  const reason=!stale?'快照已满 24 小时。':shifted?'已确认相邻分页错位。':
+  const reason=minor?'Coinbase 报告 '+report.total+' 条，同一轮核对到 '+ref.distinct+' 个不同网址。':
+    !stale?'快照已满 24 小时。':shifted?'已确认相邻分页错位。':
+    moving?'Coinbase 分页位置变动，末尾 '+t.matched+' 条记录顺序一致，完整目录仍待复核。':
+    overflow?'Coinbase 目录声明共 '+t.total+' 条，尾页应有 '+t.expected+' 条，实际返回 '+t.received+
+      ' 条，多出 '+(t.received-t.expected)+' 条。已保留上次通过校验的目录。':
     reasons.get(check?.problem) || '无法核验本轮目录，请检查采集记录。'
   return {id:stale?'fallback.x402Services':'web.x402Services',...(deferCatalog?{deferCatalog:true}:{}),
     signals:stale && !transient?['delay',reasons.has(check?.problem)?check.problem:'unverified']:['delay'],
-    detail:'x402 服务目录暂未更新。'+reason+(count?'连续 '+count+' 次未通过检查。':'')+
-      '最后有效时间 '+cat.asOf+'。'+ledger+
+    detail:(report?'x402 提供方域名统计暂未更新。':'x402 服务目录暂未更新。')+reason+(count?'连续 '+count+' 次未通过检查。':'')+
+      '上次核验通过 '+cat.totalListings+' 条，时间 '+cat.asOf+'。'+ledger+
       (typeof check?.runId==='string' && /^[1-9]\d{0,19}$/.test(check.runId)?
         ' https://github.com/realdora/agenteconomy/actions/runs/'+check.runId:'')}
 }

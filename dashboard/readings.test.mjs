@@ -31,15 +31,16 @@ test('x402 snapshots and embeds reflect the coverage notice supplied at build ti
   }
 })
 
-function render({share,providers=3,registrations=0,stale=false}={}){
+function render({share,providers=3,registrations=0,stale=false,reported,withheld=false}={}){
   const w={
-    updatedAt:'2026-01-01',agentSupply:{officialMcpServers:12345,smitheryMcpServers:91},
+    updatedAt:'2026-01-01',staleSections:stale?['x402Services']:[],
+    x402CatalogCheck:{checkedAt:'2026-01-01',failedScans:stale?1:0,reported},agentSupply:{officialMcpServers:12345,smitheryMcpServers:91},
     virtuals:{acpRegisteredAgents:registrations},x402Services:{uniqueProviders:providers,
       totalListings:108,top2ListingSharePct:share,asOf:'2025-12-30'}
   }
   const observation=id=>({
     id,asOf:id==='x402Services'?w.x402Services.asOf:'2026-01-01',
-    publication:id==='agentSupply'?'withheld':id==='smithery'?'historical':'snapshot',
+    publication:id==='agentSupply'||(id==='x402Services'&&withheld)?'withheld':id==='smithery'?'historical':'snapshot',
     freshness:stale&&id==='x402Services'?'review':'within window',source:id,
   })
   return supplyPage({w,observation,noteFor:id=>metricNote(observation(id),w),esc:String,fmt:n=>n.toLocaleString('en-US')})
@@ -54,11 +55,30 @@ test('supply keeps withheld, absent, zero and archived figures distinct',()=>{
 })
 test('new totals, dates and shares come from their own feed even on fallback',()=>{
   const html=render({providers:27,share:11.2,stale:true,registrations:248})
-  assert.match(html,/Bazaar refresh incomplete.*2025-12-30 UTC/)
-  assert.match(html,/Delayed/)
+  assert.match(html,/Domain scan[\s\S]*?datetime="2025-12-30"/)
+  assert.match(html,/No current total from Coinbase/)
   assert.match(html,/<strong>248<\/strong>/)
   assert.match(html,/<b>27<\/b> provider domains/)
   assert.match(html,/11.2%/)
   assert.equal((html.match(/class="full"/g)||[]).length,11)
   assert.equal((html.match(/<i[ >]/g)||[]).length,100)
+})
+
+test('only Coinbase supplies the public listing count, with an independent date for provider statistics',()=>{
+  const reported={total:132,asOf:'2025-12-31T14:37:05Z'}
+  const html=render({reported,stale:true,providers:27,share:7}).split('id="listings"')[1]
+  assert.match(html,/Service listings[\s\S]*?datetime="2025-12-31"[\s\S]*?<strong>132<\/strong>/)
+  assert.match(html,/Reported by Coinbase[\s\S]*?datetime="2025-12-31T14:37:05Z"/)
+  assert.doesNotMatch(html,/108|Delayed|verified by AgentEconomy|Latest scan incomplete/)
+  assert.match(html,/<b>27<\/b> provider domains/)
+  assert.match(html,/Domain scan · <time datetime="2025-12-30"/)
+  assert.match(html,/7%<\/b> of listings/)
+  for(const reported of [undefined,{total:-1,asOf:'2025-12-31'},{total:153,asOf:'2027-01-01'}]){
+    const missing=render({reported,stale:true}).split('id="listings"')[1]
+    assert.match(missing,/Unavailable[\s\S]*?<strong>—<\/strong>/)
+    assert.doesNotMatch(missing,/108|Reported by Coinbase/)
+  }
+  const blocked=render({stale:true,reported,withheld:true,share:22})
+  assert.match(blocked,/<strong>132<\/strong>/)
+  assert.doesNotMatch(blocked,/<strong>108<\/strong>|class="blocks"|<b>3<\/b> provider/)
 })

@@ -341,7 +341,7 @@ test('a residual duplicate or incomplete refill gets one delayed scan from zero,
   }
 })
 
-test('a tail overrun gets a fresh census, never silent truncation to the reported total',async()=>{
+test('a persistent tail overrun fails after a bounded check without silent truncation',async()=>{
   const delays=[]
   const result=collectCatalog(mixedPages((p,l,o)=>{
     if(l===970 && o===5820)for(let i=0;i<5;i++)p.items.push({resource:resource(6200+i)})
@@ -410,7 +410,7 @@ test('continuous drift stops after one retry and keeps an auditable scan count',
   assert.equal(delays.filter(d=>d===60000).length,1)
   const at=new Date(now).toISOString()
   const first=catalogCheck({},result[0],at,'1234')
-  assert.deepEqual(first,{checkedAt:at,runId:'1234',failedScans:1,problem:'total-drift',
+  assert.deepEqual(first,{checkedAt:at,runId:'1234',failedScans:1,problem:'total-drift',reported:{total:6200,asOf:at},
     drift:{limit:970,offset:970,expected:6200,observed:6201}})
   assert.equal(catalogCheck(first,result[0],at,'1234').failedScans,1)
   const second=catalogCheck(first,result[0],at,'1235')
@@ -431,5 +431,191 @@ test('pagination errors, jumps and a concurrent rate limit defeat a drift retry'
       ?new Response('',{status:429,headers:{'retry-after':'120'}}):request(url)
     await assert.rejects(collectCatalog(opts),/Bazaar/)
     assert(!delays.includes(60000),fault)
+  }
+})
+
+test('Dec 28, 60,647 reported and 573 instead of 507. Never count the surplus or repeat a doomed walk',async()=>{
+  const delays=[],later=[]
+  const opts=mixedPages((p,l,o)=>{
+    if(delays.includes(60000))later.push([l,o])
+    if(l===970 && o===60140)
+      for(let i=0;i<66;i++)p.items.push({resource:resource(60647+i)})
+  },0,{total:60647,shift:null,delays})
+  const [result]=await Promise.allSettled([collectCatalog(opts)])
+  assert.equal(result.status,'rejected')
+  assert.deepEqual(later,Array(3).fill([970,60140]))
+  const c=catalogCheck({},result,new Date(now).toISOString(),'52329928554')
+  assert.equal(c.problem,'unverified')
+  assert.equal(c.failedScans,1)
+  assert.deepEqual(c.tail,{offset:60140,limit:970,total:60647,expected:507,received:573})
+  assert.equal(JSON.stringify(c).includes('resource'),false)
+})
+
+test('when the tail settles, start over from zero and never use the probe rows as data',async()=>{
+  const delays=[],later=[]
+  const opts=mixedPages((p,l,o)=>{
+    if(l!==970)return
+    if(delays.includes(60000))later.push(o)
+    if(o!==5820)return
+    if(later.length<2)p.items.push({resource:resource(9000)})
+    else if(later.length===2)p.items[1]={resource:resource(9001)}
+  },0,{shift:null,delays})
+  const r=await collectCatalog(opts)
+  assert.deepEqual(later.slice(0,3),[5820,5820,0])
+  assert.deepEqual(later.slice(-3),[0,5820,6790])
+  assert.equal(r.walk.tailProbes,2)
+  assert.equal(r.walk.sha256,urlDigest(Array.from({length:6200},(_,i)=>resource(i))))
+  assert.equal(r.totalListings,6200)
+  assert.equal(r.walk.emptyNext,true)
+})
+
+test('a later small surplus cannot hide a critical overrun, invalid pagination, duplicates or throttling',async()=>{
+  for(const mode of ['small','duplicate','offset','throttle','budget','full-scan-conflict']){
+    const delays=[],later=[]
+    let time=now
+    const opts=mixedPages((p,l,o)=>{
+      if(l!==970)return
+      if(delays.includes(60000))later.push(o)
+      if(mode==='full-scan-conflict' && later.length){
+        if(o===970)p.items[2]=p.items[3]
+        return
+      }
+      if(o!==5820)return
+      for(let i=0;i<(later.length?1:7);i++)p.items.push({resource:resource(7000+i)})
+      if(!later.length)return
+      if(mode==='duplicate')p.items[0]=p.items[2]
+      if(mode==='offset')p.pagination.offset++
+      if(mode==='budget')time+=25000
+    },0,{shift:null,delays})
+    const request=opts.request
+    opts.clock=()=>time
+    opts.wait=async ms=>{delays.push(ms);time+=ms}
+    opts.request=url=>mode==='throttle' && delays.includes(60000)
+      ?new Response('',{status:429,headers:{'retry-after':'120'}}):request(url)
+    const [result]=await Promise.allSettled([collectCatalog(opts)])
+    assert.equal(result.status,'rejected',mode)
+    const c=catalogCheck({},result,new Date(now).toISOString(),'2')
+    assert.equal(c.problem,['duplicate','full-scan-conflict'].includes(mode)?'repeated-url':'unverified',mode)
+    if(mode==='throttle')assert.match(result.reason.message,/cooldown/)
+    if(mode==='budget')assert.equal(later.length,1)
+    if(mode==='offset')assert.match(result.reason.message,/invalid tail/)
+    assert.equal(delays.filter(d=>d===60000).length,1)
+  }
+})
+
+test('a first-page reading survives a failed walk with its own time and never aliases the verified total',async()=>{
+  const at=new Date(now+1000).toISOString()
+  const check=async request=>{
+    const [result]=await Promise.allSettled([collectCatalog(request)])
+    return catalogCheck({},result,at,'900')
+  }
+  const moving=await check(mixedPages((p,l,o)=>{
+    if(l===970 && o===1940)p.items[1]=p.items[2]
+  },0,{shift:null}))
+  assert.equal(moving.problem,'repeated-url')
+  assert.deepEqual(moving.reported,{total:6200,asOf:new Date(now).toISOString()})
+  const partial=await check(mixedPages(undefined,3))
+  assert.equal(partial.failedScans,0)
+  assert.equal(partial.reported.total,6200)
+  const missing=await check(fixture(async()=>Response.json({pagination:{total:1},items:[]})))
+  assert.equal(missing.reported,undefined)
+})
+
+test('only an intact growing suffix can prove tail movement, never substitutions or concurrent gaps',async()=>{
+  const expected={movement:'tail-shift',terms:'identity-change','small-terms':'identity-change',
+    'small-substitution':'unverified',gap:'unverified',duplicate:'repeated-url',jump:'unverified'}
+  for(const mode of Object.keys(expected)){
+    const delays=[]
+    let probes=0
+    const [result]=await Promise.allSettled([collectCatalog(mixedPages((p,l,o)=>{
+      if(l!==970)return
+      if(mode==='gap' && o===1940)p.items.pop()
+      if(mode==='duplicate' && o===1940)p.items[2]={resource:resource(42)}
+      if(o!==5820)return
+      const extra=delays.includes(60000)?++probes:0
+      if(mode.endsWith('terms') && extra)p.items[2].price=2
+      if(mode==='small-substitution' && extra)p.items[2]={resource:resource(7001)}
+      const start=mode.startsWith('small-')?1:7
+      for(let i=0;i<start+extra*(mode==='jump'?20:1);i++)p.items.unshift({resource:resource(9000+i)})
+    },0,{shift:null,delays}))])
+    const c=catalogCheck({},result,new Date(now).toISOString(),'44')
+    assert.equal(result.status,'rejected')
+    assert.equal(c.problem,expected[mode],mode)
+    if(mode==='movement')assert.equal(c.tail.matched,387)
+    assert(!JSON.stringify(c).includes('example'))
+    assert(!JSON.stringify(c).includes('tailRows'))
+  }
+})
+
+test('Dec 28: 61,143 declared, 61,146 rows and one identical boundary overlap give a reference only',async()=>{
+  const delays=[]
+  let tailReads=0
+  const [result]=await Promise.allSettled([collectCatalog(mixedPages((p,l,o)=>{
+    if(l!==970)return
+    if(o===6790)p.items[0]={resource:resource(6789)}
+    if(o===61110){
+      for(let j=0;j<3;j++)p.items.push({resource:resource(61143+j)})
+      if(++tailReads>1)p.items.unshift({resource:resource(70001)})
+    }
+  },0,{total:61143,shift:null,delays}))])
+  assert.equal(result.status,'rejected')
+  const c=catalogCheck({failedScans:1},result,new Date(now).toISOString(),'20261228')
+  assert.equal(c.problem,'reference-drift')
+  assert.equal(c.reported.total,61143)
+  assert.deepEqual(c.reference,{distinct:61145,returned:61146,repeatAt:6790})
+  assert.equal(c.tail.received,37)
+  assert.equal(c.tail.matched,36)
+  assert.equal(tailReads,4)
+  assert.doesNotMatch(JSON.stringify(c),/example|resource/)
+})
+
+test('tiny discrepancies never excuse a duplicate away from the boundary, a conflict, or a gap',async()=>{
+  for(const mode of ['duplicate','terms','gap','larger','second-boundary','two-extra']){
+    const [result]=await Promise.allSettled([collectCatalog(mixedPages((p,l,o)=>{
+      if(l!==970)return
+      if(o===970 && mode!=='two-extra')p.items[mode==='duplicate'?2:0]={resource:resource(969),...(mode==='terms'?{price:7}:{})}
+      if(o===1940 && mode==='gap')p.items.pop()
+      if(o===2910 && mode==='second-boundary')p.items[0]={resource:resource(2909)}
+      if(o===5820)for(let j=0;j<(mode==='larger'?4:mode==='two-extra'?2:3);j++)p.items.push({resource:resource(6200+j)})
+    },0,{shift:null}))])
+    const c=catalogCheck({},result,new Date(now).toISOString(),'91')
+    assert.equal(result.status,'rejected')
+    if(mode==='two-extra')assert.equal(c.problem,'reference-drift')
+    else {
+      assert.ok(['unverified','repeated-url','identity-change'].includes(c.problem),mode)
+      assert.equal(c.reference,undefined)
+    }
+  }
+})
+
+test('a small overrun first seen on the last retry requires a matching tail within the existing deadline',async()=>{
+  for(const mode of ['same','terms','cleared','larger','timeout']){
+    const delays=[]
+    let probes=0, time=now
+    const opts=mixedPages((p,l,o)=>{
+      if(l!==970)return
+      if(!delays.includes(60000)){
+        if(o===970)p.pagination.total++
+        return
+      }
+      if(o!==5820)return
+      const extra=mode==='larger'?7:2
+      if(++probes===2 && mode==='cleared')return
+      for(let j=0;j<extra;j++)p.items.push({resource:resource(6200+j)})
+      if(probes===2 && mode==='terms')p.items[0].price=7
+      if(mode==='timeout')time+=90000
+    },0,{shift:null,delays})
+    opts.clock=()=>time
+    const [result]=await Promise.allSettled([collectCatalog(opts)])
+    assert.equal(result.status,'rejected')
+    const c=catalogCheck({failedScans:1},result,new Date(time).toISOString(),'92')
+    assert.equal(c.problem,mode==='same'?'reference-drift':mode==='terms'?'identity-change':mode==='larger'?'unverified':'unstable-page',mode)
+    assert.equal(c.reported.total,6200)
+    if(mode==='same'){
+      assert.equal(c.reference.distinct,6202)
+      assert.equal(c.tail.matched,382)
+    }
+    assert.equal(probes,['larger','timeout'].includes(mode)?1:2,mode)
+    assert.equal(delays.filter(d=>d===60000).length,1)
   }
 })
