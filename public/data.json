@@ -846,6 +846,37 @@
       "usdcSharePct": 99.9997279413872,
       "totalPayments": 6548533,
       "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume"
+    },
+    "payaiSolanaCoverage": {
+      "observedOn": "2026-12-28",
+      "reference": "https://facilitator.payai.network/supported",
+      "observedFeePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww",
+      "queries": {
+        "x402Daily": {
+          "queryId": 8748139,
+          "version": "2026-12-13-daily-v3.1-celo",
+          "signers": [
+            "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+          ],
+          "status": "excluded"
+        },
+        "x402Cumulative": {
+          "queryId": 8748138,
+          "version": "2026-10-22-coinbase-base-v2",
+          "signers": [
+            "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+          ],
+          "status": "excluded"
+        },
+        "x402Chains": {
+          "queryId": 8734676,
+          "version": "2026-10-22-coinbase-base-v2",
+          "signers": [
+            "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4"
+          ],
+          "status": "excluded"
+        }
+      }
     }
   },
   "baseAgentic": {
