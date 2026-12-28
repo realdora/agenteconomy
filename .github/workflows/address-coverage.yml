@@ -1,0 +1,51 @@
+name: Review x402 address coverage
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 13 * * 3'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: x402-address-observation
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: github.repository == 'realdora/agenteconomy' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ADDRESS_COVERAGE_WATCH == '1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check address and registry rules offline
+        run: node --test ops/coverage-watch/watch.test.mjs
+      - name: Read history from the last successful run on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          previous=$(gh run list --workflow address-coverage.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -n "$previous" ]]; then
+            [[ "$previous" =~ ^[0-9]+$ ]]
+            gh run download "$previous" -n address-coverage -D "$RUNNER_TEMP/previous"
+            test -s "$RUNNER_TEMP/previous/history.json"
+          fi
+      - name: Observe public sources without collection credentials
+        run: |
+          set -euo pipefail
+          args=()
+          prior="$RUNNER_TEMP/previous/history.json"
+          if [[ -s "$prior" ]]; then args+=("$prior"); fi
+          node ops/coverage-watch/run.mjs "$RUNNER_TEMP/coverage" "${args[@]}"
+          cat "$RUNNER_TEMP/coverage/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: address-coverage
+          path: ${{ runner.temp }}/coverage/
+          retention-days: 60
+          if-no-files-found: error
