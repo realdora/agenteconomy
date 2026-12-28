@@ -1,3 +1,4 @@
+import { citationLogo } from "@/lib/citation-logo";
 import citations from "@/content/citations.json";
 
 const publishers = [...citations.coverage, ...citations.media];
@@ -22,7 +23,7 @@ export function CitedBy() {
         {featured.map(({ id, publisher, url, title, logo }) => (
           <a key={id} className={`cite-${id}`} href={url} target="_blank" rel="noopener noreferrer"
             title={`${publisher} · ${title}`} aria-label={`${publisher} · ${title} (opens in a new tab)`}>
-            <img src={`/edition/${logo.file}`} alt={publisher} width={logo.width} height={logo.height} />
+            <img src={citationLogo(logo.file)} alt={publisher} width={logo.width} height={logo.height} />
           </a>
         ))}
       </div>

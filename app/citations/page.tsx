@@ -1,3 +1,4 @@
+import { citationLogo } from "@/lib/citation-logo";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { FooterSection } from "@/components/landing/FooterSection";
 import citations from "@/content/citations.json";
@@ -91,7 +92,7 @@ function CitationRow({ item }: { item: Citation }) {
     <li id={id}>
       <a className="ref-row" href={url} target="_blank" rel="noopener noreferrer">
         <span className={`ref-publisher cite-${id}`}>
-          {logo ? <img src={`/edition/${logo.file}`} alt={publisher} width={logo.width} height={logo.height} /> : publisher}
+          {logo ? <img src={citationLogo(logo.file)} alt={publisher} width={logo.width} height={logo.height} /> : publisher}
         </span>
         <h3 className="ref-copy">{title}</h3>
         <PublicationDate item={item} />
