@@ -105,7 +105,7 @@ export default async function DataPage() {
         <section className="mt-24 border-t border-[var(--line)] pt-12">
           <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Public feeds</div>
           <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-8">
-            All six feeds are free to read. <a className="text-[var(--green)] underline" href={usage}>Check source licenses before reuse.</a>
+            <a className="text-[var(--green)] underline" href={usage}>Check source licenses before reuse.</a>
           </p>
           <div className="divide-y divide-[var(--line)]">
             {feeds.map(([file, summary]) => (
@@ -119,10 +119,7 @@ export default async function DataPage() {
 
         {/* What's inside */}
         <section className="mt-24 border-t border-[var(--line)] pt-12">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-3">Inside data.json</div>
-          <p className="font-display italic text-[var(--ink)] text-[26px] leading-snug max-w-3xl mb-12">
-            Protocol records, Base activity, sources and the last refresh time.
-          </p>
+          <h2 className="text-2xl font-medium mb-4">Inside data.json</h2>
           <div className="flex flex-col">
             {SCHEMA.map((row) => (
               <div
@@ -144,7 +141,6 @@ export default async function DataPage() {
 
         <section id="api" className="mt-16 scroll-mt-24 border-t border-[var(--line)] pt-12">
           <h2 className="text-2xl font-medium mb-4">Developer access</h2>
-          <p className="max-w-3xl leading-relaxed mb-4">Use the same public data in another client or your own application.</p>
           <div className="grid gap-x-12 md:grid-cols-2 border-y border-[var(--line)]">
             <Endpoint label="MCP · Streamable HTTP" url={SITE_URL + "/api/mcp"} />
             <Endpoint label="OpenAPI 3.1" url={SITE_URL + "/openapi.json"} />

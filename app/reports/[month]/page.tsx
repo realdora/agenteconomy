@@ -174,11 +174,11 @@ export default async function MonthlyReportPage({ params }: ReportPageProps) {
                 <Link href="/methodology">Full methodology</Link>
               </details>
               <details>
-                <summary>Edition and corrections</summary>
-                <p>Edition {report.revision} · {stamp} UTC. {report.revisionNote} The snapshot file retains previous editions and source hashes.</p>
+                <summary>Edition history</summary>
+                <p>{report.revisionNote}</p>
                 <div className="ref-links">
                   <a href={`https://github.com/realdora/agenteconomy/tree/${report.source.commit}`}>Source revision ↗</a>
-                  <a href="/monthly-reports.json">Monthly data (JSON)</a>
+                  <a href="/monthly-reports.json">Monthly data and source hashes (JSON)</a>
                 </div>
               </details>
             </div>
@@ -186,7 +186,6 @@ export default async function MonthlyReportPage({ params }: ReportPageProps) {
           <section className="spread" id="cite">
             <h2>Cite this report</h2>
             <div>
-              <p>You can quote these figures with attribution.</p>
               <blockquote>{citation}</blockquote>
               <CitationButton text={citation} />
               <details>

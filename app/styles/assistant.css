@@ -1,7 +1,6 @@
 .ai-access{--a-green:#006f49;--a-ink:#1c1b18;--a-line:#d8dbd2;--a-muted:#585f56;scroll-margin-top:94px;color:var(--a-ink);text-align:left;margin:52px auto 0;border-top:1px solid var(--a-line);padding:56px 0 0}
 .ai-access h2{font:565 clamp(33px,3.35vw,48px)/1.14 var(--font-geist-sans),sans-serif;letter-spacing:-.05em}
 .ai-access h2 em{font:italic 400 1.14em/1 Denton,Georgia,serif;color:var(--a-green);letter-spacing:-.05em}
-.ai-access .ai-intro{font-size:clamp(16px,1.3vw,18px);line-height:1.55;color:var(--a-muted);margin-top:13px;text-wrap:pretty}
 .ai-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:31px;border-bottom:1px solid var(--a-line)}
 .ai-tabs button{display:flex;align-items:center;justify-content:center;gap:11px;padding:17px 4px;position:relative;font-size:19px;letter-spacing:-.036em;font-weight:550;color:var(--a-muted);background:transparent}
 .ai-tabs button[aria-selected=true],.ai-tabs button:hover{color:var(--a-ink)}

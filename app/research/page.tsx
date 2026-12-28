@@ -21,7 +21,7 @@ const articles = [
   {
     path: research.path, date: research.date, topic: "Agentic commerce",
     title: research.title, headline: <>{research.headline[0]} <em>{research.headline[1]}</em></>,
-    summary: "Shoppers say AI recommendations have led them to switch brands. What can we learn about those decisions from the orders retailers see?",
+    summary: "Three U.S. surveys and seven company disclosures show how AI influences product choice.",
     Figure: CheckoutEvidence,
   },
 ];
@@ -46,7 +46,6 @@ export default function ResearchIndex() {
     <main className="research-index" id="overview">
       <header className="ri-title">
         <h1>Research<span>.</span></h1>
-        <p>Original studies on how AI agents shop and pay, with the data behind each finding.</p>
       </header>
       {articles.map(({ path, date, topic, title, headline, summary, Figure }) => (
         <article className="ri-story" key={path} aria-label={title}>

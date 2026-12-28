@@ -8,7 +8,6 @@
 .ri-title { padding: clamp(38px, 4vw, 62px) 0 36px; align-items: end; border-bottom: 1.5px solid }
 .ri-title h1 { font-size: clamp(58px, 6vw, 88px); font-weight: 580; letter-spacing: -.071em; line-height: 1 }
 .ri-title h1 span { color: var(--green) }
-.ri-title p { color: var(--muted); max-width: 470px; font-size: clamp(17px, 1.38vw, 21px); letter-spacing: -.021em; line-height: 1.45; margin-bottom: 3px; text-wrap: pretty }
 .ri-story {
   padding: clamp(36px, 3.65vw, 54px) 0;
   border-bottom: 1px solid var(--line);
@@ -64,7 +63,7 @@
 }
 @media (max-width: 925px) {
   .research-index { --gutter: 30px }
-  .ri-title p, .ri-copy p { font-size: 15px }
+  .ri-copy p { font-size: 15px }
   .ri-caption strong { max-width: 14ch; line-height: 1.15 }
   .ri-figure .ri-receipts { --pad: 17px }
   .ri-actions .ri-read { gap: 7px; padding: 0 12px }
@@ -76,7 +75,6 @@
   .ri-title, .ri-story { display: block }
   .ri-title { padding: 32px 0 24px }
   .ri-title h1 { font-size: clamp(50px, 11vw, 65px) }
-  .ri-title p { margin: 13px 0 0; max-width: 44ch; font-size: 16px }
   .ri-story { padding: 26px 0 30px }
   .ri-copy h2 { margin: 15px 0 12px; font-size: clamp(25px, 7.45vw, 46px); text-wrap: pretty }
   .ri-copy h2 em { display: block }

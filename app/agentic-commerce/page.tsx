@@ -44,7 +44,7 @@ export default async function Commerce() {
         <div>
           <div className="ae-route-kicker"><a href={GUIDE_PATH}>The agent economy</a> / Commerce</div>
           <h1>Agentic commerce</h1>
-          <p>AI agents can help people find products, place orders and pay. We track what merchants and payment networks report, alongside the standards websites support.</p>
+          <p>Merchant and payment network reports alongside weekly web scans.</p>
         </div>
         <a className="ae-hero-cta" href={DASHBOARD_URL + path}>Open Dashboard <span aria-hidden="true">↗</span></a>
       </section>
@@ -63,7 +63,7 @@ export default async function Commerce() {
       <section className="research-records" aria-labelledby="reports">
         <div className="research-heading">
           <div><h2 id="reports">Company disclosures</h2>
-          <p>Companies report at different intervals. A gap means we have no new report for that period. Figures cover different activities and cannot be added together.</p></div>
+          <p>A gap means no new report. Figures cover different activities and can’t be added together.</p></div>
           {entries && <a href="/commerce-disclosures.json">View JSON ↗</a>}
         </div>
         {entries ? entries.map(r => <article id={r.id} key={r.id}>

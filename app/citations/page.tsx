@@ -128,10 +128,7 @@ export default function Citations() {
       <main className="edition references" id="overview">
         <div className="wrap">
           <header className="ref-intro">
-            <div>
-              <h1>Who cites <em>our data?</em></h1>
-              <p>See how researchers, journalists and developers use AgentEconomy data. Reprints and follow-ups appear with the original study or article.</p>
-            </div>
+            <h1>Who cites <em>our data?</em></h1>
             <Quotation />
           </header>
           <nav className="ref-index" aria-label="Citation categories">
@@ -149,7 +146,7 @@ export default function Citations() {
             </section>
           ))}
           <div className="ref-foot">
-            <p>Each entry links to the original source. A citation does not imply a partnership or endorsement.</p>
+            <p>Citations imply neither partnership nor endorsement.</p>
             <a href="/methodology">How we measure →</a>
           </div>
         </div>

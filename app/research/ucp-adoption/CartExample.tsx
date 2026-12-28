@@ -49,7 +49,7 @@ export default function CartExample() {
       </dl>
       <div className="cart-note">{googlePurchases === null
         ? paid
-          ? `The shopper paid $${subtotal} on the store’s website. Google recorded the click that opened it.`
+          ? "An abandoned cart would also register one click."
           : "The shopper left without paying. Google still counts the click that opened the store’s website."
         : googlePurchases
           ? "The shopper paid on Google, so both the store and Google record the sale."

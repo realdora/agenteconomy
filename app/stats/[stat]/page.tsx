@@ -155,16 +155,28 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
   const chart = computed?.chart;
   const hasChart = chart && chart.points.filter(p => Number.isFinite(p.value)).length >= 2;
   const lead = !guide && rows[0] && /^[>$≈\d]/.test(rows[0].value) ? rows[0] : null;
-  const details = lead ? rows.slice(1) : rows;
+  // Keep the full dated answer for the API, citations and structured data.
+  const datePrefix = stamp && `As of ${stamp}, `;
+  const fullAnswer = computed?.answer ?? "";
+  const summary = datePrefix && fullAnswer.startsWith(datePrefix)
+    ? fullAnswer.slice(datePrefix.length).replace(/^[a-z](?!\d)/, letter => letter.toUpperCase())
+    : fullAnswer;
+  const rest = lead ? rows.slice(1) : rows;
+  const gross = rest.find(row => row.label === "Gross transfer volume");
+  const chains = rest.find(row => row.label === "Chains tracked");
+  const x402Summary = doc.slug === "x402-transactions" && lead && gross && chains
+    ? <p className="stat-answer">{gross.value} in gross transfers across {chains.value} chains. Includes EVM transactions and Solana transfers.</p>
+    : null;
+  const details = x402Summary ? rest.filter(row => row !== gross && row !== chains) : rest;
   const compact = !!lead && details.length <= 4;
   const dashboardPath = protocol?.slug ?? (doc.slug === "base-agentic-activity" ? "base-agentic" : "");
-  const answer = computed ? <p className="stat-answer">{computed.answer}</p> : (
+  const answer = computed ? <p className="stat-answer">{summary}</p> : (
     <p className="stat-answer">This figure is currently unavailable. Check the latest observation in{" "}
       <Link href="/data">the open dataset</Link>.
     </p>
   );
   const figure = lead && <div className="stat-lead">
-    <div>{lead.label}</div>
+    <div>{x402Summary ? "Cumulative x402 records" : lead.label}</div>
     <strong className={lead.value.length > 13 ? "long" : ""}>{lead.value}</strong>
     {lead.note && <small>{lead.note}</small>}
   </div>;
@@ -183,13 +195,13 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
     <>
       {hasChart ? (
         <div className={"stat-snapshot" + (compact ? " short" : "")}>
-          <div className="stat-summary">{figure}{!compact && answer}</div>
+          <div className="stat-summary">{figure}{x402Summary ?? (!compact && answer)}</div>
           <StatChart chart={chart} monthly={computed.monthlyChart} />
           {compact && facts}
         </div>
       ) : (
         <div className="stat-snapshot text-only">
-          <div className="stat-summary">{figure}{answer}</div>
+          <div className="stat-summary">{figure}{x402Summary ?? answer}</div>
           {facts}
         </div>
       )}
@@ -210,7 +222,7 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
         </div>
         <header className="stat-intro">
           <h1>{doc.question}</h1>
-          {guide ? <p className="stat-answer">{guide}</p> : (!computed || (hasChart && compact)) && answer}
+          {guide ? <p className="stat-answer">{guide}</p> : !x402Summary && (!computed || (hasChart && compact)) && answer}
           {guide && <Link className="stat-link" href="/agentic-commerce">Explore agentic commerce data <ArrowRightIcon /></Link>}
         </header>
 
@@ -254,8 +266,8 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
                     rel={external ? "noreferrer noopener" : undefined}>{s.label}<ArrowRightIcon /></a></li>;
                 })}
               </ul>
-              {!guide && <p>Data from <a href={feed}>{feed.slice(1)}</a>
-                {computed?.usesMasumi && <> and <a href="/web-sources.json">web-sources.json</a></>}.
+              {!guide && <p><a href={feed}>{feed.slice(1)}</a>
+                {computed?.usesMasumi && <> · <a href="/web-sources.json">web-sources.json</a></>}
               </p>}
               {doc.slug.startsWith("x402-") && <Link href="/learn/agent-transactions" className="stat-link">What counts as a transaction? <ArrowRightIcon /></Link>}
               {doc.slug === "which-agent-standards-are-actually-adopted" && <Link href="/research/ucp-adoption#evidence" className="stat-link">UCP across 24 weeks <ArrowRightIcon /></Link>}
