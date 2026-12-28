@@ -96,6 +96,25 @@ if (tempoRow.publication==='withheld') {
   assert.ok(tempoPage.includes('TIP20ChannelReserve'))
   assert.ok(tempoPage.includes('data-figure="tempo"'))
 }
+// A home tab and its source must expose the same verified window, including gaps.
+for (const [slug,figure] of Object.entries({x402:'activity','erc-8004':'erc8004','virtuals-acp':'acp-v2','tempo-mpp':'tempo'})) {
+  const panel=overview.split('id="reading-'+slug+'"')[1]?.split('class="more"')[0]
+  assert.ok(panel && overview.includes('aria-controls="reading-'+slug+'"'))
+  const series=html=>html.split('data-figure="'+figure+'"')[1]?.match(/data-series="([^"]+)"/)?.[1]
+  assert.equal(series(panel),series(pages.get('/'+slug)),slug)
+  if (slug==='virtuals-acp')assert.equal(!!series(panel),!!audit.acp)
+  if (slug==='tempo-mpp')assert.equal(!!series(panel),tempoRow.publication!=='withheld')
+}
+const supply=pages.get('/agent-supply')
+for(const id of ['virtuals','virtualsRegistrations','solanaAgents','agentSupply','smithery','x402Services']){
+  const row=supply.split('data-source="'+id+'"')[1]?.split('</details>')[0]
+  const source=audit.sources.find(s=>s.id===id)
+  assert.ok(row,id)
+  if(source?.publication==='withheld'||!source)assert.ok(row.includes('<strong>—</strong>'),id)
+  if(source?.publication==='historical')assert.ok(row.includes('Historical'),id)
+  if(Number.isFinite(Date.parse(source?.asOf)))assert.ok(row.includes('datetime="'+source.asOf.slice(0,10)+'"'),id)
+}
+assert.ok(supply.includes('<strong>'+web.x402Services.totalListings.toLocaleString('en-US')+'</strong>'))
 if(web.staleSections?.includes('x402Services')){
   assert.ok(pages.get('/agent-supply').includes('Bazaar refresh incomplete.'))
   assert.ok(pages.get('/agent-supply').includes(web.x402Services.asOf.slice(0,10)))
@@ -133,7 +152,9 @@ if(audit.registryReview?.differences.length) {
   for(const row of audit.registryReview.differences)assert.ok(history.includes('>'+row.day+'</th>'))
 }
 if(audit.acp) {
-  assert.ok(overview.includes('>'+audit.acp.completed.toLocaleString('en-US')+'</strong><span>Completed jobs · 7D'))
+  const jobsTab=overview.split('id="tab-virtuals-acp"')[1].split('</button>')[0]
+  assert.ok(jobsTab.includes('<strong>'+audit.acp.completed.toLocaleString('en-US')+'</strong>'))
+  assert.ok(jobsTab.includes('Completed jobs · 7D'))
   assert.equal(audit.acp.daily.slice(-7).reduce((sum,r)=>sum+r.completed,0),audit.acp.completed)
   assert.ok(acpRow.includes('<title>'+audit.acp.to+' · '+audit.acp.daily.at(-1).completed.toLocaleString('en-US')+'</title>'))
 } else {

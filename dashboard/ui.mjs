@@ -58,6 +58,8 @@ const newsPanel = `<aside id="whats-new" data-version="edition-research-1222" ar
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div class="news-entries">
     <button type="button" class="support-pin" data-creator aria-haspopup="dialog" aria-controls="creator"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+    <a href="/#latest-readings"><strong>Four trends in Overview</strong><span>Switch between x402, ERC-8004, Virtuals ACP and Tempo MPP without leaving the page.</span></a>
+    <a href="/agent-supply"><strong>Agents and tools, counted separately</strong><span>Check each source’s date and see how x402 listings are distributed across domains.</span></a>
     <a href="${website}/citations"><strong>Who cites our data?</strong><span>Find our data in the 2027 outlooks from Coinbase Institutional and Sygnum Bank, alongside reporting and tools.</span></a>
     <a href="${website}/research"><strong>Two revised studies on AI shopping</strong><span>See why an AI-assisted sale can look like a click, and how AI shapes what people buy before they reach checkout.</span></a>
     <a href="${website}/data/usage-v1"><strong>Check the terms before you reuse data</strong><span>See which license or terms apply to each source. Cloudflare Radar data carries a non-commercial license.</span></a>
@@ -87,13 +89,15 @@ const newsPanel = `<aside id="whats-new" data-version="edition-research-1222" ar
 const logo = `<a class="logo" href="${website}/" aria-label="Agent Economy home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/transfer-light-static.svg"><img src="/assets/transfer-light.svg" alt="agenteconomy.to" width="1000" height="156"></picture></a>`
 export function page(slug, title, content, nav, analytics, date, subtitle) {
   const overview=slug==='index'
+  const supply=slug==='agent-supply'
+  const extraCSS=overview||supply ? asset('readings.css')+asset(overview?'overview.css':'supply.css') : ''
   const group=nav.find(g=>g.items.some(([s])=>s===slug))
   return `<!doctype html><html lang="en" data-dark-mark="${wordmark('dark')}" data-light-mark="${wordmark('light')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">
 <link rel="icon" href="/assets/agent.svg"><link rel="canonical" href="https://dashboard.agenteconomy.to/${overview?'':slug}">
 <meta name="theme-color" content="#faf8f4">
 <script>${asset('theme.js')}</script>
 <meta name="description" content="${(subtitle || title+' · AgentEconomy figures, sources and coverage.').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}">
-<title>${title} · Agent Economy Dashboard</title><style>${CSS}</style>${analytics}</head><body>
+<title>${title} · Agent Economy Dashboard</title><style>${CSS}${extraCSS}</style>${analytics}</head><body>
 <a class="skip" href="#main">Skip to data</a><div class="scrim"></div>
 <aside class="side" id="sidebar"><div class="brand">${logo}<button class="close" aria-label="Close navigation">${icon('close')}</button></div>
 <nav class="nav" aria-label="Dashboard">
@@ -146,7 +150,7 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
       </button>${newsButton}${logo}</div>
 <main id="main" class="main">
 <header class="pagebar"><div>${group.group?`<a class="crumb" href="/">Overview ${icon('next',12)} ${group.group}</a>`:''}<h1>${protocolMark(slug)}${overview?'Overview':title}</h1></div>
-<div class="tools"><span class="stamp"><span class="dot"></span>Updated ${date}</span>${newsButton}
+<div class="tools"><span class="stamp">${supply?'Dates in UTC':'<span class="dot"></span>Updated '+date}</span>${newsButton}
 <button id="submit-source" class="submit-source" aria-haspopup="dialog" aria-controls="suggest" aria-label="Submit a source" data-open="suggest">${icon("plus",15)} Submit<span> a source</span></button></div></header>
 ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}
 ${content}
@@ -191,5 +195,6 @@ ${content}
  <form><div class="dialog-top"><h2 id="dates-heading">Date range</h2><button type="button" aria-label="Close" data-close>${icon('close')}</button></div>
  <label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label>
  <div class="action-row"><button>Apply range</button><button type="button" data-close>Cancel</button></div></form>
-</dialog><script>${JS}</script><script src="/assets/creator.js" integrity="${creatorIntegrity}"></script></body></html>`
+</dialog><script>${JS}
+${overview?asset('readings.js'):''}</script><script src="/assets/creator.js" integrity="${creatorIntegrity}"></script></body></html>`
 }

@@ -9,10 +9,13 @@ export function chartDistribution(win) {
       win.aeTrack?.(event, {page_type:'dashboard', ae_content:item, action, ...details})
     } catch { /* Analytics must not interrupt copying or exporting. */ }
   }
+  function sourcePath(item){
+    const path=win.location.pathname.replace(/\.html$/,'')
+    if(path!=='/' && path!=='/index')return path
+    return {activity:'/x402',erc8004:'/erc-8004','acp-v2':'/virtuals-acp',tempo:'/tempo-mpp'}[item] || '/'
+  }
   function link(item, channel) {
-    // The Overview's daily activity chart has the same source as the x402 card.
-    const path = win.location.pathname.replace(/\.html$/,'')
-    const url = new URL(path === '/' ? '/x402' : path, win.location.origin)
+    const url = new URL(sourcePath(item), win.location.origin)
     url.hash = item
     if (channel) url.search = new URLSearchParams({
       utm_source:channel,utm_medium:channel.endsWith('_embed')?'referral':'share',
@@ -36,5 +39,5 @@ export function chartDistribution(win) {
   // Old HTML and the on-site preview always use /assets. The independent
   // image endpoint sees only new embeds copied from the production site.
   const imageURL = file => new URL(live?'/embed/'+file:'/assets/'+file,live?embeds:win.location.origin).href
-  return {send,link,arrival,imageURL}
+  return {send,link,arrival,imageURL,sourcePath}
 }

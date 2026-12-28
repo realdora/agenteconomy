@@ -30,7 +30,7 @@
   function openReuse({s,custom,excluded,mode,unit,config,card}){
     const pane=$('#reuse'), code=$('textarea',pane), status=$('[role=status]',pane)
     const preview=$('img',pane), live=$('[data-kind=live]',pane)
-    const source=location.pathname==='/'?'/x402':location.pathname.replace(/\.html$/,'')
+    const source=distribution.sourcePath(config.figure)
     const anchor=card.id?'#'+card.id:''
     const citeURL='https://dashboard.agenteconomy.to'+source+anchor
     const item=config.figure
@@ -152,6 +152,7 @@
     const reading=$('.chart-reading',card)
     let custom,prevWidth,prevHeight,inspected
     function draw(animate=true){
+      if(!box.clientWidth)return
       const field=$('[data-field].on',card)?.textContent, unit=grain?.value
       const config={...box.dataset,subtitle:$('.chart-sub',card)?.textContent}
       const {s,visible,n,rows,share,line,fmt,last,prev,period,span,partial,missing,displayTitle,names}=
@@ -177,12 +178,13 @@
       $('.gap-note',card).hidden=!missing
       const readout=$('.readout',card)
       if(card.closest('.daily')){
-        const peak=visible.reduce((a,b)=>a.v>=b.v?a:b)
+        const complete=visible.every(r=>Number.isFinite(r.v))
+        const peak=complete?visible.reduce((a,b)=>a.v>=b.v?a:b):null
         const avg=visible.slice(-7)
         const stat=(l,v,d)=>`<div><small>${l}</small><strong>${v}</strong><small>${d}</small></div>`
-        readout.innerHTML=stat(avg.length+'-day average',fmt(Math.round(sum(avg.map(r=>r.v))/avg.length)),'Through '+date(avg.at(-1).l))+
-          stat(visible.length+'-day total',fmt(sum(visible.map(r=>r.v))),date(visible[0].l)+' – '+date(visible.at(-1).l))+
-          stat('Peak day',fmt(peak.v),date(peak.l))
+        readout.innerHTML=stat(avg.length+'-day average',avg.every(r=>Number.isFinite(r.v))?fmt(Math.round(sum(avg.map(r=>r.v))/avg.length)):'—','Through '+date(avg.at(-1).l))+
+          stat(visible.length+'-day total',complete?fmt(sum(visible.map(r=>r.v))):'—',date(visible[0].l)+' – '+date(visible.at(-1).l))+
+          stat('Peak day',peak?fmt(peak.v):'—',peak?date(peak.l):'Data gap')
       }else{
         const change=$('span',readout)
         $('strong',readout).textContent=last.v>=1e10?s.prefix+short.format(last.v):fmt(last.v)
@@ -320,6 +322,7 @@
       }
       dlg.showModal()
     }
+    box.addEventListener('ae-chart-show',()=>draw())
     draw();redraw.push(draw)
     new ResizeObserver(()=>{if(prevWidth!==Math.max(160,box.clientWidth)||prevHeight!==(box.clientHeight||220))draw(false)}).observe(box)
   }
