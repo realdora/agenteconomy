@@ -418,15 +418,15 @@ async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
 }
 
 // A moving directory can outgrow its cached total for minutes. Before
-// repeating a failed 970-wide walk, check the last page in isolation. These
-// reads can only postpone a retry. They can never populate a snapshot.
-async function waitForTail(opts,failure) {
+// a retry or to classify a final overrun, check the last page in isolation.
+// These probes can never populate a snapshot.
+async function waitForTail(opts,failure,maxProbes=3) {
   const {clock=Date.now,wait=sleep,deadline}=opts
   const {limit,offset}=failure.tail
   let last=failure, ids=failure.tailRows.map(r=>r.id), intact=true
   const identities=new Map(failure.tailRows.map(r=>[r.url,r.id]))
   const initial=ids.length
-  for(let n=1;n<=3;n++) {
+  for(let n=1;n<=maxProbes;n++) {
     const probe=await get(catalog+'?limit='+limit+'&offset='+offset,opts,data=>{
       const p=data?.pagination
       if(p?.limit!==limit || p.offset!==offset || !Number.isSafeInteger(p.total) ||
@@ -460,7 +460,7 @@ async function waitForTail(opts,failure) {
     last=Object.assign(unstablePage('Bazaar incomplete independent page at '+offset+
       ' (expected '+tail.expected+', got '+tail.received+')',severe?'unverified':'unstable-page'),{tail})
     // Leave at least a minute for a fresh scan within the original deadline.
-    if(n===3 || clock()+10000>deadline-60000) {
+    if(n===maxProbes || clock()+10000>deadline-60000) {
       // This evidence changes notification urgency only. A failed walk
       // cannot replace counts, verified time, URL digest or provider share.
       if(intact && failure.reference && ids.length-initial<=referenceMargin(tail.total)){
@@ -516,6 +516,11 @@ async function collectWithRecovery(opts) {
     } catch(retry) {
       // Only a successful census can clear an unresolved integrity failure.
       if(!pagingOnly(e) && pagingOnly(retry))throw e
+      // Drift can clear before the retry, with the first small overrun
+      // arriving on that final walk. Confirm only its tail, never start a
+      // third census or promote these rows to a verified snapshot.
+      if(retry.problem==='unstable-page' && retry.reference && clock()<recovery.deadline)
+        await waitForTail(recovery,retry,1)
       throw retry
     }
     result.walk.delayedRetryMs=delay

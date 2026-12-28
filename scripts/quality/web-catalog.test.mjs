@@ -587,3 +587,35 @@ test('tiny discrepancies never excuse a duplicate away from the boundary, a conf
     }
   }
 })
+
+test('a small overrun first seen on the last retry requires a matching tail within the existing deadline',async()=>{
+  for(const mode of ['same','terms','cleared','larger','timeout']){
+    const delays=[]
+    let probes=0, time=now
+    const opts=mixedPages((p,l,o)=>{
+      if(l!==970)return
+      if(!delays.includes(60000)){
+        if(o===970)p.pagination.total++
+        return
+      }
+      if(o!==5820)return
+      const extra=mode==='larger'?7:2
+      if(++probes===2 && mode==='cleared')return
+      for(let j=0;j<extra;j++)p.items.push({resource:resource(6200+j)})
+      if(probes===2 && mode==='terms')p.items[0].price=7
+      if(mode==='timeout')time+=90000
+    },0,{shift:null,delays})
+    opts.clock=()=>time
+    const [result]=await Promise.allSettled([collectCatalog(opts)])
+    assert.equal(result.status,'rejected')
+    const c=catalogCheck({failedScans:1},result,new Date(time).toISOString(),'92')
+    assert.equal(c.problem,mode==='same'?'reference-drift':mode==='terms'?'identity-change':mode==='larger'?'unverified':'unstable-page',mode)
+    assert.equal(c.reported.total,6200)
+    if(mode==='same'){
+      assert.equal(c.reference.distinct,6202)
+      assert.equal(c.tail.matched,382)
+    }
+    assert.equal(probes,['larger','timeout'].includes(mode)?1:2,mode)
+    assert.equal(delays.filter(d=>d===60000).length,1)
+  }
+})
