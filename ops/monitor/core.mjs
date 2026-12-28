@@ -22,12 +22,31 @@ export function monitorHealthy(state, now, emailEnabled) {
 }
 
 // Failed scans are counted by the producer, never per site build or inspection.
+function ordinaryShift(s) {
+  return s?.guard===32 && Number.isSafeInteger(s.offset) && s.offset>0 &&
+    (s.offset%970===0 || s.offset%990===0) &&
+    [s.before,s.after].every(n=>Number.isSafeInteger(n) && Math.abs(n)<=8) &&
+    (s.before!==0 || s.after!==0)
+}
+
+function validCatalog(cat) {
+  if(!cat?.walk || catalogErrors(cat).length)return false
+  // An independent width must still carry its end-of-catalog evidence.
+  const c=cat.walk
+  return c.alternate===undefined || (c.limit===970 && c.alternate===990 &&
+    c.guard===32 && c.tailRechecked===true && c.emptyNext===true &&
+    c.distinctUrls===cat.totalListings && (!cat.unreturnedListings ||
+      (c.confirmation?.limit===990 && c.confirmation.sha256===c.sha256 &&
+        c.confirmation.total===cat.reportedTotal && c.confirmation.returned===cat.returnedListings &&
+        c.confirmation.pages===Math.ceil(c.total/990))))
+}
+
 function inspectCatalog(web,data,now) {
   const cat=web.x402Services, check=web.x402CatalogCheck
   const stale=Array.isArray(web.staleSections) && web.staleSections.includes('x402Services')
   const hours=age(cat?.asOf,now)
-  const invalid=!Number.isFinite(hours) || hours< -1 || catalogErrors(cat).length ||
-    !cat?.walk || (web.staleSections!=null && !Array.isArray(web.staleSections)) ||
+  const invalid=!Number.isFinite(hours) || hours< -1 || !validCatalog(cat) ||
+    (web.staleSections!=null && !Array.isArray(web.staleSections)) ||
     (check && (!Number.isSafeInteger(check.failedScans) || check.failedScans<0 ||
       Boolean(stale)!==(check.failedScans>0) || !(Date.parse(check.checkedAt)>=Date.parse(cat.asOf)) ||
       age(check.checkedAt,now)< -1))
@@ -36,10 +55,20 @@ function inspectCatalog(web,data,now) {
   if(invalid) return {id:'web.catalogIntegrity',detail:'x402 服务目录缺少可核验的快照或分页证据异常。'+ledger}
   if(!stale && hours<24)return
   const count=check?.failedScans
-  const transient=['total-drift','unstable-page'].includes(check?.problem)
+  const shifted=check?.problem==='page-shift' && ordinaryShift(check.shift)
+  const transient=['total-drift','unstable-page'].includes(check?.problem) || shifted
   const deferCatalog=stale && transient && count===1 && hours<24
-  const reason=check?.problem==='total-drift'?'扫描时目录总数变化。':check?.problem==='unstable-page'?'分页不稳定。':''
+  const reasons=new Map([
+    ['total-drift','扫描时目录总数变化。'],
+    ['unstable-page','分页返回条数不稳定。'],
+    ['url-change','复核时服务网址或顺序不一致，请检查目录。'],
+    ['identity-change','同一网址的服务标识、条款或其他关键字段变化，请核对。'],
+    ['repeated-url','独立复核仍发现重复网址。']
+  ])
+  const reason=!stale?'快照已满 24 小时。':shifted?'已确认相邻分页错位。':
+    reasons.get(check?.problem) || '无法核验本轮目录，请检查采集记录。'
   return {id:stale?'fallback.x402Services':'web.x402Services',...(deferCatalog?{deferCatalog:true}:{}),
+    signals:stale && !transient?['delay',reasons.has(check?.problem)?check.problem:'unverified']:['delay'],
     detail:'x402 服务目录暂未更新。'+reason+(count?'连续 '+count+' 次未通过检查。':'')+
       '最后有效时间 '+cat.asOf+'。'+ledger+
       (typeof check?.runId==='string' && /^[1-9]\d{0,19}$/.test(check.runId)?
@@ -152,7 +181,7 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     add('fetch.webPublished','无法读取公开的 Web 数据快照。')
   else if(published){
     freshness('publish.webSnapshot',published.updatedAt,24)
-    if(catalogErrors(published.x402Services).length || !published.x402Services?.walk)
+    if(!validCatalog(published.x402Services))
       add('publish.catalog','公开的 x402 服务目录缺少有效的快照。')
   }
   if (feeds.tempo && !feeds.tempo.error) freshness('source.tempo', feeds.tempo.updatedAt, 30)
@@ -268,10 +297,11 @@ function mailKeys(id, parts) {
   return [id]
 }
 
-function mailIncidents(issues) {
+function mailIncidents(issues,notified=[]) {
   const groups = new Map()
   for (const issue of issues) {
-    if(issue.id==='fallback.x402Services' && issue.deferCatalog)continue
+    // Deferral is not recovery. An open incident closes on a verified refresh.
+    if(issue.id==='fallback.x402Services' && issue.deferCatalog && !notified.includes('web.x402Services'))continue
     for (const id of mailKeys(issue.id, issue.signals)) {
       if (issue.id==='fallback.virtuals' && issue.deferLaunch && id==='web.virtuals') continue
       let entry = issue
@@ -291,7 +321,7 @@ function mailIncidents(issues) {
 // Migrate previously accepted IDs before looking for recoveries. A pending
 // email keeps its original body and retry key until acceptance.
 export function reconcileNotices(state, issues, now) {
-  const active = new Map(mailIncidents(issues).map(i=>[i.id,i]))
+  const active = new Map(mailIncidents(issues,state.notifiedIds).map(i=>[i.id,i]))
   const oldParts = state.notifiedSignals?.['fallback.virtuals'] ??
     issues.find(i=>i.id==='fallback.virtuals')?.signals
   const accepted = [...new Set((state.notifiedIds || []).flatMap(id=>mailKeys(id,oldParts)))]
@@ -305,7 +335,9 @@ export function reconcileNotices(state, issues, now) {
   for (const id of state.notifiedIds) {
     const current = active.get(id).signals
     if (!current) continue
-    const known = state.notifiedSignals?.[id] ?? current
+    // Older catalog notices acknowledged a delay without an integrity code.
+    // Never mark a newly observed critical condition as already sent.
+    const known = state.notifiedSignals?.[id] ?? (id==='web.x402Services'?['delay']:current)
     signals[id] = current.filter(s=>known.includes(s))
   }
   state.notifiedSignals = signals
@@ -314,7 +346,7 @@ export function reconcileNotices(state, issues, now) {
 export function notificationPlan(state, issues, now, { test = false, daily = false } = {}) {
   if (test) return { kind: 'test', ids: [], subject: '[Agent Economy] 监控测试邮件',
     text: '仅测试投递。新增异常及时通知，持续的服务商活跃度变化每周汇总，恢复情况单独记录。' }
-  issues = mailIncidents(issues)
+  issues = mailIncidents(issues,state.notifiedIds)
   const sent = new Set(state.notifiedIds || [])
   const changed = issues.filter(i=>!sent.has(i.id) ||
     (state.notifiedSignals?.[i.id] && i.signals?.some(s=>!state.notifiedSignals[i.id].includes(s))))

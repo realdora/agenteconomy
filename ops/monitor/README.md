@@ -1,5 +1,15 @@
 # Daily data monitor (pilot)
 
+## December 26 · Bazaar record comparison and incident escalation
+
+The proposed `2026-12-26-catalog-identity` policy keeps the existing schedule and delivery channel. The collector ignores only top-level string titles and descriptions and string or integer refresh timestamps (`lastUpdated`) when rechecking observations. A stable comparison still includes the exact URL, identifier, method, payment terms and unknown fields. Duplicate detection in the initial walk uses the entire response record. The optional `walk.displayChanges` counts comparison events, which may include the same listing twice.
+
+An alternate-width correction still requires 32 unchanged ordered neighbors on each side at the original positions. If both complete groups can be located in the independent response within eight positions, at least one moved, the response has unique URLs and no conflicting identity was observed, discard the block and use the existing single delayed retry. Do not merge walks. A persistent shift carries numeric evidence in `x402CatalogCheck.shift`. A successful retry records `walk.restartedAfterShift`. The time budget and retry ceiling are unchanged.
+
+- Keep a valid prior snapshot with its original timestamp and a visible delay marker. Defer email only for the first ordinary pagination failure with a valid snapshot under 24 hours old. Notify at the second failed scan or the first inspection at or beyond 24 hours. Repeated callbacks do not increment the count.
+- A failed URL or identity check, unresolved duplicate, missing evidence, unverifiable error or chain anomaly is eligible for immediate mail. A new critical signal can escalate a previously notified delay. An ongoing unchanged incident stays deduplicated. A verified refresh re-arms notifications.
+- The collector and monitor can be deployed separately. An older Worker treats the new shift code as unknown and alerts conservatively. After approval, check the next regular collection and then verify Worker status and relay delivery. Do not replay old events, replace feeds manually or run production queries to test this policy.
+
 ## December 25 · Catalog scans and historical observations
 
 The `2026-12-25-catalog-scans` policy reads the committed web snapshot on each successful Web Sources callback. The separate public snapshot check watches publication health. Monitor inspections, page builds and repeated callbacks never increment the collector's `x402CatalogCheck.failedScans`.

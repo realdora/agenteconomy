@@ -183,6 +183,101 @@ test('53,806 listings: refill offset 52380 with two aligned reads, independently
   assert(!delays.includes(60000))
 })
 
+test('a head recheck tolerates only presentation fields, never revised terms or ambiguous listings',async()=>{
+  const check=patch=>{
+    let heads=0
+    return collectCatalog(fixture(pages(1103,1103,(p,l,o)=>{
+      if(!o && ++heads%2===0)p.items[2]={...p.items[2],...patch}
+    })))
+  }
+  const clean=await check({})
+  const edited=await check({title:'new title',description:'new copy',lastUpdated:'2026-12-26T14:00:00Z'})
+  assert.equal(edited.walk.displayChanges,1)
+  delete edited.walk.displayChanges
+  assert.deepEqual(edited,clean)
+  for(const field of [{id:2456},{method:'POST'},{price:20},{accepts:[{network:'base',payTo:'other'}]},
+      {extensions:{bazaar:{info:{input:{method:'PUT'}}}}},{title:{amount:1}},{futureField:true}]){
+    await assert.rejects(check(field),{problem:'identity-change'})
+  }
+  await assert.rejects(check({resource:'https://other.example/'}),{problem:'url-change'})
+  await assert.rejects(collectCatalog(fixture(pages(1103,1103,(p,l,o)=>{
+    if(o===1000)p.items[0]={...listings[999],lastUpdated:'new'}
+  }))),/ambiguous/)
+})
+
+test('display-only changes in anchors, refill, head and tail keep the same verified URL count with no extra reads',async()=>{
+  const count=[0,0]
+  const run=i=>collectCatalog(mixedPages((p,l,o)=>{
+    count[i]++
+    if(l===970 && o===1940)p.items.splice(43,1)
+    if(i)p.items=p.items.map(row=>({...row,description:'version '+count[i],lastUpdated:count[i]}))
+  },0,{shift:null}))
+  const clean=await run(0),edited=await run(1)
+  assert.equal(count[1],count[0])
+  assert.ok(edited.walk.displayChanges>=970+64+969+380)
+  delete edited.walk.displayChanges
+  assert.deepEqual(edited,clean)
+  await assert.rejects(collectCatalog(mixedPages((p,l,o)=>{
+    if(l===990 && o===3960)p.items[2].accepts=[{amount:'200'}]
+  },3,{shift:null})),{problem:'identity-change'})
+})
+
+test('only two intact shifted anchors permit one bounded restart, never splice the failed scan',async()=>{
+  for(const mode of ['persistent','recovers','large','one URL','changed terms']){
+    const delays=[]
+    const attempt=collectCatalog(mixedPages((p,l,o)=>{
+      if(l!==990 || (mode==='recovers' && delays.includes(60000)))return
+      if(mode==='one URL'){
+        if(o===990)p.items[940]={resource:resource(9999)}
+        return
+      }
+      p.items=p.items.map((r,i)=>({resource:resource(o+i-(mode==='large'?9:1))}))
+      if(mode==='changed terms' && o===1980)p.items[44].price=2
+    },0,{delays}))
+    const [result]=await Promise.allSettled([attempt])
+    const check=catalogCheck({},result,new Date(now).toISOString(),'915')
+    const proof={offset:1940,before:1,after:1,guard:32}
+    assert.equal(delays.filter(d=>d===60000).length,['persistent','recovers'].includes(mode)?1:0,mode)
+    if(mode==='recovers'){
+      assert.equal(check.failedScans,0)
+      assert.deepEqual(result.value.walk.restartedAfterShift,proof)
+      assert.equal(result.value.walk.sha256,urlDigest(Array.from({length:6200},(_,i)=>resource(i))))
+    }else if(mode==='persistent'){
+      assert.equal(check.problem,'page-shift')
+      assert.deepEqual(check.shift,proof)
+      assert.doesNotMatch(JSON.stringify(check),/https|example/)
+    }else assert.equal(check.problem,mode==='changed terms'?'identity-change':'url-change')
+  }
+})
+
+test('misleading pagination cannot hide invalid data, a large overrun or a persistent duplicate',async()=>{
+  for(const fault of ['invalid','huge','duplicate']){
+    const result=await Promise.allSettled([collectCatalog(mixedPages((p,l,o)=>{
+      if(l!==970 || o!==5820)return
+      if(fault==='invalid')p.items.push({})
+      if(fault==='huge')for(let i=0;i<70;i++)p.items.push({resource:resource(6200+i)})
+      if(fault==='duplicate')p.items[1]=p.items[2]
+    },0,{shift:null}))])
+    assert.equal(catalogCheck({},result[0],new Date(now).toISOString(),'111').problem,
+      fault==='duplicate'?'repeated-url':'unverified')
+  }
+})
+
+test('pagination noise cannot downgrade an unresolved duplicate within a scan or across a retry',async()=>{
+  for(const mode of ['drift','length','retry']){
+    const delays=[]
+    const [result]=await Promise.allSettled([collectCatalog(mixedPages((page,limit,offset)=>{
+      if(limit!==970 || offset!==970)return
+      if(mode==='retry' && delays.includes(60000)){page.pagination.total++;return}
+      page.items[3]=page.items[2]
+      if(mode==='drift')page.pagination.total++
+      if(mode==='length')page.items.pop()
+    },0,{shift:null,delays}))])
+    assert.equal(catalogCheck({},result,new Date(now).toISOString(),'915').problem,'repeated-url',mode)
+    assert.equal(delays.filter(d=>d===60000).length,mode==='retry'?1:0)
+  }
+})
+
 test('a refill cannot disguise changed neighbors, revised records, duplicate URLs or bad pagination',async()=>{
   for(const fault of ['left','right','partial','duplicate','total','overrun','adjacent']){
     const delays=[]

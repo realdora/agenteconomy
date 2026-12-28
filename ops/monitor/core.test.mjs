@@ -304,6 +304,103 @@ test('one catalog fluctuation is quiet, two scans notify once, a successful scan
   w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:2,problem:'unstable-page'}
   assert.deepEqual(inspect().ids,['web.x402Services'])
 })
+test('a proved shift gets one quiet scan, not a free pass for a missing snapshot or a critical change',()=>{
+  const f=feeds(),s={},w=f.web
+  const proof={offset:31040,before:1,after:-1,guard:32}
+  w.staleSections=['x402Services']
+  const c=w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:1,problem:'page-shift',runId:'7001',shift:proof}
+  const plan=()=>{
+    const {issues}=inspectFeeds(f,{},now)
+    reconcileNotices(s,issues,now)
+    const p=notificationPlan(s,issues,now)
+    if(p){s.notifiedIds=p.ids;s.notifiedSignals=p.signals}
+    return p
+  }
+  assert.equal(plan(),null)
+  assert.equal(plan(),null)
+  c.runId='7002'
+  c.failedScans=2
+  assert.match(plan().text,/错位.*连续 2 次.*7002/)
+  assert.equal(plan(),null)
+  c.problem='identity-change'
+  assert.match(plan().text,/关键字段/)
+  assert.equal(plan(),null)
+  c.problem='repeated-url'
+  assert.match(plan().text,/重复网址/)
+  assert.equal(plan(),null)
+  c.failedScans=1;c.problem='page-shift'
+  assert.equal(plan(),null)
+  assert.deepEqual(s.notifiedIds,['web.x402Services'])
+  w.staleSections=[];w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:0}
+  assert.equal(plan(),null)
+  assert.deepEqual(s.notifiedIds,[])
+  w.staleSections=['x402Services'];w.x402CatalogCheck=c
+  w.x402Services.asOf=new Date(now-24*3600000).toISOString()
+  assert.deepEqual(plan().ids,['web.x402Services'])
+  assert.equal(plan(),null)
+  delete w.x402Services
+  assert.deepEqual(plan().ids,['web.catalogIntegrity'])
+})
+
+test('a pre-upgrade catalog delay cannot suppress the first critical alert',()=>{
+  const f=feeds(), w=f.web
+  w.staleSections=['x402Services']
+  w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:3,problem:'identity-change'}
+  const s={notifiedIds:['web.x402Services']}
+  const {issues}=inspectFeeds(f,{},now)
+  reconcileNotices(s,issues,now)
+  const p=notificationPlan(s,issues,now)
+  assert.match(p.text,/关键字段/)
+  s.notifiedSignals=p.signals
+  reconcileNotices(s,issues,now)
+  assert.equal(notificationPlan(s,issues,now),null)
+})
+
+test('no deferral without proof, on invalid terms or URLs, or on concurrent transaction gaps',()=>{
+  const f=feeds(),w=f.web
+  w.staleSections=['x402Services']
+  const proof={offset:31040,before:1,after:0,guard:32}
+  const c=w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:1,problem:'page-shift'}
+  const plan=()=>notificationPlan({},inspectFeeds(f,{},now).issues,now)
+  for(const shift of [null,{}, {...proof,guard:31},{...proof,before:0},{...proof,before:9},
+      {...proof,after:1.5},{...proof,offset:31041}]){
+    c.shift=shift
+    assert.deepEqual(plan().ids,['web.x402Services'])
+  }
+  c.shift=proof
+  for(const problem of ['url-change','identity-change','repeated-url','unverified','unexpected']){
+    c.problem=problem
+    assert.deepEqual(plan().ids,['web.x402Services'])
+  }
+  c.problem='page-shift'
+  f.canonical.x402.daily.splice(-3,1)
+  assert.ok(plan().ids.includes('gap.x402Daily'))
+  assert.doesNotMatch(plan().text,/服务目录/)
+  w.x402Services.walk.sha256='bad'
+  assert.ok(plan().ids.includes('web.catalogIntegrity'))
+})
+
+test('a transient scan never excuses a damaged independent census in the feed or on the public site',()=>{
+  const f=feeds(), w=f.web
+  w.staleSections=['x402Services']
+  w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:1,problem:'unstable-page'}
+  Object.assign(w.x402Services.walk,{limit:970,pages:6,alternate:990,guard:32,tailRechecked:true,emptyNext:true})
+  const plan=()=>notificationPlan({},inspectFeeds(f,{},now).issues,now)
+  assert.equal(plan(),null)
+  f.webPublished=structuredClone(w)
+  delete f.webPublished.x402Services.walk.tailRechecked
+  assert.deepEqual(plan().ids,['publish.catalog'])
+  delete f.webPublished
+  delete w.x402Services.walk.emptyNext
+  assert.deepEqual(plan().ids,['web.catalogIntegrity'])
+  w.x402Services.walk.emptyNext=true
+  Object.assign(w.x402Services,{totalListings:4999,returnedListings:4999,unreturnedListings:1})
+  w.x402Services.walk.distinctUrls=4999
+  assert.deepEqual(plan().ids,['web.catalogIntegrity'])
+  w.x402Services.walk.confirmation={total:5000,returned:4999,limit:990,pages:6,sha256:w.x402Services.walk.sha256}
+  assert.equal(plan(),null)
+})
+
 test('a stale website cannot manufacture a new failed scan; hard failures and 24 hours are never deferred',()=>{
   const f=feeds()
   f.webPublished=structuredClone(f.web)

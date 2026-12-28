@@ -43,10 +43,44 @@ async function get(url, {request=fetch, wait=sleep, clock=Date.now, deadline}, v
 
 const fingerprint=item=>createHash('sha256').update(JSON.stringify(item)).digest('hex')
 export const urlDigest=urls=>fingerprint([...urls].sort())
-function changed(message) { throw Object.assign(Error(message),{restart:true}) }
+function changed(message,problem='unverified') { throw Object.assign(Error(message),{restart:true,problem}) }
+
+// Only the returned catalog count and hosts are published. At a known position,
+// edits to top-level display text or refresh time do not change the listing.
+// Keep the raw URL, explicit ID, method, payment terms and ALL unknown fields.
+// Never use the relaxed comparison to collapse two observations in a page.
+function listing(item,offset) {
+  const url=item?.resource || item?.resourceUrl || item?.url
+  let host
+  try {host=new URL(url).host} catch {}
+  if(typeof url!=='string' || !host) throw Error('Bazaar invalid resource at '+offset)
+  const raw=fingerprint(item)
+  const stable={...item}
+  let hasDisplay=false
+  for(const field of ['lastUpdated','title','description']) {
+    if(typeof stable[field]==='string' || (field==='lastUpdated' && Number.isSafeInteger(stable[field]))) {
+      delete stable[field]
+      hasDisplay=true
+    }
+  }
+  return {url,host,key:item.id,raw,id:hasDisplay?fingerprint(stable):raw}
+}
+
+function comparison() {
+  let displayChanges=0
+  function same(a,b) {
+    if(!a || !b || a.id!==b.id)return false
+    if(a.raw!==b.raw)displayChanges++
+    return true
+  }
+  const matches=(a,b)=>a.length===b.length && a.every((r,i)=>same(r,b[i]))
+  return {same,matches,evidence:()=>displayChanges?{displayChanges}:{}}
+}
+
 async function scan(opts) {
   let total, offset=0, limit=1000, first, last, overlap, pages=0
   const hosts=new Map(), seen=new Set(), urls=new Map()
+  const compare=comparison()
   const {wait=sleep,clock=Date.now}=opts
   do {
     const rows=await get(catalog+'?limit='+limit+'&offset='+offset,opts,page=>{
@@ -61,13 +95,7 @@ async function scan(opts) {
         changed('Bazaar page length changed at '+offset)
       if(!Array.isArray(page.items) || (!finalShort && page.items.length!==expected))
         throw Error('Bazaar incomplete page at '+offset)
-      const batch=page.items.map(item=>{
-        const resource=item?.resource || item?.resourceUrl || item?.url
-        let host
-        try {host=new URL(resource).host} catch {}
-        if(typeof resource!=='string' || !host) throw Error('Bazaar missing provider URL at '+offset)
-        return [fingerprint(item),host,resource,item.id]
-      })
+      const batch=page.items.map(item=>listing(item,offset))
       // Never accept the width or total from a failed response.
       total=p.total
       limit=p.limit
@@ -77,10 +105,10 @@ async function scan(opts) {
     // On large catalogs offset pages can belong to different upstream caches.
     // A retry must change the page boundaries, not replay the same cached walk.
     if(!offset && total>=4000 && limit===1000) opts.largeCatalog=true
-    if(!offset)first=rows.map(([id])=>id)
-    for (const [index,[id,host,url,key]] of rows.entries()) {
+    if(!offset)first=rows
+    for (const [index,{raw:id,host,url,key}] of rows.entries()) {
       if(seen.has(id)) {
-        if(overlap || index!==0 || id!==last?.at(-1)?.[0])
+        if(overlap || index!==0 || id!==last?.at(-1)?.raw)
           changed('Bazaar repeated listing at offset '+offset)
         overlap={offset,left:last,right:rows}
         continue
@@ -107,8 +135,11 @@ async function scan(opts) {
     await get(catalog+'?limit='+width+'&offset='+start,opts,page=>{
       const p=page?.pagination
       if(p?.limit!==width || p.offset!==start || p.total!==total || !Array.isArray(page.items) ||
-          page.items.length!==expected.length || page.items.some((x,i)=>fingerprint(x)!==expected[i]))
+          page.items.length!==expected.length)
         changed('Bazaar boundary could not be verified at '+start)
+      const actual=page.items.map(item=>listing(item,start))
+      if(!compare.matches(actual,expected))
+        changed('Bazaar boundary changed at '+start,conflict(actual,expected))
     },'Bazaar verification')
   }
   let crossWidth
@@ -120,15 +151,15 @@ async function scan(opts) {
     const base=Math.floor((offset-1)/100)*100
     if(overlap){
       const {left,right,offset:at}=overlap
-      await verifyPage(at-100,100,left.slice(-100).map(([id])=>id))
-      await verifyPage(at,100,right.slice(0,100).map(([id])=>id))
+      await verifyPage(at-100,100,left.slice(-100))
+      await verifyPage(at,100,right.slice(0,100))
       // Re-reading on the same boundary cannot exclude a missing resource.
       // Require a single response that includes BOTH sides of that boundary.
       crossWidth=[90,110,130,170,190].find(width=>at%width)
       const n=at%crossWidth
-      await verifyPage(at-n,crossWidth,[...left.slice(-n),...right.slice(0,crossWidth-n)].map(([id])=>id))
+      await verifyPage(at-n,crossWidth,[...left.slice(-n),...right.slice(0,crossWidth-n)])
     }
-    if(base!==overlap?.offset)await verifyPage(base,100,last.slice(-(offset-base)).map(([id])=>id))
+    if(base!==overlap?.offset)await verifyPage(base,100,last.slice(-(offset-base)))
     await verifyPage(base+100,100,[])
   }
   await verifyPage(0,limit,first)
@@ -137,14 +168,33 @@ async function scan(opts) {
     reportedTotal:total,returnedListings:offset,unreturnedListings:total-offset,
     duplicateListings:offset-seen.size,...(overlap?{duplicateOffset:overlap.offset}:{}),
     walk:{pages,limit,total,headRechecked:true,distinctUrls:urls.size,sha256:urlDigest(urls.keys()),
-      ...(overlap?{crossWidth}:{})},
+      ...compare.evidence(),...(overlap?{crossWidth}:{})},
     top2ListingSharePct:Math.round((a+b)/seen.size*100),
     note:'Coinbase x402 Bazaar. Only returned listings and observed hosts are counted. Listings do not prove payments.'+
       (overlap?' One identical listing appeared on both sides of a page boundary and was counted once.':'')+
       (offset!==total?' The API reports one more listing than its verified final page returns.':'')}
 }
 
-const unstablePage=message=>Object.assign(Error(message),{retryCatalog:true})
+// Retry eligibility and email urgency are separate. A failed second census
+// containing conflicting data must not be silenced as a routine short page.
+const unstablePage=(message,problem='unstable-page')=>Object.assign(Error(message),{retryCatalog:true,problem})
+const pagingOnly=e=>e?.problem==='unstable-page' || e?.problem==='page-shift'
+const conflict=(a,b)=>a.length===b.length && a.every((r,i)=>r.url===b[i].url)
+  ?'identity-change':'url-change'
+
+// Prove a small offset shift with two complete, unique ordered anchors. A
+// single substituted URL, changed terms or truncated anchor cannot qualify.
+// This only authorizes a fresh census. Never splice a mismatched block.
+function shiftedAnchors(check,lo,hi,left,right) {
+  const guard=left.length
+  if(right.length!==guard || new Set(check.map(r=>r.url)).size!==check.length)return
+  const shift=(anchor,pos)=>{
+    const at=check.findIndex(r=>r.id===anchor[0].id)
+    if(at>=0 && Math.abs(at-pos)<=8 && anchor.every((r,i)=>check[at+i]?.id===r.id))return at-pos
+  }
+  const before=shift(left,lo-guard), after=shift(right,hi)
+  if(before!==undefined && after!==undefined && (before || after))return {before,after,guard}
+}
 
 // Keep scan state beside the snapshot. A failed walk must not change its
 // timestamp, counts or evidence. Never persist URLs or exception bodies.
@@ -157,12 +207,13 @@ export function catalogCheck(previous,result,checkedAt,runId) {
   const same=check.runId && check.runId===previous?.runId && failures
   const e=result.reason
   return {...check,failedScans:same?failures:Math.min(failures+1,Number.MAX_SAFE_INTEGER),
-    problem:e?.drift?'total-drift':e?.retryCatalog?'unstable-page':'unverified',
+    problem:e?.drift?'total-drift':e?.problem||'unverified',
+    ...(e?.shift?{shift:e.shift}:{}),
     ...(e?.drift?{drift:e.drift}:{})}
 }
 // The provider rounds offsets down to multiples of the requested limit.
 // Only replace a short page or shifted pair between matching anchors.
-async function rescan(opts,width=970,expectedTotal) {
+async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
   const alternate=width===970?990:970, guard=32, {wait=sleep,clock=Date.now}=opts
   const maxRepairs=2
   let total=expectedTotal
@@ -179,28 +230,27 @@ async function rescan(opts,width=970,expectedTotal) {
       // Only a small, otherwise valid revision can restart a census. Never
       // retry this page in isolation or carry a repair into a new revision.
       if(Math.abs(p.total-total)>Math.min(50,Math.floor(total/1000)) ||
-         data.items.length!==expected || data.items.some(row=>{
-           try { return !new URL(row?.resource || row?.resourceUrl || row?.url).host } catch { return true }
-         })) changed(message)
+         data.items.length!==expected) changed(message)
+      const unique=new Set(data.items.map(row=>listing(row,offset).url))
+      if(unique.size!==data.items.length)changed('Bazaar repeated URL during drift at '+offset,'repeated-url')
       throw Object.assign(unstablePage(message),{restart:true,drift})
     }
     const missing=expected-data.items.length
     const interior=offset>0 && offset+limit<p.total
+    const rows=data.items.map(item=>listing(item,offset))
+    if(missing && new Set(rows.map(r=>r.url)).size!==rows.length)
+      changed('Bazaar repeated URL on incomplete page at '+offset,'repeated-url')
     // A small end-of-directory discrepancy needs a second, complete URL census.
     // Never trim an overrun to the reported total, even on the last page.
-    if(missing<0 || (missing && !interior && (!offset || missing>Math.min(50,Math.floor(p.total/1000)))))
-      throw unstablePage('Bazaar incomplete independent page at '+offset+' (expected '+expected+', got '+data.items.length+')')
-    const rows=data.items.map(item=>{
-      const url=item?.resource || item?.resourceUrl || item?.url
-      let host
-      try {host=new URL(url).host} catch {}
-      if(typeof url!=='string' || !host) throw Error('Bazaar invalid resource at '+offset)
-      return {id:fingerprint(item),host,url}
-    })
+    const small=expected>0 && Math.abs(missing)<=Math.min(50,Math.floor(p.total/1000))
+    if(missing<0 || (missing && !interior && (!offset || !small)))
+      throw unstablePage('Bazaar incomplete independent page at '+offset+' (expected '+expected+', got '+data.items.length+')',
+        small?'unstable-page':'unverified')
     // Let get() retry this exact page first. Only well-formed short interior
     // responses qualify for a bounded repair, never a changed total or HTTP error.
     if(interior && missing)
-      throw Object.assign(unstablePage('Bazaar incomplete independent page at '+offset),{shortPage:{offset,rows}})
+      throw Object.assign(unstablePage('Bazaar incomplete independent page at '+offset,
+        small?'unstable-page':'unverified'),{shortPage:{offset,rows}})
     total=p.total
     return rows
   },'Bazaar '+offset)
@@ -214,6 +264,8 @@ async function rescan(opts,width=970,expectedTotal) {
       // Never let a repairable hole mask a sibling's throttle or invalid response.
       const fatal=batch.find(a=>a.status==='rejected' && !a.reason?.retryCatalog)
       if(fatal) throw fatal.reason
+      const invalid=batch.find(a=>a.status==='rejected' && !a.reason.shortPage && a.reason.problem==='unverified')
+      if(invalid) throw invalid.reason
       for(const answer of batch) {
         if(answer.status==='fulfilled') rows.push(...answer.value)
         else {
@@ -227,7 +279,7 @@ async function rescan(opts,width=970,expectedTotal) {
   }
   const first=await page(0,width)
   const rows=first.concat(await range(width,total,width))
-  const matches=(a,b)=>a.length===b.length && a.every((r,i)=>r.id===b[i].id)
+  const compare=comparison(), {matches}=compare
   const repairs=[], windows=[]
   async function replace(start,end,partial) {
     // Anchors must be original, unaffected observations. Do not chain repairs.
@@ -244,16 +296,26 @@ async function rescan(opts,width=970,expectedTotal) {
     const settings=partial ? {...opts,deadline:Math.min(opts.deadline??Infinity,clock()+30000)} : opts
     const check=await range(base,end+guard,limit,settings)
     const lo=start-base,hi=end-base
-    if(!matches(check.slice(lo-guard,lo),rows.slice(start-guard,start)) ||
-       !matches(check.slice(hi,hi+guard),rows.slice(end,end+guard)))
-      changed('Bazaar anchors changed at '+start)
+    const left=rows.slice(start-guard,start), right=rows.slice(end,end+guard)
+    const observed=partial??rows.slice(start,end)
+    const identities=new Map([...left,...observed,...right].map(r=>[r.url,r.id]))
+    if(check.some(r=>identities.has(r.url) && identities.get(r.url)!==r.id))
+      changed('Bazaar listing identity changed at '+start,'identity-change')
+    const before=check.slice(lo-guard,lo), after=check.slice(hi,hi+guard)
+    if(!matches(before,left) || !matches(after,right)) {
+      const shift=shiftedAnchors(check,lo,hi,left,right)
+      const message='Bazaar anchors changed at '+start
+      if(shift)throw Object.assign(unstablePage(message,'page-shift'),{shift:{offset:start,...shift}})
+      changed(message,conflict([...before,...after],[...left,...right]))
+    }
     const block=check.slice(lo,hi)
     if(partial) {
       // A missing item can occur anywhere. All observed records must still
-      // appear in the same order, including their metadata.
+      // appear in the same order with unchanged identity and terms.
       let n=0
-      for(const row of block) if(row.id===partial[n]?.id)n++
-      if(n!==partial.length) changed('Bazaar short page changed at '+start)
+      for(const row of block) if(compare.same(row,partial[n]))n++
+      if(n!==partial.length) changed('Bazaar short page changed at '+start,
+        block.some(r=>r.url===partial[n].url)?'identity-change':'url-change')
     }
     rows.splice(start,end-start,...block)
     windows.push({start,end})
@@ -272,24 +334,27 @@ async function rescan(opts,width=970,expectedTotal) {
     const start=at-width, end=at+width
     if(width-k>64 ||
         !matches(left.slice(k),rows.slice(at,at+width-k)))
-      throw unstablePage('Bazaar ambiguous shift at '+at)
+      throw unstablePage('Bazaar ambiguous shift at '+at,'unverified')
     await replace(start,end)
     repairs.push(at)
   }
   const urls=new Set(rows.map(r=>r.url))
   // Neither deduplicate a partial response nor union two different walks.
   if(urls.size!==rows.length)
-    throw unstablePage('Bazaar independent scan still contains repeated resources')
+    throw unstablePage('Bazaar independent scan still contains repeated resources','repeated-url')
   const tail=Math.floor((total-1)/width)*width
-  if(!matches(await page(0,width),first) ||
-     !matches(await page(tail,width),rows.slice(tail)) || (await page(tail+width,width)).length)
-    changed('Bazaar independent scan boundary changed')
+  for(const [offset,expected] of [[0,first],[tail,rows.slice(tail)],[tail+width,[]]]) {
+    const actual=await page(offset,width)
+    if(!matches(actual,expected))changed('Bazaar independent scan boundary changed at '+offset,conflict(actual,expected))
+  }
   const missing=total-rows.length,sha256=urlDigest(urls)
   let confirmation
+  if(expectedIdentities && rows.some(r=>expectedIdentities.has(r.url) && expectedIdentities.get(r.url)!==r.id))
+    changed('Bazaar independent identities differ','identity-change')
   if(missing && width===970) {
-    const other=await rescan(opts,alternate,total)
+    const other=await rescan(opts,alternate,total,new Map(rows.map(r=>[r.url,r.id])))
     if(other.reportedTotal!==total || other.totalListings!==rows.length || other.walk.sha256!==sha256)
-      changed('Bazaar independent URL sets differ')
+      changed('Bazaar independent URL sets differ','url-change')
     confirmation={limit:alternate,pages:other.walk.pages,sha256,returned:rows.length,total}
     if(other.walk.refilledPages) confirmation.refilledPages=other.walk.refilledPages
   }
@@ -300,7 +365,7 @@ async function rescan(opts,width=970,expectedTotal) {
     reportedTotal:total,returnedListings:rows.length,unreturnedListings:missing,duplicateListings:0,
     walk:{pages:Math.ceil(total/width),limit:width,total,headRechecked:true,tailRechecked:true,
       distinctUrls:urls.size,sha256,repairs,alternate,guard,emptyNext:true,...(confirmation?{confirmation}:{}),
-      ...(refilledPages.length?{refilledPages}:{})},
+      ...compare.evidence(),...(refilledPages.length?{refilledPages}:{})},
     top2ListingSharePct:Math.round((a+b)/rows.length*100),
     note:'Coinbase x402 Bazaar. Only observed unique URLs and hosts are counted. Listings do not prove payments.'+
       (missing?' The API reports '+missing+' more listings than the directory returned.':'')}
@@ -321,9 +386,16 @@ export async function collectCatalog(opts={}) {
     if(!e.retryCatalog) throw e
     const delay=60000
     await wait(delay)
-    const result=await rescan({...opts,deadline:Math.min(opts.deadline??Infinity,clock()+90000)})
+    let result
+    try {result=await rescan({...opts,deadline:Math.min(opts.deadline??Infinity,clock()+90000)})}
+    catch(retry) {
+      // Only a successful census can clear an unresolved integrity failure.
+      if(!pagingOnly(e) && pagingOnly(retry))throw e
+      throw retry
+    }
     result.walk.delayedRetryMs=delay
     if(e.drift) result.walk.restartedAfterDrift=e.drift
+    if(e.shift) result.walk.restartedAfterShift=e.shift
     return result
   }
 }
