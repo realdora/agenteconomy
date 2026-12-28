@@ -1,5 +1,6 @@
 // Run after node dashboard/build.mjs. Uses the same feed snapshots as the build.
 import assert from 'node:assert/strict'
+import {reportedCatalog} from '../scripts/quality/catalog-health.mjs'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { Script } from 'node:vm'
@@ -106,7 +107,7 @@ for (const [slug,figure] of Object.entries({x402:'activity','erc-8004':'erc8004'
   if (slug==='tempo-mpp')assert.equal(!!series(panel),tempoRow.publication!=='withheld')
 }
 const supply=pages.get('/agent-supply')
-for(const id of ['virtuals','virtualsRegistrations','solanaAgents','agentSupply','smithery','x402Services']){
+for(const id of ['virtuals','virtualsRegistrations','solanaAgents','agentSupply','smithery']){
   const row=supply.split('data-source="'+id+'"')[1]?.split('</details>')[0]
   const source=audit.sources.find(s=>s.id===id)
   assert.ok(row,id)
@@ -114,11 +115,19 @@ for(const id of ['virtuals','virtualsRegistrations','solanaAgents','agentSupply'
   if(source?.publication==='historical')assert.ok(row.includes('Historical'),id)
   if(Number.isFinite(Date.parse(source?.asOf)))assert.ok(row.includes('datetime="'+source.asOf.slice(0,10)+'"'),id)
 }
-assert.ok(supply.includes('<strong>'+web.x402Services.totalListings.toLocaleString('en-US')+'</strong>'))
-if(web.staleSections?.includes('x402Services')){
-  assert.ok(pages.get('/agent-supply').includes('Bazaar refresh incomplete.'))
-  assert.ok(pages.get('/agent-supply').includes(web.x402Services.asOf.slice(0,10)))
-}
+const catalog=supply.split('data-source="x402Services"')[1].split('</details>')[0]
+const summary=catalog.split('</summary>')[0]
+const declared=reportedCatalog(web)
+assert.ok(summary.includes('Service listings'))
+assert.ok(summary.includes('<strong>'+(declared?declared.total.toLocaleString('en-US'):'—')+'</strong>'))
+assert.equal((catalog.match(/<strong>/g)||[]).length,1)
+if(declared){
+  assert.ok(catalog.includes('Reported by Coinbase'))
+  assert.ok(summary.includes('datetime="'+declared.asOf.slice(0,10)+'"'))
+  assert.ok(catalog.includes('datetime="'+declared.asOf+'"'))
+  assert.doesNotMatch(summary,/Delayed|Unavailable/)
+} else assert.ok(summary.includes('Unavailable'))
+if(catalog.includes('provider domains'))assert.ok(catalog.includes('datetime="'+web.x402Services.asOf+'"'))
 if(audit.registryChangeBlocked){
   assert.ok(overview.includes('7D change under review'))
   assert.ok(pages.get('/erc-8004').includes('seven-day change is withheld'))

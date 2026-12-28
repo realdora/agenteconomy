@@ -15,7 +15,7 @@ test('failed web sections stay dated while an independent mirror refreshes even 
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const local=file=>join(dir,file)
   for(const name of ['public/data.json','scripts/fetch-web-sources.js','scripts/dune/x402-contract.mjs',
-    'scripts/quality/supply.mjs','scripts/quality/web-catalog.mjs','scripts/quality/registry-walk.mjs',
+    'scripts/quality/supply.mjs','scripts/quality/web-catalog.mjs','scripts/quality/catalog-health.mjs','scripts/quality/registry-walk.mjs',
     'scripts/quality/virtuals-history.mjs',
     ...['radar.mjs','radar-state.mjs','radar-seed.json','watch.mjs','sources.mjs'].map(k=>'scripts/commerce/'+k)]){
     mkdirSync(dirname(local(name)),{recursive:true})

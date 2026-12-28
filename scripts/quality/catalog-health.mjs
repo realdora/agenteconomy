@@ -31,3 +31,24 @@ export function catalogErrors(cat) {
   }
   return errors
 }
+
+// One basis point (at least two listings) affects notification urgency only.
+export const referenceMargin=total=>Math.max(2,Math.floor(total/10000))
+
+// A declared total belongs to the scan that observed it. Older feeds only
+// recorded the declaration alongside a successfully verified catalog.
+export function reportedCatalog(web) {
+  const cat=web.x402Services, check=web.x402CatalogCheck
+  const report=check?.reported
+  const valid=n=>Number.isSafeInteger(n) && n>0 && n<=200000
+  const stale=Array.isArray(web.staleSections) && web.staleSections.includes('x402Services')
+  if(report===undefined) {
+    if(!stale && !check?.failedScans && valid(cat?.reportedTotal) && Number.isFinite(Date.parse(cat.asOf)))
+      return {total:cat.reportedTotal,asOf:cat.asOf}
+    return
+  }
+  if(!valid(report?.total) || typeof report.asOf!=='string' || !Number.isFinite(Date.parse(report.asOf)) ||
+     !(Date.parse(report.asOf)<=Date.parse(check.checkedAt)) || !(Date.parse(report.asOf)>=Date.parse(cat?.asOf)) ||
+     (!stale && report.total!==cat?.reportedTotal))return
+  return report
+}

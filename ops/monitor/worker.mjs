@@ -103,7 +103,7 @@ export class MonitorState extends DurableObject {
         issues = [...new Map(issues.map(i => [i.id, i])).values()]
         state.lastCheckedAt = iso
         state.monitorVersion = '2026-12-12-quality-v4'
-        state.notificationPolicy = '2026-12-26-catalog-identity'
+        state.notificationPolicy = '2026-12-28-bazaar-snapshots'
         if (path === '/daily') state.lastDailyAt = iso
         state.issues = issues; state.observations = observations
       }
