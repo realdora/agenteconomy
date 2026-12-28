@@ -9,6 +9,7 @@ import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { StatChart } from "@/components/stats/StatChart";
+import { payaiNote } from "@/lib/coverage-notes";
 import { getProtocol } from "@/lib/protocol-data";
 import { safeJsonLd } from "@/lib/seo";
 import { getStatsContext, asOfLabel } from "@/lib/stats-data";
@@ -73,6 +74,7 @@ export default async function StatPage({ params }: StatPageProps) {
   const ctx = await getStatsContext();
   if (!isStatDocAvailable(doc, ctx)) notFound();
   const computed = doc.build(ctx);
+  const payai = computed && payaiNote(doc.slug, ctx.data.x402?.payaiSolanaCoverage);
   const guide = doc.definition;
   const webOnly = doc.sources.some(s => s.url === `${SITE}/web-sources.json`) &&
     !doc.sources.some(s => s.url === `${SITE}/data.json`);
@@ -213,6 +215,7 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
         </header>
 
         {!guide && readings}
+        {payai && <p className="mb-6 text-[15px] text-[var(--muted)]"><strong>Coverage</strong> · {payai}</p>}
         {doc.slug === "x402-transactions" && <p className="mb-8 text-[15px] text-[var(--muted)]">
           Repeat calls and tests can appear in the total. Gross transfers alone cannot establish merchant revenue.
           {" "}<Link className="underline underline-offset-4 text-[var(--green)]" href="/stats/x402-daily-transactions">See the last 60 days →</Link>

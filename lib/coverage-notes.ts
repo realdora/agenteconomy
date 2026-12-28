@@ -67,3 +67,26 @@ export function reportAnnotations(
   if (hasMemos) notes.push("Virtuals ACP memos cover two legacy contracts on Base. The current contract records jobs separately, so a change in memos describes only the legacy contracts.");
   return notes;
 }
+
+// Use the feed’s query-specific assessment, never the number of signatures
+// mentioning a signer. The catalog and stablecoin mix have separate sources.
+const payaiQueryByStat: Readonly<Record<string, string>> = {
+  "x402-transactions": "x402Cumulative",
+  "average-x402-transaction-size": "x402Cumulative",
+  "how-big-is-the-agent-economy": "x402Cumulative",
+  "how-much-money-do-ai-agents-move": "x402Cumulative",
+  "x402-vs-virtuals-acp": "x402Cumulative",
+  "x402-vs-tempo-mpp": "x402Cumulative",
+  "x402-daily-transactions": "x402Daily",
+  "is-x402-growing": "x402Daily",
+};
+
+export function payaiNote(slug: string, coverage?: { queries?: Record<string, { status?: string }> }) {
+  const query = payaiQueryByStat[slug];
+  if (!query || !coverage) return null;
+  const status = coverage.queries?.[query]?.status;
+  if (status === "included") return null;
+  return status === "excluded"
+    ? "The x402 figures exclude a Solana address that PayAI lists as a fee payer. Some transfers may be missing."
+    : "Coverage of PayAI transfers on Solana is under review.";
+}

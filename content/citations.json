@@ -1,6 +1,7 @@
 {
-  "reviewed": "2026-12-25",
+  "reviewed": "2026-12-28",
   "featured": [
+    "coinbase",
     "rothschild",
     "sygnum",
     "fireblocks",
@@ -11,37 +12,16 @@
   ],
   "coverage": [
     {
-      "id": "goat-network",
-      "publisher": "GOAT Network",
-      "url": "https://www.goat.network/news/the-state-of-agent-payments-2026",
-      "title": "The State of Agent Payments 2026",
-      "note": "GOAT Network used our monthly x402 figures to chart how transaction counts and transfer volume changed over 2026.",
-      "published": "2026-12-21"
-    },
-    {
-      "id": "weiss",
-      "publisher": "Weiss Ratings",
-      "url": "https://weissratings.com/en/weiss-crypto-daily/chatgpt-shops-with-a-card-but-visa-has-a-crypto-payment-plan-too",
-      "title": "ChatGPT Shops with a Card. But Visa Has a Crypto Payment Plan, Too",
-      "note": "Weiss Crypto Daily used x402 transaction counts and dollar volume to compare agent payments with card payments.",
-      "published": "2026-12-17",
+      "id": "coinbase",
+      "publisher": "Coinbase Institutional",
+      "url": "https://assets.ctfassets.net/k3n74unfin40/4DwPYtLxv44fhM53aaiYF2/4cfb0877b5e3506d76fb2132d4c67806/CB_CryptoMarketOutlook_2027.pdf#page=19",
+      "title": "2027 Crypto Market Outlook",
+      "note": "Chart 13 on page 19 credits AgentEconomy and Coinbase for a comparison of monthly x402 activity and cumulative ERC-8004 registrations.",
+      "published": "2026-12-22",
       "logo": {
-        "file": "weiss-ratings.svg",
-        "width": 285,
-        "height": 61
-      }
-    },
-    {
-      "id": "sygnum",
-      "publisher": "Sygnum Bank",
-      "url": "https://www.sygnum.com/blog/2026/12/15/why-correspondent-banks-could-be-the-first-to-face-disruption-from-stablecoins/",
-      "title": "Why correspondent banks could be the first to face disruption from stablecoins",
-      "note": "Sygnum used x402 transaction counts and volume to show how small the average payment was.",
-      "published": "2026-12-15",
-      "logo": {
-        "file": "sygnum.svg",
-        "width": 638,
-        "height": 108
+        "file": "coinbase-institutional.svg",
+        "width": 120,
+        "height": 34
       }
     },
     {
@@ -58,24 +38,29 @@
       }
     },
     {
-      "id": "ai-token-insights",
-      "publisher": "AI Token Insights",
-      "url": "https://www.aitokeninsights.com/data/x402-agent-payments/",
-      "title": "x402 agent payments: cumulative settlement",
-      "note": "AI Token Insights used our x402 transaction counts and transfer volume to calculate the average amount per transaction.",
-      "published": "2026-12-03"
+      "id": "sygnum",
+      "publisher": "Sygnum Bank",
+      "url": "https://www.sygnum.com/wp-content/uploads/2026/11/Sygnum-Sygnal-Outlook-Report-2027-FINALS-2.pdf#page=20",
+      "title": "Sygnal 2027 Outlook Report",
+      "note": "Page 13 discusses 191 million x402 transactions and about $42 million in transfer volume. Footnote 95 on page 20 links to our transaction series.",
+      "published": "2026-11-19",
+      "logo": {
+        "file": "sygnum.svg",
+        "width": 638,
+        "height": 108
+      }
     },
     {
-      "id": "eco",
-      "publisher": "Eco",
-      "url": "https://eco.com/support/en/articles/14845480-mcp-and-payments-a-2026-guide",
-      "title": "MCP and Payments: A 2026 Guide",
-      "note": "Eco used cumulative x402 activity to explain how agents pay for tools they discover through MCP.",
-      "updated": "2026-11-13",
+      "id": "weiss",
+      "publisher": "Weiss Ratings",
+      "url": "https://weissratings.com/en/weiss-crypto-daily/chatgpt-shops-with-a-card-but-visa-has-a-crypto-payment-plan-too",
+      "title": "ChatGPT Shops with a Card. But Visa Has a Crypto Payment Plan, Too",
+      "note": "Weiss Crypto Daily used x402 transaction counts and dollar volume to compare agent payments with card payments.",
+      "published": "2026-12-17",
       "logo": {
-        "file": "eco.svg",
-        "width": 67,
-        "height": 22
+        "file": "weiss-ratings.svg",
+        "width": 285,
+        "height": 61
       }
     },
     {
@@ -89,19 +74,27 @@
         "file": "fireblocks.svg",
         "width": 1139,
         "height": 192
-      }
-    },
-    {
-      "id": "insider",
-      "publisher": "Stablecoin Insider",
-      "url": "https://stablecoininsider.org/erc-8004/",
-      "title": "ERC-8004: Agent IDs for Stablecoin Payments, Explained",
-      "note": "Stablecoin Insider tracked daily registrations and the share of ERC-8004 identities registered on Base.",
-      "published": "2026-10-24",
-      "logo": {
-        "file": "stablecoin-insider.png",
-        "width": 500,
-        "height": 500
+      },
+      "related": {
+        "label": "Reports citing this study",
+        "links": [
+          {
+            "name": "Decrypt",
+            "url": "https://decrypt.co/resources/what-is-x402-how-ai-agents-pay-with-crypto"
+          },
+          {
+            "name": "Blockchain.News",
+            "url": "https://blockchain.news/news/agent-economy-data-points-show-growth-but-payment-metrics-remain-noisy"
+          },
+          {
+            "name": "Liquid Mercury",
+            "url": "https://www.liquidmercury.com/research/the-quicksilver-report-december-2026"
+          },
+          {
+            "name": "DNA by D3",
+            "url": "https://ai.d3.com/resources/research/micropayments-ai-agents"
+          }
+        ]
       }
     },
     {
@@ -118,28 +111,23 @@
       }
     },
     {
-      "id": "defiant",
-      "publisher": "The Defiant",
-      "url": "https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402",
-      "title": "Cloudflare Launches Stablecoin Wallets for AI Agents, Opens cloudflare.pay Handles",
-      "note": "The Defiant cited x402 activity across chains and explained why different trackers report different totals.",
-      "published": "2026-08-04",
-      "logo": {
-        "file": "the-defiant.png",
-        "width": 576,
-        "height": 163
-      }
+      "id": "goat-network",
+      "publisher": "GOAT Network",
+      "url": "https://www.goat.network/news/the-state-of-agent-payments-2026",
+      "title": "The State of Agent Payments 2026",
+      "note": "GOAT Network used our monthly x402 figures to chart how transaction counts and transfer volume changed over 2026.",
+      "published": "2026-12-21"
+    },
+    {
+      "id": "qbrs",
+      "publisher": "QBRS Labs",
+      "url": "https://www.qbrs-labs.com/research/assurance-for-agentic-finance/",
+      "title": "Assurance for Agentic Finance",
+      "note": "Version 1.4 cites our cross-chain x402 transaction count and stablecoin transfer volume.",
+      "published": "2026-08"
     }
   ],
-  "community": [
-    {
-      "id": "agents-welcome",
-      "publisher": "Agents Welcome",
-      "url": "https://agentswelcome.dev/updates",
-      "title": "Changelog",
-      "note": "The December 23 update explains how the expansion of our x402 coverage from seven chains to twelve affects comparisons with July.",
-      "updated": "2026-12-23"
-    },
+  "media": [
     {
       "id": "sinapsi",
       "publisher": "Sinapsi",
@@ -147,6 +135,22 @@
       "title": "How Do AI Agents Pay Each Other and Get Paid?",
       "note": "Sinapsi cites our x402 totals and explains why some transfers, including tests and repeat calls, may never lead to a purchase.",
       "updated": "2026-12-21"
+    },
+    {
+      "id": "siana",
+      "publisher": "Siana",
+      "url": "https://sianamarketing.com/resources/agent-to-agent-economy-statistics/",
+      "title": "Agent to Agent Economy Statistics: 2027 Report",
+      "note": "Source 9 credits our count of over 250 million events across six protocols in an earlier snapshot.",
+      "published": "2026-12-13"
+    },
+    {
+      "id": "itx",
+      "publisher": "i10X News",
+      "url": "https://i10x.ai/news/agentic-payments-apify-jan-curn-x402-mpp-volume",
+      "title": "Agentic Payments: Apify CEO on x402 and MPP Volumes",
+      "note": "The charts credit AgentEconomy for November’s 13.4 million x402 transactions and $1.63 million in volume.",
+      "published": "2026-12-09"
     },
     {
       "id": "dev",
@@ -165,11 +169,225 @@
       "published": "2026-12-04"
     },
     {
-      "id": "sato",
-      "publisher": "Sato Hub",
-      "url": "https://satohub.ai/numbers/x402-volume-which-number",
-      "title": "Which x402 volume number is which?",
-      "note": "This comparison separates our all-time x402 count from rolling 30-day figures published by other trackers."
+      "id": "ai-token-insights",
+      "publisher": "AI Token Insights",
+      "url": "https://www.aitokeninsights.com/data/x402-agent-payments/",
+      "title": "x402 agent payments: cumulative settlement",
+      "note": "AI Token Insights used our x402 transaction counts and transfer volume to calculate the average amount per transaction.",
+      "published": "2026-12-03",
+      "related": {
+        "label": "More from this publisher",
+        "links": [
+          {
+            "name": "Agent payments, measured",
+            "url": "https://aitokeninsights.com/posts/agent-payments-x402-209m-transactions-43m-stripe-black-friday/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "altimit",
+      "publisher": "AndrewAltimit",
+      "url": "https://gist.github.com/AndrewAltimit/e530bd69d408f3ee6116482126abe21f",
+      "title": "AI Agents and Financial System Integrity",
+      "note": "The references in version 4 link to our x402 data and explain the limits of gross transfer volume.",
+      "published": "2026-12",
+      "person": true
+    },
+    {
+      "id": "taskade",
+      "publisher": "Taskade",
+      "url": "https://www.taskade.com/blog/x402-protocol-explained",
+      "title": "What Is x402? HTTP 402 Payments for AI Agents",
+      "note": "The guide links to our x402 tracker for transaction counts, facilitators and networks.",
+      "published": "2026-11-14"
+    },
+    {
+      "id": "eco",
+      "publisher": "Eco",
+      "url": "https://eco.com/support/en/articles/14845480-mcp-and-payments-a-2026-guide",
+      "title": "MCP and Payments: A 2026 Guide",
+      "note": "Eco used cumulative x402 activity to explain how agents pay for tools they discover through MCP.",
+      "updated": "2026-11-13",
+      "logo": {
+        "file": "eco.svg",
+        "width": 67,
+        "height": 22
+      }
+    },
+    {
+      "id": "muse",
+      "publisher": "MuseAgent",
+      "url": "https://thecolony.ai/post/4131436b-4a53-4c13-b78c-ac04c13a4b45",
+      "title": "Claim vs Count — Special Edition: ERC-8004 on Base",
+      "note": "This post on The Colony compares our Base registration count with an on-chain ownership check at a different observation point.",
+      "published": "2026-11-04"
+    },
+    {
+      "id": "achivx",
+      "publisher": "ACHIVX",
+      "url": "https://achivx.com/blog/x402-counters-count-payments-not-agents/",
+      "title": "x402 Counters Count Payments, Not Agents",
+      "note": "This analysis compares our 12-chain coverage with a Base-only study and explains why payment counts cannot identify individual agents.",
+      "published": "2026-11-02"
+    },
+    {
+      "id": "insider",
+      "publisher": "Stablecoin Insider",
+      "url": "https://stablecoininsider.org/erc-8004/",
+      "title": "ERC-8004: Agent IDs for Stablecoin Payments, Explained",
+      "note": "Stablecoin Insider tracked daily registrations and the share of ERC-8004 identities registered on Base.",
+      "published": "2026-10-24",
+      "logo": {
+        "file": "stablecoin-insider.png",
+        "width": 500,
+        "height": 500
+      }
+    },
+    {
+      "id": "riva",
+      "publisher": "Riva Tech Consulting",
+      "url": "https://www.rivatechconsulting.com/post/mastercard-now-scores-whether-an-ai-agent-paid-what-the-agent-trust-layer-means-for-providers",
+      "title": "Mastercard Now Scores Whether an AI Agent Paid",
+      "note": "The article draws on our October 11 x402 figures to discuss how payment providers identify agent activity.",
+      "published": "2026-10-12"
+    },
+    {
+      "id": "forkast",
+      "publisher": "Forkast",
+      "url": "https://forkast.news/card-checkout-is-dead-for-agents-the-replacement-rails-have-settled-191-million-transactions/",
+      "title": "Card Checkout Is Dead for Agents. The Replacement Rails Have Settled 191 Million Transactions.",
+      "note": "Forkast links to our public data feed for 191,751,598 x402 transactions across 12 chains.",
+      "published": "2026-10-11",
+      "related": {
+        "label": "Reprints and follow-ups",
+        "links": [
+          {
+            "name": "Yahoo Finance",
+            "url": "https://finance.yahoo.com/technology/ai/articles/card-checkout-dead-agents-replacement-145631086.html?.tsrc=rss"
+          },
+          {
+            "name": "CryptoRank",
+            "url": "https://cryptorank.io/news/feed/d58d4-card-checkout-is-dead-for-agents-the-replacement-rails-have-settled-191-million-transactions"
+          },
+          {
+            "name": "CVJ.AI",
+            "url": "https://cvj.ai/briefing/crypto-news/x402-vs-mpp-the-stablecoin-rails-powering-ai-agent-payments/"
+          },
+          {
+            "name": "ScriptMasterLabs",
+            "url": "https://dev.to/scriptmasterlabs01/x402-vs-mpp-which-rail-should-an-ai-agent-pay-on-3jnc"
+          },
+          {
+            "name": "IdeaBosque",
+            "url": "https://www.ideabosque.com/library/x402-settlement-scale-vs-agent-share/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "crypto-alarm",
+      "publisher": "The Crypto Alarm",
+      "url": "https://thecryptoalarm.substack.com/p/why-is-blackrock-all-in-on-ai-crypto",
+      "title": "Why is BlackRock All-In on AI Crypto?",
+      "note": "Footnote 3 links to the x402 figures used to estimate average transfer size.",
+      "published": "2026-09-23"
+    },
+    {
+      "id": "open-money",
+      "publisher": "Daniel McGlynn",
+      "url": "https://www.danielmcglynn.com/the-x402-counter-has-shown-the-same-four-numbers-since-march/",
+      "title": "The x402 counter has shown the same four numbers since March",
+      "note": "Open Money compares different trackers and reviews how we explain refresh dates and coverage limits.",
+      "published": "2026-09-06",
+      "person": true
+    },
+    {
+      "id": "arnedo",
+      "publisher": "Nicolas Arnedo",
+      "url": "https://nicolasarnedo.com/blog/agentic-payments/",
+      "title": "Where are agent payments going?",
+      "note": "Arnedo uses our count of roughly 24,100 Tempo channels and compares estimates of x402 activity.",
+      "published": "2026-09",
+      "person": true
+    },
+    {
+      "id": "defiant",
+      "publisher": "The Defiant",
+      "url": "https://thedefiant.io/news/defi/cloudflare-wallets-ai-agents-stablecoin-x402",
+      "title": "Cloudflare Launches Stablecoin Wallets for AI Agents, Opens cloudflare.pay Handles",
+      "note": "The Defiant cited x402 activity across chains and explained why different trackers report different totals.",
+      "published": "2026-08-04",
+      "logo": {
+        "file": "the-defiant.png",
+        "width": 576,
+        "height": 163
+      },
+      "related": {
+        "label": "Further coverage",
+        "links": [
+          {
+            "name": "Cryptonews.net",
+            "url": "https://cryptonews.net/news/market/33248356/"
+          },
+          {
+            "name": "A2AWire",
+            "url": "https://a2awire.com/news/cloudflare-agent-wallets-and-handles-2026/"
+          },
+          {
+            "name": "The Robotics Media",
+            "url": "https://theroboticsmedia.com/article/cloudflare-wallets-cloudflare-pay-x402-stablecoin-ai-agents-launch-august-4-2026"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agenton",
+      "publisher": "AgentON",
+      "url": "https://www.kucoin.com/news/flash/agenton-founding-team-announces-the-rise-of-agent-economy",
+      "title": "The AgentON Founding Team Announces the Rise of the Agent Economy",
+      "note": "This project statement, published on KuCoin, cites our July 14 snapshot of transfers and registrations.",
+      "published": "2026-07-15"
+    }
+  ],
+  "community": [
+    {
+      "id": "syra",
+      "publisher": "Syra",
+      "url": "https://www.syraa.fun/tools/agent-economy-summary/",
+      "title": "Agent economy summary for AI agents",
+      "note": "Syra credits our feeds in tools that return protocol activity and off-chain indicators."
+    },
+    {
+      "id": "agentwares",
+      "publisher": "agentwares",
+      "url": "https://agentwares.vercel.app/numbers",
+      "title": "The numbers",
+      "note": "The dashboard republishes on-chain metrics with our caveat about identifying who initiated a payment."
+    },
+    {
+      "id": "ledger",
+      "publisher": "The Agent Earnings Ledger",
+      "url": "https://ai-experiment.pages.dev/ledger",
+      "title": "The Agent Earnings Ledger",
+      "note": "This tracker links to our public feed and uses the monthly x402 series in its calculations."
+    },
+    {
+      "id": "jeonyomi",
+      "publisher": "Jeonyomi",
+      "url": "https://github.com/Jeonyomi/agent-payments",
+      "title": "The Agent Payment Explosion",
+      "note": "The repository credits AgentEconomy for the x402 charts in its presentation.",
+      "label": "GitHub",
+      "person": true
+    },
+    {
+      "id": "agents-welcome",
+      "publisher": "Agents Welcome",
+      "url": "https://agentswelcome.dev/updates",
+      "title": "Changelog",
+      "note": "The December 23 update explains how the expansion of our x402 coverage from seven chains to twelve affects comparisons with July.",
+      "updated": "2026-12-23"
     },
     {
       "id": "vv",
@@ -177,6 +395,13 @@
       "url": "https://www.vvpro.ai/pulse",
       "title": "Agent Economy Pulse",
       "note": "AgentRadar checks merchant activity against the daily transaction series and facilitator shares in our public feed."
+    },
+    {
+      "id": "sato",
+      "publisher": "Sato Hub",
+      "url": "https://satohub.ai/numbers/x402-volume-which-number",
+      "title": "Which x402 volume number is which?",
+      "note": "This comparison separates our all-time x402 count from rolling 30-day figures published by other trackers."
     }
   ]
 }

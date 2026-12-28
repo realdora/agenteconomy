@@ -5,7 +5,7 @@ import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 import "./citations.css";
 
 const title = "Citations of AgentEconomy data | Research and reporting";
-const description = "See how Rothschild & Co Asset Management, Sygnum Bank and other publishers use AgentEconomy data on AI agent payments and registrations.";
+const description = "Explore AgentEconomy data in research by Coinbase Institutional, Rothschild & Co Asset Management and Sygnum Bank, news coverage and developer tools.";
 export const metadata = pageMetadata("/citations", title, description);
 
 type Citation = {
@@ -16,14 +16,18 @@ type Citation = {
   note: string;
   published?: string;
   updated?: string;
+  person?: boolean;
+  label?: string;
+  related?: { label: string; links: { name: string; url: string }[] };
   logo?: { file: string; width: number; height: number };
 };
 
-const groups = [
-  { id: "research", name: "Research & reporting", entries: citations.coverage },
-  { id: "community", name: "Community & tools", entries: citations.community },
+const groups: { id: string; name: string; entries: Citation[] }[] = [
+  { id: "research", name: "Institutional research", entries: citations.coverage },
+  { id: "media", name: "Media & analysis", entries: citations.media },
+  { id: "community", name: "Data & tools", entries: citations.community },
 ];
-const entries: Citation[] = [...citations.coverage, ...citations.community];
+const entries = groups.flatMap(group => group.entries);
 const structured = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
@@ -42,7 +46,7 @@ const structured = {
         "@type": "CreativeWork",
         url: entry.url,
         name: entry.title,
-        publisher: { "@type": "Organization", name: entry.publisher },
+        publisher: { "@type": entry.person ? "Person" : "Organization", name: entry.publisher },
         datePublished: entry.published,
         dateModified: entry.updated,
       },
@@ -56,9 +60,12 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 
 function PublicationDate({ item }: { item: Citation }) {
   const date = item.published ?? item.updated;
-  if (!date) return <span className="ref-date">Live tool</span>;
+  if (!date) return <span className="ref-date">{item.label ?? "Live tool"}</span>;
+  const format = date.length === 7 ? new Intl.DateTimeFormat("en-US", {
+    month: "short", year: "numeric", timeZone: "UTC",
+  }) : dateFormat;
   return <span className="ref-date">
-    {item.updated && "Updated "}<time dateTime={date}>{dateFormat.format(new Date(date))}</time>
+    {item.updated && "Updated "}<time dateTime={date}>{format.format(new Date(date))}</time>
   </span>;
 }
 
@@ -100,6 +107,16 @@ function CitationRow({ item }: { item: Citation }) {
         </svg>
         <span className="sr-only">Opens original source in a new tab</span>
       </a>
+      {item.related && (
+        <div className="ref-related">
+          <span>{item.related.label}</span>
+          {item.related.links.map(link => (
+            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
+              {link.name} <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
+        </div>
+      )}
     </li>
   );
 }
@@ -113,14 +130,17 @@ export default function Citations() {
           <header className="ref-intro">
             <div>
               <h1>Who cites <em>our data?</em></h1>
-              <p>See how banks, journalists and researchers use AgentEconomy to track AI agent payments and identities.</p>
+              <p>See how researchers, journalists and developers use AgentEconomy data. Reprints and follow-ups appear with the original study or article.</p>
             </div>
             <Quotation />
           </header>
+          <nav className="ref-index" aria-label="Citation categories">
+            {groups.map(group => <a href={"#" + group.id} key={group.id}>{group.name} <span>↓</span></a>)}
+          </nav>
           {groups.map(({ id, name, entries }) => (
             <section key={id} className="ref-section" aria-labelledby={id}>
               <div className="ref-heading">
-                <h2 id={id}>{name}</h2>
+                <h2 id={id} tabIndex={-1}>{name}</h2>
                 <span>{entries.length} sources</span>
               </div>
               <ul>

@@ -1,15 +1,25 @@
 .references{padding-bottom:clamp(50px,7vw,98px)}
 .ref-intro,.ref-heading,.ref-foot{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.ref-intro{padding-block:clamp(48px,5vw,76px) clamp(47px,4.7vw,70px)}
+.ref-intro{padding-block:clamp(48px,5vw,76px) clamp(20px,2.2vw,34px)}
 .references .ref-intro h1{font-size:clamp(54px,5.45vw,79px);margin:0 0 19px}
 .ref-intro p{max-width:57ch;color:var(--muted);font-size:clamp(17px,1.35vw,19px);line-height:1.55;letter-spacing:-.012em;text-wrap:pretty}
 .ref-quote{color:var(--green);width:clamp(146px,18vw,235px);flex:none;margin-right:2%}
+.ref-index,.ref-related{display:flex;align-items:center;gap:0 24px;flex-wrap:wrap}
+.ref-index{border-block:1px solid var(--line);margin-bottom:clamp(34px,4vw,56px);gap:0 clamp(20px,4vw,58px)}
+.references .ref-index a,.references .ref-related a{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-weight:535;font-size:15px;min-height:54px}
+.ref-index a:hover,.ref-related a:hover{text-decoration:underline;text-underline-offset:4px}
+.ref-index a span{font-size:17px}
+.ref-heading h2{scroll-margin-top:96px}
+.ref-section li{border-bottom:1px solid var(--line)}
+.ref-related{font-size:13px;color:var(--muted);padding:0 0 16px calc(16% + clamp(20px,2.6vw,42px));margin-top:-12px;gap:0 16px}
+.references .ref-related a{font-size:13px;min-height:34px}
+.ref-publisher{overflow-wrap:anywhere;min-width:0}
 .ref-section+.ref-section{margin-top:clamp(44px,5vw,72px)}
 .ref-heading{border-bottom:1.5px solid var(--ink);padding-bottom:16px;align-items:baseline}
 .references .ref-heading h2{font-size:clamp(24px,2.1vw,30px);letter-spacing:-.04em}
 .ref-heading span,.ref-date{font:500 12px/1.5 var(--label);color:var(--muted);letter-spacing:-.02em}
 .ref-heading span{text-transform:uppercase;letter-spacing:.07em}
-.ref-row{display:grid;grid-template-columns:16% minmax(0,1fr) max-content 22px;gap:clamp(20px,2.6vw,42px);align-items:center;padding:27px 2px;border-bottom:1px solid var(--line)}
+.ref-row{display:grid;grid-template-columns:16% minmax(0,1fr) max-content 22px;gap:clamp(20px,2.6vw,42px);align-items:center;padding:27px 2px}
 .ref-publisher{display:flex;align-items:center;letter-spacing:-.03em;font-size:17px;font-weight:585;line-height:1.2}
 .ref-publisher img{height:auto;max-width:84%;mix-blend-mode:multiply;opacity:.9}
 .ref-publisher.cite-rothschild img{max-width:100%}
@@ -30,6 +40,7 @@
  .ref-row:is(:hover,:focus-visible) .ref-arrow{transform:translate(2px,-2px)}
 }
 @media(max-width:940px){
+ .ref-related{padding-left:calc(20% + 18px)}
  .ref-row{grid-template-columns:20% minmax(0,1fr) 20px;gap:9px 18px}
  .ref-publisher{grid-area:1/1}
  .ref-date{grid-area:2/1;text-align:left;align-self:start}
@@ -37,10 +48,17 @@
  .ref-arrow{grid-area:1/3/3/4}
 }
 @media(max-width:720px){
- .ref-intro{padding-block:40px 42px}
+ .ref-intro{padding-block:40px 16px}
  .references .ref-intro h1{font-size:clamp(39px,8.9vw,54px);margin-bottom:15px}
  .ref-intro p{font-size:16px}
  .ref-quote{display:none}
+ .ref-index{display:grid;gap:0}
+ .references .ref-index a{justify-content:space-between;min-height:45px}
+ .ref-index a+a{border-top:1px solid var(--line)}
+ .ref-related{padding-left:0}
+ .ref-related>span{width:100%;margin-bottom:2px}
+ .references .ref-related a{min-height:42px}
+ .ref-publisher.cite-coinbase img{max-height:34px}
  .ref-heading{padding-bottom:13px;gap:8px}
  .references .ref-heading h2{font-size:clamp(20px,5.6vw,25px)}
  .ref-heading span{font-size:10px;white-space:nowrap}

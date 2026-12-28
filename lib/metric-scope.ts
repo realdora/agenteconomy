@@ -33,9 +33,9 @@ export const meanings: Record<string, { unit: string; scope: string; limit: stri
 // publication, protocol observation and latest completed period separately.
 export function describeMetrics(
   raw: Parameters<typeof completedActivity>[0], tempo: Parameters<typeof completedActivity>[1],
-  acp: CoverageSummary["acp"],
+  acp: CoverageSummary["acp"], now = new Date(),
 ) {
-  const clean = completedActivity(raw, tempo);
+  const clean = completedActivity(raw, tempo, now);
   return (slug: string, key: string, field: string) => {
     const source = clean[key];
     const record = slug === "olas" ? source?.weekly?.at(-1) : source?.daily?.at(-1);
@@ -43,6 +43,10 @@ export function describeMetrics(
     const value = source?.[field];
     return {
       ...meanings[slug],
+      ...(slug === "tempo-mpp" ? { scope: record
+        ? "Channel lifecycle events on TempoStreamChannel and TIP20ChannelReserve, including top-ups."
+        : "Last indexed channel total. Daily dual-contract coverage is unverified." } : {}),
+      ...(slug === "x402" && source?.payaiSolanaCoverage ? { payaiSolanaCoverage: source.payaiSolanaCoverage } : {}),
       source: "https://agenteconomy.to/data.json",
       field: key + "." + field,
       asOf: source?.asOf ?? null,

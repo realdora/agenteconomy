@@ -56,7 +56,9 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
         asOf: x.asOf ?? d.updatedAt ?? null,
         headline: { value: fmt(x.totalTxs), noun: "tracked transactions" },
         rows: [
-          { label: "Cumulative transactions", value: fmt(x.totalTxs) },
+          { label: "Cumulative transactions", value: fmt(x.totalTxs),
+            ...(x.payaiSolanaCoverage?.queries?.x402Cumulative?.status === "excluded"
+              ? { note: "Excludes the PayAI Solana fee payer listed on Dec 28, 2026" } : {}) },
           { label: "Gross transfer volume (USD)", value: usd(x.totalVolume) },
           { label: "Latest daily transactions", value: Number.isFinite(daily.txs) ? fmt(daily.txs) : "—", note: String(daily.day ?? "") },
           { label: "Facilitators tracked", value: fmt(x.facilitatorsTracked) },
@@ -178,7 +180,7 @@ function buildStats(slug: string, d: any, c: CoverageSummary | null): ProtocolSt
         faq: [
           {
             q: "How much Tempo MPP activity is there?",
-            a: `As of ${asOfLabel}, agent economy has indexed ${fmt(t.totalEvents)} Tempo MPP events from ${fmt(t.uniquePayers)} unique payer addresses and ${fmt(t.uniquePayees)} unique payees, via a direct Tempo RPC indexer.`,
+            a: `As of ${asOfLabel}, agent economy has indexed ${fmt(t.totalEvents)} Tempo MPP events from ${fmt(t.uniquePayers)} unique payer addresses and ${fmt(t.uniquePayees)} unique payees, via a direct Tempo RPC indexer. ${Number.isFinite(daily.events) ? "Events include funding and settlement activity." : "Daily coverage is under review."}`,
           },
         ],
         isLive: true,
