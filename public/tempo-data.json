@@ -1,1460 +1,3976 @@
 {
-  "updatedAt": "2026-12-28T03:56:06.242Z",
-  "totalEvents": 48681,
-  "uniquePayers": 1877,
-  "uniquePayees": 92,
+  "updatedAt": "2026-12-28T12:22:59.570Z",
+  "totalEvents": 570325,
+  "uniquePayers": 3247,
+  "uniquePayees": 371,
   "byType": {
-    "ChannelOpened": 24090,
-    "CloseRequested": 3187,
+    "ChannelOpened": 300667,
+    "CloseRequested": 4949,
     "ChannelExpired": 2997,
-    "ChannelClosed": 17207,
-    "Settled": 385,
-    "TopUp": 815
+    "ChannelClosed": 21538,
+    "Settled": 227188,
+    "TopUp": 12986
   },
   "daily": [
     {
       "day": "2026-03-17",
       "events": 1418,
+      "reserveEvents": 0,
       "payers": 9,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 712,
+        "CloseRequested": 7,
+        "ChannelExpired": 2,
+        "ChannelClosed": 697
+      }
     },
     {
       "day": "2026-03-18",
       "events": 10127,
+      "reserveEvents": 0,
       "payers": 46,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 5081,
+        "ChannelClosed": 4980,
+        "ChannelExpired": 32,
+        "CloseRequested": 34
+      }
     },
     {
       "day": "2026-03-19",
       "events": 565,
+      "reserveEvents": 0,
       "payers": 118,
-      "payees": 16
+      "payees": 16,
+      "byType": {
+        "ChannelOpened": 369,
+        "Settled": 40,
+        "ChannelClosed": 78,
+        "ChannelExpired": 28,
+        "CloseRequested": 50
+      }
     },
     {
       "day": "2026-03-20",
       "events": 778,
+      "reserveEvents": 0,
       "payers": 78,
-      "payees": 19
+      "payees": 19,
+      "byType": {
+        "ChannelOpened": 438,
+        "ChannelClosed": 176,
+        "ChannelExpired": 60,
+        "Settled": 48,
+        "CloseRequested": 48,
+        "TopUp": 8
+      }
     },
     {
       "day": "2026-03-21",
       "events": 406,
+      "reserveEvents": 0,
       "payers": 29,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 176,
+        "CloseRequested": 69,
+        "ChannelExpired": 68,
+        "ChannelClosed": 89,
+        "Settled": 4
+      }
     },
     {
       "day": "2026-03-22",
       "events": 423,
+      "reserveEvents": 0,
       "payers": 33,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 228,
+        "ChannelClosed": 94,
+        "CloseRequested": 41,
+        "ChannelExpired": 40,
+        "TopUp": 20
+      }
     },
     {
       "day": "2026-03-23",
       "events": 347,
+      "reserveEvents": 0,
       "payers": 36,
-      "payees": 8
+      "payees": 8,
+      "byType": {
+        "ChannelOpened": 152,
+        "ChannelClosed": 85,
+        "TopUp": 5,
+        "CloseRequested": 56,
+        "ChannelExpired": 44,
+        "Settled": 5
+      }
     },
     {
       "day": "2026-03-24",
       "events": 518,
+      "reserveEvents": 0,
       "payers": 48,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "Settled": 13,
+        "ChannelOpened": 183,
+        "ChannelClosed": 163,
+        "ChannelExpired": 77,
+        "CloseRequested": 80,
+        "TopUp": 2
+      }
     },
     {
       "day": "2026-03-25",
       "events": 433,
+      "reserveEvents": 0,
       "payers": 49,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "TopUp": 17,
+        "ChannelOpened": 211,
+        "ChannelClosed": 91,
+        "CloseRequested": 64,
+        "ChannelExpired": 50
+      }
     },
     {
       "day": "2026-03-26",
       "events": 377,
+      "reserveEvents": 0,
       "payers": 38,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 177,
+        "CloseRequested": 54,
+        "ChannelExpired": 56,
+        "ChannelClosed": 89,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-03-27",
       "events": 288,
+      "reserveEvents": 0,
       "payers": 29,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 129,
+        "ChannelClosed": 55,
+        "TopUp": 3,
+        "CloseRequested": 55,
+        "ChannelExpired": 45,
+        "Settled": 1
+      }
     },
     {
       "day": "2026-03-28",
       "events": 134,
+      "reserveEvents": 0,
       "payers": 22,
-      "payees": 2
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 112,
+        "ChannelClosed": 14,
+        "CloseRequested": 2,
+        "TopUp": 4,
+        "ChannelExpired": 2
+      }
     },
     {
       "day": "2026-03-29",
       "events": 279,
+      "reserveEvents": 0,
       "payers": 23,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 170,
+        "ChannelClosed": 41,
+        "TopUp": 18,
+        "CloseRequested": 35,
+        "ChannelExpired": 15
+      }
     },
     {
       "day": "2026-03-30",
       "events": 369,
+      "reserveEvents": 0,
       "payers": 26,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 225,
+        "ChannelClosed": 60,
+        "TopUp": 17,
+        "CloseRequested": 38,
+        "ChannelExpired": 29
+      }
     },
     {
       "day": "2026-03-31",
       "events": 493,
+      "reserveEvents": 0,
       "payers": 24,
-      "payees": 8
+      "payees": 8,
+      "byType": {
+        "ChannelOpened": 205,
+        "ChannelClosed": 119,
+        "ChannelExpired": 91,
+        "TopUp": 6,
+        "CloseRequested": 72
+      }
     },
     {
       "day": "2026-04-01",
       "events": 393,
+      "reserveEvents": 0,
       "payers": 31,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 260,
+        "TopUp": 6,
+        "CloseRequested": 9,
+        "ChannelExpired": 9,
+        "ChannelClosed": 76,
+        "Settled": 33
+      }
     },
     {
       "day": "2026-04-02",
       "events": 474,
+      "reserveEvents": 0,
       "payers": 19,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelClosed": 67,
+        "ChannelOpened": 350,
+        "CloseRequested": 29,
+        "Settled": 3,
+        "ChannelExpired": 19,
+        "TopUp": 6
+      }
     },
     {
       "day": "2026-04-03",
       "events": 274,
+      "reserveEvents": 0,
       "payers": 26,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 170,
+        "ChannelExpired": 20,
+        "ChannelClosed": 38,
+        "TopUp": 19,
+        "CloseRequested": 27
+      }
     },
     {
       "day": "2026-04-04",
       "events": 312,
+      "reserveEvents": 0,
       "payers": 17,
-      "payees": 2
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 285,
+        "ChannelExpired": 10,
+        "ChannelClosed": 10,
+        "CloseRequested": 7
+      }
     },
     {
       "day": "2026-04-05",
       "events": 172,
+      "reserveEvents": 0,
       "payers": 13,
-      "payees": 2
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 60,
+        "TopUp": 17,
+        "CloseRequested": 33,
+        "ChannelExpired": 31,
+        "ChannelClosed": 31
+      }
     },
     {
       "day": "2026-04-06",
       "events": 287,
+      "reserveEvents": 0,
       "payers": 24,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelExpired": 48,
+        "ChannelClosed": 55,
+        "ChannelOpened": 121,
+        "TopUp": 14,
+        "CloseRequested": 49
+      }
     },
     {
       "day": "2026-04-07",
       "events": 202,
+      "reserveEvents": 0,
       "payers": 25,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 107,
+        "ChannelExpired": 28,
+        "ChannelClosed": 35,
+        "CloseRequested": 21,
+        "TopUp": 11
+      }
     },
     {
       "day": "2026-04-08",
       "events": 144,
+      "reserveEvents": 0,
       "payers": 21,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 113,
+        "CloseRequested": 15,
+        "ChannelExpired": 7,
+        "ChannelClosed": 7,
+        "TopUp": 2
+      }
     },
     {
       "day": "2026-04-09",
       "events": 379,
+      "reserveEvents": 0,
       "payers": 18,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelExpired": 68,
+        "ChannelClosed": 86,
+        "ChannelOpened": 143,
+        "CloseRequested": 80,
+        "Settled": 2
+      }
     },
     {
       "day": "2026-04-10",
       "events": 210,
+      "reserveEvents": 0,
       "payers": 19,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 168,
+        "ChannelExpired": 7,
+        "ChannelClosed": 22,
+        "CloseRequested": 13
+      }
     },
     {
       "day": "2026-04-11",
       "events": 429,
+      "reserveEvents": 0,
       "payers": 17,
-      "payees": 2
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 91,
+        "CloseRequested": 108,
+        "ChannelExpired": 108,
+        "ChannelClosed": 122
+      }
     },
     {
       "day": "2026-04-12",
       "events": 392,
+      "reserveEvents": 0,
       "payers": 15,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 273,
+        "ChannelClosed": 41,
+        "CloseRequested": 39,
+        "ChannelExpired": 39
+      }
     },
     {
       "day": "2026-04-13",
       "events": 201,
+      "reserveEvents": 0,
       "payers": 29,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 126,
+        "CloseRequested": 21,
+        "ChannelExpired": 19,
+        "ChannelClosed": 35
+      }
     },
     {
       "day": "2026-04-14",
       "events": 289,
+      "reserveEvents": 0,
       "payers": 33,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 187,
+        "ChannelClosed": 62,
+        "CloseRequested": 21,
+        "ChannelExpired": 19
+      }
     },
     {
       "day": "2026-04-15",
       "events": 642,
+      "reserveEvents": 0,
       "payers": 38,
-      "payees": 10
+      "payees": 10,
+      "byType": {
+        "ChannelOpened": 299,
+        "CloseRequested": 105,
+        "ChannelExpired": 96,
+        "ChannelClosed": 141,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-04-16",
-      "events": 1698,
+      "events": 1680,
+      "reserveEvents": 0,
       "payers": 57,
-      "payees": 10
+      "payees": 10,
+      "byType": {
+        "ChannelExpired": 38,
+        "ChannelClosed": 716,
+        "ChannelOpened": 838,
+        "CloseRequested": 88
+      }
     },
     {
       "day": "2026-04-17",
-      "events": 456,
+      "events": 474,
+      "reserveEvents": 0,
       "payers": 35,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelClosed": 139,
+        "ChannelOpened": 246,
+        "Settled": 3,
+        "CloseRequested": 43,
+        "ChannelExpired": 42,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-04-18",
       "events": 224,
+      "reserveEvents": 0,
       "payers": 28,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 112,
+        "ChannelExpired": 26,
+        "ChannelClosed": 60,
+        "CloseRequested": 26
+      }
     },
     {
       "day": "2026-04-19",
       "events": 75,
+      "reserveEvents": 0,
       "payers": 24,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 37,
+        "CloseRequested": 10,
+        "ChannelExpired": 7,
+        "ChannelClosed": 21
+      }
     },
     {
       "day": "2026-04-20",
       "events": 302,
+      "reserveEvents": 0,
       "payers": 53,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 94,
+        "ChannelExpired": 77,
+        "ChannelClosed": 96,
+        "CloseRequested": 33,
+        "Settled": 2
+      }
     },
     {
       "day": "2026-04-21",
       "events": 251,
+      "reserveEvents": 0,
       "payers": 50,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 125,
+        "ChannelClosed": 81,
+        "ChannelExpired": 21,
+        "CloseRequested": 24
+      }
     },
     {
       "day": "2026-04-22",
       "events": 637,
+      "reserveEvents": 0,
       "payers": 31,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 293,
+        "ChannelClosed": 256,
+        "ChannelExpired": 46,
+        "CloseRequested": 40,
+        "Settled": 2
+      }
     },
     {
       "day": "2026-04-23",
       "events": 422,
+      "reserveEvents": 0,
       "payers": 26,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelExpired": 71,
+        "ChannelClosed": 132,
+        "ChannelOpened": 148,
+        "CloseRequested": 69,
+        "Settled": 2
+      }
     },
     {
       "day": "2026-04-24",
       "events": 783,
+      "reserveEvents": 0,
       "payers": 34,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelExpired": 106,
+        "ChannelClosed": 274,
+        "ChannelOpened": 298,
+        "CloseRequested": 105
+      }
     },
     {
       "day": "2026-04-25",
       "events": 222,
+      "reserveEvents": 0,
       "payers": 25,
-      "payees": 2
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 83,
+        "ChannelClosed": 72,
+        "ChannelExpired": 34,
+        "CloseRequested": 33
+      }
     },
     {
       "day": "2026-04-26",
       "events": 246,
+      "reserveEvents": 0,
       "payers": 24,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 88,
+        "ChannelClosed": 77,
+        "ChannelExpired": 39,
+        "CloseRequested": 41,
+        "Settled": 1
+      }
     },
     {
       "day": "2026-04-27",
       "events": 191,
+      "reserveEvents": 0,
       "payers": 52,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 102,
+        "ChannelClosed": 46,
+        "TopUp": 5,
+        "CloseRequested": 11,
+        "ChannelExpired": 12,
+        "Settled": 15
+      }
     },
     {
       "day": "2026-04-28",
       "events": 419,
+      "reserveEvents": 0,
       "payers": 65,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 248,
+        "ChannelExpired": 29,
+        "ChannelClosed": 95,
+        "CloseRequested": 36,
+        "Settled": 11
+      }
     },
     {
       "day": "2026-04-29",
       "events": 273,
+      "reserveEvents": 0,
       "payers": 52,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 162,
+        "ChannelClosed": 70,
+        "CloseRequested": 17,
+        "ChannelExpired": 14,
+        "Settled": 10
+      }
     },
     {
       "day": "2026-04-30",
       "events": 924,
+      "reserveEvents": 0,
       "payers": 52,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 498,
+        "TopUp": 1,
+        "ChannelClosed": 392,
+        "CloseRequested": 19,
+        "ChannelExpired": 13,
+        "Settled": 1
+      }
     },
     {
       "day": "2026-05-01",
       "events": 235,
+      "reserveEvents": 0,
       "payers": 35,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 148,
+        "ChannelClosed": 84,
+        "Settled": 3
+      }
     },
     {
       "day": "2026-05-02",
       "events": 4001,
+      "reserveEvents": 0,
       "payers": 26,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 2013,
+        "ChannelClosed": 1979,
+        "CloseRequested": 2,
+        "ChannelExpired": 7
+      }
     },
     {
       "day": "2026-05-03",
       "events": 95,
+      "reserveEvents": 0,
       "payers": 19,
-      "payees": 2
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 33,
+        "ChannelClosed": 62
+      }
     },
     {
       "day": "2026-05-04",
       "events": 74,
+      "reserveEvents": 0,
       "payers": 23,
-      "payees": 2
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 54,
+        "ChannelClosed": 20
+      }
     },
     {
       "day": "2026-05-05",
       "events": 254,
+      "reserveEvents": 0,
       "payers": 39,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 73,
+        "ChannelClosed": 75,
+        "CloseRequested": 54,
+        "ChannelExpired": 52
+      }
     },
     {
       "day": "2026-05-06",
       "events": 301,
+      "reserveEvents": 0,
       "payers": 58,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 131,
+        "ChannelClosed": 96,
+        "CloseRequested": 35,
+        "ChannelExpired": 31,
+        "TopUp": 8
+      }
     },
     {
       "day": "2026-05-07",
       "events": 154,
+      "reserveEvents": 0,
       "payers": 20,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 80,
+        "ChannelClosed": 42,
+        "TopUp": 25,
+        "ChannelExpired": 5,
+        "CloseRequested": 2
+      }
     },
     {
       "day": "2026-05-08",
       "events": 274,
+      "reserveEvents": 0,
       "payers": 84,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 164,
+        "CloseRequested": 5,
+        "ChannelExpired": 4,
+        "ChannelClosed": 94,
+        "TopUp": 7
+      }
     },
     {
       "day": "2026-05-09",
       "events": 83,
+      "reserveEvents": 0,
       "payers": 16,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "Settled": 1,
+        "ChannelOpened": 47,
+        "ChannelClosed": 26,
+        "TopUp": 9
+      }
     },
     {
       "day": "2026-05-10",
       "events": 61,
+      "reserveEvents": 0,
       "payers": 21,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "TopUp": 9,
+        "ChannelClosed": 9,
+        "ChannelOpened": 42,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-05-11",
       "events": 120,
+      "reserveEvents": 0,
       "payers": 38,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 90,
+        "ChannelClosed": 23,
+        "TopUp": 2,
+        "ChannelExpired": 1,
+        "Settled": 4
+      }
     },
     {
       "day": "2026-05-12",
       "events": 153,
+      "reserveEvents": 0,
       "payers": 115,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 137,
+        "ChannelClosed": 10,
+        "CloseRequested": 3,
+        "ChannelExpired": 1,
+        "Settled": 2
+      }
     },
     {
       "day": "2026-05-13",
       "events": 188,
+      "reserveEvents": 0,
       "payers": 69,
-      "payees": 3
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 153,
+        "Settled": 1,
+        "CloseRequested": 9,
+        "ChannelExpired": 10,
+        "ChannelClosed": 15
+      }
     },
     {
       "day": "2026-05-14",
       "events": 119,
+      "reserveEvents": 0,
       "payers": 23,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 59,
+        "Settled": 1,
+        "ChannelClosed": 27,
+        "CloseRequested": 16,
+        "ChannelExpired": 16
+      }
     },
     {
       "day": "2026-05-15",
       "events": 455,
+      "reserveEvents": 0,
       "payers": 131,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 278,
+        "CloseRequested": 25,
+        "ChannelExpired": 26,
+        "ChannelClosed": 125,
+        "Settled": 1
+      }
     },
     {
       "day": "2026-05-16",
       "events": 358,
+      "reserveEvents": 0,
       "payers": 54,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "CloseRequested": 54,
+        "ChannelOpened": 162,
+        "ChannelClosed": 99,
+        "ChannelExpired": 42,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-05-17",
       "events": 319,
+      "reserveEvents": 0,
       "payers": 69,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelClosed": 87,
+        "ChannelExpired": 42,
+        "ChannelOpened": 117,
+        "CloseRequested": 70,
+        "Settled": 3
+      }
     },
     {
       "day": "2026-05-18",
       "events": 195,
+      "reserveEvents": 0,
       "payers": 41,
-      "payees": 10
+      "payees": 10,
+      "byType": {
+        "CloseRequested": 28,
+        "ChannelOpened": 74,
+        "Settled": 8,
+        "ChannelExpired": 41,
+        "ChannelClosed": 44
+      }
     },
     {
       "day": "2026-05-19",
       "events": 380,
+      "reserveEvents": 0,
       "payers": 85,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 150,
+        "CloseRequested": 51,
+        "ChannelExpired": 62,
+        "ChannelClosed": 110,
+        "Settled": 7
+      }
     },
     {
       "day": "2026-05-20",
       "events": 65,
+      "reserveEvents": 0,
       "payers": 40,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 54,
+        "ChannelExpired": 1,
+        "ChannelClosed": 2,
+        "CloseRequested": 3,
+        "Settled": 4,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-05-21",
       "events": 351,
+      "reserveEvents": 0,
       "payers": 76,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 165,
+        "CloseRequested": 54,
+        "ChannelExpired": 34,
+        "ChannelClosed": 90,
+        "TopUp": 2,
+        "Settled": 6
+      }
     },
     {
       "day": "2026-05-22",
       "events": 473,
+      "reserveEvents": 0,
       "payers": 30,
-      "payees": 2
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 441,
+        "ChannelExpired": 5,
+        "ChannelClosed": 14,
+        "CloseRequested": 4,
+        "TopUp": 2,
+        "Settled": 7
+      }
     },
     {
       "day": "2026-05-23",
       "events": 169,
+      "reserveEvents": 0,
       "payers": 38,
-      "payees": 2
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 58,
+        "CloseRequested": 32,
+        "ChannelExpired": 33,
+        "ChannelClosed": 36,
+        "Settled": 8,
+        "TopUp": 2
+      }
     },
     {
       "day": "2026-05-24",
       "events": 103,
+      "reserveEvents": 0,
       "payers": 17,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 60,
+        "Settled": 1,
+        "CloseRequested": 12,
+        "ChannelExpired": 12,
+        "ChannelClosed": 16,
+        "TopUp": 2
+      }
     },
     {
       "day": "2026-05-25",
       "events": 451,
+      "reserveEvents": 0,
       "payers": 140,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 197,
+        "ChannelClosed": 114,
+        "TopUp": 1,
+        "CloseRequested": 64,
+        "ChannelExpired": 70,
+        "Settled": 5
+      }
     },
     {
       "day": "2026-05-26",
       "events": 57,
+      "reserveEvents": 0,
       "payers": 30,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 39,
+        "ChannelClosed": 12,
+        "Settled": 4,
+        "TopUp": 1,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-05-27",
       "events": 137,
+      "reserveEvents": 0,
       "payers": 41,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 89,
+        "TopUp": 1,
+        "CloseRequested": 3,
+        "ChannelExpired": 2,
+        "ChannelClosed": 40,
+        "Settled": 2
+      }
     },
     {
       "day": "2026-05-28",
       "events": 291,
+      "reserveEvents": 0,
       "payers": 38,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 137,
+        "ChannelClosed": 108,
+        "Settled": 2,
+        "CloseRequested": 21,
+        "ChannelExpired": 21,
+        "TopUp": 2
+      }
     },
     {
       "day": "2026-05-29",
       "events": 230,
+      "reserveEvents": 0,
       "payers": 74,
-      "payees": 8
+      "payees": 8,
+      "byType": {
+        "ChannelOpened": 110,
+        "ChannelClosed": 39,
+        "CloseRequested": 53,
+        "ChannelExpired": 25,
+        "Settled": 3
+      }
     },
     {
       "day": "2026-05-30",
       "events": 67,
+      "reserveEvents": 0,
       "payers": 27,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 34,
+        "ChannelClosed": 17,
+        "CloseRequested": 9,
+        "ChannelExpired": 4,
+        "Settled": 3
+      }
     },
     {
       "day": "2026-05-31",
       "events": 91,
+      "reserveEvents": 0,
       "payers": 33,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 38,
+        "ChannelExpired": 11,
+        "ChannelClosed": 31,
+        "CloseRequested": 5,
+        "Settled": 3,
+        "TopUp": 3
+      }
     },
     {
       "day": "2026-06-01",
       "events": 246,
+      "reserveEvents": 0,
       "payers": 196,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 210,
+        "CloseRequested": 7,
+        "ChannelExpired": 8,
+        "ChannelClosed": 16,
+        "Settled": 2,
+        "TopUp": 3
+      }
     },
     {
       "day": "2026-06-02",
       "events": 62,
+      "reserveEvents": 0,
       "payers": 33,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 40,
+        "CloseRequested": 5,
+        "ChannelExpired": 4,
+        "ChannelClosed": 11,
+        "Settled": 2
+      }
     },
     {
       "day": "2026-06-03",
       "events": 534,
+      "reserveEvents": 0,
       "payers": 253,
-      "payees": 7
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 316,
+        "ChannelClosed": 127,
+        "CloseRequested": 54,
+        "ChannelExpired": 33,
+        "Settled": 1,
+        "TopUp": 3
+      }
     },
     {
       "day": "2026-06-04",
       "events": 141,
+      "reserveEvents": 0,
       "payers": 55,
-      "payees": 6
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 85,
+        "ChannelClosed": 42,
+        "CloseRequested": 2,
+        "ChannelExpired": 2,
+        "TopUp": 10
+      }
     },
     {
       "day": "2026-06-05",
       "events": 235,
+      "reserveEvents": 0,
       "payers": 90,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "TopUp": 42,
+        "ChannelClosed": 78,
+        "ChannelOpened": 80,
+        "CloseRequested": 1,
+        "ChannelExpired": 34
+      }
     },
     {
       "day": "2026-06-06",
       "events": 109,
+      "reserveEvents": 0,
       "payers": 25,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 43,
+        "CloseRequested": 19,
+        "ChannelExpired": 19,
+        "ChannelClosed": 28
+      }
     },
     {
       "day": "2026-06-07",
       "events": 81,
+      "reserveEvents": 0,
       "payers": 32,
-      "payees": 4
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 54,
+        "ChannelClosed": 22,
+        "TopUp": 1,
+        "CloseRequested": 2,
+        "ChannelExpired": 2
+      }
     },
     {
       "day": "2026-06-08",
       "events": 166,
+      "reserveEvents": 0,
       "payers": 63,
-      "payees": 5
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 90,
+        "CloseRequested": 16,
+        "ChannelExpired": 16,
+        "ChannelClosed": 44
+      }
     },
     {
       "day": "2026-06-09",
       "events": 172,
+      "reserveEvents": 0,
       "payers": 43,
-      "payees": 9
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 106,
+        "ChannelClosed": 47,
+        "CloseRequested": 10,
+        "ChannelExpired": 7,
+        "TopUp": 2
+      }
     },
     {
       "day": "2026-06-10",
-      "events": 170,
-      "payers": 9,
-      "payees": 7
+      "events": 276,
+      "reserveEvents": 106,
+      "payers": 20,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 146,
+        "ChannelClosed": 105,
+        "CloseRequested": 12,
+        "ChannelExpired": 5,
+        "TopUp": 7,
+        "Settled": 1
+      }
     },
     {
       "day": "2026-06-11",
-      "events": 257,
-      "payers": 12,
-      "payees": 13
+      "events": 296,
+      "reserveEvents": 39,
+      "payers": 43,
+      "payees": 13,
+      "byType": {
+        "ChannelClosed": 92,
+        "ChannelOpened": 136,
+        "TopUp": 3,
+        "CloseRequested": 32,
+        "ChannelExpired": 32,
+        "Settled": 1
+      }
     },
     {
       "day": "2026-06-12",
-      "events": 236,
-      "payers": 10,
-      "payees": 7
+      "events": 333,
+      "reserveEvents": 97,
+      "payers": 45,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 146,
+        "ChannelClosed": 83,
+        "CloseRequested": 57,
+        "ChannelExpired": 43,
+        "TopUp": 4
+      }
     },
     {
       "day": "2026-06-13",
-      "events": 42,
-      "payers": 10,
-      "payees": 6
+      "events": 172,
+      "reserveEvents": 130,
+      "payers": 40,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 81,
+        "ChannelClosed": 48,
+        "CloseRequested": 36,
+        "ChannelExpired": 3,
+        "TopUp": 4
+      }
     },
     {
       "day": "2026-06-14",
-      "events": 72,
-      "payers": 15,
-      "payees": 8
+      "events": 165,
+      "reserveEvents": 93,
+      "payers": 45,
+      "payees": 8,
+      "byType": {
+        "ChannelExpired": 10,
+        "ChannelClosed": 50,
+        "ChannelOpened": 77,
+        "CloseRequested": 25,
+        "TopUp": 3
+      }
     },
     {
       "day": "2026-06-15",
-      "events": 77,
-      "payers": 17,
-      "payees": 9
+      "events": 211,
+      "reserveEvents": 134,
+      "payers": 45,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 108,
+        "ChannelClosed": 55,
+        "TopUp": 4,
+        "ChannelExpired": 9,
+        "CloseRequested": 34,
+        "Settled": 1
+      }
     },
     {
       "day": "2026-06-16",
-      "events": 124,
-      "payers": 31,
-      "payees": 9
+      "events": 263,
+      "reserveEvents": 139,
+      "payers": 123,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 151,
+        "ChannelClosed": 46,
+        "CloseRequested": 34,
+        "ChannelExpired": 25,
+        "TopUp": 4,
+        "Settled": 3
+      }
     },
     {
       "day": "2026-06-17",
-      "events": 120,
-      "payers": 15,
-      "payees": 7
+      "events": 218,
+      "reserveEvents": 98,
+      "payers": 77,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 108,
+        "CloseRequested": 26,
+        "ChannelExpired": 24,
+        "ChannelClosed": 50,
+        "TopUp": 8,
+        "Settled": 2
+      }
     },
     {
       "day": "2026-06-18",
-      "events": 81,
-      "payers": 19,
-      "payees": 5
+      "events": 1554,
+      "reserveEvents": 1473,
+      "payers": 241,
+      "payees": 6,
+      "byType": {
+        "ChannelClosed": 29,
+        "ChannelOpened": 1485,
+        "TopUp": 3,
+        "CloseRequested": 19,
+        "ChannelExpired": 18
+      }
     },
     {
       "day": "2026-06-19",
-      "events": 90,
-      "payers": 21,
-      "payees": 7
+      "events": 632,
+      "reserveEvents": 542,
+      "payers": 333,
+      "payees": 8,
+      "byType": {
+        "TopUp": 9,
+        "ChannelOpened": 548,
+        "CloseRequested": 21,
+        "ChannelClosed": 32,
+        "ChannelExpired": 19,
+        "Settled": 3
+      }
     },
     {
       "day": "2026-06-20",
-      "events": 160,
-      "payers": 36,
-      "payees": 5
+      "events": 496,
+      "reserveEvents": 336,
+      "payers": 299,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 331,
+        "ChannelClosed": 60,
+        "TopUp": 38,
+        "CloseRequested": 35,
+        "ChannelExpired": 31,
+        "Settled": 1
+      }
     },
     {
       "day": "2026-06-21",
-      "events": 196,
-      "payers": 53,
-      "payees": 5
+      "events": 524,
+      "reserveEvents": 328,
+      "payers": 279,
+      "payees": 6,
+      "byType": {
+        "TopUp": 27,
+        "ChannelExpired": 54,
+        "ChannelClosed": 70,
+        "ChannelOpened": 316,
+        "CloseRequested": 56,
+        "Settled": 1
+      }
     },
     {
       "day": "2026-06-22",
-      "events": 58,
-      "payers": 5,
-      "payees": 6
+      "events": 4172,
+      "reserveEvents": 4114,
+      "payers": 170,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 4123,
+        "CloseRequested": 8,
+        "ChannelExpired": 3,
+        "ChannelClosed": 24,
+        "TopUp": 7,
+        "Settled": 7
+      }
     },
     {
       "day": "2026-06-23",
-      "events": 74,
-      "payers": 12,
-      "payees": 5
+      "events": 6395,
+      "reserveEvents": 6321,
+      "payers": 203,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 6334,
+        "ChannelClosed": 34,
+        "Settled": 7,
+        "CloseRequested": 12,
+        "ChannelExpired": 8
+      }
     },
     {
       "day": "2026-06-24",
-      "events": 204,
-      "payers": 44,
-      "payees": 6
+      "events": 6600,
+      "reserveEvents": 6396,
+      "payers": 286,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 6437,
+        "Settled": 2,
+        "ChannelClosed": 84,
+        "CloseRequested": 39,
+        "ChannelExpired": 38
+      }
     },
     {
       "day": "2026-06-25",
-      "events": 58,
-      "payers": 19,
-      "payees": 4
+      "events": 6423,
+      "reserveEvents": 6365,
+      "payers": 257,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 6380,
+        "ChannelClosed": 11,
+        "CloseRequested": 16,
+        "ChannelExpired": 4,
+        "Settled": 12
+      }
     },
     {
       "day": "2026-06-26",
-      "events": 71,
-      "payers": 4,
-      "payees": 4
+      "events": 6424,
+      "reserveEvents": 6353,
+      "payers": 206,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 6365,
+        "Settled": 17,
+        "ChannelClosed": 30,
+        "TopUp": 12
+      }
     },
     {
       "day": "2026-06-27",
-      "events": 30,
-      "payers": 5,
-      "payees": 4
+      "events": 4980,
+      "reserveEvents": 4950,
+      "payers": 205,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 4925,
+        "CloseRequested": 5,
+        "ChannelExpired": 5,
+        "ChannelClosed": 9,
+        "TopUp": 34,
+        "Settled": 2
+      }
     },
     {
       "day": "2026-06-28",
-      "events": 18,
-      "payers": 2,
-      "payees": 2
+      "events": 849,
+      "reserveEvents": 831,
+      "payers": 215,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 833,
+        "ChannelClosed": 9,
+        "TopUp": 6,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-06-29",
-      "events": 28,
-      "payers": 4,
-      "payees": 4
+      "events": 874,
+      "reserveEvents": 846,
+      "payers": 209,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 832,
+        "CloseRequested": 10,
+        "ChannelClosed": 19,
+        "TopUp": 6,
+        "Settled": 4,
+        "ChannelExpired": 3
+      }
     },
     {
       "day": "2026-06-30",
-      "events": 94,
-      "payers": 6,
-      "payees": 5
+      "events": 228,
+      "reserveEvents": 134,
+      "payers": 60,
+      "payees": 10,
+      "byType": {
+        "TopUp": 53,
+        "ChannelClosed": 20,
+        "ChannelOpened": 121,
+        "Settled": 33,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-07-01",
-      "events": 46,
-      "payers": 6,
-      "payees": 4
+      "events": 926,
+      "reserveEvents": 880,
+      "payers": 225,
+      "payees": 7,
+      "byType": {
+        "TopUp": 30,
+        "ChannelClosed": 14,
+        "ChannelOpened": 864,
+        "CloseRequested": 3,
+        "Settled": 15
+      }
     },
     {
       "day": "2026-07-02",
-      "events": 83,
-      "payers": 5,
-      "payees": 4
+      "events": 956,
+      "reserveEvents": 875,
+      "payers": 204,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 883,
+        "TopUp": 30,
+        "Settled": 25,
+        "CloseRequested": 1,
+        "ChannelClosed": 17
+      }
     },
     {
       "day": "2026-07-03",
-      "events": 13,
-      "payers": 4,
-      "payees": 2
+      "events": 932,
+      "reserveEvents": 917,
+      "payers": 216,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 868,
+        "ChannelClosed": 7,
+        "CloseRequested": 5,
+        "TopUp": 17,
+        "Settled": 34,
+        "ChannelExpired": 1
+      }
     },
     {
       "day": "2026-07-04",
-      "events": 10,
-      "payers": 2,
-      "payees": 2
+      "events": 929,
+      "reserveEvents": 919,
+      "payers": 216,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 863,
+        "Settled": 50,
+        "CloseRequested": 8,
+        "ChannelClosed": 6,
+        "ChannelExpired": 2
+      }
     },
     {
       "day": "2026-07-05",
-      "events": 2,
-      "payers": 1,
-      "payees": 1
+      "events": 1086,
+      "reserveEvents": 1084,
+      "payers": 193,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 1030,
+        "Settled": 36,
+        "ChannelClosed": 1,
+        "TopUp": 9,
+        "CloseRequested": 10
+      }
     },
     {
       "day": "2026-07-06",
-      "events": 101,
-      "payers": 5,
-      "payees": 3
+      "events": 985,
+      "reserveEvents": 885,
+      "payers": 190,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 899,
+        "Settled": 33,
+        "TopUp": 2,
+        "ChannelClosed": 51
+      }
     },
     {
       "day": "2026-07-07",
-      "events": 29,
-      "payers": 2,
-      "payees": 2
+      "events": 912,
+      "reserveEvents": 882,
+      "payers": 196,
+      "payees": 10,
+      "byType": {
+        "ChannelOpened": 850,
+        "ChannelClosed": 23,
+        "TopUp": 26,
+        "Settled": 12,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-07-08",
-      "events": 252,
-      "payers": 46,
-      "payees": 2
+      "events": 1260,
+      "reserveEvents": 1008,
+      "payers": 226,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 837,
+        "Settled": 33,
+        "TopUp": 47,
+        "ChannelClosed": 135,
+        "CloseRequested": 123,
+        "ChannelExpired": 85
+      }
     },
     {
       "day": "2026-07-09",
-      "events": 92,
-      "payers": 12,
-      "payees": 4
+      "events": 1238,
+      "reserveEvents": 1146,
+      "payers": 182,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 836,
+        "ChannelClosed": 56,
+        "Settled": 4,
+        "CloseRequested": 22,
+        "ChannelExpired": 18,
+        "TopUp": 302
+      }
     },
     {
       "day": "2026-07-10",
-      "events": 35,
-      "payers": 3,
-      "payees": 1
+      "events": 844,
+      "reserveEvents": 809,
+      "payers": 170,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 815,
+        "Settled": 4,
+        "ChannelClosed": 23,
+        "CloseRequested": 2
+      }
     },
     {
       "day": "2026-07-11",
-      "events": 53,
-      "payers": 7,
-      "payees": 2
+      "events": 950,
+      "reserveEvents": 897,
+      "payers": 180,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 869,
+        "Settled": 20,
+        "ChannelClosed": 53,
+        "TopUp": 3,
+        "CloseRequested": 5
+      }
     },
     {
       "day": "2026-07-12",
-      "events": 45,
-      "payers": 3,
-      "payees": 2
+      "events": 1154,
+      "reserveEvents": 1109,
+      "payers": 171,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 968,
+        "ChannelClosed": 49,
+        "Settled": 123,
+        "CloseRequested": 9,
+        "ChannelExpired": 4,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-07-13",
-      "events": 66,
-      "payers": 5,
-      "payees": 4
+      "events": 856,
+      "reserveEvents": 790,
+      "payers": 169,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 811,
+        "ChannelClosed": 32,
+        "TopUp": 9,
+        "Settled": 2,
+        "CloseRequested": 1,
+        "ChannelExpired": 1
+      }
     },
     {
       "day": "2026-07-14",
-      "events": 39,
-      "payers": 5,
-      "payees": 2
+      "events": 1656,
+      "reserveEvents": 1617,
+      "payers": 169,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 1400,
+        "Settled": 19,
+        "ChannelClosed": 21,
+        "TopUp": 215,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-07-15",
-      "events": 5,
-      "payers": 1,
-      "payees": 1
+      "events": 111,
+      "reserveEvents": 106,
+      "payers": 12,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 57,
+        "Settled": 25,
+        "ChannelClosed": 6,
+        "CloseRequested": 3,
+        "TopUp": 20
+      }
     },
     {
       "day": "2026-07-16",
-      "events": 24,
-      "payers": 5,
-      "payees": 4
+      "events": 58,
+      "reserveEvents": 34,
+      "payers": 11,
+      "payees": 10,
+      "byType": {
+        "TopUp": 8,
+        "ChannelClosed": 11,
+        "ChannelOpened": 30,
+        "Settled": 6,
+        "CloseRequested": 3
+      }
     },
     {
       "day": "2026-07-17",
-      "events": 22,
-      "payers": 2,
-      "payees": 2
+      "events": 72,
+      "reserveEvents": 50,
+      "payers": 11,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 38,
+        "TopUp": 6,
+        "Settled": 14,
+        "ChannelClosed": 13,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-07-18",
-      "events": 182,
-      "payers": 3,
-      "payees": 3
+      "events": 197,
+      "reserveEvents": 15,
+      "payers": 5,
+      "payees": 4,
+      "byType": {
+        "ChannelClosed": 62,
+        "ChannelOpened": 11,
+        "CloseRequested": 58,
+        "ChannelExpired": 59,
+        "Settled": 7
+      }
     },
     {
       "day": "2026-07-19",
-      "events": 4,
-      "payers": 1,
-      "payees": 1
+      "events": 17,
+      "reserveEvents": 13,
+      "payers": 4,
+      "payees": 4,
+      "byType": {
+        "ChannelClosed": 3,
+        "ChannelOpened": 9,
+        "Settled": 5
+      }
     },
     {
       "day": "2026-07-20",
-      "events": 12,
-      "payers": 2,
-      "payees": 2
+      "events": 181,
+      "reserveEvents": 169,
+      "payers": 9,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 43,
+        "Settled": 6,
+        "ChannelClosed": 26,
+        "TopUp": 90,
+        "CloseRequested": 16
+      }
     },
     {
       "day": "2026-07-21",
-      "events": 76,
-      "payers": 3,
-      "payees": 2
+      "events": 107,
+      "reserveEvents": 31,
+      "payers": 10,
+      "payees": 8,
+      "byType": {
+        "ChannelOpened": 55,
+        "ChannelClosed": 42,
+        "Settled": 6,
+        "TopUp": 4
+      }
     },
     {
       "day": "2026-07-22",
-      "events": 56,
-      "payers": 4,
-      "payees": 3
+      "events": 6869,
+      "reserveEvents": 6813,
+      "payers": 183,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 6178,
+        "Settled": 375,
+        "ChannelClosed": 68,
+        "TopUp": 233,
+        "CloseRequested": 15
+      }
     },
     {
       "day": "2026-07-23",
-      "events": 31,
-      "payers": 3,
-      "payees": 3
+      "events": 12620,
+      "reserveEvents": 12589,
+      "payers": 169,
+      "payees": 6,
+      "byType": {
+        "Settled": 6299,
+        "ChannelOpened": 6299,
+        "CloseRequested": 1,
+        "ChannelClosed": 18,
+        "TopUp": 3
+      }
     },
     {
       "day": "2026-07-24",
-      "events": 5,
-      "payers": 1,
-      "payees": 1
+      "events": 13114,
+      "reserveEvents": 13109,
+      "payers": 164,
+      "payees": 5,
+      "byType": {
+        "Settled": 6319,
+        "ChannelOpened": 6299,
+        "ChannelClosed": 10,
+        "TopUp": 485,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-07-25",
-      "events": 1,
-      "payers": 1,
-      "payees": 1
+      "events": 13533,
+      "reserveEvents": 13532,
+      "payers": 166,
+      "payees": 4,
+      "byType": {
+        "TopUp": 920,
+        "ChannelOpened": 6293,
+        "Settled": 6305,
+        "CloseRequested": 5,
+        "ChannelClosed": 10
+      }
     },
     {
       "day": "2026-07-26",
-      "events": 24,
-      "payers": 2,
-      "payees": 2
+      "events": 12602,
+      "reserveEvents": 12578,
+      "payers": 162,
+      "payees": 6,
+      "byType": {
+        "Settled": 6278,
+        "ChannelOpened": 6297,
+        "TopUp": 5,
+        "ChannelClosed": 19,
+        "CloseRequested": 3
+      }
+    },
+    {
+      "day": "2026-07-27",
+      "events": 12996,
+      "reserveEvents": 12996,
+      "payers": 306,
+      "payees": 4,
+      "byType": {
+        "Settled": 6711,
+        "ChannelOpened": 6281,
+        "TopUp": 1,
+        "ChannelClosed": 3
+      }
     },
     {
       "day": "2026-07-28",
-      "events": 14,
-      "payers": 2,
-      "payees": 2
+      "events": 13343,
+      "reserveEvents": 13329,
+      "payers": 313,
+      "payees": 5,
+      "byType": {
+        "Settled": 6715,
+        "ChannelOpened": 6336,
+        "ChannelClosed": 2,
+        "TopUp": 290
+      }
     },
     {
       "day": "2026-07-29",
-      "events": 1,
-      "payers": 1,
-      "payees": 1
+      "events": 12362,
+      "reserveEvents": 12361,
+      "payers": 176,
+      "payees": 11,
+      "byType": {
+        "Settled": 6076,
+        "ChannelOpened": 6144,
+        "TopUp": 134,
+        "ChannelClosed": 8
+      }
     },
     {
       "day": "2026-07-30",
-      "events": 20,
-      "payers": 2,
-      "payees": 2
+      "events": 12944,
+      "reserveEvents": 12924,
+      "payers": 182,
+      "payees": 14,
+      "byType": {
+        "Settled": 6302,
+        "ChannelOpened": 6451,
+        "TopUp": 30,
+        "ChannelClosed": 158,
+        "CloseRequested": 3
+      }
     },
     {
       "day": "2026-07-31",
-      "events": 2,
-      "payers": 1,
-      "payees": 1
+      "events": 12306,
+      "reserveEvents": 12304,
+      "payers": 160,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 6151,
+        "Settled": 6153,
+        "TopUp": 2
+      }
     },
     {
       "day": "2026-08-01",
-      "events": 18,
-      "payers": 2,
-      "payees": 2
+      "events": 12417,
+      "reserveEvents": 12399,
+      "payers": 306,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 5998,
+        "Settled": 6407,
+        "TopUp": 4,
+        "ChannelClosed": 8
+      }
+    },
+    {
+      "day": "2026-08-02",
+      "events": 12241,
+      "reserveEvents": 12241,
+      "payers": 165,
+      "payees": 2,
+      "byType": {
+        "Settled": 6127,
+        "ChannelOpened": 6109,
+        "TopUp": 5
+      }
     },
     {
       "day": "2026-08-03",
-      "events": 13,
-      "payers": 1,
-      "payees": 1
+      "events": 12719,
+      "reserveEvents": 12706,
+      "payers": 307,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 6143,
+        "Settled": 6560,
+        "TopUp": 12,
+        "ChannelClosed": 4
+      }
     },
     {
       "day": "2026-08-04",
-      "events": 44,
-      "payers": 2,
-      "payees": 2
+      "events": 12310,
+      "reserveEvents": 12266,
+      "payers": 161,
+      "payees": 5,
+      "byType": {
+        "Settled": 6127,
+        "ChannelOpened": 6138,
+        "ChannelClosed": 16,
+        "TopUp": 3,
+        "ChannelExpired": 14,
+        "CloseRequested": 12
+      }
     },
     {
       "day": "2026-08-05",
-      "events": 54,
-      "payers": 2,
-      "payees": 2
+      "events": 13124,
+      "reserveEvents": 13070,
+      "payers": 404,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 6162,
+        "Settled": 6807,
+        "TopUp": 136,
+        "ChannelClosed": 19
+      }
     },
     {
       "day": "2026-08-06",
-      "events": 25,
-      "payers": 2,
-      "payees": 2
+      "events": 12339,
+      "reserveEvents": 12314,
+      "payers": 157,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 6169,
+        "Settled": 6156,
+        "ChannelClosed": 10,
+        "TopUp": 4
+      }
     },
     {
       "day": "2026-08-07",
-      "events": 1,
-      "payers": 1,
-      "payees": 1
+      "events": 12156,
+      "reserveEvents": 12155,
+      "payers": 156,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 6070,
+        "Settled": 6076,
+        "TopUp": 1,
+        "CloseRequested": 5,
+        "ChannelClosed": 4
+      }
     },
     {
       "day": "2026-08-08",
-      "events": 1,
-      "payers": 1,
-      "payees": 1
+      "events": 11959,
+      "reserveEvents": 11958,
+      "payers": 155,
+      "payees": 3,
+      "byType": {
+        "Settled": 5976,
+        "ChannelOpened": 5977,
+        "TopUp": 1,
+        "ChannelClosed": 3,
+        "CloseRequested": 2
+      }
+    },
+    {
+      "day": "2026-08-09",
+      "events": 11640,
+      "reserveEvents": 11640,
+      "payers": 153,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 5811,
+        "Settled": 5828,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-08-10",
-      "events": 55,
-      "payers": 2,
-      "payees": 2
+      "events": 10985,
+      "reserveEvents": 10930,
+      "payers": 155,
+      "payees": 5,
+      "byType": {
+        "Settled": 5469,
+        "ChannelOpened": 5483,
+        "TopUp": 10,
+        "ChannelClosed": 23
+      }
     },
     {
       "day": "2026-08-11",
-      "events": 5,
-      "payers": 2,
-      "payees": 2
+      "events": 7834,
+      "reserveEvents": 7829,
+      "payers": 144,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 3905,
+        "Settled": 3926,
+        "ChannelClosed": 2,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-08-12",
-      "events": 36,
-      "payers": 3,
-      "payees": 2
+      "events": 1569,
+      "reserveEvents": 1533,
+      "payers": 420,
+      "payees": 10,
+      "byType": {
+        "ChannelOpened": 384,
+        "Settled": 1159,
+        "ChannelClosed": 23,
+        "CloseRequested": 1,
+        "TopUp": 2
+      }
     },
     {
       "day": "2026-08-13",
-      "events": 9,
-      "payers": 1,
-      "payees": 1
+      "events": 1613,
+      "reserveEvents": 1604,
+      "payers": 146,
+      "payees": 9,
+      "byType": {
+        "Settled": 740,
+        "ChannelOpened": 735,
+        "ChannelClosed": 10,
+        "TopUp": 127,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-08-14",
-      "events": 37,
-      "payers": 3,
-      "payees": 2
+      "events": 9563,
+      "reserveEvents": 9526,
+      "payers": 150,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 4494,
+        "CloseRequested": 7,
+        "ChannelClosed": 37,
+        "Settled": 4458,
+        "TopUp": 567
+      }
     },
     {
       "day": "2026-08-15",
-      "events": 2,
-      "payers": 1,
-      "payees": 1
+      "events": 10362,
+      "reserveEvents": 10360,
+      "payers": 143,
+      "payees": 3,
+      "byType": {
+        "Settled": 5178,
+        "ChannelOpened": 5179,
+        "TopUp": 4,
+        "ChannelClosed": 1
+      }
     },
     {
       "day": "2026-08-16",
-      "events": 18,
-      "payers": 1,
-      "payees": 1
+      "events": 10140,
+      "reserveEvents": 10122,
+      "payers": 141,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 5067,
+        "Settled": 5058,
+        "TopUp": 9,
+        "ChannelClosed": 6
+      }
     },
     {
       "day": "2026-08-17",
-      "events": 11,
-      "payers": 2,
-      "payees": 2
+      "events": 9958,
+      "reserveEvents": 9947,
+      "payers": 143,
+      "payees": 10,
+      "byType": {
+        "ChannelOpened": 4975,
+        "Settled": 4965,
+        "TopUp": 8,
+        "ChannelClosed": 8,
+        "CloseRequested": 2
+      }
     },
     {
       "day": "2026-08-18",
-      "events": 12,
-      "payers": 1,
-      "payees": 1
+      "events": 9310,
+      "reserveEvents": 9298,
+      "payers": 134,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 4632,
+        "Settled": 4617,
+        "TopUp": 15,
+        "ChannelClosed": 29,
+        "CloseRequested": 17
+      }
     },
     {
       "day": "2026-08-19",
-      "events": 152,
-      "payers": 5,
-      "payees": 2
+      "events": 9325,
+      "reserveEvents": 9173,
+      "payers": 133,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 4652,
+        "TopUp": 6,
+        "Settled": 4560,
+        "ChannelClosed": 102,
+        "CloseRequested": 5
+      }
     },
     {
       "day": "2026-08-20",
-      "events": 161,
-      "payers": 5,
-      "payees": 2
+      "events": 10180,
+      "reserveEvents": 10019,
+      "payers": 459,
+      "payees": 9,
+      "byType": {
+        "Settled": 5556,
+        "ChannelOpened": 4540,
+        "ChannelClosed": 82,
+        "TopUp": 1,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-08-21",
-      "events": 6,
-      "payers": 3,
-      "payees": 2
+      "events": 9385,
+      "reserveEvents": 9379,
+      "payers": 356,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 4344,
+        "Settled": 5008,
+        "ChannelClosed": 27,
+        "TopUp": 6
+      }
     },
     {
       "day": "2026-08-22",
-      "events": 8,
-      "payers": 1,
-      "payees": 1
+      "events": 8542,
+      "reserveEvents": 8534,
+      "payers": 117,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 4258,
+        "Settled": 4260,
+        "ChannelClosed": 4,
+        "TopUp": 15,
+        "CloseRequested": 5
+      }
     },
     {
       "day": "2026-08-23",
-      "events": 28,
-      "payers": 1,
-      "payees": 1
+      "events": 8323,
+      "reserveEvents": 8295,
+      "payers": 116,
+      "payees": 4,
+      "byType": {
+        "Settled": 4146,
+        "ChannelOpened": 4153,
+        "TopUp": 10,
+        "ChannelClosed": 13,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-08-24",
-      "events": 31,
-      "payers": 2,
-      "payees": 2
+      "events": 8709,
+      "reserveEvents": 8678,
+      "payers": 305,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 4066,
+        "Settled": 4597,
+        "ChannelClosed": 29,
+        "TopUp": 17
+      }
     },
     {
       "day": "2026-08-25",
-      "events": 13,
-      "payers": 2,
-      "payees": 2
+      "events": 8554,
+      "reserveEvents": 8541,
+      "payers": 399,
+      "payees": 7,
+      "byType": {
+        "Settled": 4675,
+        "ChannelOpened": 3848,
+        "ChannelClosed": 15,
+        "TopUp": 6,
+        "CloseRequested": 10
+      }
     },
     {
       "day": "2026-08-26",
-      "events": 1,
-      "payers": 1,
-      "payees": 1
+      "events": 7885,
+      "reserveEvents": 7884,
+      "payers": 377,
+      "payees": 8,
+      "byType": {
+        "Settled": 4145,
+        "ChannelOpened": 3715,
+        "TopUp": 5,
+        "CloseRequested": 8,
+        "ChannelClosed": 12
+      }
     },
     {
       "day": "2026-08-27",
-      "events": 46,
-      "payers": 2,
-      "payees": 2
+      "events": 7871,
+      "reserveEvents": 7825,
+      "payers": 444,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 3645,
+        "Settled": 4166,
+        "CloseRequested": 4,
+        "ChannelClosed": 50,
+        "TopUp": 6
+      }
     },
     {
       "day": "2026-08-28",
-      "events": 19,
-      "payers": 1,
-      "payees": 1
+      "events": 6853,
+      "reserveEvents": 6834,
+      "payers": 103,
+      "payees": 3,
+      "byType": {
+        "Settled": 3417,
+        "ChannelOpened": 3422,
+        "ChannelClosed": 9,
+        "TopUp": 4,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-08-29",
-      "events": 45,
-      "payers": 2,
-      "payees": 1
+      "events": 6619,
+      "reserveEvents": 6574,
+      "payers": 99,
+      "payees": 4,
+      "byType": {
+        "Settled": 3299,
+        "ChannelOpened": 3290,
+        "ChannelClosed": 23,
+        "TopUp": 7
+      }
     },
     {
       "day": "2026-08-30",
-      "events": 20,
-      "payers": 3,
-      "payees": 3
+      "events": 6417,
+      "reserveEvents": 6397,
+      "payers": 91,
+      "payees": 5,
+      "byType": {
+        "Settled": 3200,
+        "ChannelOpened": 3202,
+        "ChannelClosed": 10,
+        "TopUp": 5
+      }
     },
     {
       "day": "2026-08-31",
-      "events": 90,
-      "payers": 1,
-      "payees": 1
+      "events": 6157,
+      "reserveEvents": 6067,
+      "payers": 88,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 3075,
+        "Settled": 3031,
+        "ChannelClosed": 45,
+        "TopUp": 6
+      }
     },
     {
       "day": "2026-09-01",
-      "events": 35,
-      "payers": 2,
-      "payees": 1
+      "events": 5953,
+      "reserveEvents": 5918,
+      "payers": 87,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 2976,
+        "Settled": 2959,
+        "ChannelClosed": 18
+      }
     },
     {
       "day": "2026-09-02",
-      "events": 143,
-      "payers": 2,
-      "payees": 2
+      "events": 5798,
+      "reserveEvents": 5655,
+      "payers": 84,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 2898,
+        "Settled": 2823,
+        "ChannelClosed": 74,
+        "TopUp": 2,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-09-03",
-      "events": 80,
-      "payers": 2,
-      "payees": 2
+      "events": 5253,
+      "reserveEvents": 5173,
+      "payers": 80,
+      "payees": 7,
+      "byType": {
+        "ChannelOpened": 2620,
+        "Settled": 2589,
+        "ChannelClosed": 42,
+        "ChannelExpired": 1,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-09-04",
-      "events": 8,
-      "payers": 1,
-      "payees": 1
+      "events": 4575,
+      "reserveEvents": 4567,
+      "payers": 73,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 2287,
+        "Settled": 2282,
+        "ChannelClosed": 6
+      }
+    },
+    {
+      "day": "2026-09-05",
+      "events": 3686,
+      "reserveEvents": 3686,
+      "payers": 60,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 1843,
+        "Settled": 1841,
+        "TopUp": 1,
+        "ChannelClosed": 1
+      }
+    },
+    {
+      "day": "2026-09-06",
+      "events": 637,
+      "reserveEvents": 637,
+      "payers": 53,
+      "payees": 4,
+      "byType": {
+        "Settled": 322,
+        "ChannelOpened": 312,
+        "CloseRequested": 1,
+        "ChannelClosed": 1,
+        "TopUp": 1
+      }
+    },
+    {
+      "day": "2026-09-07",
+      "events": 172,
+      "reserveEvents": 172,
+      "payers": 14,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 80,
+        "Settled": 87,
+        "TopUp": 1,
+        "CloseRequested": 2,
+        "ChannelClosed": 2
+      }
     },
     {
       "day": "2026-09-08",
-      "events": 6,
-      "payers": 1,
-      "payees": 1
+      "events": 184,
+      "reserveEvents": 178,
+      "payers": 15,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 83,
+        "Settled": 85,
+        "CloseRequested": 7,
+        "ChannelClosed": 7,
+        "ChannelExpired": 2
+      }
+    },
+    {
+      "day": "2026-09-09",
+      "events": 186,
+      "reserveEvents": 186,
+      "payers": 15,
+      "payees": 6,
+      "byType": {
+        "Settled": 89,
+        "ChannelOpened": 88,
+        "ChannelClosed": 5,
+        "TopUp": 2,
+        "CloseRequested": 2
+      }
     },
     {
       "day": "2026-09-10",
-      "events": 1,
-      "payers": 1,
-      "payees": 1
+      "events": 197,
+      "reserveEvents": 196,
+      "payers": 13,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 95,
+        "Settled": 99,
+        "ChannelClosed": 2,
+        "TopUp": 1
+      }
+    },
+    {
+      "day": "2026-09-11",
+      "events": 154,
+      "reserveEvents": 154,
+      "payers": 10,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 75,
+        "Settled": 77,
+        "TopUp": 1,
+        "ChannelClosed": 1
+      }
+    },
+    {
+      "day": "2026-09-12",
+      "events": 163,
+      "reserveEvents": 163,
+      "payers": 13,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 78,
+        "Settled": 79,
+        "TopUp": 2,
+        "ChannelClosed": 4
+      }
     },
     {
       "day": "2026-09-13",
-      "events": 8,
-      "payers": 1,
-      "payees": 1
+      "events": 191,
+      "reserveEvents": 183,
+      "payers": 12,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 93,
+        "Settled": 93,
+        "ChannelClosed": 4,
+        "TopUp": 1
+      }
     },
     {
       "day": "2026-09-14",
-      "events": 4,
-      "payers": 1,
-      "payees": 1
+      "events": 448,
+      "reserveEvents": 444,
+      "payers": 16,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 97,
+        "Settled": 98,
+        "CloseRequested": 1,
+        "ChannelClosed": 9,
+        "TopUp": 243
+      }
     },
     {
       "day": "2026-09-15",
-      "events": 8,
-      "payers": 1,
-      "payees": 1
+      "events": 310,
+      "reserveEvents": 302,
+      "payers": 17,
+      "payees": 6,
+      "byType": {
+        "Settled": 102,
+        "ChannelOpened": 126,
+        "TopUp": 52,
+        "ChannelClosed": 29,
+        "CloseRequested": 1
+      }
+    },
+    {
+      "day": "2026-09-16",
+      "events": 280,
+      "reserveEvents": 280,
+      "payers": 13,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 102,
+        "Settled": 102,
+        "ChannelClosed": 16,
+        "TopUp": 60
+      }
+    },
+    {
+      "day": "2026-09-17",
+      "events": 343,
+      "reserveEvents": 343,
+      "payers": 16,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 100,
+        "Settled": 102,
+        "TopUp": 114,
+        "ChannelClosed": 26,
+        "CloseRequested": 1
+      }
+    },
+    {
+      "day": "2026-09-18",
+      "events": 227,
+      "reserveEvents": 227,
+      "payers": 14,
+      "payees": 4,
+      "byType": {
+        "Settled": 75,
+        "ChannelOpened": 102,
+        "TopUp": 23,
+        "ChannelClosed": 27
+      }
+    },
+    {
+      "day": "2026-09-19",
+      "events": 307,
+      "reserveEvents": 307,
+      "payers": 11,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 126,
+        "Settled": 90,
+        "TopUp": 46,
+        "ChannelClosed": 45
+      }
+    },
+    {
+      "day": "2026-09-20",
+      "events": 265,
+      "reserveEvents": 265,
+      "payers": 11,
+      "payees": 2,
+      "byType": {
+        "Settled": 94,
+        "ChannelOpened": 117,
+        "TopUp": 27,
+        "ChannelClosed": 27
+      }
     },
     {
       "day": "2026-09-21",
-      "events": 3,
-      "payers": 1,
-      "payees": 1
+      "events": 283,
+      "reserveEvents": 280,
+      "payers": 13,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 113,
+        "TopUp": 42,
+        "ChannelClosed": 42,
+        "Settled": 85,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-09-22",
-      "events": 26,
-      "payers": 1,
-      "payees": 1
+      "events": 204,
+      "reserveEvents": 178,
+      "payers": 14,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 89,
+        "Settled": 83,
+        "TopUp": 22,
+        "ChannelClosed": 10
+      }
     },
     {
       "day": "2026-09-23",
-      "events": 2,
-      "payers": 1,
-      "payees": 1
+      "events": 243,
+      "reserveEvents": 241,
+      "payers": 17,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 111,
+        "TopUp": 10,
+        "ChannelClosed": 12,
+        "Settled": 108,
+        "CloseRequested": 2
+      }
     },
     {
       "day": "2026-09-24",
-      "events": 8,
-      "payers": 1,
-      "payees": 1
+      "events": 231,
+      "reserveEvents": 223,
+      "payers": 12,
+      "payees": 3,
+      "byType": {
+        "Settled": 104,
+        "ChannelOpened": 105,
+        "TopUp": 14,
+        "ChannelClosed": 8
+      }
     },
     {
       "day": "2026-09-25",
-      "events": 103,
-      "payers": 3,
-      "payees": 2
+      "events": 295,
+      "reserveEvents": 192,
+      "payers": 16,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 137,
+        "Settled": 86,
+        "TopUp": 12,
+        "ChannelClosed": 60
+      }
     },
     {
       "day": "2026-09-26",
-      "events": 7,
-      "payers": 2,
-      "payees": 2
+      "events": 324,
+      "reserveEvents": 317,
+      "payers": 43,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 132,
+        "Settled": 109,
+        "CloseRequested": 53,
+        "ChannelClosed": 26,
+        "TopUp": 4
+      }
     },
     {
       "day": "2026-09-27",
-      "events": 24,
-      "payers": 2,
-      "payees": 2
+      "events": 305,
+      "reserveEvents": 281,
+      "payers": 60,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 112,
+        "Settled": 102,
+        "CloseRequested": 21,
+        "TopUp": 15,
+        "ChannelClosed": 54,
+        "ChannelExpired": 1
+      }
     },
     {
       "day": "2026-09-28",
-      "events": 8,
-      "payers": 1,
-      "payees": 1
+      "events": 273,
+      "reserveEvents": 265,
+      "payers": 12,
+      "payees": 3,
+      "byType": {
+        "Settled": 80,
+        "ChannelOpened": 113,
+        "TopUp": 43,
+        "ChannelClosed": 37
+      }
     },
     {
       "day": "2026-09-29",
-      "events": 13,
-      "payers": 2,
-      "payees": 2
+      "events": 393,
+      "reserveEvents": 380,
+      "payers": 65,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 134,
+        "Settled": 115,
+        "TopUp": 24,
+        "CloseRequested": 50,
+        "ChannelClosed": 70
+      }
     },
     {
       "day": "2026-09-30",
-      "events": 61,
-      "payers": 2,
-      "payees": 2
+      "events": 289,
+      "reserveEvents": 228,
+      "payers": 13,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 121,
+        "Settled": 67,
+        "TopUp": 39,
+        "ChannelClosed": 62
+      }
     },
     {
       "day": "2026-10-01",
-      "events": 14,
-      "payers": 1,
-      "payees": 1
+      "events": 300,
+      "reserveEvents": 286,
+      "payers": 17,
+      "payees": 74,
+      "byType": {
+        "ChannelOpened": 145,
+        "Settled": 71,
+        "TopUp": 26,
+        "ChannelClosed": 58
+      }
     },
     {
       "day": "2026-10-02",
-      "events": 12,
-      "payers": 1,
-      "payees": 1
+      "events": 158,
+      "reserveEvents": 146,
+      "payers": 13,
+      "payees": 37,
+      "byType": {
+        "Settled": 40,
+        "TopUp": 10,
+        "ChannelOpened": 77,
+        "ChannelClosed": 31
+      }
     },
     {
       "day": "2026-10-03",
-      "events": 8,
-      "payers": 1,
-      "payees": 1
+      "events": 141,
+      "reserveEvents": 133,
+      "payers": 15,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 66,
+        "ChannelClosed": 5,
+        "TopUp": 7,
+        "Settled": 62,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-10-04",
-      "events": 3,
-      "payers": 2,
-      "payees": 1
+      "events": 188,
+      "reserveEvents": 185,
+      "payers": 13,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 78,
+        "Settled": 47,
+        "ChannelClosed": 30,
+        "TopUp": 33
+      }
     },
     {
       "day": "2026-10-05",
-      "events": 3,
-      "payers": 1,
-      "payees": 1
+      "events": 233,
+      "reserveEvents": 230,
+      "payers": 12,
+      "payees": 3,
+      "byType": {
+        "ChannelClosed": 42,
+        "ChannelOpened": 91,
+        "TopUp": 40,
+        "Settled": 58,
+        "CloseRequested": 1,
+        "ChannelExpired": 1
+      }
     },
     {
       "day": "2026-10-06",
-      "events": 5,
-      "payers": 1,
-      "payees": 1
+      "events": 626,
+      "reserveEvents": 621,
+      "payers": 12,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 227,
+        "Settled": 225,
+        "CloseRequested": 171,
+        "TopUp": 1,
+        "ChannelExpired": 1,
+        "ChannelClosed": 1
+      }
+    },
+    {
+      "day": "2026-10-07",
+      "events": 212,
+      "reserveEvents": 212,
+      "payers": 13,
+      "payees": 3,
+      "byType": {
+        "Settled": 81,
+        "ChannelOpened": 80,
+        "TopUp": 9,
+        "ChannelClosed": 6,
+        "CloseRequested": 36
+      }
     },
     {
       "day": "2026-10-08",
-      "events": 42,
-      "payers": 1,
-      "payees": 1
+      "events": 326,
+      "reserveEvents": 284,
+      "payers": 14,
+      "payees": 30,
+      "byType": {
+        "ChannelOpened": 144,
+        "Settled": 80,
+        "ChannelClosed": 62,
+        "CloseRequested": 40
+      }
+    },
+    {
+      "day": "2026-10-09",
+      "events": 299,
+      "reserveEvents": 299,
+      "payers": 11,
+      "payees": 38,
+      "byType": {
+        "ChannelOpened": 126,
+        "Settled": 90,
+        "CloseRequested": 46,
+        "ChannelClosed": 37
+      }
     },
     {
       "day": "2026-10-10",
-      "events": 69,
-      "payers": 1,
-      "payees": 1
+      "events": 326,
+      "reserveEvents": 257,
+      "payers": 13,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 110,
+        "Settled": 64,
+        "CloseRequested": 33,
+        "ChannelExpired": 17,
+        "ChannelClosed": 58,
+        "TopUp": 44
+      }
     },
     {
       "day": "2026-10-11",
-      "events": 17,
-      "payers": 2,
-      "payees": 1
+      "events": 251,
+      "reserveEvents": 234,
+      "payers": 15,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 111,
+        "Settled": 103,
+        "ChannelClosed": 8,
+        "TopUp": 7,
+        "CloseRequested": 22
+      }
     },
     {
       "day": "2026-10-12",
-      "events": 20,
-      "payers": 2,
-      "payees": 2
+      "events": 324,
+      "reserveEvents": 304,
+      "payers": 16,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 140,
+        "TopUp": 22,
+        "Settled": 134,
+        "ChannelClosed": 15,
+        "CloseRequested": 13
+      }
     },
     {
       "day": "2026-10-13",
-      "events": 13,
-      "payers": 1,
-      "payees": 1
+      "events": 293,
+      "reserveEvents": 280,
+      "payers": 12,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 136,
+        "Settled": 138,
+        "TopUp": 10,
+        "CloseRequested": 8,
+        "ChannelClosed": 1
+      }
     },
     {
       "day": "2026-10-14",
-      "events": 13,
-      "payers": 2,
-      "payees": 1
+      "events": 471,
+      "reserveEvents": 458,
+      "payers": 68,
+      "payees": 6,
+      "byType": {
+        "Settled": 208,
+        "ChannelOpened": 213,
+        "CloseRequested": 32,
+        "ChannelClosed": 11,
+        "TopUp": 7
+      }
     },
     {
       "day": "2026-10-15",
-      "events": 130,
-      "payers": 2,
-      "payees": 1
+      "events": 632,
+      "reserveEvents": 502,
+      "payers": 67,
+      "payees": 5,
+      "byType": {
+        "Settled": 322,
+        "ChannelOpened": 214,
+        "TopUp": 10,
+        "CloseRequested": 21,
+        "ChannelClosed": 65
+      }
     },
     {
       "day": "2026-10-16",
-      "events": 43,
-      "payers": 3,
-      "payees": 1
+      "events": 483,
+      "reserveEvents": 440,
+      "payers": 17,
+      "payees": 5,
+      "byType": {
+        "Settled": 186,
+        "ChannelOpened": 184,
+        "ChannelClosed": 15,
+        "CloseRequested": 80,
+        "TopUp": 8,
+        "ChannelExpired": 10
+      }
     },
     {
       "day": "2026-10-17",
-      "events": 3,
-      "payers": 1,
-      "payees": 1
+      "events": 202,
+      "reserveEvents": 199,
+      "payers": 10,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 97,
+        "Settled": 102,
+        "TopUp": 3
+      }
     },
     {
       "day": "2026-10-18",
-      "events": 3,
-      "payers": 1,
-      "payees": 1
+      "events": 342,
+      "reserveEvents": 339,
+      "payers": 14,
+      "payees": 5,
+      "byType": {
+        "Settled": 160,
+        "ChannelOpened": 153,
+        "ChannelClosed": 5,
+        "TopUp": 3,
+        "CloseRequested": 21
+      }
     },
     {
       "day": "2026-10-19",
-      "events": 2,
-      "payers": 1,
-      "payees": 1
+      "events": 460,
+      "reserveEvents": 458,
+      "payers": 22,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 154,
+        "Settled": 216,
+        "ChannelClosed": 4,
+        "TopUp": 73,
+        "CloseRequested": 13
+      }
     },
     {
       "day": "2026-10-20",
-      "events": 203,
-      "payers": 2,
-      "payees": 1
+      "events": 1007,
+      "reserveEvents": 804,
+      "payers": 133,
+      "payees": 5,
+      "byType": {
+        "Settled": 391,
+        "ChannelOpened": 295,
+        "TopUp": 101,
+        "CloseRequested": 77,
+        "ChannelClosed": 139,
+        "ChannelExpired": 4
+      }
     },
     {
       "day": "2026-10-21",
-      "events": 526,
-      "payers": 3,
-      "payees": 2
+      "events": 1359,
+      "reserveEvents": 833,
+      "payers": 79,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 499,
+        "TopUp": 233,
+        "Settled": 327,
+        "ChannelClosed": 269,
+        "CloseRequested": 31
+      }
     },
     {
       "day": "2026-10-22",
-      "events": 538,
-      "payers": 2,
-      "payees": 1
+      "events": 1032,
+      "reserveEvents": 494,
+      "payers": 26,
+      "payees": 6,
+      "byType": {
+        "Settled": 214,
+        "ChannelOpened": 503,
+        "TopUp": 8,
+        "ChannelClosed": 270,
+        "CloseRequested": 37
+      }
     },
     {
       "day": "2026-10-23",
-      "events": 201,
-      "payers": 2,
-      "payees": 1
+      "events": 810,
+      "reserveEvents": 609,
+      "payers": 24,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 287,
+        "TopUp": 70,
+        "Settled": 200,
+        "ChannelClosed": 161,
+        "CloseRequested": 92
+      }
     },
     {
       "day": "2026-10-24",
-      "events": 97,
-      "payers": 4,
-      "payees": 2
+      "events": 381,
+      "reserveEvents": 284,
+      "payers": 18,
+      "payees": 6,
+      "byType": {
+        "Settled": 146,
+        "ChannelOpened": 144,
+        "TopUp": 44,
+        "ChannelClosed": 47
+      }
     },
     {
       "day": "2026-10-25",
-      "events": 53,
-      "payers": 3,
-      "payees": 2
+      "events": 323,
+      "reserveEvents": 270,
+      "payers": 16,
+      "payees": 5,
+      "byType": {
+        "Settled": 133,
+        "ChannelOpened": 119,
+        "TopUp": 43,
+        "ChannelClosed": 28
+      }
     },
     {
       "day": "2026-10-26",
-      "events": 21,
-      "payers": 2,
-      "payees": 1
+      "events": 310,
+      "reserveEvents": 289,
+      "payers": 17,
+      "payees": 5,
+      "byType": {
+        "Settled": 128,
+        "ChannelOpened": 110,
+        "ChannelClosed": 28,
+        "TopUp": 44
+      }
     },
     {
       "day": "2026-10-27",
-      "events": 78,
-      "payers": 2,
-      "payees": 1
+      "events": 398,
+      "reserveEvents": 320,
+      "payers": 16,
+      "payees": 18,
+      "byType": {
+        "ChannelClosed": 66,
+        "ChannelOpened": 164,
+        "Settled": 119,
+        "TopUp": 49
+      }
     },
     {
       "day": "2026-10-28",
-      "events": 9,
-      "payers": 2,
-      "payees": 2
+      "events": 296,
+      "reserveEvents": 287,
+      "payers": 19,
+      "payees": 6,
+      "byType": {
+        "ChannelClosed": 9,
+        "ChannelOpened": 101,
+        "Settled": 140,
+        "TopUp": 45,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-10-29",
-      "events": 67,
-      "payers": 4,
-      "payees": 2
+      "events": 372,
+      "reserveEvents": 305,
+      "payers": 21,
+      "payees": 6,
+      "byType": {
+        "Settled": 137,
+        "TopUp": 56,
+        "ChannelClosed": 44,
+        "ChannelOpened": 132,
+        "CloseRequested": 3
+      }
     },
     {
       "day": "2026-10-30",
-      "events": 5,
-      "payers": 2,
-      "payees": 2
+      "events": 503,
+      "reserveEvents": 498,
+      "payers": 20,
+      "payees": 7,
+      "byType": {
+        "CloseRequested": 98,
+        "ChannelClosed": 80,
+        "ChannelOpened": 142,
+        "Settled": 135,
+        "TopUp": 48
+      }
     },
     {
       "day": "2026-10-31",
-      "events": 9,
-      "payers": 1,
-      "payees": 1
+      "events": 560,
+      "reserveEvents": 551,
+      "payers": 37,
+      "payees": 9,
+      "byType": {
+        "TopUp": 93,
+        "ChannelOpened": 149,
+        "ChannelClosed": 99,
+        "CloseRequested": 65,
+        "Settled": 154
+      }
     },
     {
       "day": "2026-11-01",
-      "events": 8,
-      "payers": 1,
-      "payees": 1
+      "events": 355,
+      "reserveEvents": 347,
+      "payers": 16,
+      "payees": 6,
+      "byType": {
+        "TopUp": 119,
+        "Settled": 152,
+        "ChannelOpened": 63,
+        "ChannelClosed": 13,
+        "CloseRequested": 8
+      }
     },
     {
       "day": "2026-11-02",
-      "events": 15,
-      "payers": 2,
-      "payees": 1
+      "events": 576,
+      "reserveEvents": 561,
+      "payers": 69,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 130,
+        "TopUp": 119,
+        "Settled": 185,
+        "CloseRequested": 69,
+        "ChannelClosed": 73
+      }
     },
     {
       "day": "2026-11-03",
-      "events": 5,
-      "payers": 1,
-      "payees": 1
+      "events": 380,
+      "reserveEvents": 375,
+      "payers": 24,
+      "payees": 5,
+      "byType": {
+        "Settled": 176,
+        "ChannelOpened": 77,
+        "TopUp": 119,
+        "CloseRequested": 2,
+        "ChannelClosed": 6
+      }
     },
     {
       "day": "2026-11-04",
-      "events": 2,
-      "payers": 1,
-      "payees": 1
+      "events": 504,
+      "reserveEvents": 502,
+      "payers": 38,
+      "payees": 7,
+      "byType": {
+        "Settled": 186,
+        "TopUp": 169,
+        "ChannelOpened": 109,
+        "CloseRequested": 11,
+        "ChannelClosed": 29
+      }
     },
     {
       "day": "2026-11-05",
-      "events": 3,
-      "payers": 1,
-      "payees": 1
+      "events": 440,
+      "reserveEvents": 437,
+      "payers": 37,
+      "payees": 7,
+      "byType": {
+        "Settled": 154,
+        "TopUp": 175,
+        "ChannelOpened": 77,
+        "CloseRequested": 13,
+        "ChannelClosed": 21
+      }
     },
     {
       "day": "2026-11-06",
-      "events": 8,
-      "payers": 1,
-      "payees": 1
+      "events": 626,
+      "reserveEvents": 618,
+      "payers": 84,
+      "payees": 8,
+      "byType": {
+        "Settled": 210,
+        "ChannelOpened": 121,
+        "TopUp": 144,
+        "ChannelClosed": 89,
+        "CloseRequested": 62
+      }
     },
     {
       "day": "2026-11-07",
-      "events": 21,
-      "payers": 2,
-      "payees": 1
+      "events": 346,
+      "reserveEvents": 325,
+      "payers": 27,
+      "payees": 8,
+      "byType": {
+        "Settled": 83,
+        "ChannelClosed": 76,
+        "ChannelOpened": 85,
+        "TopUp": 44,
+        "CloseRequested": 58
+      }
     },
     {
       "day": "2026-11-08",
-      "events": 19,
-      "payers": 2,
-      "payees": 2
+      "events": 344,
+      "reserveEvents": 325,
+      "payers": 12,
+      "payees": 7,
+      "byType": {
+        "Settled": 75,
+        "CloseRequested": 55,
+        "ChannelOpened": 75,
+        "ChannelClosed": 62,
+        "TopUp": 77
+      }
     },
     {
       "day": "2026-11-09",
-      "events": 44,
-      "payers": 3,
-      "payees": 2
+      "events": 185,
+      "reserveEvents": 141,
+      "payers": 16,
+      "payees": 11,
+      "byType": {
+        "Settled": 40,
+        "TopUp": 38,
+        "ChannelOpened": 49,
+        "ChannelClosed": 48,
+        "CloseRequested": 9,
+        "ChannelExpired": 1
+      }
     },
     {
       "day": "2026-11-10",
-      "events": 10,
-      "payers": 3,
-      "payees": 1
+      "events": 227,
+      "reserveEvents": 217,
+      "payers": 17,
+      "payees": 9,
+      "byType": {
+        "ChannelOpened": 71,
+        "TopUp": 36,
+        "Settled": 46,
+        "ChannelClosed": 64,
+        "CloseRequested": 10
+      }
     },
     {
       "day": "2026-11-11",
-      "events": 4,
-      "payers": 1,
-      "payees": 1
+      "events": 406,
+      "reserveEvents": 402,
+      "payers": 16,
+      "payees": 8,
+      "byType": {
+        "Settled": 111,
+        "TopUp": 222,
+        "ChannelOpened": 38,
+        "ChannelClosed": 29,
+        "CloseRequested": 6
+      }
     },
     {
       "day": "2026-11-12",
-      "events": 91,
-      "payers": 2,
-      "payees": 2
+      "events": 348,
+      "reserveEvents": 257,
+      "payers": 13,
+      "payees": 7,
+      "byType": {
+        "Settled": 41,
+        "ChannelOpened": 81,
+        "ChannelClosed": 70,
+        "TopUp": 153,
+        "CloseRequested": 3
+      }
     },
     {
       "day": "2026-11-13",
-      "events": 71,
-      "payers": 3,
-      "payees": 2
+      "events": 233,
+      "reserveEvents": 162,
+      "payers": 14,
+      "payees": 9,
+      "byType": {
+        "TopUp": 116,
+        "Settled": 18,
+        "ChannelOpened": 56,
+        "ChannelClosed": 42,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-11-14",
-      "events": 1,
-      "payers": 1,
-      "payees": 1
+      "events": 233,
+      "reserveEvents": 232,
+      "payers": 19,
+      "payees": 5,
+      "byType": {
+        "TopUp": 72,
+        "ChannelOpened": 71,
+        "Settled": 81,
+        "CloseRequested": 2,
+        "ChannelClosed": 7
+      }
     },
     {
       "day": "2026-11-15",
-      "events": 34,
-      "payers": 2,
-      "payees": 2
+      "events": 168,
+      "reserveEvents": 134,
+      "payers": 18,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 73,
+        "ChannelClosed": 64,
+        "Settled": 15,
+        "TopUp": 16
+      }
     },
     {
       "day": "2026-11-16",
-      "events": 15,
-      "payers": 1,
-      "payees": 1
+      "events": 78,
+      "reserveEvents": 63,
+      "payers": 11,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 21,
+        "TopUp": 20,
+        "Settled": 20,
+        "ChannelClosed": 17
+      }
     },
     {
       "day": "2026-11-17",
-      "events": 5,
-      "payers": 1,
-      "payees": 1
+      "events": 83,
+      "reserveEvents": 78,
+      "payers": 8,
+      "payees": 5,
+      "byType": {
+        "Settled": 9,
+        "TopUp": 38,
+        "ChannelOpened": 19,
+        "ChannelClosed": 16,
+        "CloseRequested": 1
+      }
     },
     {
       "day": "2026-11-18",
-      "events": 5,
-      "payers": 1,
-      "payees": 1
+      "events": 42,
+      "reserveEvents": 37,
+      "payers": 7,
+      "payees": 6,
+      "byType": {
+        "ChannelOpened": 15,
+        "ChannelClosed": 13,
+        "CloseRequested": 3,
+        "TopUp": 8,
+        "Settled": 3
+      }
     },
     {
       "day": "2026-11-19",
-      "events": 2,
-      "payers": 1,
-      "payees": 1
+      "events": 137,
+      "reserveEvents": 135,
+      "payers": 8,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 10,
+        "TopUp": 8,
+        "Settled": 9,
+        "ChannelClosed": 59,
+        "CloseRequested": 51
+      }
+    },
+    {
+      "day": "2026-11-20",
+      "events": 40,
+      "reserveEvents": 40,
+      "payers": 4,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 10,
+        "Settled": 11,
+        "ChannelClosed": 10,
+        "TopUp": 8,
+        "CloseRequested": 1
+      }
+    },
+    {
+      "day": "2026-11-21",
+      "events": 64,
+      "reserveEvents": 64,
+      "payers": 9,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 20,
+        "Settled": 32,
+        "ChannelClosed": 12
+      }
+    },
+    {
+      "day": "2026-11-22",
+      "events": 51,
+      "reserveEvents": 51,
+      "payers": 4,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 11,
+        "ChannelClosed": 9,
+        "Settled": 20,
+        "TopUp": 11
+      }
+    },
+    {
+      "day": "2026-11-23",
+      "events": 56,
+      "reserveEvents": 56,
+      "payers": 7,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 17,
+        "ChannelClosed": 12,
+        "TopUp": 21,
+        "Settled": 4,
+        "CloseRequested": 2
+      }
+    },
+    {
+      "day": "2026-11-24",
+      "events": 54,
+      "reserveEvents": 54,
+      "payers": 4,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 8,
+        "ChannelClosed": 9,
+        "Settled": 15,
+        "TopUp": 22
+      }
+    },
+    {
+      "day": "2026-11-25",
+      "events": 61,
+      "reserveEvents": 61,
+      "payers": 5,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 16,
+        "Settled": 16,
+        "ChannelClosed": 11,
+        "TopUp": 18
+      }
+    },
+    {
+      "day": "2026-11-26",
+      "events": 396,
+      "reserveEvents": 396,
+      "payers": 6,
+      "payees": 1,
+      "byType": {
+        "ChannelClosed": 34,
+        "ChannelOpened": 52,
+        "Settled": 68,
+        "TopUp": 242
+      }
+    },
+    {
+      "day": "2026-11-27",
+      "events": 111,
+      "reserveEvents": 111,
+      "payers": 10,
+      "payees": 2,
+      "byType": {
+        "ChannelClosed": 13,
+        "ChannelOpened": 18,
+        "TopUp": 49,
+        "Settled": 31
+      }
     },
     {
       "day": "2026-11-28",
-      "events": 18,
-      "payers": 1,
-      "payees": 1
+      "events": 269,
+      "reserveEvents": 251,
+      "payers": 9,
+      "payees": 5,
+      "byType": {
+        "ChannelClosed": 35,
+        "Settled": 73,
+        "ChannelOpened": 37,
+        "CloseRequested": 6,
+        "ChannelExpired": 6,
+        "TopUp": 112
+      }
+    },
+    {
+      "day": "2026-11-29",
+      "events": 57,
+      "reserveEvents": 57,
+      "payers": 5,
+      "payees": 5,
+      "byType": {
+        "ChannelClosed": 12,
+        "Settled": 30,
+        "ChannelOpened": 13,
+        "TopUp": 2
+      }
     },
     {
       "day": "2026-11-30",
-      "events": 3,
-      "payers": 1,
-      "payees": 1
+      "events": 783,
+      "reserveEvents": 780,
+      "payers": 9,
+      "payees": 3,
+      "byType": {
+        "ChannelClosed": 149,
+        "ChannelOpened": 173,
+        "TopUp": 317,
+        "Settled": 140,
+        "CloseRequested": 3,
+        "ChannelExpired": 1
+      }
     },
     {
       "day": "2026-12-01",
-      "events": 5,
-      "payers": 1,
-      "payees": 1
+      "events": 259,
+      "reserveEvents": 254,
+      "payers": 6,
+      "payees": 2,
+      "byType": {
+        "ChannelClosed": 8,
+        "ChannelOpened": 16,
+        "Settled": 15,
+        "CloseRequested": 3,
+        "ChannelExpired": 1,
+        "TopUp": 216
+      }
     },
     {
       "day": "2026-12-02",
-      "events": 4,
-      "payers": 1,
-      "payees": 1
+      "events": 293,
+      "reserveEvents": 289,
+      "payers": 16,
+      "payees": 4,
+      "byType": {
+        "ChannelClosed": 16,
+        "ChannelOpened": 25,
+        "Settled": 149,
+        "TopUp": 101,
+        "ChannelExpired": 2
+      }
+    },
+    {
+      "day": "2026-12-03",
+      "events": 1019,
+      "reserveEvents": 1019,
+      "payers": 13,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 400,
+        "Settled": 160,
+        "TopUp": 105,
+        "ChannelClosed": 354
+      }
+    },
+    {
+      "day": "2026-12-04",
+      "events": 1835,
+      "reserveEvents": 1835,
+      "payers": 8,
+      "payees": 4,
+      "byType": {
+        "ChannelClosed": 731,
+        "ChannelOpened": 748,
+        "Settled": 244,
+        "TopUp": 112
+      }
+    },
+    {
+      "day": "2026-12-05",
+      "events": 66,
+      "reserveEvents": 66,
+      "payers": 17,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 27,
+        "Settled": 37,
+        "CloseRequested": 1,
+        "ChannelClosed": 1
+      }
+    },
+    {
+      "day": "2026-12-06",
+      "events": 44,
+      "reserveEvents": 44,
+      "payers": 5,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 20,
+        "Settled": 16,
+        "CloseRequested": 2,
+        "ChannelClosed": 6
+      }
     },
     {
       "day": "2026-12-07",
-      "events": 11,
-      "payers": 1,
-      "payees": 1
+      "events": 343,
+      "reserveEvents": 332,
+      "payers": 8,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 41,
+        "Settled": 151,
+        "ChannelClosed": 23,
+        "TopUp": 128
+      }
+    },
+    {
+      "day": "2026-12-08",
+      "events": 97,
+      "reserveEvents": 97,
+      "payers": 10,
+      "payees": 1,
+      "byType": {
+        "ChannelOpened": 14,
+        "Settled": 25,
+        "TopUp": 58
+      }
     },
     {
       "day": "2026-12-09",
+      "events": 105,
+      "reserveEvents": 79,
+      "payers": 8,
+      "payees": 5,
+      "byType": {
+        "ChannelOpened": 28,
+        "Settled": 22,
+        "ChannelClosed": 8,
+        "CloseRequested": 7,
+        "ChannelExpired": 6,
+        "TopUp": 34
+      }
+    },
+    {
+      "day": "2026-12-10",
+      "events": 95,
+      "reserveEvents": 95,
+      "payers": 4,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 43,
+        "Settled": 15,
+        "TopUp": 2,
+        "ChannelClosed": 30,
+        "CloseRequested": 5
+      }
+    },
+    {
+      "day": "2026-12-11",
+      "events": 90,
+      "reserveEvents": 90,
+      "payers": 12,
+      "payees": 16,
+      "byType": {
+        "ChannelOpened": 41,
+        "Settled": 25,
+        "ChannelClosed": 23,
+        "TopUp": 1
+      }
+    },
+    {
+      "day": "2026-12-12",
+      "events": 64,
+      "reserveEvents": 64,
+      "payers": 19,
+      "payees": 1,
+      "byType": {
+        "ChannelOpened": 25,
+        "TopUp": 6,
+        "ChannelClosed": 7,
+        "Settled": 26
+      }
+    },
+    {
+      "day": "2026-12-13",
+      "events": 39,
+      "reserveEvents": 39,
+      "payers": 5,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 16,
+        "Settled": 14,
+        "TopUp": 5,
+        "ChannelClosed": 4
+      }
+    },
+    {
+      "day": "2026-12-14",
+      "events": 50,
+      "reserveEvents": 50,
+      "payers": 15,
+      "payees": 1,
+      "byType": {
+        "ChannelOpened": 17,
+        "Settled": 27,
+        "TopUp": 3,
+        "ChannelClosed": 3
+      }
+    },
+    {
+      "day": "2026-12-15",
       "events": 26,
-      "payers": 1,
-      "payees": 1
+      "reserveEvents": 26,
+      "payers": 4,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 13,
+        "Settled": 10,
+        "ChannelClosed": 2,
+        "TopUp": 1
+      }
+    },
+    {
+      "day": "2026-12-16",
+      "events": 39,
+      "reserveEvents": 39,
+      "payers": 2,
+      "payees": 1,
+      "byType": {
+        "ChannelOpened": 18,
+        "Settled": 15,
+        "TopUp": 3,
+        "ChannelClosed": 3
+      }
+    },
+    {
+      "day": "2026-12-17",
+      "events": 38,
+      "reserveEvents": 38,
+      "payers": 4,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 18,
+        "Settled": 13,
+        "TopUp": 3,
+        "ChannelClosed": 4
+      }
+    },
+    {
+      "day": "2026-12-18",
+      "events": 120,
+      "reserveEvents": 120,
+      "payers": 6,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 26,
+        "TopUp": 53,
+        "ChannelClosed": 4,
+        "Settled": 37
+      }
+    },
+    {
+      "day": "2026-12-19",
+      "events": 153,
+      "reserveEvents": 153,
+      "payers": 10,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 20,
+        "ChannelClosed": 3,
+        "Settled": 61,
+        "TopUp": 69
+      }
     },
     {
       "day": "2026-12-20",
-      "events": 2,
-      "payers": 1,
-      "payees": 1
+      "events": 82,
+      "reserveEvents": 80,
+      "payers": 4,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 69,
+        "Settled": 11,
+        "ChannelClosed": 2
+      }
+    },
+    {
+      "day": "2026-12-21",
+      "events": 34,
+      "reserveEvents": 34,
+      "payers": 2,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 17,
+        "ChannelClosed": 3,
+        "Settled": 14
+      }
+    },
+    {
+      "day": "2026-12-22",
+      "events": 1724,
+      "reserveEvents": 1724,
+      "payers": 8,
+      "payees": 3,
+      "byType": {
+        "ChannelOpened": 27,
+        "Settled": 159,
+        "ChannelClosed": 9,
+        "TopUp": 1529
+      }
+    },
+    {
+      "day": "2026-12-23",
+      "events": 278,
+      "reserveEvents": 278,
+      "payers": 22,
+      "payees": 3,
+      "byType": {
+        "TopUp": 198,
+        "ChannelOpened": 21,
+        "Settled": 57,
+        "ChannelClosed": 2
+      }
+    },
+    {
+      "day": "2026-12-24",
+      "events": 457,
+      "reserveEvents": 457,
+      "payers": 5,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 25,
+        "Settled": 29,
+        "TopUp": 397,
+        "ChannelClosed": 6
+      }
+    },
+    {
+      "day": "2026-12-25",
+      "events": 255,
+      "reserveEvents": 255,
+      "payers": 5,
+      "payees": 4,
+      "byType": {
+        "ChannelOpened": 18,
+        "Settled": 20,
+        "TopUp": 215,
+        "ChannelClosed": 2
+      }
+    },
+    {
+      "day": "2026-12-26",
+      "events": 167,
+      "reserveEvents": 167,
+      "payers": 6,
+      "payees": 3,
+      "byType": {
+        "TopUp": 129,
+        "ChannelOpened": 17,
+        "Settled": 18,
+        "ChannelClosed": 3
+      }
+    },
+    {
+      "day": "2026-12-27",
+      "events": 381,
+      "reserveEvents": 381,
+      "payers": 7,
+      "payees": 4,
+      "byType": {
+        "TopUp": 278,
+        "ChannelOpened": 49,
+        "Settled": 24,
+        "ChannelClosed": 30
+      }
+    },
+    {
+      "day": "2026-12-28",
+      "events": 544,
+      "reserveEvents": 544,
+      "payers": 5,
+      "payees": 3,
+      "byType": {
+        "TopUp": 414,
+        "ChannelOpened": 63,
+        "Settled": 19,
+        "ChannelClosed": 48
+      }
     }
   ],
   "coverage": {
     "chain": 4217,
-    "contract": "0x33b901018174ddabe4841042ab76ba85d4e24f25",
+    "version": "stream-and-reserve-v1",
+    "emitters": {
+      "0x33b901018174ddabe4841042ab76ba85d4e24f25": 48681,
+      "0x4d50500000000000000000000000000000000000": 521644
+    },
     "firstBlock": "9764000",
-    "headBlock": "56003964",
-    "headTs": 1798429980,
-    "from": "2026-11-23",
+    "headBlock": "56060321",
+    "headTs": 1798460179,
+    "from": "2026-03-18",
     "through": "2026-12-27",
-    "logs": 48681
+    "logs": 570325,
+    "headHash": "0x3867f32d4757f3dc1b387af949bdca9981250da4a52b8edda9d63528f1c5a152",
+    "excludedCommitments": 0,
+    "activeChannels7d": 203
   }
 }
