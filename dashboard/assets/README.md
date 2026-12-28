@@ -27,7 +27,7 @@ the reporting organization. Source links are in `dashboard/disclosures.json`.
 
 ## Citations added December 2026
 
-- Coinbase Institutional, the two wordmarks from the cover of [2027 Crypto Market Outlook](https://assets.ctfassets.net/k3n74unfin40/4DwPYtLxv44fhM53aaiYF2/4cfb0877b5e3506d76fb2132d4c67806/CB_CryptoMarketOutlook_2027.pdf), stacked in monochrome for small screens. Chart 13 on page 19 credits AgentEconomy and Coinbase.
+- Coinbase Institutional, the two wordmarks from the cover of [2027 Crypto Market Outlook](https://assets.ctfassets.net/k3n74unfin40/4DwPYtLxv44fhM53aaiYF2/4cfb0877b5e3506d76fb2132d4c67806/CB_CryptoMarketOutlook_2027.pdf), stacked for small screens in Coinbase blue on light surfaces and white on dark surfaces. Chart 13 on page 19 credits AgentEconomy and Coinbase.
 - Rothschild & Co Asset Management, [official masthead](https://am.eu.rothschildandco.com/img/logo.svg) from the [article citing ERC-8004 in footnote 8](https://am.eu.rothschildandco.com/en/news/blockchain-cryptography-under-scrutiny-adoption-accelerating/).
 - Sygnum, [vector wordmark](https://wp.logos-download.com/wp-content/uploads/2023/02/Sygnum_Digital_Banking_Logo.svg) framed to the visible artwork and compared with the [joint release with PKB](https://www.pkb.ch/wp-content/uploads/2024/03/20230312_PKB-SYGNUM-Press-Release_EN-1.pdf).
 - Weiss Ratings, [official masthead](https://cdn.weissratings.com/website/media/production/logos/logo.svg?rv=2026.12.18.0854).

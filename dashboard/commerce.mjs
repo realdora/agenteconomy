@@ -21,8 +21,7 @@ export function commercePage(sa,chart,esc){
     <div><small>${esc(e.type)} · ${esc(e.period)}</small><p>${esc(e.fact)}</p><p>${esc(e.limit)}</p>
     <a target="_blank" rel="noopener noreferrer" href="${esc(e.url)}">Read the announcement ${icon('open',14)}</a></div>
   </details>`).join('')
-  return `<p class="subtitle">Track commerce standards on the web and see what companies have reported.</p>
-   ${fields.length?chart('Domains by standard','Cloudflare Radar · Weekly scans · A domain can expose more than one standard.',data,{fields,ranges:['8W','16W','ALL'],def:'ALL',line:true})+radarCredit:''}
+  return `${fields.length?chart('Domains by standard','Cloudflare Radar · Weekly scans · A domain can expose more than one standard.',data,{fields,ranges:['8W','16W','ALL'],def:'ALL',line:true})+radarCredit:''}
    <section class="news-list"><div class="section-title"><h2>Company disclosures</h2>
    <select aria-label="Filter by company" id="company"><option value="">All companies</option>${[...new Set(disclosures.map(e=>e.company))].sort().map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
    <p class="chart-sub">Dated announcements · Figures cover different periods and can’t be added together.</p>

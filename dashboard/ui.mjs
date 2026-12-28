@@ -58,18 +58,19 @@ const newsPanel = `<aside id="whats-new" data-version="edition-research-1222" ar
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div class="news-entries">
     <button type="button" class="support-pin" data-creator aria-haspopup="dialog" aria-controls="creator"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+    <a href="/#latest-readings"><strong>Four trends in Overview</strong><span>Switch between x402, ERC-8004, Virtuals ACP and Tempo MPP without leaving the page.</span></a>
+    <a href="/agent-supply"><strong>Agents and tools, counted separately</strong><span>Check each source’s date and see how x402 listings are distributed across domains.</span></a>
     <a href="${website}/citations"><strong>Who cites our data?</strong><span>Find our data in the 2027 outlooks from Coinbase Institutional and Sygnum Bank, alongside reporting and tools.</span></a>
     <a href="${website}/research"><strong>Two revised studies on AI shopping</strong><span>See why an AI-assisted sale can look like a click, and how AI shapes what people buy before they reach checkout.</span></a>
     <a href="${website}/data/usage-v1"><strong>Check the terms before you reuse data</strong><span>See which license or terms apply to each source. Cloudflare Radar data carries a non-commercial license.</span></a>
     <a href="/virtuals-acp"><strong>Current figures and historical data</strong><span>Check the last Bazaar refresh, see which Virtuals totals are historical and review past ERC-8004 differences.</span></a>
-    <a href="${website}/#overview"><strong>A roomier mobile menu</strong><span>Tap anywhere on a row to open a section. On short landscape screens, the menu fits in two columns.</span></a>
     <a href="${website}/research/ucp-adoption"><strong>Why an AI-assisted sale can look like a click</strong><span>The Universal Commerce Protocol (UCP) lets shoppers fill a cart on Google and pay on a store’s website. Google’s cart transfer report can’t tell a sale from an abandoned cart.</span></a>
-    <a href="${website}/stats"><strong>Explore the new Stats directory</strong><span>Find a question, switch between charts and tables, and check the sources.</span></a>
+    <a href="${website}/stats"><strong>Explore the new Stats directory</strong></a>
     <a href="${website}/data#mcp"><strong>Ask an AI assistant about the data</strong><span>Set up ChatGPT, Claude or Gemini to check figures and find the sources behind them.</span></a>
     <a href="${website}/reports/2026-11"><strong>Share November’s findings</strong><span>The new share card pairs payment and registration trends with Visa’s issuer figures.</span></a>
     <a href="/agent-supply"><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
     <a href="/x402#activity"><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>
-    <a href="${website}/learn"><strong>Learn</strong><span>Explore the full collection of guides and research behind our homepage picks.</span></a>
+    <a href="${website}/learn"><strong>Learn</strong></a>
     <a href="${website}/research/who-checked-out"><strong>How AI shapes what we buy</strong><span>Why shoppers switch brands even when they place the order themselves.</span></a>
     <a href="/x402#activity"><strong>Embed &amp; cite charts</strong><span>Share a chart that updates with the dashboard or keep a fixed copy.</span></a>
     <a href="${website}/stats/what-is-the-agent-economy"><strong>What is the agent economy?</strong><span>Follow an agent from finding a service to paying for it, with links to the data behind each step.</span></a>
@@ -88,12 +89,15 @@ const newsPanel = `<aside id="whats-new" data-version="edition-research-1222" ar
 const logo = `<a class="logo" href="${website}/" aria-label="Agent Economy home"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/transfer-light-static.svg"><img src="/assets/transfer-light.svg" alt="agenteconomy.to" width="1000" height="156"></picture></a>`
 export function page(slug, title, content, nav, analytics, date, subtitle) {
   const overview=slug==='index'
+  const supply=slug==='agent-supply'
+  const extraCSS=overview||supply ? asset('readings.css')+asset(overview?'overview.css':'supply.css') : ''
   const group=nav.find(g=>g.items.some(([s])=>s===slug))
   return `<!doctype html><html lang="en" data-dark-mark="${wordmark('dark')}" data-light-mark="${wordmark('light')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">
 <link rel="icon" href="/assets/agent.svg"><link rel="canonical" href="https://dashboard.agenteconomy.to/${overview?'':slug}">
-<script>try{if(localStorage.getItem('ae.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<meta name="theme-color" content="#faf8f4">
+<script>${asset('theme.js')}</script>
 <meta name="description" content="${(subtitle || title+' · AgentEconomy figures, sources and coverage.').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}">
-<title>${title} · Agent Economy Dashboard</title><style>${CSS}</style>${analytics}</head><body>
+<title>${title} · Agent Economy Dashboard</title><style>${CSS}${extraCSS}</style>${analytics}</head><body>
 <a class="skip" href="#main">Skip to data</a><div class="scrim"></div>
 <aside class="side" id="sidebar"><div class="brand">${logo}<button class="close" aria-label="Close navigation">${icon('close')}</button></div>
 <nav class="nav" aria-label="Dashboard">
@@ -135,11 +139,18 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
       <img src="/assets/eco.svg" alt="Eco" width="67" height="22">
     </a>
   </div>
-</section><button class="theme-switch" role="switch" aria-checked="false">${icon('moon',17)} Dark mode<i></i></button></aside>
-<div class="topbar"><button class="burger" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">${icon('menu',21)}</button>${newsButton}${logo}</div>
+</section><button class="theme-switch" data-theme-toggle role="switch" aria-checked="false">${icon('moon',17)} Dark mode<i></i></button></aside>
+<div class="topbar"><button class="burger" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">${icon('menu',21)}</button><button type="button" class="theme-quick" data-theme-toggle>
+        <span class="to-dark">Switch to dark mode</span>
+        <span class="to-light">Switch to light mode</span>
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path class="to-dark" d="M20.5 14.4A9 9 0 0 1 9.6 3.5a8.8 8.8 0 1 0 10.9 10.9Z" />
+          <path class="to-light" d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+        </svg>
+      </button>${newsButton}${logo}</div>
 <main id="main" class="main">
 <header class="pagebar"><div>${group.group?`<a class="crumb" href="/">Overview ${icon('next',12)} ${group.group}</a>`:''}<h1>${protocolMark(slug)}${overview?'Overview':title}</h1></div>
-<div class="tools"><span class="stamp"><span class="dot"></span>Updated ${date}</span>${newsButton}
+<div class="tools"><span class="stamp">${supply?'Dates in UTC':'<span class="dot"></span>Updated '+date}</span>${newsButton}
 <button id="submit-source" class="submit-source" aria-haspopup="dialog" aria-controls="suggest" aria-label="Submit a source" data-open="suggest">${icon("plus",15)} Submit<span> a source</span></button></div></header>
 ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}
 ${content}
@@ -148,7 +159,7 @@ ${content}
 </main>${newsPanel}${creatorPanel}
 <dialog id="suggest" aria-labelledby="suggest-heading" aria-describedby="suggest-copy">
  <div class="dialog-top"><h2 id="suggest-heading" tabindex="-1" autofocus>Submit a source</h2><button aria-label="Close" data-close>${icon('close',19)}</button></div>
- <p id="suggest-copy">Suggest a dataset, report or protocol. A name is enough.</p>
+ <p id="suggest-copy">Only the source name is required.</p>
  <form method="dialog" novalidate>
   <div class="source-fields">
    <label>Source name<input name="source" placeholder="e.g. Visa Intelligent Commerce" required maxlength="120" autocomplete="off"></label>
@@ -184,5 +195,6 @@ ${content}
  <form><div class="dialog-top"><h2 id="dates-heading">Date range</h2><button type="button" aria-label="Close" data-close>${icon('close')}</button></div>
  <label>From<input type="date" name="start" required></label><label>Through<input type="date" name="end" required></label>
  <div class="action-row"><button>Apply range</button><button type="button" data-close>Cancel</button></div></form>
-</dialog><script>${JS}</script><script src="/assets/creator.js" integrity="${creatorIntegrity}"></script></body></html>`
+</dialog><script>${JS}
+${overview?asset('readings.js'):''}</script><script src="/assets/creator.js" integrity="${creatorIntegrity}"></script></body></html>`
 }

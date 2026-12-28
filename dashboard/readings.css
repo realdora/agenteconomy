@@ -1,0 +1,45 @@
+/* Shared spacing on the two multi-source views. */
+:root{--quiet:#575e55;--wash:#e8f1e9;--rule:#c9ccc2;--tint:#d3e6dc}
+:root[data-theme=dark]{--quiet:#b0beb6;--wash:#142c24;--rule:#40574b;--tint:#365449}
+.main{container-type:inline-size}
+.main .pagebar{border-bottom:2px solid var(--ink);margin:0}
+.pagebar h1{letter-spacing:-.04em;font-size:clamp(26px,2.25vw,34px);line-height:1.15;font-weight:625}
+.stamp,.crumb,.foot,.topbar .news-trigger,.news-trigger,.submit-source,.nav a{font-size:13px}
+.foot{gap:16px;flex-wrap:wrap}
+.submit-source,.nav a{border-radius:8px}
+.nav a.on{box-shadow:inset 3px 0 var(--brand)}
+button:focus-visible,summary:focus-visible{outline-offset:-2px;outline-color:var(--brand)}
+.eyebrow,.picker-head span,.counter-title,.supply-head>span{font:500 12px/1.5 var(--mono);letter-spacing:.065em;text-transform:uppercase;color:var(--quiet)}
+.picker-head h2,.desk .chart-top h2,.book h2{font-size:22px;letter-spacing:-.035em;font-weight:610}
+.reading-status,.feature p.reading-status{font-size:14px;color:var(--ink);line-height:1.5;margin:12px 0}
+@media(max-width:1024px),(any-pointer:coarse){
+ .pagebar .submit-source,.pagebar .news-trigger,.topbar a.logo,.topbar button,.foot a,.foot .export summary,.foot .menu a,.detail-link,.section-title a,.nav a,.side .brand .logo,.side .close,.side .theme-switch,.side .press a,#whats-new a,#whats-new button,.desk .more,dialog button,dialog a,dialog input,.counter-title a,.pagebar .crumb,.ledger a,.summary .supporting a,.chart .quality-flag,.quality-detail button{min-width:44px;min-height:44px}
+ .topbar a.logo,.side .brand .logo,.foot>a,.foot .export summary,.press a,.section-title a,.counter-title a,.detail-link,dialog a{display:inline-flex;align-items:center}
+ .pagebar .submit-source,.topbar .news-trigger,.pagebar .stamp,.pagebar .crumb,.foot,.foot .export summary{font-size:13px}
+ .pagebar{padding-block:16px;gap:12px}
+ .pagebar .crumb{display:flex;margin:-8px 0 4px;position:relative;z-index:1}
+ .pagebar .submit-source{padding:0 12px}
+ .foot{gap:8px 16px}
+ .side .press .press-all{margin:0}
+ .side .press-marks{gap:4px 8px}
+ .side .press-marks a{margin:0}
+ .side .press .h{padding:0 4px}
+ .side .press{padding-top:8px}
+ .side .theme-switch{margin:4px 0 0;padding:4px 8px}
+ .side .nav a{padding:6px 12px;font-size:14px}
+ .side .nav .h{font-size:12px}
+ .side .brand{min-height:52px}
+ .side .nav{margin:0}
+ .news-list [data-dismiss],.dialog-top [data-close]{width:44px;height:44px;flex-shrink:0}
+}
+@media(max-width:660px){
+ :root{--gutter:16px}
+ .pagebar h1{font-size:26px}
+ .pagebar .submit-source{border-radius:8px}
+ .topbar .logo img{width:min(38vw,155px)}
+ .topbar [data-updates]{font-size:13px}
+ .pagebar .stamp{margin-left:0}
+ .foot{font-size:13px;margin-top:24px;padding-top:12px}
+ .foot>a:first-child{margin-inline-end:0}
+ .main{padding-bottom:16px}
+}
