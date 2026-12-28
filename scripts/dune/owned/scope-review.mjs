@@ -6,8 +6,8 @@ import { validDay } from '../x402-contract.mjs'
 const chains = new Set('abstract arbitrum avalanche_c base bnb celo hyperevm optimism peaq polygon sei solana'.split(' '))
 import {quest,correctQuestflow} from './questflow.mjs'
 export {quest}
-export const mainnet = 'CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww'
-export const legacy = '2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4'
+import {mainnet,legacy} from '../payai-coverage.mjs'
+export {mainnet,legacy}
 
 function once(sql, before, after) {
   const parts = sql.split(before)

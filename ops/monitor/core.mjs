@@ -1,3 +1,5 @@
+import {tempoDays} from '../../scripts/quality/tempo.mjs'
+import {dualCoverage} from '../../scripts/quality/tempo-contracts.mjs'
 import {radarIssues} from '../../scripts/commerce/radar-state.mjs'
 import {catalogErrors} from '../../scripts/quality/catalog-health.mjs'
 import {expectedArchive,usableTotals} from '../../scripts/quality/virtuals-history.mjs'
@@ -184,7 +186,17 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     if(!validCatalog(published.x402Services))
       add('publish.catalog','公开的 x402 服务目录缺少有效的快照。')
   }
-  if (feeds.tempo && !feeds.tempo.error) freshness('source.tempo', feeds.tempo.updatedAt, 30)
+  if (feeds.tempo && !feeds.tempo.error) {
+    freshness('source.tempo', feeds.tempo.updatedAt, 30)
+    if (!dualCoverage(feeds.tempo)) add('coverage.tempo','Tempo 缺少双合约扫描证明，不能将漏采标为零活动。')
+    else {
+      const c=feeds.tempo.coverage
+      freshness('source.tempoHead',new Date(c.headTs*1000).toISOString(),30)
+      through('tempo',c.through,utc(now-2*86400000))
+      if (data && !data.error && !tempoDays(data.tempoMpp,feeds.tempo,today,[]).length)
+        add('publish.tempo','主数据与 Tempo 双合约快照不一致。')
+    }
+  }
   if (feeds.web && !feeds.web.error) {
     const v = feeds.web.virtuals
     freshness('web.virtuals',v?.launchedAsOf || v?.asOf,54)
@@ -267,7 +279,7 @@ export function retainUnobserved(previous, issues) {
     web: /^(web\.|fallback\.|radar\.|commerce\.|coverage\.inferenceDemand)/,
     webPublished: /^publish\.(webSnapshot|catalog)/,
     extensions: /^(source\.extensions|window\.|coverage\.(acpV2|erc8004Sources|erc8004History))/,
-    tempo: /^source\.tempo$/,
+    tempo: /^(source\.tempo(Head)?|coverage\.tempo|publish\.tempo)$/,
     apex: /^publish\.apex\./,
     dashboard: /^publish\.dashboard\./,
   }

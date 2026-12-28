@@ -56,7 +56,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
    if(raw && new URL(url).search)rawScans.push(new URL(url).searchParams.get('run'))
    return Response.json(raw?web:webPublished??web)
   }
-  if(String(url).includes('tempo-data'))return Response.json({updatedAt:iso})
+  if(String(url).includes('tempo-data'))return Response.json(fixture.tempo)
   const current=structuredClone(data);if(broken)delete current.x402.coverage
   return Response.json(current)
  }

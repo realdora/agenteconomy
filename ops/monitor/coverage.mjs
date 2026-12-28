@@ -1,4 +1,5 @@
 import { x402ContractIssues, validDay, validCount } from '../../scripts/dune/x402-contract.mjs'
+import {payaiDaily,payaiScopeMismatch} from '../../scripts/dune/payai-coverage.mjs'
 const DAY = 86400000
 export function currentCoinbaseBaseAddresses(source) {
   const section = source?.split('[Network.BASE]: [')[1]?.split('[Network.SOLANA]')[0]
@@ -93,11 +94,6 @@ export function inspectX402Page(data, page, now=Date.now()) {
 
 // These are the reviewed Solana fee payers in each pinned daily SQL version.
 // A regression test compares membership against the actual generated joins.
-const payaiDaily = new Map([
-  ['2026-10-22-coinbase-base-v2',['2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4']],
-  ['2026-12-13-daily-v3.1-celo',['2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4']],
-  ['2026-12-12-daily-v3.1',['2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4']]
-])
 const solanaMainnet = new Set(['solana','solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'])
 const keyAlphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
 function solanaKey(value) {
@@ -119,6 +115,7 @@ export function mainnetPayaiPayers(reference) {
 }
 export function inspectPayaiSolana(data, reference, previous) {
   const issues = []
+  if (payaiScopeMismatch(data)) issues.push({id:'registry.payaiScope',detail:'PayAI Solana 的日表、累计与分链查询版本或覆盖声明不一致。'})
   const payers = mainnetPayaiPayers(reference)
   const version = data?.x402?.dailyCoverage?.registryVersion ?? data?.x402?.coverage?.registryVersion
   const known = payaiDaily.get(version)

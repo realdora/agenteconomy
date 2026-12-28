@@ -1,5 +1,6 @@
 // Synthetic, fixed-clock inputs. Offline regressions must not inherit a live
 // producer outage, refresh hold, activity change, or expiring review date.
+import {contract,reserve,version,utc,firstDay} from '../../../scripts/quality/tempo-contracts.mjs'
 export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
   const keys = ['x402Cumulative','x402Daily','x402Chains','x402TokenSplit','baseAgentic','virtualsAcp','erc8004Registry','olas']
   const daily = Array.from({length:9}, (_,i) => ({day:new Date(Date.parse(iso.slice(0,10))-(9-i)*864e5).toISOString().slice(0,10),txs:10000}))
@@ -34,7 +35,11 @@ export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
   extensions.erc8004Sources.daily[0].total=10
   extensions.erc8004Sources.reconcile={mismatches:[],history:{from:end,through:end,comparedDays:1,
     matchedDays:1,missing:[],mismatches:[]}}
-  return {extensions,canonical,apex:structuredClone(canonical),dashboard:structuredClone(canonical),web,tempo:{updatedAt:iso},
+  const headTs=Date.parse(iso)/1000
+  canonical.tempoMpp={totalEvents:2,uniquePayers:1,uniquePayees:1,byType:{Settled:2},
+    daily:[{day:utc(headTs-86400),events:2,reserveEvents:1,payers:1,payees:1,byType:{Settled:2}}],coverage:{version,chain:4217,firstBlock:'9764000',headBlock:'40000000',
+    headTs,from:firstDay,through:utc(headTs-86400),logs:2,emitters:{[contract]:1,[reserve]:1}}}
+  return {extensions,canonical,apex:structuredClone(canonical),dashboard:structuredClone(canonical),web,tempo:{...canonical.tempoMpp,updatedAt:iso},
     payaiSupported:{kinds:[{network:'solana',extra:{feePayer:'2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4'}}]},
     coinbaseRegistry:{source:`[Network.BASE]: [{ address: '${address}', tokens: [] }], [Network.SOLANA]: []`},
     x402Page:{source:`<p>recorded 10000 transactions on ${daily.at(-1).day}, the latest complete UTC day</p>`}}

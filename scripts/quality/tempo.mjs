@@ -1,8 +1,7 @@
 import {addDays} from '../coverage/lib.mjs'
-import audit from '../../ops/audit/verification-20261212/tempo-zero-days.json' with {type:'json'}
 
-export const contract=audit.contract
-export const utc=seconds=>new Date(seconds*1000).toISOString().slice(0,10)
+import {contract,reserve,emitters,version,utc,dualCoverage,firstDay} from './tempo-contracts.mjs'
+export {contract,utc}
 
 // A successful scan covers contiguous, inclusive RPC ranges, even when a
 // particular range contains no matching logs. Never publish a partial pass.
@@ -11,7 +10,8 @@ export function tempoScan(first,head,chain,headTs,now,types) {
       headTs>now+60 || now-headTs>900) throw Error('Invalid or stale Tempo head')
   let next=first
   const seen=new Set()
-  const from=addDays(utc(headTs),-35), through=addDays(utc(headTs),-1)
+  const counts={[contract]:0,[reserve]:0}
+  const from=firstDay, through=addDays(utc(headTs),-1)
   return {
     from,
     accept(start,end,logs) {
@@ -20,58 +20,87 @@ export function tempoScan(first,head,chain,headTs,now,types) {
         const key=log.blockNumber+'/'+log.logIndex
         if(typeof log.blockNumber!=='bigint' || log.blockNumber<start || log.blockNumber>end ||
           !Number.isSafeInteger(log.logIndex) || log.logIndex<0 || log.removed || seen.has(key) ||
-          log.address?.toLowerCase()!==contract || !types.includes(log.eventName) ||
+          !emitters.includes(log.address) || !types.includes(log.eventName) ||
           !log.args?.payer || !log.args?.payee) throw Error('Invalid Tempo log '+key)
         seen.add(key)
+        counts[log.address]++
       }
       next=end+1n
     },
     finish(earliestTs) {
-      if(next!==head+1n || !seen.size || utc(earliestTs)>=from) throw Error('Incomplete Tempo history')
-      return {chain,contract,firstBlock:String(first),headBlock:String(head),headTs,from,through,logs:seen.size}
+      if(next!==head+1n || !counts[contract] || !counts[reserve] || utc(earliestTs)>from) throw Error('Incomplete Tempo history')
+      return {chain,version,emitters:counts,firstBlock:String(first),headBlock:String(head),headTs,from,through,logs:seen.size}
     }
   }
 }
 
-// Only older dates use interpolation. Around a recent UTC boundary, read
-// the precise event block once. Anchors on the same UTC day already fix it.
-export async function eventDay(block,[b0,t0],[b1,t1],from,readTs) {
-  if(block===b0 || utc(t0)===utc(t1)) return utc(t0)
-  if(block===b1) return utc(t1)
-  if(utc(t1)<from) return utc(Math.round(t0+Number(block-b0)/Number(b1-b0)*(t1-t0)))
-  const ts=await readTs(block)
-  if(!Number.isSafeInteger(ts) || ts<t0 || ts>t1) throw Error('Tempo timestamp outside anchors')
-  return utc(ts)
-}
-
+// The feed contains every active day. The public summary retains its last 90
+// active rows. Verify their common origin before filling any silent UTC day.
 export function tempoDays(data,feed,today,issues) {
-  const cutoff=feed?.updatedAt?.slice(0,10)
-  if(!Number.isFinite(Date.parse(cutoff))) throw Error('Missing Tempo observation date')
-  const rows=data.daily.filter(r=>r.day<today && r.day<cutoff && r.events>0)
-  const map=new Map(rows.map(r=>[r.day,r]))
-  const zeros=new Set(Object.keys(audit.zeroDayManifests))
-  const c=feed?.coverage
-  let limit=cutoff
-  if(c) {
-    const ok=c.chain===4217 && c.contract===contract && c.firstBlock==='9764000' &&
-      Number.isSafeInteger(+c.headBlock) && +c.headBlock>+c.firstBlock &&
-      Number.isSafeInteger(c.headTs) && c.headTs>0 && c.headTs<=Date.parse(feed.updatedAt)/1000+60 &&
-      c.from===addDays(utc(c.headTs),-35) && c.through===addDays(utc(c.headTs),-1) &&
-      c.logs>0 && c.logs===data.totalEvents && feed.totalEvents===c.logs && Array.isArray(feed.daily) &&
-      feed.daily.every((r,i)=>Number.isSafeInteger(r.events) && r.events>0 && r.day<=utc(c.headTs) &&
-        (!i || feed.daily[i-1].day<r.day)) &&
-      feed.daily.reduce((sum,r)=>sum+r.events,0)===c.logs &&
-      JSON.stringify(feed.daily.slice(-90))===JSON.stringify(data.daily) &&
-      (!data.coverage || JSON.stringify(data.coverage)===JSON.stringify(c))
-    if(!ok) issues.push('Tempo scan and published snapshot disagree')
-    else {
-      for(let day=c.from;day<=c.through;day=addDays(day,1)) zeros.add(day)
-      // A scan that crossed midnight cannot close its own head day.
-      limit=utc(c.headTs)
-      for(const day of map.keys()) if(day>=limit) map.delete(day)
-    }
+  if (!dualCoverage(feed)) {
+    issues.push('Tempo dual coverage unavailable. Current activity withheld.')
+    return []
   }
-  for(const day of zeros) if(day<limit && day<today && !map.has(day))
-    map.set(day,{day,events:0,payers:0,payees:0})
-  return [...map.values()].sort((a,b)=>a.day.localeCompare(b.day))
+  const c=feed.coverage
+  const types={}, map=new Map()
+  let total=0, reserveTotal=0, last=''
+  const invalid=()=>{
+    issues.push('Tempo scan and published snapshot disagree')
+    return []
+  }
+  if (!Array.isArray(feed.daily) || !Number.isFinite(Date.parse(feed.updatedAt)) ||
+      c.headTs>Date.parse(feed.updatedAt)/1000+60 || data?.totalEvents!==c.logs ||
+      JSON.stringify(data.coverage)!==JSON.stringify(c) ||
+      JSON.stringify(data.daily)!==JSON.stringify(feed.daily.slice(-90)) ||
+      JSON.stringify(data.byType)!==JSON.stringify(feed.byType) ||
+      data.uniquePayers!==feed.uniquePayers || data.uniquePayees!==feed.uniquePayees) return invalid()
+  for (const row of feed.daily) {
+    if (!row) return invalid()
+    const {day,events,reserveEvents,byType}=row
+    if (!/^\d{4}-\d\d-\d\d$/.test(day) || !Number.isFinite(Date.parse(day)) || addDays(day,0)!==day ||
+        day<=last || day<addDays(c.from,-1) || day>utc(c.headTs) ||
+        !Number.isSafeInteger(events) || events<=0 || !Number.isSafeInteger(reserveEvents) ||
+        reserveEvents<0 || reserveEvents>events) return invalid()
+    let n=0
+    for (const [type,value] of Object.entries(byType||{})) {
+      if (!['ChannelOpened','Settled','TopUp','CloseRequested','ChannelClosed','CloseRequestCancelled','ChannelExpired'].includes(type) ||
+          !Number.isSafeInteger(value) || value<=0) return invalid()
+      n+=value
+      types[type]=(types[type]||0)+value
+    }
+    if (n!==events) return invalid()
+    last=day
+    total+=events
+    reserveTotal+=reserveEvents
+    map.set(day,row)
+  }
+  if (total!==c.logs || reserveTotal!==c.emitters[reserve] ||
+      Object.keys(types).length!==Object.keys(feed.byType||{}).length ||
+      Object.keys(types).some(k=>types[k]!==feed.byType[k])) return invalid()
+  const rows=[]
+  for(let day=c.from;day<=c.through && day<today;day=addDays(day,1))
+    rows.push(map.get(day)??{day,events:0,reserveEvents:0,byType:{},payers:0,payees:0})
+  const week=c.activeChannels7d
+  if (week!=null && rows.length>=7 && rows.at(-1).day===c.through) {
+    const n=rows.slice(-7).reduce((s,r)=>s+r.events,0)
+    if (!Number.isSafeInteger(week) || week<0 || week>n || Boolean(week)!==Boolean(n)) return invalid()
+  }
+  return rows
+}
+
+// The independent Tempo job and the daily pipeline must publish the same slice.
+// An unverified or older source must never replace a previously verified pair.
+export function tempoSummary(feed,previous) {
+  const {totalEvents,uniquePayers,uniquePayees,byType,coverage}=feed
+  for (const n of [uniquePayers,uniquePayees])
+    if (!Number.isSafeInteger(n) || n<1 || n>totalEvents) throw Error('Invalid Tempo address total')
+  const summary={totalEvents,uniquePayers,uniquePayees,byType,daily:feed.daily.slice(-90),coverage}
+  const issues=[]
+  if (!tempoDays(summary,feed,feed.updatedAt.slice(0,10),issues).length || issues.length)
+    throw Error('Invalid Tempo source: '+issues.join(', '))
+  if (Number(previous?.coverage?.headBlock)>Number(coverage.headBlock) ||
+      previous?.totalEvents>totalEvents || (dualCoverage(previous) &&
+        emitters.some(a=>previous.coverage.emitters[a]>coverage.emitters[a])))
+    throw Error('Tempo snapshot regressed')
+  return summary
 }

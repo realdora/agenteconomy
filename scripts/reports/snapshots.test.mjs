@@ -76,3 +76,21 @@ test('published snapshot evidence reconciles and contains fixed comparisons',()=
   assert.equal(m.momPct,comparableChange(m,m.comparison));
  }
 });
+test('Tempo editions require matched dual coverage and cannot compare with legacy totals',async()=>{
+ const {contract,reserve,version,utc,firstDay}=await import('../quality/tempo-contracts.mjs')
+ const src=structuredClone(inputs)
+ const headTs=Date.parse(src.tempo.updatedAt)/1000
+ const byType={Settled:2}
+ const feed={...src.tempo,totalEvents:2,byType,
+   daily:[{day:'2026-07-26',events:2,reserveEvents:1,byType}],
+   coverage:{version,chain:4217,firstBlock:'9764000',headBlock:'40000000',headTs,
+     from:firstDay,through:utc(headTs-86400),logs:2,emitters:{[contract]:1,[reserve]:1}}}
+ src.tempo=feed
+ src.data.tempoMpp=structuredClone(feed)
+ const metric=()=>buildEdition('2026-07',src,{now}).metrics.find(m=>m.id==='tempoEvents')
+ assert.equal(metric().value,2)
+ assert.equal(metric().rows.length,31)
+ assert.equal(metric().comparisonKey,'tempoMpp:stream-and-reserve-v1')
+ delete src.tempo.coverage.version
+ assert.equal(metric(),undefined)
+})

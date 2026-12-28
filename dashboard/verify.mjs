@@ -38,9 +38,12 @@ for (const [url,html] of pages) {
   assert.match(content,/<div class="news-entries">\s*<button [^>]*class="support-pin" data-creator [^>]*aria-controls="creator">/,url)
   const press = content.match(/<section class="press"[\s\S]*?<\/section>/)?.[0] ?? ''
   const sources = [...press.matchAll(/<a class="cite-([a-z]+)" href="(https:\/\/[^"]+)" target="_blank" rel="noopener noreferrer"/g)]
-  assert.deepEqual(sources.map(m=>m[1]),['rothschild','sygnum','fireblocks','weiss','defiant','insider','eco'],url)
+  assert.deepEqual(sources.map(m=>m[1]),['coinbase','rothschild','sygnum','fireblocks','weiss','defiant','insider','eco'],url)
   assert.equal(new Set(sources.map(m=>new URL(m[2]).hostname)).size,sources.length,url)
-  assert.equal(new URL(sources[0][2]).hostname,'am.eu.rothschildandco.com',url)
+  assert.equal(sources[0][2],'https://assets.ctfassets.net/k3n74unfin40/4DwPYtLxv44fhM53aaiYF2/4cfb0877b5e3506d76fb2132d4c67806/CB_CryptoMarketOutlook_2027.pdf#page=19',url)
+  assert.equal(sources[2][2],'https://www.sygnum.com/wp-content/uploads/2026/11/Sygnum-Sygnal-Outlook-Report-2027-FINALS-2.pdf#page=20',url)
+  assert.match(press, /src="\/assets\/coinbase-institutional\.svg"/, url)
+  assert.equal(new URL(sources[1][2]).hostname,'am.eu.rothschildandco.com',url)
   assert.match(press, /src="\/assets\/rothschild-am\.svg"/, url)
   const archive = press.match(/class="press-all" href="([^"]+)"/)?.[1]
   assert.ok(archive && new URL(archive).pathname==='/citations' && content.includes('href="'+archive+'"><strong>Who cites our data?</strong>'),url)
@@ -83,6 +86,16 @@ const audit=JSON.parse(read('dist/source-registry.json'))
 const feed=JSON.parse(read('data/data.json'))
 const web=JSON.parse(read('data/web-sources.json'))
 assert.deepEqual(audit.errors,[])
+const tempoPage=pages.get('/tempo-mpp')
+const tempoRow=audit.sources.find(s=>s.id==='tempoMpp')
+if (tempoRow.publication==='withheld') {
+  assert.ok(tempoPage.includes('awaiting dual scan'))
+  assert.ok(!tempoPage.includes('data-figure="tempo"'))
+} else {
+  assert.equal(tempoRow.coverage.version,'stream-and-reserve-v1')
+  assert.ok(tempoPage.includes('TIP20ChannelReserve'))
+  assert.ok(tempoPage.includes('data-figure="tempo"'))
+}
 if(web.staleSections?.includes('x402Services')){
   assert.ok(pages.get('/agent-supply').includes('Bazaar refresh incomplete.'))
   assert.ok(pages.get('/agent-supply').includes(web.x402Services.asOf.slice(0,10)))
@@ -139,6 +152,8 @@ assert.equal(auditPanel.match(/https:\/\/basescan.org\/tx\/0x[a-f0-9]{64}/g)?.le
 
 assert.equal(audit.sources.find(s=>s.id==='x402Daily').registryVersion,
   feed.x402.dailyCoverage?.registryVersion || feed.x402.coverage.registryVersion)
+const payaiScopes=['x402Daily','x402Cumulative','x402Chains'].map(id=>audit.sources.find(s=>s.id===id).payaiSolana)
+assert.equal(pages.get('/x402').includes('PayAI Solana coverage incomplete'),payaiScopes.some(s=>s.status!=='included'))
 if (feed.x402.dailyCoverage) {
   assert.ok(pages.get('/x402').includes('additional Base senders'))
   const from=feed.x402.dailyCoverage.expandedCoverageFrom

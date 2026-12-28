@@ -2,7 +2,7 @@ name: Update Tempo Data
 
 # Cloud fallback for the Tempo MPP indexer (replaces the Mac mini, which went
 # stale on 2026-04-24). Re-scans the public Tempo RPC (rpc.tempo.xyz, no key)
-# for TempoStreamChannel events → public/tempo-data.json, then merges it into
+# for TempoStreamChannel and TIP20ChannelReserve events → public/tempo-data.json, then merges it into
 # data.json.tempoMpp (the job the Dune pipeline normally does in Phase 5, but
 # that pipeline is frozen until ~6/29 — so we do it here to keep Tempo live).
 # Stateless full re-scan, no persistent state, no home server.
@@ -32,6 +32,9 @@ jobs:
 
       - name: Install deps (viem)
         run: npm ci --ignore-scripts
+
+      - name: Test channel decoding and history guards
+        run: node --test scripts/tempo-index.test.mjs scripts/quality/activity.test.mjs
 
       - name: Re-scan Tempo RPC → tempo-data.json
         run: node scripts/index-tempo.mjs public/tempo-data.json
