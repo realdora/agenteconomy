@@ -1,4 +1,5 @@
 // Closed-month editions. Never recompute a published edition from rolling feeds.
+import {tempoDays} from '../quality/tempo.mjs'
 const DAY = 86400000;
 export const FIRST_MONTH = '2026-06';
 export function bounds(month) {
@@ -63,13 +64,16 @@ export function buildEdition(month, { data, baselines, tempo }, { now = new Date
     ['tempoMpp','tempoEvents','Tempo MPP events','events'],
   ]) {
     const asOf = family === 'tempoMpp' ? tempo?.updatedAt : queries[family]?.executedAt ?? data[family]?.asOf;
-    const rows = mergeRows(baselines[family]?.daily, data[family]?.daily, 'day').filter(r => r.day >= start && r.day < end);
+    const observations = family === 'tempoMpp'
+      ? tempoDays(data.tempoMpp, tempo, now.toISOString().slice(0,10), [])
+      : mergeRows(baselines[family]?.daily, data[family]?.daily, 'day');
+    const rows = observations.filter(r => r.day >= start && r.day < end);
     const expected = days(start, end), dates = new Set(rows.map(r => r.day));
     if (!freshThrough(asOf, end, now) || expected.some(d => !dates.has(d)) || rows.length !== expected.length || rows.some(r => !value(r[field]))) {
       omit(title, 'a full set of dated daily observations and a post-close source timestamp are not available'); continue;
     }
     const evidence = rows.map(r => ({ date: r.day, value: r[field] })).sort((a,b) => a.date.localeCompare(b.date));
-    metrics.push({ id, family, label: title, value: evidence.reduce((s,r) => s+r.value,0), unit: 'count', grain: 'day', start, end, sourceAsOf: asOf, comparisonKey: `${family}:v1`, rows: evidence });
+    metrics.push({ id, family, label: title, value: evidence.reduce((s,r) => s+r.value,0), unit: 'count', grain: 'day', start, end, sourceAsOf: asOf, comparisonKey: family === 'tempoMpp' ? 'tempoMpp:stream-and-reserve-v1' : `${family}:v1`, rows: evidence });
   }
   const olasAsOf = queries.olas?.executedAt ?? data.olas?.asOf;
   const weeks = days(start, end).filter(d => new Date(d).getUTCDay() === 1);

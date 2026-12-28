@@ -2,6 +2,7 @@ import {catalogErrors} from './catalog-health.mjs'
 import {historicalTotals} from './virtuals-history.mjs'
 import {radarIssues} from '../commerce/radar-state.mjs'
 import {acpWindow} from '../coverage/acp.mjs'
+import {payaiCoverage,payaiScopeMismatch} from '../dune/payai-coverage.mjs'
 import {x402ContractIssues} from '../dune/x402-contract.mjs'
 import {addDays, hostWeek, rollupSources} from '../coverage/lib.mjs'
 
@@ -107,7 +108,7 @@ export function inspect(d,w,e,tempo,today) {
   }
   add('acpV2','Dune · ACP V2 logs','Job events','EVM only, no cohort rate','Chain-day uniqueness',a?.asOf,72)
   add('erc8004Sources','Dune · Registered logs','URI host share','Small groups pooled, not ownership','Seven-day rollup',h?.asOf,72)
-  add('tempoMpp','Tempo RPC','Channel events','Off-chain vouchers excluded','Type sum',tempo?.updatedAt)
+  add('tempoMpp','Tempo RPC','Channel events','TempoStreamChannel and TIP20ChannelReserve. A channel is active if it emits a lifecycle event in the seven complete UTC days ending on coverage.through. Off-chain vouchers excluded','Emitter, date and event type reconciliation',tempo?.updatedAt)
   for(const [id,src,metric,limit,check,ttl] of [
     ['agentTokens','CoinGecko','Four-token market cap','Curated subset','Basket sum'],
     ['x402Services','Coinbase Bazaar','Distinct hosts',cat.duplicateListings?'Repeated page boundary counted once':cat.unreturnedListings?'Unreturned listings excluded':'Listings, not paid services','Page boundaries'],
@@ -146,6 +147,17 @@ export function inspect(d,w,e,tempo,today) {
     dailySource.coverage=d.x402.dailyCoverage
     dailySource.limitation+=' · additional Base and Solana senders from '+d.x402.dailyCoverage.expandedCoverageFrom
     if(d.x402.dailyCoverage.celoFrom) dailySource.limitation+=' · Celo signer from '+d.x402.dailyCoverage.celoFrom
+  }
+  const payai=payaiCoverage(d)
+  if (payaiScopeMismatch(d))
+    errors.push('PayAI Solana scope does not match the query definitions')
+  for (const [id,scope] of Object.entries(payai.queries)) {
+    const row=sources.find(s=>s.id===id)
+    row.payaiSolana={...scope,observedOn:payai.observedOn,reference:payai.reference,observedFeePayer:payai.observedFeePayer}
+    if (scope.status==='included') continue
+    const note=scope.status==='excluded'?'PayAI Solana fee payer observed Dec 28, 2026 excluded':'PayAI Solana scope under review'
+    row.limitation+=' · '+note
+    issues.push(id+' · '+note)
   }
   const split=d.x402.tokenSplit
   if(split && [0,100].includes(split.usdcSharePct) && split.totalVol==null)

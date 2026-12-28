@@ -57,7 +57,13 @@ if(quality.registryChangeBlocked){
   registryNotes.push('The seven-day change is withheld until both weeks can be verified.')
 }
 const tD=tempoDays(d.tempoMpp,tempo||{updatedAt:d.updatedAt},todayUTC,quality.issues)
-const lastActive=tD.findLast(r=>r.events>0)
+const tempoSource=quality.sources.find(row=>row.id==='tempoMpp')
+if (tD.length) {
+  tempoSource.coverage=tempo.coverage
+} else {
+  tempoSource.publication='withheld'
+  tempoSource.limitation='Daily coverage pending verification of both contracts. Totals reflect the last indexed snapshot.'
+}
 if (quality.errors.length) throw Error(quality.errors.join('; '))
 for(const issue of quality.issues) console.warn('::warning::'+issue)
 const {acp,host,shares,mcp}=quality
@@ -200,7 +206,7 @@ const IDX = [
   { slug: 'olas', role: 'Agents that trade and predict on their own — this is their on-chain transaction trail', ev: d.olas.totalTxs, unit: 'agent transactions', grain: '28 weeks', s: d.olas.weekly.slice(-28).map(r => r.txs) },
   { slug: 'virtuals-acp', role: 'Daily ACP V2 completion events on EVM chains. All-time totals count legacy Base memos.', ev: d.virtualsAcp.totalMemos, unit: 'V2 completions', grain: '28 days', s: acp?.daily.map(r => r.completed) || [] },
   { slug: 'erc-8004', role: 'Where agents claim an on-chain identity — we count sign-ups, not activity', ev: d.erc8004Registry.totalAgents, unit: 'registration events', grain: '28 days', s: regC.slice(-28).map(r => r.agents) },
-  { slug: 'tempo-mpp', role: 'Machine-to-machine payment channels on Tempo, the Stripe-backed chain', ev: d.tempoMpp.totalEvents, unit: 'channel events', grain: '28 days', s: tD.slice(-28).map(r => r.events) },
+  { slug: 'tempo-mpp', role: 'Machine-to-machine payment channels on Tempo, the Stripe-backed chain', ev: d.tempoMpp.totalEvents, unit: tD.length?'channel events':'coverage under review', grain: '28 days', s: tD.slice(-28).map(r => r.events) },
   { slug: 'base-agentic', role: 'Curated Base ecosystem activity, potentially overlapping other series', ev: d.baseAgentic.totalTxs, unit: 'ecosystem transactions', grain: '28 days', s: closed(d.baseAgentic.daily).slice(-28).map(r => r.total) },
   { slug: 'masumi', role: 'Agent payments on Cardano, held in escrow until the work is done', ev: w.masumi.totalTxs, unit: 'escrow transactions', grain: masumiW.length ? '28 weeks' : 'totals', s: masumiW.length ? masumiW.slice(-28).map(r => r.txs) : null },
 ]
@@ -235,6 +241,10 @@ const flowAudit = `<details class="flow-audit" id="counting">
   </div>
   <p>This historical sample is separate from the live charts. We do not report a market-wide net payment amount. <a href="https://basescan.org/tx/${example.mixed.hash}">See a mixed-token transaction ↗</a></p>
 </details>`
+const payaiStatuses=['x402Daily','x402Cumulative','x402Chains'].map(id=>observation(id).payaiSolana.status)
+const payaiNotice=payaiStatuses.every(s=>s==='excluded')
+  ? 'Daily, cumulative and chain figures include the legacy PayAI signer but exclude the Solana fee payer listed on Dec 28, 2026. Related signatures are not added to transfer counts.'
+  : payaiStatuses.every(s=>s==='included') ? '' : 'PayAI Solana coverage is under review across the three queries.'
 protoPage('x402', {
   kpiItems: [
     { l: 'Cumulative transactions', v: `<span class="cnt" data-v="${(d.x402.totalTxs / 1e6).toFixed(1)}" data-dec="1">${(d.x402.totalTxs / 1e6).toFixed(1)}</span>M`, f: fmt(d.x402.totalTxs) },
@@ -244,13 +254,14 @@ protoPage('x402', {
     { l: 'Chains shown', v: d.x402.chains.length, f: 'Top tracked networks' },
   ],
   charts: [
-    { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers', xDaily.slice(-60).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D'], def: '60D' }) },
+    { kick: 'Daily', h2: 'Daily activity.', html: chartBox('Daily x402 activity', 'EVM transactions and Solana transfers'+(payaiNotice?' · PayAI Solana coverage incomplete':''), xDaily.slice(-60).map(r => ({ l: r.day, v: r.txs })), { ranges: ['7D', '30D', '60D'], def: '60D' }) },
     { html: breakdown(d.x402,chartBox) },
     { html: flowAudit },
     { kick: 'Monthly', h2: 'Monthly transactions and gross transfer volume.', html: chartBox('x402 by month', 'Monthly totals · current month in progress', d.x402.monthly.map(m => ({ l: m.month, v: m.txs, v2: m.vol })), { fields: [{ label: 'Transactions', field: 'v' }, { label: 'Gross volume ($)', field: 'v2' }], ranges: ['6M', 'ALL'], def: '6M', unit: 'compact', unit2: 'usd' }) },
   ],
   split: { kick: 'Distribution', h2: 'Facilitators and chains', html: `${shares.length?`<div class="chart-sub">Share of tracked activity · ${esc(lastDay.day)} UTC</div>${hbars(shares,v=>v<0.01?'&lt;0.01%':v+'%')}`:'<p>Daily breakdown unavailable</p>'}<div class="chart-sub" style="margin:18px 0 6px">Share of transfer transactions · cumulative · separate scope</div>${hbars(d.x402.protocols.map(p => ({ label: p.name, value: p.share })), v => v + '%')}<div class="chart-sub" style="margin:18px 0 6px">${d.x402.chainsAsOf && !String(d.x402.chainsSource || '').includes('snapshot') ? `Chain split · ${String(d.x402.chainsSource || '').includes('agenteconomy') ? 'Agent Economy / Dune' : 'public Dune query (@thechriscen)'} · as of ${new Date(d.x402.chainsAsOf).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : 'Chain split — snapshot · June 2026 · not yet live'}</div>${hbars(d.x402.chains.map(c => ({ label: c.name, value: c.txs })), compact)}<p class="chart-sub">Top 12 chains by observed activity of tracked facilitator addresses. Chain membership alone does not verify an x402 payment; this split has a different counting scope from the headline total.</p>` },
   noteList: [
+    ...(payaiNotice?[payaiNotice]:[]),
     ...(d.x402.dailyCoverage ? ['From Dec 5, 2026, daily activity includes four additional Base senders (PayAI, DayDreams, Pieverse and Dexter) and one Solana signer (OpenFacilitator). Earlier days retain their original scope. Cumulative totals and chain counts are unchanged.'] :
       d.x402.coverage?.registryVersion==='2026-10-22-coinbase-base-v2' ? ['Coverage review · Dec 12, 2026. Some active Base and Solana addresses are absent from this registry. Shares apply only to the tracked set.'] : []),
     ...(d.x402.dailyCoverage?.celoFrom ? ['The Celo facilitator signer enters daily activity on '+d.x402.dailyCoverage.celoFrom+' UTC. Earlier daily totals exclude that signer.'] : []),
@@ -314,16 +325,34 @@ protoPage('erc-8004', {
   split: { kick: 'Chains', h2: 'Registrations by chain.', html: `<p class="chart-sub">Top ${Math.min(10,d.erc8004Registry.chains.length)} shown · ${d.erc8004Registry.chainsTracked} mainnets in the registry total</p>` + (host?`<p class="chart-sub">${esc(host.from)} – ${esc(host.to)} · ${esc(host.largestSource)} hosted at least ${fmt(host.largestRegistered)} of ${fmt(host.total)} registration URIs (${(host.largestShare*100).toFixed(1)}%). Small groups are pooled. A shared host does not establish common ownership.</p>`:'') + hbars(d.erc8004Registry.chains.slice(0, 10).map(c => ({ label: c.name, value: c.agents })), compact) },
   noteList: ['Registration events count identities. A registered agent may be active, dormant or abandoned.', 'One campaign on a single chain can move the total quickly.', ...registryNotes],
 })
+const tempoWeek=tD.slice(-7)
+const weekCount=key=>tempoWeek.reduce((n,r)=>n+(r.byType[key]||0),0)
+const activeChannels=tempo?.coverage?.activeChannels7d
+const weekMetrics=tempoWeek.length===7 && tempoWeek.at(-1).day===tempo.coverage.through &&
+  Number.isSafeInteger(activeChannels) ? sec('Channels', 'Seven days through '+tempo.coverage.through, kpis([
+    {l:'Channel events',v:fmt(tempoWeek.reduce((n,r)=>n+r.events,0)),f:'all event types'},
+    {l:'Active channels',v:fmt(activeChannels),f:'distinct across seven days'},
+    {l:'Top-ups',v:fmt(weekCount('TopUp')),f:'funds added'},
+    {l:'Settlements',v:fmt(weekCount('Settled')),f:'on-chain settlements'}
+  ])) : ''
+const tempoNote=weekMetrics
+  ? 'Active channels had at least one event during the week. A top-up funds a channel. One settlement can cover multiple uses.'
+  : tempoWeek.length===7
+  ? 'Seven days through '+tempoWeek.at(-1).day+' UTC · '+fmt(tempoWeek.reduce((n,r)=>n+r.events,0))+' channel events, including '+fmt(weekCount('TopUp'))+' top-ups and '+fmt(weekCount('Settled'))+' settlements.'
+  : 'Daily activity is hidden until both channel contracts pass verification.'
 protoPage('tempo-mpp', {
   kpiItems: [
-    { l: 'Total events', v: fmt(d.tempoMpp.totalEvents), f: 'since mainnet debut' },
+    { l: 'Total events', v: fmt(d.tempoMpp.totalEvents), f: tD.length?'from block 9,764,000':'coverage under review' },
     { l: 'Unique payers', v: fmt(d.tempoMpp.uniquePayers), f: 'addresses' },
     { l: 'Unique payees', v: fmt(d.tempoMpp.uniquePayees), f: 'addresses' },
-    { l: 'Daily · '+(tD.at(-1)?.day.slice(5)||'—'), v: tD.length?fmt(tD.at(-1).events):'—', f: lastActive?'Last active · '+lastActive.day:'No recorded activity' },
+    { l: 'Daily · '+(tD.at(-1)?.day.slice(5)||'—'), v: tD.length?fmt(tD.at(-1).events):'—', f: tD.length?'complete UTC day':'awaiting dual scan' },
   ],
-  charts: [{ kick: 'Daily', h2: 'Daily channel events.', html: chartBox('Tempo MPP events per day', 'UTC · A short mark means zero. Gray indicates no record.', calendar(tD,'events',90), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }],
+  charts: tD.length ? [{ kick: 'Daily', h2: 'Daily channel events.', html: chartBox('Tempo MPP events per day', 'UTC · A short mark means zero. Gray indicates no record.', calendar(tD,'events',90), { ranges: ['7D', '30D', '60D', '90D'], def: '60D' }) }, ...(weekMetrics?[{html:weekMetrics}]:[])] : [],
   split: { kick: 'Types', h2: 'Event type breakdown.', html: hbars(Object.entries(d.tempoMpp.byType || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })), fmt) },
-  noteList: ['Zero days require a complete scan of the tracked Tempo channel contract or a verified archive. Unverified gaps stay blank.', 'Address counts are not customer counts; channel events are not payments one-to-one.'],
+  noteList: [tempoNote, ...(tD.length?[
+    'The historical series now includes TempoStreamChannel and TIP20ChannelReserve. Previously published totals covered only the former.',
+    'Totals include the scan head. Daily counts stop at the last complete UTC day. Each event counts once, with commitment metadata and off-chain vouchers excluded.'
+  ]:[]), 'We count each address once per role across both contracts. Channel events do not measure purchases.'],
 })
 const bD = closed(d.baseAgentic.daily)
 protoPage('base-agentic', {

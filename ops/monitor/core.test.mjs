@@ -455,3 +455,23 @@ test('new, missing or changed ERC-8004 differences alert even when the producer 
   s.reconcile=null
   assert(ids().includes('coverage.erc8004History'))
 })
+test('a fresh file cannot conceal missing Tempo scope, a stale chain head or a partial merge',()=>{
+  const ids=f=>inspectFeeds(f,{},now).issues.map(i=>i.id)
+  const legacy=feeds()
+  delete legacy.tempo.coverage.emitters
+  assert.ok(ids(legacy).includes('coverage.tempo'))
+  const stale=feeds()
+  stale.tempo={...healthyFeeds('2026-09-10T12:00:00Z').tempo,updatedAt:stale.tempo.updatedAt}
+  assert.ok(ids(stale).includes('source.tempoHead'))
+  const mismatch=feeds()
+  mismatch.canonical.tempoMpp=structuredClone(mismatch.canonical.tempoMpp)
+  mismatch.canonical.tempoMpp.coverage.headBlock='39000000'
+  assert.ok(ids(mismatch).includes('publish.tempo'))
+  const corrupt=feeds()
+  corrupt.tempo=structuredClone(corrupt.tempo)
+  corrupt.tempo.daily[0].events++
+  assert.ok(ids(corrupt).includes('publish.tempo'))
+  const unavailable=[{id:'fetch.tempo'}]
+  retainUnobserved([{id:'coverage.tempo'}],unavailable)
+  assert.ok(unavailable.some(i=>i.id==='coverage.tempo'))
+})

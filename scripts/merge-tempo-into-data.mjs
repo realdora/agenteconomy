@@ -11,6 +11,7 @@
 // Only the tempoMpp field is touched; every other protocol + the global
 // updatedAt are left exactly as they were (they stay Dune-frozen, honestly).
 
+import { tempoSummary } from "./quality/tempo.mjs";
 import { readFileSync, writeFileSync } from "fs";
 
 const DATA = "public/data.json";
@@ -19,14 +20,7 @@ const TEMPO = "public/tempo-data.json";
 const data = JSON.parse(readFileSync(DATA, "utf8"));
 const td = JSON.parse(readFileSync(TEMPO, "utf8"));
 
-data.tempoMpp = {
-  totalEvents: td.totalEvents || 0,
-  uniquePayers: td.uniquePayers || 0,
-  uniquePayees: td.uniquePayees || 0,
-  byType: td.byType || {},
-  daily: (td.daily || []).slice(-90),
-  ...(td.coverage ? { coverage: td.coverage } : {}),
-};
+data.tempoMpp = tempoSummary(td,data.tempoMpp);
 
 writeFileSync(DATA, JSON.stringify(data, null, 2));
 console.error(`✓ data.json.tempoMpp ← ${data.tempoMpp.totalEvents} events, daily to ${data.tempoMpp.daily.at(-1)?.day}`);

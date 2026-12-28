@@ -17,6 +17,8 @@
 import { readFileSync, writeFileSync, appendFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
+import { tempoSummary } from './quality/tempo.mjs'
+import { payaiCoverage } from './dune/payai-coverage.mjs'
 
 import {
   foldX402DayGrainWindow,
@@ -1325,15 +1327,10 @@ async function main() {
   let tempoMpp = existing?.tempoMpp || { totalEvents: 0, uniquePayers: 0, uniquePayees: 0, byType: {}, daily: [] }
   try {
     const td = JSON.parse(readFileSync(join(OUT_DIR, 'tempo-data.json'), 'utf8'))
-    tempoMpp = {
-      totalEvents: td.totalEvents || 0,
-      uniquePayers: td.uniquePayers || 0,
-      uniquePayees: td.uniquePayees || 0,
-      byType: td.byType || {},
-      daily: (td.daily || []).slice(-90),
-      ...(td.coverage ? { coverage: td.coverage } : {}),
-    }
-  } catch { console.log('Tempo data: public/tempo-data.json not found, keeping previous values') }
+    tempoMpp = tempoSummary(td, existing?.tempoMpp)
+  } catch (error) {
+    console.warn('Tempo data unavailable or unverified, keeping previous values:',error.message)
+  }
 
   if (budget.usageBefore && !budget.holdReason) {
     try {
@@ -1435,6 +1432,9 @@ async function main() {
     erc8004Registry: { asOf: asOf('erc8004Registry'), ...f.erc8004Registry },
     olas: { asOf: asOf('olas'), ...f.olas },
   }
+
+  // Expose omissions without treating address mentions as extra transfers.
+  data.x402.payaiSolanaCoverage = payaiCoverage(data)
 
   // Phase 7 — sanity gates (refuse to publish a hollow build).
   const sanityIssues = []

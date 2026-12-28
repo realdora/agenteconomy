@@ -144,3 +144,28 @@ test('PayAI can be reviewed without changing the existing Polygon scope or label
   assert.equal(pay('x402Chains'),candidateSql('x402Chains',query('x402Chains'),boundary))
   assert.throws(()=>candidateSql('x402Daily',query('x402Daily'),boundary,'unknown'),/scope/)
 })
+test('public PayAI coverage follows three independently pinned definitions, without mutating totals',async()=>{
+  const {payaiCoverage,payaiScopeMismatch}=await import('../dune/payai-coverage.mjs')
+  const ids=['x402Daily','x402Cumulative','x402Chains']
+  const d={x402:{coverage:{registryVersion:manifest.version},dailyCoverage:{registryVersion:manifest.queries.x402Daily.registryVersion}},
+    meta:{queries:manifest.queries},sources:ids.map(id=>({queryId:manifest.queries[id].queryId,
+      definitionVersion:manifest.queries[id].registryVersion??manifest.version}))}
+  const before=JSON.stringify(d)
+  const audit=payaiCoverage(d)
+  for(const id of ids) {
+    const source=query(id)
+    assert.ok(source.includes(legacy) && !source.includes(mainnet))
+    assert.deepEqual(audit.queries[id].signers,[legacy])
+    assert.equal(audit.queries[id].status,'excluded')
+  }
+  assert.equal(JSON.stringify(d),before)
+  assert.equal(payaiScopeMismatch(d),false)
+  assert.equal(payaiScopeMismatch({...d,sources:[...d.sources,d.sources[2]]}),true)
+  assert.equal(payaiScopeMismatch({...d,sources:d.sources.slice(0,2)}),true)
+  d.x402.payaiSolanaCoverage=audit
+  assert.equal(payaiScopeMismatch(d),false)
+  d.sources[0].definitionVersion='new'
+  assert.equal(payaiScopeMismatch(d),true)
+  assert.equal(payaiCoverage(d).queries.x402Daily.status,'unverified')
+  assert.equal(payaiCoverage(d).queries.x402Chains.status,'excluded')
+})
