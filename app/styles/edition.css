@@ -394,7 +394,7 @@
 }
 .edition .citations {
   display:grid; grid-template-columns:max-content minmax(0,1fr);
-  column-gap:clamp(32px,5.75vw,94px); align-items:center;
+  column-gap:clamp(28px,3vw,52px); align-items:center;
   border-top:1px solid var(--line); padding-block:15px;
 }
 .edition .citation-heading{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
@@ -405,6 +405,7 @@
 .edition .citation-marks a{display:grid;place-items:center;min-height:52px;min-width:0;border-radius:2px}
 .edition .citation-marks img{height:auto;max-width:100%;opacity:.85;mix-blend-mode:multiply;transition:opacity .18s}
 .edition .citation-marks a:is(:hover,:focus-visible) img{opacity:1}
+.edition .cite-coinbase img{width:clamp(105px,9vw,132px)}
 .edition .cite-rothschild img{width:clamp(132px,13.4vw,183px)}
 .edition .cite-sygnum img{width:clamp(103px,10.4vw,145px)}
 .edition .cite-fireblocks img{width:clamp(112px,11.3vw,157px)}
@@ -412,14 +413,14 @@
 .edition .cite-defiant img{width:clamp(92px,8.8vw,123px)}
 .edition .cite-insider img{width:clamp(61px,5.9vw,84px)}
 .edition .cite-eco img{width:clamp(54px,5.35vw,76px)}
-@media(max-width:900px){
+@media(max-width:1120px){
   .edition .citations{grid-template-columns:1fr;padding-block:12px 18px;row-gap:8px}
   .edition .citation-heading{flex-direction:row;align-items:center;justify-content:space-between}
   .edition .citation-heading a{min-height:40px}
 }
-@media(max-width:760px){
-  .edition .citation-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px}
-  .edition .citation-marks .cite-rothschild{grid-column:1/-1}
+@media(max-width:960px){
+  .edition .citation-marks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 24px}
+  .edition .cite-coinbase img{width:116px}
   .edition .cite-rothschild img{width:183px}
   .edition .cite-sygnum img{width:123px}
   .edition .cite-fireblocks img{width:133px}

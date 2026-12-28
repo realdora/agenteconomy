@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const load = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
-const { featured, coverage, community, reviewed } = JSON.parse(load("content/citations.json"));
+const { featured, coverage, media, community, reviewed } = JSON.parse(load("content/citations.json"));
 
-test("featured marks identify seven distinct publications in the archive", () => {
-  assert.deepEqual(featured, ["rothschild", "sygnum", "fireblocks", "weiss", "defiant", "insider", "eco"]);
+test("featured marks identify eight distinct publications in the archive", () => {
+  assert.deepEqual(featured, ["coinbase", "rothschild", "sygnum", "fireblocks", "weiss", "defiant", "insider", "eco"]);
   for (const id of [...featured, "cambrian"]) {
-    const { logo } = coverage.find(item => item.id === id);
+    const { logo } = [...coverage, ...media].find(item => item.id === id);
     assert.ok(logo.width > 0 && logo.height > 0);
     const file = load("public/edition/" + logo.file);
     assert.ok(file.length);
@@ -17,7 +17,7 @@ test("featured marks identify seven distinct publications in the archive", () =>
 });
 
 test("citations have original links, a metric note and accurate date labels", () => {
-  const all = [...coverage, ...community];
+  const all = [...coverage, ...media, ...community];
   assert.equal(new Set(all.map(c => c.id)).size, all.length);
   assert.equal(new Set(all.map(c => c.url)).size, all.length);
   for (const item of all) {
@@ -29,7 +29,8 @@ test("citations have original links, a metric note and accurate date labels", ()
     assert.ok(!(item.updated && item.published));
     const date = item.updated ?? item.published;
     if (date) {
-      assert.equal(new Date(date).toISOString().slice(0, 10), date);
+      assert.match(date, /^20\d\d-\d\d(-\d\d)?$/);
+      assert.equal(new Date(date).toISOString().slice(0, date.length), date);
       assert.ok(date <= reviewed);
     } else assert.ok(community.includes(item));
   }
@@ -42,7 +43,17 @@ test("the asset manager links to its ERC-8004 footnote and the other additions s
   assert.equal(item.published, "2026-12-08");
   assert.match(item.note, /Footnote 8.*ERC-8004/);
   for (const id of ["goat-network", "ai-token-insights", "sinapsi", "agents-welcome"]) {
-    assert.ok([...coverage, ...community].some(c => c.id === id));
+    assert.ok([...coverage, ...media, ...community].some(c => c.id === id));
     assert.ok(!featured.includes(id));
   }
+});
+
+test("report links open the credited page and derivative coverage stays with its source", () => {
+  const all = [...coverage, ...media, ...community];
+  const links = all.flatMap(row => [row.url, ...(row.related?.links ?? []).map(l => l.url)]);
+  assert.equal(links.length, new Set(links).size);
+  for (const link of links) assert.equal(new URL(link).protocol, "https:");
+  assert.match(coverage.find(c => c.id === "coinbase").url, /2027\.pdf#page=19$/);
+  assert.match(coverage.find(c => c.id === "sygnum").url, /2027-FINALS-2\.pdf#page=20$/);
+  assert.ok(media.find(c => c.id === "forkast").related.links.some(l => l.name === "Yahoo Finance"));
 });

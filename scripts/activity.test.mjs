@@ -91,11 +91,11 @@ test('query timestamps win, raw snapshots are preserved, complete zero survives'
   assert.deepEqual(safe.olas.weekly,[]);
   assert.equal(snapshot.erc8004Registry.daily.length,2);
 });
-test('Tempo requires matching observations, only audited gaps get zeros',()=>{
+test('Tempo legacy or partial coverage cannot certify zero days across both contracts',()=>{
   const data={daily:[{day:'2026-12-09',events:26}],totalEvents:26};
   const feed={...data,updatedAt:'2026-12-15T05:00:00Z'};
   const now=new Date('2027-01-01');
-  assert.deepEqual(tempoPeriods(data,feed,now).daily.map(d=>[d.day,d.events]),[['2026-12-09',26],['2026-12-10',0],['2026-12-11',0],['2026-12-12',0]]);
+  assert.deepEqual(tempoPeriods(data,feed,now).daily,[]);
   assert.deepEqual(tempoPeriods(data,{...feed,totalEvents:27},now).daily,[]);
   assert.deepEqual(tempoPeriods(data,null,now).daily,[]);
 });
@@ -313,4 +313,38 @@ test('chain rankings keep partial listings and over-counted address activity out
   const vs=getStatDoc('x402-vs-virtuals-acp').build({data:main,coverage:{acp:{last7:{from:'2026-10-12',to:'2026-10-18',completed:0}}}});
   assert.match(vs.answer,/0 job completions/);
   assert.doesNotMatch(JSON.stringify(vs.rows),/Ratio/);
+});
+
+test('Tempo daily data and MCP accept only a matched dual-contract scan, excluding partial days',()=>{
+  const now=new Date('2026-12-28T15:00Z');
+  const stream='0x33b901018174ddabe4841042ab76ba85d4e24f25', reserve='0x4d50500000000000000000000000000000000000';
+  const feed={updatedAt:'2026-12-28T11:00:00Z',totalEvents:4,uniquePayers:1,uniquePayees:1,byType:{Settled:4},
+    coverage:{chain:4217,version:'stream-and-reserve-v1',firstBlock:'9764000',headBlock:'56003964',headTs:1798429980,
+      logs:4,from:'2026-03-18',through:'2026-12-27',emitters:{[stream]:1,[reserve]:3}},
+    daily:['2026-03-17','2026-12-25','2026-12-27','2026-12-28'].map((day,i)=>({day,events:1,reserveEvents:i?1:0,byType:{Settled:1},payers:1,payees:1}))};
+  const {daily}=tempoPeriods(feed,feed,now);
+  assert.equal(daily.length,285);
+  assert.equal(daily[0].day,'2026-03-18');
+  assert.deepEqual(daily.slice(-3).map(r=>r.events),[1,0,1]);
+  const {describeMetrics}=load('./metric-scope');
+  const describe=t=>describeMetrics({tempoMpp:feed},t,null,now)('tempo-mpp','tempoMpp','totalEvents');
+  assert.equal(describe(feed).latestCompleteObservation.date,'2026-12-27');
+  for(const change of [f=>delete f.coverage.emitters[reserve], f=>f.daily[1].reserveEvents=0,
+    f=>f.daily[1].byType.Settled=8,f=>f.coverage.through='2026-12-28', f=>f.coverage.headBlock='56000000']){
+    const bad=structuredClone(feed); change(bad);
+    assert.deepEqual(tempoPeriods(feed,bad,now).daily,[]);
+    assert.equal(describe(bad).latestCompleteObservation,null);
+  }
+});
+
+test('PayAI notices follow the relevant query without changing catalog or token composition pages',()=>{
+  const {payaiNote}=load('./coverage-notes');
+  const scope={queries:{x402Daily:{status:'excluded'},x402Cumulative:{status:'included'}}};
+  assert.match(payaiNote('x402-daily-transactions',scope),/Some transfers/);
+  assert.equal(payaiNote('x402-transactions',scope),null);
+  assert.equal(payaiNote('x402-vs-tempo-mpp',scope),null);
+  assert.equal(payaiNote('how-many-services-accept-x402',scope),null);
+  assert.equal(payaiNote('usdc-share-of-agent-payments',scope),null);
+  assert.equal(payaiNote('x402-transactions'),null);
+  assert.match(payaiNote('x402-transactions',{}),/under review/);
 });

@@ -1,7 +1,8 @@
 import citations from "@/content/citations.json";
 
+const publishers = [...citations.coverage, ...citations.media];
 const featured = citations.featured.map(id => {
-  const item = citations.coverage.find(entry => entry.id === id);
+  const item = publishers.find(entry => entry.id === id);
   if (!item?.logo) throw new Error(`Missing featured citation ${id}`);
   return { ...item, logo: item.logo };
 });

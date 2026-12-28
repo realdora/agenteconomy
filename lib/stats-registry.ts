@@ -751,7 +751,7 @@ const tempoStats: StatDoc = {
       heading: "Early infrastructure, measured directly",
       body: [
         "Tempo MPP is the youngest protocol family in the dataset — a Stripe-and-Tempo-designed machine-payments standard whose mainnet history began in 2026. agent economy indexes it directly from Tempo RPC rather than through a third-party dashboard, which means narrow but first-hand coverage: channel lifecycle events (opens, closes, settlements, top-ups), unique payer and payee addresses, and a daily series.",
-        "These are early-adoption numbers and should be read that way. Address counts are not customer counts, channel events are not payments one-to-one, and a young protocol's growth curve says more about integration announcements than steady-state demand. What makes the series valuable is that it starts at the beginning — the full history of a payment standard, measured from block one of its adoption.",
+        "These are early-adoption numbers and should be read that way. Address counts are not customer counts, channel events are not payments one-to-one, and a young protocol's growth curve says more about integration announcements than steady-state demand. The index starts at block 9,764,000. The original series covered TempoStreamChannel. The expanded series also includes TIP20ChannelReserve.",
       ],
     },
   ],
@@ -763,13 +763,13 @@ const tempoStats: StatDoc = {
     const points = daily.slice(-60).map((d) => ({ label: String(d.day ?? ""), value: num(d.events) }));
     const stamp = asOfLabel(t.asOf ?? data?.updatedAt) ?? "the latest pipeline run";
     return {
-      answer: `As of ${stamp}, agent economy has indexed ${fmt(t.totalEvents)} Tempo MPP channel events from ${fmt(t.uniquePayers)} unique payer addresses and ${fmt(t.uniquePayees)} unique payees, measured directly from Tempo RPC since the protocol's mainnet debut.`,
+      answer: `As of ${stamp}, agent economy has indexed ${fmt(t.totalEvents)} Tempo MPP channel events from ${fmt(t.uniquePayers)} unique payer addresses and ${fmt(t.uniquePayees)} unique payees, measured via Tempo RPC from block 9,764,000. ${daily.length ? 'Channel activity includes funding and settlements.' : 'Daily coverage is under review.'}`,
       asOf: t.asOf ?? data?.updatedAt ?? null,
       rows: [
         { label: "Total MPP events", value: fmt(t.totalEvents) },
         { label: "Unique payers", value: fmt(t.uniquePayers) },
         { label: "Unique payees", value: fmt(t.uniquePayees) },
-        { label: "Latest daily events", value: fmt(latest.events), note: String(latest.day ?? "") },
+        { label: "Latest daily events", value: Number.isFinite(latest.events) ? fmt(latest.events) : "—", note: String(latest.day ?? "") },
       ],
       chart: points.length >= 2 ? { kind: "line", period: "day", title: "Tempo MPP events on observed days", unit: "events/day", points } : undefined,
     };

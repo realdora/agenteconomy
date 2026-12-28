@@ -13,13 +13,12 @@ async function read(file: string) {
 
 export const getActivityWeb = cache(() => read("web-sources.json").catch(() => null));
 
-type TempoRow = { day: string; events: number; payers: number; payees: number };
-type Scan = { chain: number; contract: string; firstBlock: string; headBlock: string; headTs: number; from: string; through: string; logs: number };
-type Tempo = { updatedAt?: string; daily?: TempoRow[]; totalEvents?: number; coverage?: Scan };
+type TempoRow = { day: string; events: number; payers: number; payees: number; reserveEvents?: number; byType?: Record<string,number> };
+type Scan = { chain: number; contract?: string; version?: string; emitters?: Record<string,number>; activeChannels7d?: number; firstBlock: string; headBlock: string; headTs: number; from: string; through: string; logs: number };
+type Tempo = { updatedAt?: string; daily?: TempoRow[]; totalEvents?: number; coverage?: Scan; byType?: Record<string,number>; uniquePayers?: number; uniquePayees?: number };
 const shift = (date: string, days: number) => new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10);
 
-// data.json only carries active days. Only insert a zero with an audited
-// manifest or a matching, complete range scan from the same Tempo publication.
+// Fill quiet days only after the two publications agree on both emitters.
 export function tempoPeriods(series: Tempo, feed: Tempo | null, now = new Date()) {
   const missing = { asOf: null, daily: [] as TempoRow[] };
   const time = feed?.updatedAt;
@@ -27,30 +26,52 @@ export function tempoPeriods(series: Tempo, feed: Tempo | null, now = new Date()
   if (!time || !cutoff || !feed?.daily?.length || !series.daily?.length ||
       feed.totalEvents !== series.totalEvents || !Number.isSafeInteger(feed.totalEvents) ||
       JSON.stringify(feed.daily.slice(-90)) !== JSON.stringify(series.daily)) return missing;
-  const zeroDays = new Set(Object.keys(audit.zeroDayManifests));
   const scan = feed.coverage;
-  let end = cutoff;
-  if (scan) {
-    if (scan.chain !== 4217 || scan.contract !== audit.contract || scan.firstBlock !== "9764000" ||
-        !Number.isSafeInteger(+scan.headBlock) || +scan.headBlock <= +scan.firstBlock ||
-        !Number.isSafeInteger(scan.headTs) || scan.headTs <= 0 || scan.headTs > Date.parse(time) / 1000 + 60 ||
-        scan.logs !== feed.totalEvents || scan.logs <= 0 ||
-        (series.coverage && JSON.stringify(series.coverage) !== JSON.stringify(scan))) return missing;
-    const head = new Date(scan.headTs * 1000).toISOString().slice(0, 10);
-    if (scan.from !== shift(head, -35) || scan.through !== shift(head, -1) ||
-        !feed.daily.every((r, i, rows) => Number.isSafeInteger(r.events) && r.events > 0 &&
-          r.day <= head && (!i || rows[i - 1].day < r.day)) ||
-        feed.daily.reduce((sum, r) => sum + r.events, 0) !== scan.logs) return missing;
-    end = head < end ? head : end;
-    for (let day = scan.from; day <= scan.through; day = shift(day, 1)) zeroDays.add(day);
-  }
-  const rows = new Map(completeDays(series.daily, end, now).map(r => [r.day, r]));
-  for (const day of zeroDays) {
-    if (day >= series.daily[0].day && day < end && !rows.has(day)) {
-      rows.set(day, { day, events: 0, payers: 0, payees: 0 });
+  // Old coverage certificates prove a scan of just one emitter. Never infer
+  // a quiet day across both contracts from those certificates.
+  if (!scan) return missing;
+  const reserve = "0x4d50500000000000000000000000000000000000";
+  const old = scan.emitters?.[audit.contract] ?? 0;
+  const added = scan.emitters?.[reserve] ?? 0;
+  if (scan.version !== "stream-and-reserve-v1" || scan.chain !== 4217 || scan.firstBlock !== "9764000" ||
+      !Number.isSafeInteger(+scan.headBlock) || +scan.headBlock <= +scan.firstBlock ||
+      !Number.isSafeInteger(scan.headTs) || scan.headTs <= 0 || scan.headTs > Date.parse(time) / 1000 + 60 ||
+      scan.from !== "2026-03-18" || Object.keys(scan.emitters ?? {}).length !== 2 ||
+      ![old,added].every(n => Number.isSafeInteger(n) && n > 0) ||
+      old + added !== scan.logs || scan.logs !== feed.totalEvents ||
+      series.uniquePayers !== feed.uniquePayers || series.uniquePayees !== feed.uniquePayees ||
+      JSON.stringify(series.byType) !== JSON.stringify(feed.byType) ||
+      JSON.stringify(series.coverage) !== JSON.stringify(scan)) return missing;
+  const head = new Date(scan.headTs * 1000).toISOString().slice(0, 10);
+  if (scan.through !== shift(head, -1) || scan.through < scan.from) return missing;
+  const events = new Map<string,TempoRow>();
+  const types = new Map<string,number>();
+  let total = 0, reserveTotal = 0, last = "";
+  for (const r of feed.daily) {
+    if (!r || !/^\d{4}-\d\d-\d\d$/.test(r.day) || !Number.isFinite(Date.parse(r.day)) ||
+        shift(r.day,0) !== r.day || r.day <= last || r.day < shift(scan.from,-1) || r.day > head ||
+        !Number.isSafeInteger(r.events) || r.events <= 0 || r.reserveEvents == null ||
+        !Number.isSafeInteger(r.reserveEvents) || r.reserveEvents < 0 || r.reserveEvents > r.events) return missing;
+    let n = 0;
+    for (const [type,value] of Object.entries(r.byType ?? {})) {
+      if (!Number.isSafeInteger(value) || value <= 0) return missing;
+      n += value;
+      types.set(type,(types.get(type) ?? 0)+value);
     }
+    if (n !== r.events) return missing;
+    last = r.day;
+    events.set(r.day, r);
+    total += n;
+    reserveTotal += r.reserveEvents;
   }
-  return { asOf: time, daily: [...rows.values()].sort((a, b) => a.day.localeCompare(b.day)) };
+  if (total !== scan.logs || reserveTotal !== added || types.size !== Object.keys(feed.byType ?? {}).length ||
+      [...types].some(([k,n]) => feed.byType?.[k] !== n)) return missing;
+  // Use the full feed. Its first and head days may be partial, and its last
+  // 90 active records need not span 90 calendar days.
+  const daily: TempoRow[] = [];
+  for (let day=scan.from; day<head && day<cutoff; day=shift(day,1))
+    daily.push(events.get(day) ?? {day,events:0,reserveEvents:0,payers:0,payees:0,byType:{}});
+  return { asOf: time, daily };
 }
 
 // Preserve snapshot totals. Only the time series are limited to closed UTC
