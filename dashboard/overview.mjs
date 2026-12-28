@@ -71,8 +71,8 @@ export function overviewPage({ registryChangeBlocked,d,w,acp,shares,totalEvents,
   const highlights = [
     ['/x402','x402','Gross transfer volume','$'+compact(d.x402.totalVolume),'$'+compact(month.vol)+' · '+month.month.replace(/ (\d{2})$/,' 20$1')],
     ['/erc-8004','erc-8004','Registration events',(d.erc8004Registry.totalAgents/1e6).toFixed(2)+'M','ERC-8004 registry'],
-    ['#protocols','agent-supply','Protocol families',IDX.length,'Including Base activity'],
-    ['/x402#distribution','chains','Chains shown',d.x402.chains.length,'Ranked by activity']
+    ['#protocols','agent-supply','Protocol families',IDX.length],
+    ['/x402#distribution','chains','Chains shown',d.x402.chains.length]
   ]
   const tempo = metrics['tempo-mpp'].last
   const weekChange = metric => metric.delta+'<span class="metric-period">7D</span>'
@@ -86,7 +86,7 @@ export function overviewPage({ registryChangeBlocked,d,w,acp,shares,totalEvents,
   const sameDay = readings.every(([, , ,day]) => day===lastDay.day)
   const metric = (url,mark,title,value,caption,note='',stamp='') => `<a href="${url}">
     <div>${mark}${title}${stamp?`<span class="metric-date">${stamp}</span>`:''}</div>
-    <strong>${value}</strong><span>${caption}</span>
+    <strong>${value}</strong>${caption ? `<span>${caption}</span>` : ''}
     ${note?`<small>${note}</small>`:''}</a>`
   const daily = chartBox('Daily x402 activity','',xDaily.slice(-60).map(r=>({l:r.day,v:r.txs})),{ranges:['7D','30D','60D'],def:'60D'})
   return `<section class="summary card" aria-label="Index summary">
@@ -104,7 +104,7 @@ export function overviewPage({ registryChangeBlocked,d,w,acp,shares,totalEvents,
   </section>
   <section class="readings" aria-label="Overview metrics">
   <div class="metric-pair">
-    <div class="metric-grid highlights" role="group" aria-label="Index highlights">${highlights.map(([url,id,title,value,caption])=>
+    <div class="metric-grid highlights" role="group" aria-label="Index highlights">${highlights.map(([url,id,title,value,caption=''])=>
       metric(url,icon(id,20),title,value,esc(caption))).join('')}</div>
     <div class="section-title"><h2 id="latest-readings">Latest readings</h2><span>${sameDay?date(lastDay.day)+' · ':''}UTC</span></div>
     <div class="metric-grid dispatch" role="group" aria-labelledby="latest-readings">${readings.map(([slug,label,n,day,note])=>
@@ -112,7 +112,7 @@ export function overviewPage({ registryChangeBlocked,d,w,acp,shares,totalEvents,
   </div>
   ${shares.length?`<p><a href="/x402#distribution">${esc(shares[0].label)} · ${shares[0].value}% of tracked x402 activity on ${date(lastDay.day)} · ${fmt(shares[0].count)} of ${fmt(lastDay.txs)} records. ↗</a></p>`:''}</section>
   <div class="daily">${daily}</div>
-  <section class="sec" id="protocols"><div class="section-title"><h2>Protocol index</h2><span>On-chain · ${IDX.length} families</span></div>
+  <section class="sec" id="protocols"><div class="section-title"><h2>Protocol index</h2><span>On-chain · ${IDX.length} families · Includes Base activity</span></div>
   <div class="ledger card"><div class="ledger-row headings"><button data-sort="name" aria-controls="entries">Protocol ${icon('sort',13)}</button><button data-sort="total" data-dir="desc" aria-label="All time sorted descending" aria-controls="entries">All time ${icon('sort',13)}</button><span>Latest</span><span>Change</span><span>Trend</span></div>
   <div id="entries">${sorted.map(r=>{
     const {last,delta,period,plot}=metrics[r.slug]

@@ -13,11 +13,7 @@
     redraw.forEach(fn=>fn(false))
   }
   theme()
-  toggle.onclick=()=>{
-    root.dataset.theme=dark()?'light':'dark'
-    try{localStorage.setItem('ae.theme',root.dataset.theme)}catch{}
-    theme()
-  }
+  document.addEventListener('ae-theme-change',theme)
   for(const b of $$('[data-open]'))b.onclick=()=>document.getElementById(b.dataset.open).showModal()
   for(const b of $$('[data-close]'))b.onclick=()=>b.closest('dialog').close()
   for(const d of $$('dialog'))d.onclick=e=>{

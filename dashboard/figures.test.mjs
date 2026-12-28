@@ -20,6 +20,12 @@ test('rolling URLs stay stable when a new day arrives and saved images retain th
   assert.notEqual(src,chartTools(()=>true).filename('activity',mode,'Daily'))
   assert.notEqual(src,light.filename('activity',mode,'Weekly'))
 })
+test('Base snapshots keep their scope when the chart has no subtitle',()=>{
+  const base=render(feed,{title:'Base agentic transactions per day'})
+  assert.match(base.caption,/Curated agent-related contracts/)
+  assert.match(light.figure(base,''),/Curated agent-related contracts/)
+})
+
 test('grouping keeps actual date limits, partial weeks, missing records and true zeros distinct',()=>{
   const rows=feed.map((r,i)=>({...r,v:i===3?null:i>=6?0:r.v}))
   const s=render(rows,{unit:'Weekly'})

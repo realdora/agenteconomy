@@ -156,6 +156,7 @@ export function chartTools(dark){
       const displayTitle=unit&&unit!=='Daily'?title.replace(/^Daily /,unit+' ').replace(/per day$/,unit==='Weekly'?'per week':'per month'):title
       const total=!missing&&unit?fmt(sum(rows.map(r=>r.v))):null
       const scope = title === 'Daily x402 activity' || stack ? 'EVM transactions and Solana transfers'
+        : title === 'Base agentic transactions per day' ? 'Curated agent-related contracts'
         : title === 'ACP V2 completions per day' ? 'ACP V2 · EVM only'
         : title === 'Legacy ACP memos per day' ? 'Base · multiple memos per job'
         : title === 'ERC-8004 registrations per day' ? 'Mainnet registration events' : ''

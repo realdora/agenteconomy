@@ -29,7 +29,7 @@ svg,img{display:block}.icon{flex-shrink:0}
 .press-marks img{height:auto;max-width:100%;opacity:.88;mix-blend-mode:multiply;transition:opacity .15s}
 .press-marks a:is(:hover,:focus-visible) img{opacity:1}
 .press-marks :is(.cite-coinbase,.cite-rothschild){height:clamp(36px,4.7vh,44px)}
-.press-marks .cite-coinbase img{width:87px}
+.press-marks .cite-coinbase img{width:87px;opacity:1;mix-blend-mode:normal}
 .press-marks .cite-rothschild img{width:105px}
 .press-marks .cite-sygnum img{width:80px}
 .press-marks .cite-fireblocks img{width:88px}
@@ -234,6 +234,7 @@ pre{background:#141c19;color:var(--mint);padding:18px;border-radius:10px;overflo
 .metric-pair .section-title{margin:24px 0 12px}
 .metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .metric-grid a{display:grid;grid-template-columns:auto 1fr;align-items:baseline;align-content:center;column-gap:10px;row-gap:5px;padding:17px 19px;background:var(--card)}
+.metric-grid.highlights a{align-content:start}
 .metric-grid a:hover{background:#eef5ed}
 .metric-grid a:focus-visible{outline-offset:-3px}
 .metric-grid a>div,.metric-grid a>span{grid-column:1/-1}
