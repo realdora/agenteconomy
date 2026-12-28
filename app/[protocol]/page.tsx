@@ -140,17 +140,11 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
           {stats ? (
             <>
               <p className="text-[var(--muted)] text-[15px] leading-relaxed max-w-3xl mb-8">
-                {doc.slug === "virtuals-acp" ? "Legacy feed" : "Latest observations from AgentEconomy"}
-                {asOfLabel ? (
-                  <>
-                    , updated as of <time dateTime={stats.asOf ?? undefined}>{asOfLabel}</time> (UTC)
-                  </>
-                ) : null}
-                . Measured from public on-chain activity — see{" "}
+                {doc.slug === "virtuals-acp" && "Legacy feed · "}
+                {asOfLabel && <><time dateTime={stats.asOf ?? undefined}>{asOfLabel}</time> UTC · </>}
                 <Link href="/methodology" className="underline decoration-[#90998c] underline-offset-4 hover:text-[var(--green)] transition">
-                  methodology
+                  Methodology
                 </Link>
-                .
               </p>
               <table className="w-full max-w-3xl border-collapse text-left">
                 <caption className="sr-only">
@@ -223,7 +217,6 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
         <section className="mt-28 border-t border-[var(--line)] pt-14">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-16">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted)] mb-5">Protocol guide</div>
               <h2 className="font-display italic text-[var(--ink)] text-[32px] md:text-[44px] leading-[1.08] tracking-tight max-w-md">
                 How to interpret {doc.name} activity
               </h2>
@@ -253,7 +246,7 @@ export default async function ProtocolPage({ params }: ProtocolPageProps) {
                   ) : null}
 
                   {section.bullets ? (
-                    <div className="mt-9 grid gap-4 sm:grid-cols-3">
+                    <div className={`mt-9 grid gap-4 ${section.bullets.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
                       {section.bullets.map((item) => (
                         <div key={item.label} className="border-t border-[var(--line)] pt-4">
                           <h4 className="text-[var(--ink)] font-medium text-[15px] tracking-tight mb-2">{item.label}</h4>

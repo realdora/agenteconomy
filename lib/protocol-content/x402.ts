@@ -66,10 +66,6 @@ export const x402Content: ProtocolDoc["content"] = [
         label: "Distribution",
         body: "Chain rows and facilitator share show where usage and infrastructure are concentrated.",
       },
-      {
-        label: "Source",
-        body: "The route is grounded in public Dune sources and the same Agent Economy `data.json` fields used by the dashboard.",
-      },
     ],
   },
   {

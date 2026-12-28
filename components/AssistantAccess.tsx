@@ -62,7 +62,6 @@ export function AssistantAccess() {
   }
   return <section className="ai-access" id="mcp" aria-labelledby="ai-title">
     <h2 id="ai-title">Connect your <em>AI assistant.</em></h2>
-    <p className="ai-intro">Connect AgentEconomy once, then ask about payments, jobs and adoption in your own words.</p>
     <div className="ai-tabs" role="tablist" aria-label="Assistant">
       {guides.map((item,i)=><button type="button" role="tab" id={"ai-"+item.key} aria-controls="ai-guide" key={item.key}
         aria-selected={selected===i} tabIndex={selected===i?0:-1} onClick={()=>choose(i)}

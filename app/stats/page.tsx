@@ -55,7 +55,7 @@ return (
       <main id="overview" className="ae-route-page stat-page">
         <header className="stat-intro">
           <h1>Agent economy <em>stats</em></h1>
-          <p className="stat-answer">Explore payments, jobs, software use and adoption. For web scans and company reports, see <Link href="/agentic-commerce">agentic commerce data</Link>.</p>
+          <p className="stat-answer">Web scans and company reports → <Link href="/agentic-commerce">Agentic commerce</Link></p>
         </header>
         <StatsDirectory entries={entries.map(({ doc, computed }) => {
           const first = computed?.rows[0];
@@ -66,8 +66,8 @@ return (
             stamp: doc.definition ? null : asOfLabel(computed?.asOf),
           };
         })} />
-        <p className="stat-index-note">Each topic has its own reporting dates. Explore the observations in <a href="/data.json">data.json</a> and{" "}
-          <a href="/web-sources.json">web-sources.json</a>, or query the <Link href="/data">MCP endpoint</Link>.
+        <p className="stat-index-note">
+          <a href="/data.json">data.json</a> · <a href="/web-sources.json">web-sources.json</a> · <Link href="/data#mcp">MCP</Link>
         </p>
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />

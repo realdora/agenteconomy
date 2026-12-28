@@ -46,7 +46,7 @@ export function Observations({metrics}:{metrics:Metric[]}) {
                     at:dateLabel(date), value:format(value), height:value/ceiling*100,
                     tick:weekly || ticks.includes(j), secondary:ticks.indexOf(j)%2===1,
                   }))} />
-                <p>{weekly ? "Each bar covers a complete week beginning on the date shown." : "Each bar shows one UTC day."} Only metrics with dated daily or weekly records appear here.</p>
+                <p>{weekly ? "Each bar covers a complete week beginning on the date shown." : "Each bar shows one UTC day."}</p>
               </figure>
             </Fragment>
           );

@@ -42,7 +42,7 @@ export default async function ReportsIndex() {
       <main id="overview" className="journal archive">
         <header className="archive-title">
           <h1>Monthly <em>reports</em></h1>
-          <p>Each month we measure how agents pay, register and transact on public blockchains.</p>
+          <p>On-chain payments, registrations and transactions.</p>
         </header>
         {latest && (
           <Link className="latest" href={`/reports/${latest.ym}`}>

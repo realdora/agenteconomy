@@ -1,9 +1,9 @@
 .references{padding-bottom:clamp(50px,7vw,98px)}
 .ref-intro,.ref-heading,.ref-foot{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.ref-intro{padding-block:clamp(48px,5vw,76px) clamp(20px,2.2vw,34px)}
-.references .ref-intro h1{font-size:clamp(54px,5.45vw,79px);margin:0 0 19px}
-.ref-intro p{max-width:57ch;color:var(--muted);font-size:clamp(17px,1.35vw,19px);line-height:1.55;letter-spacing:-.012em;text-wrap:pretty}
-.ref-quote{color:var(--green);width:clamp(146px,18vw,235px);flex:none;margin-right:2%}
+.ref-intro{padding-block:clamp(36px,3.8vw,56px)}
+.references .ref-intro h1{font-size:clamp(54px,5.45vw,79px);margin:0}
+.ref-quote{width:clamp(104px,11vw,148px);flex:none;margin-right:2%;color:var(--ref-accent,#009e66)}
+[data-theme=dark] .ref-quote{--ref-accent:var(--green)}
 .ref-index,.ref-related{display:flex;align-items:center;gap:0 24px;flex-wrap:wrap}
 .ref-index{border-block:1px solid var(--line);margin-bottom:clamp(34px,4vw,56px);gap:0 clamp(20px,4vw,58px)}
 .references .ref-index a,.references .ref-related a{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-weight:535;font-size:15px;min-height:54px}
@@ -19,15 +19,15 @@
 .references .ref-heading h2{font-size:clamp(24px,2.1vw,30px);letter-spacing:-.04em}
 .ref-heading span,.ref-date{font:500 12px/1.5 var(--label);color:var(--muted);letter-spacing:-.02em}
 .ref-heading span{text-transform:uppercase;letter-spacing:.07em}
-.ref-row{display:grid;grid-template-columns:16% minmax(0,1fr) max-content 22px;gap:clamp(20px,2.6vw,42px);align-items:center;padding:27px 2px}
+.ref-row{display:grid;grid-template-columns:16% minmax(0,1fr) max-content 22px;gap:clamp(20px,2.6vw,42px);align-items:center;padding:21px 0;min-height:84px}
 .ref-publisher{display:flex;align-items:center;letter-spacing:-.03em;font-size:17px;font-weight:585;line-height:1.2}
 .ref-publisher img{height:auto;max-width:84%;mix-blend-mode:multiply;opacity:.9}
+.ref-publisher.cite-coinbase img{opacity:1;mix-blend-mode:normal}
 .ref-publisher.cite-rothschild img{max-width:100%}
 .ref-publisher.cite-insider img{width:72px}
 .ref-publisher.cite-eco img{width:75px}
 .ref-publisher.cite-cambrian img{width:145px;filter:brightness(.16) grayscale(1)}
-.ref-copy h3{font-size:clamp(18px,1.43vw,21px);line-height:1.28;letter-spacing:-.031em;font-weight:570;text-wrap:pretty}
-.ref-copy p{font-size:15px;line-height:1.52;color:var(--muted);margin:6px 0 0;letter-spacing:-.008em;text-wrap:pretty}
+.references h3.ref-copy{margin:0;min-width:0;overflow-wrap:anywhere;font-size:clamp(18px,1.43vw,21px);line-height:1.28;letter-spacing:-.031em;font-weight:570;text-wrap:pretty}
 .ref-date{text-align:right}
 .ref-date time{display:block}
 .ref-arrow{width:21px;color:var(--green)}
@@ -36,6 +36,14 @@
 .references .ref-foot a{color:var(--green);font-weight:540;white-space:nowrap}
 .ref-foot a:hover{text-decoration:underline;text-underline-offset:4px}
 @media(prefers-reduced-motion:no-preference){
+ .ref-quote:hover .ref-dot{animation:ref-pass .85s cubic-bezier(.4,0,.2,1)}
+ .ref-quote:hover > g:last-child .ref-eyes{animation:ref-blink .22s ease-in-out .48s}
+ @keyframes ref-pass{
+   0%,100%{transform:translate(0,0)}
+   22%{transform:translate(-45px,-1px)}
+   62%{transform:translate(45px,-1px)}
+ }
+ @keyframes ref-blink{50%{transform:scaleY(.13)}}
  .ref-arrow{transition:transform .18s ease}
  .ref-row:is(:hover,:focus-visible) .ref-arrow{transform:translate(2px,-2px)}
 }
@@ -48,27 +56,27 @@
  .ref-arrow{grid-area:1/3/3/4}
 }
 @media(max-width:720px){
- .ref-intro{padding-block:40px 16px}
- .references .ref-intro h1{font-size:clamp(39px,8.9vw,54px);margin-bottom:15px}
- .ref-intro p{font-size:16px}
- .ref-quote{display:none}
+ .ref-intro{padding-block:32px;gap:16px}
+ .references .ref-intro h1{font-size:clamp(39px,8.9vw,54px)}
+ .ref-intro em{display:block}
+ .ref-quote{width:clamp(68px,21vw,106px);margin:0}
  .ref-index{display:grid;gap:0}
  .references .ref-index a{justify-content:space-between;min-height:45px}
  .ref-index a+a{border-top:1px solid var(--line)}
  .ref-related{padding-left:0}
  .ref-related>span{width:100%;margin-bottom:2px}
- .references .ref-related a{min-height:42px}
+ .references .ref-related a{min-height:44px}
  .ref-publisher.cite-coinbase img{max-height:34px}
  .ref-heading{padding-bottom:13px;gap:8px}
  .references .ref-heading h2{font-size:clamp(20px,5.6vw,25px)}
  .ref-heading span{font-size:10px;white-space:nowrap}
- .ref-row{grid-template-columns:1fr max-content 18px;gap:14px 12px;padding:24px 0}
+ .ref-row{grid-template-columns:1fr max-content 18px;gap:12px;padding:20px 0}
  .ref-publisher{grid-area:1/1;font-size:16px}
  .ref-publisher img{max-width:100%;max-height:28px;object-fit:contain;object-position:left}
  .ref-publisher.cite-insider img{width:60px;max-height:60px}
  .ref-date{grid-area:1/2;align-self:center;text-align:right;font-size:11px}
  .ref-arrow{grid-area:1/3;width:18px}
  .ref-copy{grid-area:2/1/3/-1}
- .ref-copy p{font-size:14px}
+ .ref-foot a{display:inline-flex;align-items:center;min-height:44px}
  .ref-foot{flex-direction:column;align-items:flex-start;gap:14px}
 }

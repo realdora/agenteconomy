@@ -88,7 +88,6 @@ export default function MethodologyPage() {
           <div>
             <div className="ae-route-kicker">/methodology</div>
             <h1>Methodology</h1>
-            <p>We compare public records, web scans and company reports. Each source answers a different question about how people use AI agents.</p>
           </div>
           <Link href="/" className="ae-route-home-link">
             Back to home
@@ -169,8 +168,7 @@ export default function MethodologyPage() {
         {/* CTA */}
         <section className="mt-24 border-t border-[var(--line)] pt-12 flex flex-col items-start gap-6">
           <p className="font-display italic text-[var(--ink)] text-[28px] leading-snug max-w-2xl">
-            Check the source, date and limitations for each metric.
-            {" "}<Link className="underline underline-offset-4" href="/learn/agent-transactions">See which actions count as transactions.</Link>
+            <Link className="underline underline-offset-4" href="/learn/agent-transactions">What counts as a transaction? →</Link>
           </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <a href={DASHBOARD_URL} className="ae-hero-cta">

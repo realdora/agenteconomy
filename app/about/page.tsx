@@ -59,10 +59,10 @@ export default function AboutPage() {
           <p className="text-[#3e443c] text-[16px] leading-relaxed max-w-3xl">
             A retailer can count orders that started in an AI service. A payment network might report a pilot or the number of participating banks. We publish those <Link href="/agentic-commerce" className="underline underline-offset-4">company disclosures</Link> alongside weekly web scans, service directories, model usage and public blockchain records. Each measure captures a different part of <Link href="/stats/what-is-the-agent-economy" className="underline underline-offset-4">the agent economy</Link>.
           </p>
-          <p className="mt-4 text-[16px]">
-            <Link href="/research/ucp-adoption" className="underline underline-offset-4">Explore an original study</Link> or{" "}
-            <Link href="/citations" className="underline underline-offset-4">see where our research has been cited</Link>.
-          </p>
+          <div className="mt-4 flex flex-wrap gap-x-6 text-[16px] text-[var(--green)]">
+            <Link href="/research" className="hover:underline underline-offset-4">Research →</Link>
+            <Link href="/citations" className="hover:underline underline-offset-4">Citations →</Link>
+          </div>
         </section>
 
         {/* What we stand for */}
@@ -86,19 +86,18 @@ export default function AboutPage() {
             An independent project — the code and the data are public.
           </h2>
           <p className="text-[#3e443c] text-[16px] leading-relaxed max-w-3xl mb-8">
-            @realdora_eth builds and maintains Agent Economy. Read how each source contributes to the dashboard or
-            explore the public feeds yourself.
+            Maintained by @realdora_eth
           </p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <Link href="/methodology" className="ae-hero-cta">
-              Read the methodology
+              Methodology
               <ArrowRightIcon />
             </Link>
             <Link
               href="/data"
               className="font-mono text-[13px] uppercase tracking-[0.16em] text-[var(--muted)] hover:text-[var(--green)] transition"
             >
-              Browse the data →
+              Data API →
             </Link>
           </div>
         </section>

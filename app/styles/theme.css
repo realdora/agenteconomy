@@ -1,0 +1,126 @@
+/* Accessible action label follows the visible icon, even before hydration. */
+.theme-quick{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:var(--ink);background:transparent;cursor:pointer;touch-action:manipulation}
+.theme-quick span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html:not([data-theme=dark]) .theme-quick .to-light,html[data-theme=dark] .theme-quick .to-dark{display:none}
+@media (hover:hover){.theme-quick:hover{background:var(--surface)}}
+@media print{.theme-quick{display:none}}
+.edition .masthead>nav{margin-inline:auto}
+.edition .masthead .theme-quick{margin-left:8px;margin-right:-9px}
+@media(min-width:901px) and (max-width:1150px){
+ .edition .masthead>nav{font-size:13px;gap:clamp(12px,1.45vw,17px)}
+ .edition .masthead .wordmark img{width:170px}
+ .edition .masthead .open{padding:9px 11px;font-size:13px;gap:5px}
+}
+@media(min-width:901px) and (max-width:970px){
+ .edition .masthead .wordmark img{width:152px}
+ .edition .masthead .open svg{display:none}
+}
+@media(max-width:900px){
+ .edition .masthead{gap:2px}
+ .edition .masthead .theme-quick{margin:0}
+ .edition .masthead .open{display:inline-flex;flex:none;min-height:40px}
+}
+@media(max-width:440px){
+ .edition .masthead .wordmark img{width:min(39.5vw,166px)}
+ .edition .masthead .open{padding-inline:8px;gap:4px}
+}
+@media(max-width:384px){
+ .edition .masthead .open svg{display:none}
+}
+@media(max-width:348px){
+ .edition .masthead .wordmark img{width:36vw}
+ .edition .masthead .open{padding-inline:6px}
+}
+
+/* Match the dashboard palette on screen. Print and exported artwork keep their own colors. */
+@media screen{
+ html[data-theme=dark],html[data-theme=dark] .edition{
+  color-scheme:dark;
+  --paper:#101815;--surface:#18241f;--ink:#f2f3eb;--muted:#a9b8af;--line:#33433b;--green:#6ce4b6;
+  --bg-default:158 20% 8%;--bg-surface:155 20% 12%;--fg-default:68 25% 94%;--fg-secondary:144 10% 70%;
+  --body-copy:#d2dfd7;--inset:#1b342a;--raised:#293e34;--stroke:#4e685b;--positive:#51c69a;
+ }
+ html[data-theme=dark] .wordmark img{content:url('/edition/transfer-dark.svg')}
+ @media(prefers-reduced-motion:reduce){
+  html[data-theme=dark] .wordmark img{content:url('/edition/transfer-dark-static.svg')}
+ }
+ html[data-theme=dark] .edition .open{border-color:var(--stroke)}
+ html[data-theme=dark] .edition .open:hover{border-color:var(--green)}
+ html[data-theme=dark] .edition .skip-index{background:var(--surface)}
+ html[data-theme=dark] .edition :is(.intro-copy>p,.source-mark,.caption-copy p,.dashboard-topics span,.study-link p){color:var(--body-copy)}
+ html[data-theme=dark] .edition :is(.intro-copy .plain,.switches button[aria-pressed=false],.topic){color:var(--muted)}
+ html[data-theme=dark] .edition :is(.source-mark,.plain,.topic):is(:hover,:focus-visible){color:var(--green)}
+ html[data-theme=dark] #weave{filter:brightness(1.85) saturate(.85)}
+ html[data-theme=dark] .edition :is(.switches,.selector) .glyph{mix-blend-mode:normal}
+ html[data-theme=dark] .edition :is(.switches,.selector) [aria-pressed=false] img{filter:grayscale(1) brightness(2)}
+ html[data-theme=dark] .edition .source-mark{--tone:1.32;--strength:.86}
+ html[data-theme=dark] .edition .source-mark:is(:hover,:focus-visible){--strength:1;--tone:1.12}
+ html[data-theme=dark] .edition .source-mark img.white-asset{--reverse:0}
+ html[data-theme=dark] .edition :is(.source-mark,.selector) img:is([src$="/mcp.svg"],[src$="/olas.png"],[src$="/openrouter.svg"],[src$="/vercel.svg"],[src$="/tempo.svg"]):not(.white-asset){filter:invert(1)}
+ html[data-theme=dark] .edition .source-mark img[src$="/smithery.png"]{mix-blend-mode:screen;filter:invert(1) hue-rotate(180deg) grayscale(var(--gray,0))}
+ html[data-theme=dark] .edition .source-mark img[src$="/aws.svg"]{filter:invert(1) hue-rotate(180deg) grayscale(var(--gray,0))}
+ html[data-theme=dark] .edition .source-mark img:is([src$="/x402.png"],[src$="/coinbase.svg"],[src$="/npm.svg"]){filter:grayscale(var(--gray,0)) brightness(1.95)}
+ html[data-theme=dark] :is(.ai-tabs,.readings) img:is([src$="/chatgpt.svg"],[src$="/olas.png"],[src$="/tempo.svg"]){filter:invert(1)}
+ html[data-theme=dark] .readings img:is([src$="/identity.svg"],[src$="/x402.png"]){filter:brightness(1.7) saturate(.8)}
+ html[data-theme=dark] #creator .chain-field img[data-name="Ethereum"]{filter:invert(1)}
+ html[data-theme=dark] #creator .heart-print img{filter:brightness(1.65)}
+ html[data-theme=dark] :is(.citation-marks,.ref-publisher) img{filter:brightness(0) invert(1);mix-blend-mode:normal}
+ html[data-theme=dark] :is(.citation-marks,.ref-publisher) .cite-coinbase img{opacity:1}
+ html[data-theme=dark] :is(.edition .primary,.ae-hero-cta,.ri-actions .ri-read,.read-issue,.journal .share-report,.share-options .copy-link,.ai-copy .ai-copy-url,.lab-quiz button[aria-pressed=true]){
+  background:var(--green);color:#08261c;border-color:transparent
+ }
+ html[data-theme=dark] :is(.edition .primary,.ae-hero-cta,.ri-actions .ri-read,.latest .read-issue,.journal .share-report,.share-options .copy-link,.ai-copy .ai-copy-url):hover{background:#96f0ce;color:#08261c}
+ html[data-theme=dark] [class~="text-[#006f49]"]{color:var(--green)}
+ html[data-theme=dark] [class~="border-[#006f49]"]{border-color:var(--green)}
+ html[data-theme=dark] :is([class~="text-[#3e443c]"],.lab-intro,.lab-intro p,.lab-prose p,.lab-prose blockquote,.stat-copy p,.spread>div,.ucp-hero header p:first-of-type,.ucp-body>div p,.ucp-study #evidence p,.checkout #method p,.commerce-research :is(.research-scan,.research-records) p){color:var(--body-copy)}
+ html[data-theme=dark] :is(.lab-search,.lab-quiz button,.stat-filters label,.spread,.share-options button,.share-options a,.copy-citation,.ucp-compare select){border-color:var(--stroke)}
+ html[data-theme=dark] .lab-search input::placeholder{color:var(--muted)}
+ html[data-theme=dark] :is(.lab-metric,.observation-reading,.ai-address){background:var(--surface)}
+ html[data-theme=dark] :is(.lab-quiz,.ai-prompt,.spread li:target,.observation[data-selected=true],.observations input:checked+label,.observation-reading button:enabled:hover){background:var(--inset);border-color:var(--stroke)}
+ html[data-theme=dark] .observations input:checked+label{color:var(--green)}
+ html[data-theme=dark] .observation[data-selected=true] i{background:var(--green)}
+ html[data-theme=dark] .readings .loss{color:#ff998b}
+ html[data-theme=dark] :is(.lab-blocks i,.stat-bars li>div,.ucp-bars [role=listitem].excluded span){background:var(--raised)}
+ html[data-theme=dark] .lab-breakdown button{--evidence-ink:color-mix(in srgb,var(--tint),white 47%)}
+ html[data-theme=dark] .lab-breakdown button:is([aria-pressed=true],:hover){color:var(--evidence-ink);border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+ html[data-theme=dark] .lab-breakdown b{color:var(--evidence-ink)}
+ html[data-theme=dark] .lab-blocks i.lit{background:var(--evidence-ink)}
+ html[data-theme=dark] .stat-bars div span{background:var(--positive)}
+ html[data-theme=dark] .stat-cursor{background:var(--stroke)}
+ html[data-theme=dark] .ai-access{--a-green:var(--green);--a-ink:var(--ink);--a-line:var(--line);--a-muted:var(--muted)}
+ html[data-theme=dark] :is(.ai-usage,.ai-prompt-top){color:#b4dcc7}
+ html[data-theme=dark] .ai-prompt blockquote{color:var(--ink)}
+
+ /* Research illustrations, legends and controls */
+ html[data-theme=dark] :is(figure.scan-chart,.cart-demo,.checkout-chart,.shop-count,.ucp-study .ucp-routes tr:last-child td){background:var(--inset);color:#dcf7e9}
+ html[data-theme=dark] :is(.cart-demo figcaption span,.cart-reports dt,.cart-note,.scan-unit,.scan-dates,.checkout-chart small,.shop-axis,.shop-tally span,.shop-count small,.shop-split small){color:#bfd3c8}
+ html[data-theme=dark] :is(.cart-item,.scan-chart [role=group],.cart-choice [role=group],.shop-task>div:last-child){background:var(--paper);border-color:var(--stroke)}
+ html[data-theme=dark] :is(.cart-item strong,.cart-choice button,.scan-chart button){color:var(--body-copy)}
+ html[data-theme=dark] .cart-item span{color:var(--muted)}
+ html[data-theme=dark] :is(.scan-chart,.cart-choice) button[aria-pressed=true]{color:var(--green);background:var(--raised)}
+ html[data-theme=dark] :is(.cart-reports,.cart-reports dl>div+div,.shop-count dl,.shop-count dl>div+div,.scan-diff){border-color:var(--stroke)}
+ html[data-theme=dark] :is(.scan-block:last-child strong,.scan-diff strong,.scan-columns i){color:var(--green)}
+ html[data-theme=dark] .scan-columns i{border-color:var(--ink)}
+ html[data-theme=dark] :is(.scan-columns span,.shop-seven i){background:var(--stroke)}
+ html[data-theme=dark] :is(.scan-block:last-child span[title],.shop-seven .filled,.shop-task i,.shop-pair div+div i,.shop-key span+span:before,.shop-line:before,.shop-track i){background:var(--green)}
+ html[data-theme=dark] .shop-task:nth-last-child(3) i{background:#89ac9d}
+ html[data-theme=dark] .shop-split{background:#322e23;color:#f6eee1}
+ html[data-theme=dark] :is(.shop-track,.shop-line+.shop-line:before){background:#e29967}
+ html[data-theme=dark] .ri-receipts{background:#282539;color:#e5defc}
+ html[data-theme=dark] .ri-papers button{color:#c4b8e3}
+ html[data-theme=dark] .ri-legend{border-color:#5b5270}
+
+ /* Dialogs. The QR code always retains its white quiet zone. */
+ html[data-theme=dark] :is(#whats-new,#creator,#creator #chain,#creator #network-options){background:var(--surface);color:var(--ink);border-color:var(--line)}
+ html[data-theme=dark] :is(#whats-new a,#creator .network-choice){border-color:var(--line)}
+ html[data-theme=dark] :is(#whats-new .news-date,#whats-new a:hover,#whats-new a::after,button[data-creator],#creator .heart-print,#creator em,#creator .alt-support){color:var(--green)}
+ html[data-theme=dark] :is(#whats-new span,#creator .dismiss-support,#creator #notice,#creator .network-choice label,#creator #reason,#creator .asset-switch button,#creator #net-label,#creator [role=option] small){color:var(--muted)}
+ html[data-theme=dark] :is(#whats-new [data-dismiss]:hover,#creator .dismiss-support:hover,#creator [role=option]:hover){background:var(--raised)}
+ html[data-theme=dark] #whats-new .support-pin{background:var(--inset);border-color:var(--stroke);color:var(--green)}
+ html[data-theme=dark] #whats-new .support-pin:hover{background:var(--raised)}
+ html[data-theme=dark] #creator .asset-switch{background:var(--paper)}
+ html[data-theme=dark] #creator .asset-switch button[aria-pressed=true]{background:var(--raised);color:var(--ink)}
+ html[data-theme=dark] #creator :is(#receiving,[role=option],#destination){color:var(--ink)}
+ html[data-theme=dark] #creator :is(#chain[aria-expanded=true],[role=option][aria-selected=true]){color:var(--green);background:var(--inset)}
+ html[data-theme=dark] #creator #locked{color:#ff998b}
+}
