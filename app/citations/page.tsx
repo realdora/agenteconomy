@@ -13,7 +13,6 @@ type Citation = {
   publisher: string;
   url: string;
   title: string;
-  note: string;
   published?: string;
   updated?: string;
   person?: boolean;
@@ -69,20 +68,17 @@ function PublicationDate({ item }: { item: Citation }) {
   </span>;
 }
 
-// Nested quotation marks echo the fine lines of the home page ribbon.
+// The two Os in the wordmark double as closing quotation marks.
 function Quotation() {
   return (
-    <svg className="ref-quote" viewBox="0 0 249 138" aria-hidden="true" fill="none" stroke="currentColor">
-      {[0, 112].map(x => (
-        <g key={x} transform={`translate(${x} 0) skewX(-10)`}>
-          {Array.from({ length: 19 }, (_, i) => (
-            <path key={i} strokeWidth="1.15" opacity={1 - i * .032}
-              d={`M${76 + i} ${8 + i * 1.65} C${49 + i * 1.35} ${8 + i * 1.65} ${31 + i * 2} ${27 + i} ${31 + i * 2} 51
-                C${31 + i * 2} ${79 - i * .72} ${54 + i} ${94 - i * 1.35} ${80 + i * .4} ${88 - i * 1.65}
-                Q${71 + i * 1.25} ${111 - i * 1.45} ${36 + i * 2.4} ${126 - i * 2.6}
-                C${84 + i * .7} ${123 - i * 2} ${120 - i * 1.1} ${84 - i * 1.4} ${120 - i * 1.1} 50
-                Q${120 - i * 1.1} ${8 + i * 1.65} ${76 + i} ${8 + i * 1.65}Z`} />
-          ))}
+    <svg className="ref-quote" viewBox="0 0 202 142" aria-hidden="true">
+      <circle className="ref-dot" cx="101" cy="12" r="8" fill="currentColor" />
+      {[0, 106].map((x, i) => (
+        <g key={x} transform={`translate(${x} 0)`} fill={i ? "currentColor" : "var(--ink)"}>
+          <path d="M92 65C92 43 75 23 48 23C22 23 4 41 4 67C4 92 21 110 46 110Q52 110 58 108Q50 122 24 135Q21 138 27 138C69 132 92 101 92 65Z" />
+          <g transform={`translate(${i ? 42 : 54} 66)`}>
+            <path className="ref-eyes" d="M-12 -8v16M12 -8v16" stroke="var(--paper)" strokeWidth="13" strokeLinecap="round" />
+          </g>
         </g>
       ))}
     </svg>
@@ -90,17 +86,14 @@ function Quotation() {
 }
 
 function CitationRow({ item }: { item: Citation }) {
-  const { publisher, logo, id, url, title, note } = item;
+  const { publisher, logo, id, url, title } = item;
   return (
     <li id={id}>
       <a className="ref-row" href={url} target="_blank" rel="noopener noreferrer">
         <span className={`ref-publisher cite-${id}`}>
           {logo ? <img src={`/edition/${logo.file}`} alt={publisher} width={logo.width} height={logo.height} /> : publisher}
         </span>
-        <div className="ref-copy">
-          <h3>{title}</h3>
-          <p>{note}</p>
-        </div>
+        <h3 className="ref-copy">{title}</h3>
         <PublicationDate item={item} />
         <svg className="ref-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <path d="M4 16 16 4M5 4h11v11" />
