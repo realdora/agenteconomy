@@ -57,3 +57,15 @@ test("report links open the credited page and derivative coverage stays with its
   assert.match(coverage.find(c => c.id === "sygnum").url, /2027-FINALS-2\.pdf#page=20$/);
   assert.ok(media.find(c => c.id === "forkast").related.links.some(l => l.name === "Yahoo Finance"));
 });
+
+test("the two Coinbase marks use the same fingerprinted blue artwork, white in dark mode", () => {
+  const logo = coverage.find(c => c.id === "coinbase").logo;
+  assert.equal(logo.file, "coinbase-institutional.svg");
+  const asset = load("public/edition/" + logo.file);
+  assert.match(asset, /<svg [^>]*fill="#0052FF"/i);
+  assert.doesNotMatch(asset, /#141619/i);
+  for (const file of ["components/landing/CitedBy.tsx", "app/citations/page.tsx"]) {
+    assert.match(load(file), /src=\{citationLogo\(logo\.file\)\}/);
+  }
+  assert.match(load("app/styles/edition.css"), /\[data-theme=dark\] \.cite-coinbase img\{filter:brightness\(0\) invert\(1\)/);
+});
