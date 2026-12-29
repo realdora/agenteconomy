@@ -1,71 +1,77 @@
 {
-  "updatedAt": "2026-12-29T01:33:25.922Z",
+  "updatedAt": "2026-12-29T14:42:01.435Z",
   "schema": 2,
   "staleSections": [
     "x402Services"
   ],
   "agentTokens": {
-    "asOf": "2026-12-29T01:33:26.324Z",
+    "asOf": "2026-12-29T14:42:02.784Z",
     "basket": [
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 203864083,
-        "price": 0.309632,
-        "change24h": -1.04355
+        "mcap": 203444276,
+        "price": 0.309048,
+        "change24h": -0.17297
       },
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 194067879,
-        "price": 0.06499,
-        "change24h": 1.45466
+        "mcap": 190419769,
+        "price": 0.063762,
+        "change24h": -1.46391
       },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 174174922,
-        "price": 0.075422,
-        "change24h": -2.41999
+        "mcap": 170212497,
+        "price": 0.073589,
+        "change24h": -1.85894
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9550569,
-        "price": 0.03117387,
-        "change24h": -1.11724
+        "mcap": 9512826,
+        "price": 0.03106042,
+        "change24h": 0.1844
       }
     ],
-    "basketMcap": 581657453,
-    "basketVol24h": 69424319,
+    "basketMcap": 573589368,
+    "basketVol24h": 58931425,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 3130572399,
-        "vol24h": 284852052,
-        "updatedAt": "2026-12-29T01:28:40.000Z"
+        "mcap": 3183894124,
+        "vol24h": 274721814,
+        "updatedAt": "2026-12-29T14:34:40.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 616743563,
-        "vol24h": 93309118,
-        "updatedAt": "2026-12-29T01:28:40.000Z"
+        "mcap": 615178495,
+        "vol24h": 71771135,
+        "updatedAt": "2026-12-29T14:34:40.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402CatalogCheck": {
-    "checkedAt": "2026-12-29T01:35:30.530Z",
-    "runId": "52426005122",
-    "failedScans": 1,
-    "problem": "repeated-url",
+    "checkedAt": "2026-12-29T14:44:12.635Z",
+    "runId": "52543867266",
+    "failedScans": 2,
+    "problem": "total-drift",
     "reported": {
-      "total": 62730,
-      "asOf": "2026-12-29T01:34:57.496Z"
+      "total": 61505,
+      "asOf": "2026-12-29T14:44:04.297Z"
+    },
+    "drift": {
+      "offset": 18430,
+      "limit": 970,
+      "expected": 61505,
+      "observed": 61491
     }
   },
   "x402Services": {
@@ -112,9 +118,9 @@
       "ETH": 2
     },
     "launchFailedScans": 0,
-    "launchedAsOf": "2026-12-29T01:33:28.212Z",
+    "launchedAsOf": "2026-12-29T14:42:03.400Z",
     "acpRegisteredAgents": 44704,
-    "acpAsOf": "2026-12-29T01:33:28.875Z",
+    "acpAsOf": "2026-12-29T14:42:03.713Z",
     "aggregates": {
       "asOf": "2026-12-16T16:52:40.745Z",
       "grossAgenticUsd": 429985260,
@@ -249,7 +255,7 @@
       "aggregates"
     ],
     "aggregateStatus": "historical",
-    "asOf": "2026-12-29T01:33:28.212Z"
+    "asOf": "2026-12-29T14:42:03.400Z"
   },
   "devAdoption": {
     "asOf": "2026-12-29T01:35:30.530Z",
@@ -305,7 +311,7 @@
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2026-12-29T01:33:28.401Z",
+    "asOf": "2026-12-29T14:42:08.788Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
@@ -625,7 +631,7 @@
     "note": "Transactions on the Masumi mainnet payment (escrow) contract, counted via Koios. Weekly series reconstructed from the contract’s on-chain transaction history (block timestamps, Monday-start UTC weeks). Cross-verified against the Masumi explorer on 2026-06-10."
   },
   "solanaAgents": {
-    "asOf": "2026-12-28T15:49:42.348Z",
+    "asOf": "2026-12-29T14:42:02.924Z",
     "registries": [
       {
         "key": "metaplex",
@@ -1938,13 +1944,9 @@
     "note": "Weekly Cloudflare Radar domain counts. Dates are scan dates. Detection criteria and denominators differ by check. UCP can include partial implementations. Not payment counts."
   },
   "inferenceDemand": {
-    "asOf": "2026-12-28T15:49:42.377Z",
+    "asOf": "2026-12-29T14:42:02.032Z",
     "windowDays": 30,
     "days": [
-      {
-        "date": "2026-11-28",
-        "tokens": 36162721806757
-      },
       {
         "date": "2026-11-29",
         "tokens": 38238349652224
@@ -2055,25 +2057,29 @@
       },
       {
         "date": "2026-12-26",
-        "tokens": 38654945344626
+        "tokens": 38654945396423
       },
       {
         "date": "2026-12-27",
-        "tokens": 42298759883687
+        "tokens": 42298767011474
+      },
+      {
+        "date": "2026-12-28",
+        "tokens": 46426376128462
       }
     ],
-    "totalTokens": 1162375675222557,
+    "totalTokens": 1172639336723846,
     "attribution": "Source: OpenRouter (openrouter.ai/rankings)",
     "note": "Daily token usage of top-50 public models on OpenRouter + aggregated other row (trailing default window). Provider-specific tokenizers — totals not comparable across models. Demand-side CONTEXT metric, not on-chain data."
   },
   "x402TokenSplit": {
-    "asOf": "2026-12-28T03:18:40.36157Z",
+    "asOf": "2026-12-29T03:19:05.561847Z",
     "windowDays": 30,
-    "usdcVol": 850391.3005918647,
-    "totalVol": 850393.6141609347,
-    "usdcTxs": 6548295,
-    "usdcSharePct": 99.9997279413872,
-    "totalPayments": 6548533,
+    "usdcVol": 841847.9771899786,
+    "totalVol": 841850.2907590488,
+    "usdcTxs": 6463137,
+    "usdcSharePct": 99.99972518046313,
+    "totalPayments": 6463380,
     "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume"
   }
 }
