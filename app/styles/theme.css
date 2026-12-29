@@ -65,6 +65,8 @@ html:not([data-theme=dark]) .theme-quick .to-light,html[data-theme=dark] .theme-
  html[data-theme=dark] #creator .chain-field img[data-name="Ethereum"]{filter:invert(1)}
  html[data-theme=dark] #creator .heart-print img{filter:brightness(1.65)}
  html[data-theme=dark] :is(.citation-marks,.ref-publisher) img{filter:brightness(0) invert(1);mix-blend-mode:normal}
+ /* The two opaque PNGs need to retain their internal contrast. */
+ html[data-theme=dark] :is(.citation-marks,.ref-publisher) img[src$=".png"]{filter:grayscale(1) invert(1);mix-blend-mode:screen}
  html[data-theme=dark] :is(.citation-marks,.ref-publisher) .cite-coinbase img{opacity:1}
  html[data-theme=dark] :is(.edition .primary,.ae-hero-cta,.ri-actions .ri-read,.read-issue,.journal .share-report,.share-options .copy-link,.ai-copy .ai-copy-url,.lab-quiz button[aria-pressed=true]){
   background:var(--green);color:#08261c;border-color:transparent

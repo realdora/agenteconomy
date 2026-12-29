@@ -22,7 +22,7 @@
 .ref-row{display:grid;grid-template-columns:16% minmax(0,1fr) max-content 22px;gap:clamp(20px,2.6vw,42px);align-items:center;padding:21px 0;min-height:84px}
 .ref-publisher{display:flex;align-items:center;letter-spacing:-.03em;font-size:17px;font-weight:585;line-height:1.2}
 .ref-publisher img{height:auto;max-width:84%;mix-blend-mode:multiply;opacity:.9}
-.ref-publisher.cite-coinbase img{opacity:1;mix-blend-mode:normal}
+.ref-publisher.cite-coinbase img{max-width:100%;opacity:1;mix-blend-mode:normal}
 .ref-publisher.cite-rothschild img{max-width:100%}
 .ref-publisher.cite-insider img{width:72px}
 .ref-publisher.cite-eco img{width:75px}
@@ -66,7 +66,6 @@
  .ref-related{padding-left:0}
  .ref-related>span{width:100%;margin-bottom:2px}
  .references .ref-related a{min-height:44px}
- .ref-publisher.cite-coinbase img{max-height:34px}
  .ref-heading{padding-bottom:13px;gap:8px}
  .references .ref-heading h2{font-size:clamp(20px,5.6vw,25px)}
  .ref-heading span{font-size:10px;white-space:nowrap}
