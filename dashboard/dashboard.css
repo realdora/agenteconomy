@@ -28,9 +28,9 @@ svg,img{display:block}.icon{flex-shrink:0}
 .press-marks a{display:grid;place-items:center;min-width:0;height:clamp(29px,3.8vh,38px);border-radius:4px}
 .press-marks img{height:auto;max-width:100%;opacity:.88;mix-blend-mode:multiply;transition:opacity .15s}
 .press-marks a:is(:hover,:focus-visible) img{opacity:1}
-.press-marks :is(.cite-coinbase,.cite-rothschild){height:clamp(36px,4.7vh,44px)}
-.press-marks .cite-coinbase img{width:87px;opacity:1;mix-blend-mode:normal}
-.press-marks .cite-rothschild img{width:105px}
+.press-marks :is(.cite-coinbase,.cite-rothschild){grid-column:1/-1;height:clamp(28px,3.8vh,38px)}
+.press-marks .cite-coinbase img{width:186px;opacity:1;mix-blend-mode:normal}
+.press-marks .cite-rothschild img{width:136px}
 .press-marks .cite-sygnum img{width:80px}
 .press-marks .cite-fireblocks img{width:88px}
 .press-marks .cite-weiss img{width:76px;filter:grayscale(1) brightness(.15)}
@@ -38,6 +38,14 @@ svg,img{display:block}.icon{flex-shrink:0}
 .press-marks .cite-insider img{width:clamp(46px,6.1vh,61px)}
 .press-marks .cite-insider,.press-marks .cite-eco{height:clamp(46px,6.1vh,61px)}
 .press-marks .cite-eco img{width:45px}
+@media(max-width:1024px),(any-pointer:coarse){
+ .press a{min-height:44px}
+ .press .press-all{margin:0}
+}
+@media(max-height:719px){
+ .side{overflow-y:auto;overscroll-behavior:contain}
+ .side .nav{flex:none;overflow:visible}
+}
 .topbar,.close,.scrim{display:none}
 .main{max-width:1520px;margin-inline:max(var(--side),calc((100% - 1520px + var(--side)) / 2)) auto;padding:0 var(--gutter) 40px}
 .pagebar,.section-title,.chart-top,.pn{justify-content:space-between;gap:12px}
