@@ -134,11 +134,33 @@ test('card hosts are a separate scan, with a reconciled week and a dated discrep
   input.runs.erc8004Sources.ok=false;
   assert.equal(summarizeCoverage(input).erc,null);
 });
-test('Bazaar explains repeated records separately from provider hosts',()=>{
-  const web={x402Services:{uniqueProviders:2,totalListings:6,returnedListings:7,reportedTotal:7,duplicateListings:1}};
-  const page=getStatDoc('how-many-services-accept-x402').build({web});
-  assert.match(page.answer,/6 listings across 2 distinct provider hosts/);
-  assert.match(page.answer,/7 rows.*counted once/);
+test('Bazaar uses the official count and dates the separate, older domain scan',()=>{
+  const {bazaarLens,lensStaleness}=load('./bazaar');
+  const doc=getStatDoc('how-many-services-accept-x402');
+  const yesterday='2026-12-28T19:21:30.803Z', today='2026-12-29T01:34:57.496Z';
+  const web={x402Services:{uniqueProviders:3715,totalListings:61296,reportedTotal:61297,asOf:yesterday,top2ListingSharePct:9}};
+  assert.equal(doc.build({web}).rows[0].value,'61,297');
+  web.staleSections=['x402Services','virtuals'];
+  web.x402CatalogCheck={checkedAt:today,failedScans:1,reported:{total:62730,asOf:today}};
+  const page=doc.build({web});
+  assert.equal(page.asOf,today);
+  assert.equal(page.rows[0].value,'62,730');
+  assert.match(page.rows[1].note,/December 28/);
+  assert.doesNotMatch(JSON.stringify(page),/61,29[67]/);
+  assert.equal(bazaarLens(web).totalListings,62730);
+  assert.equal(bazaarLens(web).domainScan.asOf,yesterday);
+  assert.deepEqual(lensStaleness(web),['virtuals']);
+  for(const reported of [undefined,null,{total:'62730',asOf:today},{total:0,asOf:today},
+      {total:61700,asOf:'2026-12-30'},{total:61700,asOf:'2026-12-27'}]){
+    web.x402CatalogCheck.reported=reported;
+    assert.equal(doc.build({web}),null);
+    assert.equal(bazaarLens(web).totalListings,null);
+    assert.ok(lensStaleness(web).includes('x402Services'));
+  }
+  web.x402CatalogCheck.reported={total:62200,asOf:today};
+  delete web.x402Services;
+  assert.equal(doc.build({web}).rows.length,1);
+  assert.equal(bazaarLens(web).domainScan,null);
 });
 
 test('the definition describes the whole sector independently of the on-chain example', () => {

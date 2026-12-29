@@ -107,7 +107,17 @@ try {
     assert.deepEqual(p.measurement,result.measurement);
   }
   const fresh = await call("get_data_freshness");
-  assert.deepEqual(fresh.offChain.staleSections,web.staleSections ?? []);
+  const current=web.x402CatalogCheck?.reported;
+  if(current){
+    const lens=(await call("get_off_chain",{lens:"x402Services"})).x402Services;
+    assert.deepEqual((await call("get_off_chain")).x402Services,lens);
+    assert.equal(lens.totalListings,current.total);
+    assert.equal(lens.asOf,current.asOf);
+    assert.equal(lens.domainScan?.asOf,web.x402Services?.asOf);
+    assert.equal(fresh.offChain.perLensAsOf.x402Services,current.asOf);
+    assert.equal(fresh.offChain.bazaarDomainScanAsOf,web.x402Services?.asOf ?? null);
+    assert.deepEqual(fresh.offChain.staleSections,(web.staleSections ?? []).filter(k=>k!=="x402Services"));
+  }
   assert.equal(fresh.offChain.scanDate, web.standardsAdoption.meta.date);
   assert.equal(fresh.tempo.updatedAt,files["/tempo-data.json"].updatedAt);
   assert.equal(fresh.reports.updatedAt,files["/monthly-reports.json"].updatedAt);
@@ -138,6 +148,10 @@ try {
     assert(answer.answer.length>0 && answer.sources.length>0,q.slug);
     if(answer.asOf)dated.push(q.slug);
     assert(answer.sources.every(x=>/^https?:\/\//.test(x.url)));
+    if(q.slug==="how-many-services-accept-x402" && current){
+      assert.equal(answer.asOf,current.asOf);
+      assert.equal(answer.rows[0].value,current.total.toLocaleString("en-US"));
+    }
     if(q.slug==="x402-transactions")assert(answer.answer.includes(data.x402.totalTxs.toLocaleString("en-US")));
   }
   for(const [name,args] of [

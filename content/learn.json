@@ -252,7 +252,7 @@
     "metric": "listings",
     "reviewed": "2026-12-14",
     "reviewDays": 30,
-    "answer": "An x402 service directory lists resources that advertise payment terms. A provider can list many resources. To estimate the available supply, count distinct listings and keep the provider count separate.",
+    "answer": "An x402 service directory lists resources that advertise payment terms. A provider can list many resources. We use the listing total reported by Coinbase. A separate scan counts the domains behind those listings.",
     "sections": [
       [
         "Why the last page matters",

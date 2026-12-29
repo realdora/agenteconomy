@@ -4,6 +4,7 @@
 // dashboard, where the pipeline keeps the feeds fresh) and returns self-described
 // results (units + provenance + a pointer to /openapi.json).
 
+import { bazaarLens, lensStaleness } from "@/lib/bazaar";
 import { after } from "next/server";
 import { counted, productionSink, setupChannel, withCounts } from "@/lib/assistant-usage";
 import { createMcpHandler } from "mcp-handler";
@@ -139,7 +140,7 @@ const createHandler = (claude: boolean) => createMcpHandler(
             url: SITE + "/stats/" + slug,
             sources: doc.sources.map(({label, url}) => ({label, url: new URL(url, SITE).href})),
             methodology: SITE + "/methodology",
-            freshness: { webFeedStaleSections: ctx.web.staleSections ?? [], protocolFeedUpdatedAt: ctx.data.updatedAt },
+            freshness: { webFeedStaleSections: lensStaleness(ctx.web), protocolFeedUpdatedAt: ctx.data.updatedAt },
           });
         } catch { return fail("A required source is unavailable. Try again later."); }
       }),
@@ -262,9 +263,10 @@ const createHandler = (claude: boolean) => createMcpHandler(
       async ({ lens }) => counted("get_off_chain", async () => {
         try {
           const w = await getJson("web-sources.json");
-          if (lens && w[lens] == null) return fail("No observation for this lens.");
-          const payload = lens ? { [lens]: w[lens] } : Object.fromEntries(OFF_CHAIN_LENSES.map((k) => [k, w[k]]));
-          return ok({ updatedAt: w.updatedAt, schemaVersion: w.schema, source: SITE + "/web-sources.json", staleSections: w.staleSections ?? [], provenance: "web-sources.json, including supplementary network observations", ...payload, schema: OPENAPI });
+          const readLens = (key: typeof OFF_CHAIN_LENSES[number]) => key === "x402Services" ? bazaarLens(w) : w[key];
+          if (lens && readLens(lens) == null) return fail("No observation for this lens.");
+          const payload = Object.fromEntries((lens ? [lens] : OFF_CHAIN_LENSES).map(k => [k, readLens(k)]));
+          return ok({ updatedAt: w.updatedAt, schemaVersion: w.schema, source: SITE + "/web-sources.json", staleSections: lensStaleness(w), provenance: "web-sources.json, including supplementary network observations", ...payload, schema: OPENAPI });
         } catch {
           return fail("Source temporarily unavailable.");
         }
@@ -302,12 +304,13 @@ const createHandler = (claude: boolean) => createMcpHandler(
             getJson("data.json"), getJson("web-sources.json"), getDisclosures(),
             ...["tempo-data.json", "coverage-extensions.json", "monthly-reports.json"].map(f => getJson(f).catch(() => null)),
           ]);
+          const catalog = bazaarLens(w);
           const offChainAsOf = Object.fromEntries(
-            OFF_CHAIN_LENSES.map((k) => [k, w[k]?.asOf ?? null]),
+            OFF_CHAIN_LENSES.map((k) => [k, k === "x402Services" ? catalog.asOf : w[k]?.asOf ?? null]),
           );
           return ok({
             onChain: { updatedAt: d.updatedAt },
-            offChain: { updatedAt: w.updatedAt, perLensAsOf: offChainAsOf, staleSections: w.staleSections ?? [],
+            offChain: { updatedAt: w.updatedAt, perLensAsOf: offChainAsOf, bazaarDomainScanAsOf: catalog.domainScan?.asOf ?? null, staleSections: lensStaleness(w),
               virtuals: { launchedAsOf: w.virtuals?.launchedAsOf ?? null, acpAsOf: w.virtuals?.acpAsOf ?? null, staleParts: w.virtuals?.staleParts ?? [] },
               scanDate: w.standardsAdoption?.meta?.date ?? null },
             commerce: { latestPublication: records?.[0]?.date ?? null },
