@@ -16,6 +16,19 @@ test("featured marks identify eight distinct publications in the archive", () =>
   }
 });
 
+test("the directory pairs every publisher name with a local icon separate from its wordmark", () => {
+  for (const item of [...coverage, ...media, ...community]) {
+    assert.match(item.icon, /^\/(?:edition\/citations|logos\/wall)\/[a-z0-9-]+\.(svg|png|jpg|webp)$/, item.id);
+    if (item.logo) assert.notEqual(item.icon, "/edition/" + item.logo.file);
+    const file = load("public" + item.icon);
+    assert.ok(file.length, item.id);
+    if (item.icon.endsWith(".svg")) {
+      assert.match(file, /<svg\b/);
+      assert.doesNotMatch(file, /<script|<foreignObject|\son\w+\s*=|href\s*=|@import|url\(\s*[^#]/i);
+    }
+  }
+});
+
 test("citations have original links, a metric note and accurate date labels", () => {
   const all = [...coverage, ...media, ...community];
   assert.equal(new Set(all.map(c => c.id)).size, all.length);
@@ -58,15 +71,15 @@ test("report links open the credited page and derivative coverage stays with its
   assert.ok(media.find(c => c.id === "forkast").related.links.some(l => l.name === "Yahoo Finance"));
 });
 
-test("the two Coinbase marks share the two-color horizontal artwork, white in dark mode", () => {
-  const logo = coverage.find(c => c.id === "coinbase").logo;
+test("Coinbase uses its horizontal wordmark on the landing page and its symbol in the directory", () => {
+  const { logo, icon } = coverage.find(c => c.id === "coinbase");
   assert.equal(logo.file, "coinbase-institutional.svg");
   const asset = load("public/edition/" + logo.file);
   assert.deepEqual([...asset.matchAll(/<path fill="(#[0-9A-F]+)"/g)].map(m => m[1]), ["#0052FF", "#071422"]);
   assert.match(asset, /viewBox="50 32\.5 111 9\.25"/);
   assert.deepEqual([logo.width, logo.height], [216, 18]);
-  for (const file of ["components/landing/CitedBy.tsx", "app/citations/page.tsx"]) {
-    assert.match(load(file), /src=\{citationLogo\(logo\.file\)\}/);
-  }
+  assert.match(load("components/landing/CitedBy.tsx"), /src=\{citationLogo\(logo\.file\)\}/);
+  assert.equal(icon, "/logos/wall/coinbase.svg");
+  assert.match(load("public" + icon), /#0052FF/);
   assert.match(load("app/styles/edition.css"), /\[data-theme=dark\] \.cite-coinbase img\{filter:brightness\(0\) invert\(1\)/);
 });

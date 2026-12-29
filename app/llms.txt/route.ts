@@ -72,6 +72,7 @@ export async function GET() {
     "",
     "- [commerce-disclosures.json](https://agenteconomy.to/commerce-disclosures.json): Reviewed announcements with source URLs. The date is the publication date and period is the observation window. Never add these entries together or treat missing reports as zero.",
     "- [data.json](https://agenteconomy.to/data.json): on-chain feed (measured). Keys: x402, olas, virtualsAcp, erc8004Registry, baseAgentic, tempoMpp, sources, updatedAt.",
+    "- For x402 Bazaar listings use x402CatalogCheck.reported.total and its asOf timestamp. The x402Services section in the raw feed is a separate domain scan.",
     "- [web-sources.json](https://agenteconomy.to/web-sources.json): web and supplementary chain sources. Sections include agentTokens, x402Services, agentSupply, virtuals, devAdoption, masumi, solanaAgents, standardsAdoption, inferenceDemand, x402TokenSplit.",
     "- [coverage-extensions.json](https://agenteconomy.to/coverage-extensions.json): scope checks (measured daily). Keys: erc8004Sources (registrations by agent-card source, largest-source share), acpV2 (jobs on Virtuals' current ACP contract, EVM only).",
     "- [tempo-data.json](https://agenteconomy.to/tempo-data.json): channel events on Tempo. Overlaps data.json.tempoMpp. Do not add them together.",

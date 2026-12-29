@@ -1,37 +1,43 @@
-.references{padding-bottom:clamp(50px,7vw,98px)}
-.ref-intro,.ref-heading,.ref-foot{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.ref-intro{padding-block:clamp(36px,3.8vw,56px)}
+.references{--publisher-width:max(205px,19%);--column-gap:32px;padding-bottom:clamp(50px,7vw,98px)}
+.ref-intro,.ref-foot{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.ref-intro{padding-block:36px 22px}
 .references .ref-intro h1{font-size:clamp(54px,5.45vw,79px);margin:0}
-.ref-quote{width:clamp(104px,11vw,148px);flex:none;margin-right:2%;color:var(--ref-accent,#009e66)}
+.ref-quote{width:clamp(84px,8.35vw,116px);flex:none;color:var(--ref-accent,#009e66)}
 [data-theme=dark] .ref-quote{--ref-accent:var(--green)}
-.ref-index,.ref-related{display:flex;align-items:center;gap:0 24px;flex-wrap:wrap}
-.ref-index{border-block:1px solid var(--line);margin-bottom:clamp(34px,4vw,56px);gap:0 clamp(20px,4vw,58px)}
-.references .ref-index a,.references .ref-related a{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-weight:535;font-size:15px;min-height:54px}
-.ref-index a:hover,.ref-related a:hover{text-decoration:underline;text-underline-offset:4px}
-.ref-index a span{font-size:17px}
-.ref-heading h2{scroll-margin-top:96px}
+.ref-index{display:flex;align-items:stretch;gap:clamp(20px,3vw,48px);border-bottom:1px solid var(--line)}
+.references .ref-index a{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-width:44px;min-height:52px;font-size:16px;font-weight:520;letter-spacing:-.02em;color:var(--muted)}
+.references .ref-index a[aria-current]{color:var(--green);font-weight:600;text-decoration:none}
+.references .ref-index a:hover{color:var(--green)}
+.ref-index a[aria-current]::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor}
+.ref-index .ref-count{font:500 12px/1.35 var(--label);margin-top:1px;letter-spacing:0}
+.ref-short{display:none}
+.ref-section li{scroll-margin-top:96px}
+.references #all,.ref-section h2{scroll-margin-top:148px}
+.ref-related{display:flex;align-items:center;flex-wrap:wrap}
+.references .ref-related a{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-weight:535}
+.ref-related a:hover{text-decoration:underline;text-underline-offset:4px}
 .ref-section li{border-bottom:1px solid var(--line)}
-.ref-related{font-size:13px;color:var(--muted);padding:0 0 16px calc(16% + clamp(20px,2.6vw,42px));margin-top:-12px;gap:0 16px}
+.ref-related{font-size:13px;color:var(--muted);padding:0 0 16px calc(var(--publisher-width) + var(--column-gap));margin-top:-12px;gap:0 16px}
 .references .ref-related a{font-size:13px;min-height:34px}
-.ref-publisher{overflow-wrap:anywhere;min-width:0}
-.ref-section+.ref-section{margin-top:clamp(44px,5vw,72px)}
-.ref-heading{border-bottom:1.5px solid var(--ink);padding-bottom:16px;align-items:baseline}
-.references .ref-heading h2{font-size:clamp(24px,2.1vw,30px);letter-spacing:-.04em}
-.ref-heading span,.ref-date{font:500 12px/1.5 var(--label);color:var(--muted);letter-spacing:-.02em}
-.ref-heading span{text-transform:uppercase;letter-spacing:.07em}
-.ref-row{display:grid;grid-template-columns:16% minmax(0,1fr) max-content 22px;gap:clamp(20px,2.6vw,42px);align-items:center;padding:21px 0;min-height:84px}
-.ref-publisher{display:flex;align-items:center;letter-spacing:-.03em;font-size:17px;font-weight:585;line-height:1.2}
-.ref-publisher img{height:auto;max-width:84%;mix-blend-mode:multiply;opacity:.9}
-.ref-publisher.cite-coinbase img{max-width:100%;opacity:1;mix-blend-mode:normal}
-.ref-publisher.cite-rothschild img{max-width:100%}
-.ref-publisher.cite-insider img{width:72px}
-.ref-publisher.cite-eco img{width:75px}
-.ref-publisher.cite-cambrian img{width:145px;filter:brightness(.16) grayscale(1)}
-.references h3.ref-copy{margin:0;min-width:0;overflow-wrap:anywhere;font-size:clamp(18px,1.43vw,21px);line-height:1.28;letter-spacing:-.031em;font-weight:570;text-wrap:pretty}
+.ref-date{font:500 12px/1.5 var(--label);color:var(--muted);letter-spacing:-.02em}
+.ref-row{display:grid;grid-template-columns:var(--publisher-width) minmax(0,1fr) max-content 22px;gap:var(--column-gap);align-items:center;padding:18px 0;min-height:76px}
+.ref-publisher{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere;letter-spacing:-.025em;font-size:16px;font-weight:550;line-height:1.26;text-wrap:balance}
+/* Adjust apparent size inside the same slot so publisher names always line up. */
+.ref-icon{flex:none;width:26px;height:26px;object-fit:contain}
+:is(#altimit,#jeonyomi,#dev,#open-money,#agentwares,#ledger) .ref-icon{border-radius:50%;object-fit:cover}
+:is(#syra,#riva,#forkast,#achivx) .ref-icon{border-radius:5px}
+:is(#graph,#agenton,#insider) .ref-icon{transform:scale(1.16)}
+:is(#fireblocks,#eco,#defiant) .ref-icon{transform:scale(.9)}
+:is(#weiss,#cambrian) .ref-icon{filter:grayscale(1) brightness(.16)}
+#vv .ref-icon{box-sizing:border-box;padding:6px;border-radius:6px;background:linear-gradient(135deg,#8b5cf6,#2775ca)}
+[data-theme=dark] :is(#coinbase,#rothschild,#weiss,#fireblocks,#cambrian,#eco,#goat-network,#qbrs,#siana) .ref-icon{filter:brightness(0) invert(1)}
+[data-theme=dark] :is(#defiant,#insider) .ref-icon{filter:grayscale(1) invert(1);mix-blend-mode:screen}
+[data-theme=dark] #sinapsi .ref-icon{filter:contrast(.6) brightness(1.7)}
+.references h3.ref-copy{margin:0;min-width:0;overflow-wrap:anywhere;font-size:clamp(17px,1.4vw,20px);line-height:1.28;letter-spacing:-.031em;font-weight:570;text-wrap:pretty}
 .ref-date{text-align:right}
 .ref-date time{display:block}
 .ref-arrow{width:21px;color:var(--green)}
-.ref-row:focus-visible .ref-publisher img,.ref-row:hover .ref-publisher img{opacity:1}
 .ref-foot{margin-top:22px;font-size:14px;color:var(--muted)}
 .references .ref-foot a{color:var(--green);font-weight:540;white-space:nowrap}
 .ref-foot a:hover{text-decoration:underline;text-underline-offset:4px}
@@ -48,34 +54,38 @@
  .ref-row:is(:hover,:focus-visible) .ref-arrow{transform:translate(2px,-2px)}
 }
 @media(max-width:940px){
- .ref-related{padding-left:calc(20% + 18px)}
- .ref-row{grid-template-columns:20% minmax(0,1fr) 20px;gap:9px 18px}
- .ref-publisher{grid-area:1/1}
+ .references{--column-gap:18px;--publisher-width:174px}
+ .ref-row{grid-template-columns:var(--publisher-width) minmax(0,1fr) 20px;gap:9px var(--column-gap)}
+ .ref-publisher{grid-area:1/1;font-size:15px;gap:8px}
+ .ref-icon{width:24px;height:24px}
  .ref-date{grid-area:2/1;text-align:left;align-self:start}
  .ref-copy{grid-area:1/2/3/3}
  .ref-arrow{grid-area:1/3/3/4}
 }
+@media(max-width:980px){
+ .references .ref-related a{min-height:44px}
+ .ref-intro{padding-block:32px 16px}
+ .references .ref-index a{font-size:15px;min-height:48px;gap:6px}
+}
 @media(max-width:720px){
- .ref-intro{padding-block:32px;gap:16px}
+ .ref-intro{padding-block:24px 12px;gap:16px}
  .references .ref-intro h1{font-size:clamp(39px,8.9vw,54px)}
  .ref-intro em{display:block}
- .ref-quote{width:clamp(68px,21vw,106px);margin:0}
- .ref-index{display:grid;gap:0}
- .references .ref-index a{justify-content:space-between;min-height:45px}
- .ref-index a+a{border-top:1px solid var(--line)}
+ .ref-quote{width:clamp(64px,18vw,92px);margin:0}
+ .ref-index{gap:4px;justify-content:space-between}
+ .references .ref-index a{font-size:14px;min-height:48px;gap:5px}
+ .ref-index .ref-count{font-size:11px}
+ .ref-wide{display:none}
+ .ref-short{display:inline}
  .ref-related{padding-left:0}
  .ref-related>span{width:100%;margin-bottom:2px}
- .references .ref-related a{min-height:44px}
- .ref-heading{padding-bottom:13px;gap:8px}
- .references .ref-heading h2{font-size:clamp(20px,5.6vw,25px)}
- .ref-heading span{font-size:10px;white-space:nowrap}
- .ref-row{grid-template-columns:1fr max-content 18px;gap:12px;padding:20px 0}
- .ref-publisher{grid-area:1/1;font-size:16px}
- .ref-publisher img{max-width:100%;max-height:28px;object-fit:contain;object-position:left}
- .ref-publisher.cite-insider img{width:60px;max-height:60px}
+ .ref-row{grid-template-columns:minmax(0,1fr) max-content 18px;gap:10px}
  .ref-date{grid-area:1/2;align-self:center;text-align:right;font-size:11px}
  .ref-arrow{grid-area:1/3;width:18px}
  .ref-copy{grid-area:2/1/3/-1}
  .ref-foot a{display:inline-flex;align-items:center;min-height:44px}
  .ref-foot{flex-direction:column;align-items:flex-start;gap:14px}
+}
+@media(max-width:370px){
+ .ref-index a:not(:first-child) .ref-count{display:none}
 }

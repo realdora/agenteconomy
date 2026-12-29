@@ -1,4 +1,4 @@
-import { citationLogo } from "@/lib/citation-logo";
+import { Filters } from "./Filters";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { FooterSection } from "@/components/landing/FooterSection";
 import citations from "@/content/citations.json";
@@ -19,13 +19,13 @@ type Citation = {
   person?: boolean;
   label?: string;
   related?: { label: string; links: { name: string; url: string }[] };
-  logo?: { file: string; width: number; height: number };
+  icon: string;
 };
 
-const groups: { id: string; name: string; entries: Citation[] }[] = [
-  { id: "research", name: "Institutional research", entries: citations.coverage },
-  { id: "media", name: "Media & analysis", entries: citations.media },
-  { id: "community", name: "Data & tools", entries: citations.community },
+const groups: { id: string; name: string; short: string; entries: Citation[] }[] = [
+  { id: "research", short: "Research", name: "Institutional research", entries: citations.coverage },
+  { id: "media", short: "Media", name: "Media & analysis", entries: citations.media },
+  { id: "community", short: "Tools", name: "Data & tools", entries: citations.community },
 ];
 const entries = groups.flatMap(group => group.entries);
 const structured = {
@@ -87,12 +87,13 @@ function Quotation() {
 }
 
 function CitationRow({ item }: { item: Citation }) {
-  const { publisher, logo, id, url, title } = item;
+  const { publisher, icon, id, url, title } = item;
   return (
     <li id={id}>
       <a className="ref-row" href={url} target="_blank" rel="noopener noreferrer">
-        <span className={`ref-publisher cite-${id}`}>
-          {logo ? <img src={citationLogo(logo.file)} alt={publisher} width={logo.width} height={logo.height} /> : publisher}
+        <span className="ref-publisher">
+          <img className="ref-icon" src={icon} alt="" width={26} height={26} />
+          <span>{publisher}</span>
         </span>
         <h3 className="ref-copy">{title}</h3>
         <PublicationDate item={item} />
@@ -125,20 +126,15 @@ export default function Citations() {
             <h1>Who cites <em>our data?</em></h1>
             <Quotation />
           </header>
-          <nav className="ref-index" aria-label="Citation categories">
-            {groups.map(group => <a href={"#" + group.id} key={group.id}>{group.name} <span>↓</span></a>)}
-          </nav>
-          {groups.map(({ id, name, entries }) => (
-            <section key={id} className="ref-section" aria-labelledby={id}>
-              <div className="ref-heading">
-                <h2 id={id} tabIndex={-1}>{name}</h2>
-                <span>{entries.length} sources</span>
-              </div>
+          <Filters groups={groups.map(({id, name, short, entries}) => ({
+            id, name, short, count: entries.length,
+            section: <section className="ref-section" aria-labelledby={id}>
+              <h2 className="sr-only" id={id}>{name}</h2>
               <ul>
                 {entries.map(item => <CitationRow key={item.id} item={item} />)}
               </ul>
             </section>
-          ))}
+          }))} />
           <div className="ref-foot">
             <p>Citations imply neither partnership nor endorsement.</p>
             <a href="/methodology">How we measure →</a>

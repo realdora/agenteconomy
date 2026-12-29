@@ -169,7 +169,8 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
     : null;
   const details = x402Summary ? rest.filter(row => row !== gross && row !== chains) : rest;
   const compact = !!lead && details.length <= 4;
-  const dashboardPath = protocol?.slug ?? (doc.slug === "base-agentic-activity" ? "base-agentic" : "");
+  const isBazaar = doc.slug === "how-many-services-accept-x402";
+  const dashboardPath = isBazaar ? "agent-supply#listings" : protocol?.slug ?? (doc.slug === "base-agentic-activity" ? "base-agentic" : "");
   const answer = computed ? <p className="stat-answer">{summary}</p> : (
     <p className="stat-answer">This figure is currently unavailable. Check the latest observation in{" "}
       <Link href="/data">the open dataset</Link>.
@@ -180,13 +181,16 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
     <strong className={lead.value.length > 13 ? "long" : ""}>{lead.value}</strong>
     {lead.note && <small>{lead.note}</small>}
   </div>;
+  const scanDate = isBazaar ? details[0]?.note : undefined;
   const facts = details.length > 0 && (
     <table className="stat-facts">
-      <caption className={compact ? "sr-only" : ""}>{compact ? doc.shortTitle : "Breakdown"}</caption>
+      <caption className={scanDate ? "stat-scan-date" : compact ? "sr-only" : ""}>
+        {scanDate ?? (compact ? doc.shortTitle : "Breakdown")}
+      </caption>
       <tbody>{details.map(row => (
         <tr key={row.label}>
           <th scope="row">{row.label}</th>
-          <td>{row.value}{row.note && <small>{row.note}</small>}</td>
+          <td>{row.value}{row.note && row.note !== scanDate && <small>{row.note}</small>}</td>
         </tr>
       ))}</tbody>
     </table>
@@ -201,7 +205,7 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
         </div>
       ) : (
         <div className="stat-snapshot text-only">
-          <div className="stat-summary">{figure}{x402Summary ?? answer}</div>
+          <div className="stat-summary">{figure}{x402Summary ?? (!isBazaar && answer)}</div>
           {facts}
         </div>
       )}
@@ -279,7 +283,7 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
               <CitationButton text={citation} />
             </div>
             <a className="ae-hero-cta" href={DASHBOARD_URL + "/" + dashboardPath}>
-              {protocol ? "Explore " + protocol.name + " in Dashboard" : "Open Dashboard"} <ArrowRightIcon />
+              {isBazaar ? "Explore Agent Supply in Dashboard" : protocol ? "Explore " + protocol.name + " in Dashboard" : "Open Dashboard"} <ArrowRightIcon />
             </a>
           </aside>
         </div>

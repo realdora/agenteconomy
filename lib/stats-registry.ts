@@ -8,6 +8,7 @@
 // Numbers are computed at render time from the live feeds (hourly ISR) — never
 // hardcoded in prose. New pages = one new entry here.
 
+import { bazaar } from "./bazaar";
 import { asOfLabel, fmt, usd, type StatsContext } from "./stats-data";
 import { facilitatorShares, tokenShareLabel } from "./activity";
 import { completeDays, x402DailyExecution } from "./complete-days";
@@ -1521,56 +1522,37 @@ const tokenMarketCap: StatDoc = {
 const x402Services: StatDoc = {
   slug: "how-many-services-accept-x402",
   topic: "Adoption",
-  question: "How many services accept x402 payments?",
-  shortTitle: "x402 service supply",
-  seoDescription:
-    "Count distinct hosts in the Coinbase x402 catalog and compare them with the number of listings returned by its public API.",
+  question: "How many services are listed on x402 Bazaar?",
+  shortTitle: "x402 service listings",
+  seoDescription: "See the service listing count reported by Coinbase and the number of provider domains in our separate directory scan.",
   protocolSlug: "x402",
   related: ["x402-transactions", "x402-facilitators", "how-many-mcp-servers-are-there"],
   sources: [
-    { label: "agent economy web-sources.json (off-chain feed)", url: "https://agenteconomy.to/web-sources.json" },
+    { label: "Coinbase x402 Bazaar directory", url: "https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources?limit=20&offset=0" },
+    { label: "AgentEconomy dated observations", url: "https://agenteconomy.to/web-sources.json" },
   ],
   sections: [
     {
-      heading: "How the catalog is counted",
+      heading: "How we count listings",
       body: [
-        "The Coinbase x402 Bazaar lists individual resources. A provider can publish many endpoints on one host. The same URL can also appear in more than one listing.",
-        "We count each observed host once. A single operator can control several hosts and multiple operators can share one host.",
-      ],
-    },
-    {
-      heading: "The supply side of the payment rail",
-      body: [
-        "Catalog listings describe the supply of advertised endpoints. An entry alone cannot establish that the endpoint works, receives payments or serves an independent business.",
+        "Coinbase reports the directory total. One provider can list many endpoints. A listing alone cannot establish that the service works or has received a payment.",
+        "We scan the directory separately to count provider domains and measure concentration. Pages can overlap or change during a scan, so these figures carry their own observation date.",
       ],
     },
   ],
-  available: ({ web }) => num((web?.x402Services as Record<string, unknown>)?.uniqueProviders) > 0,
   build: ({ web }) => {
-    const s = web?.x402Services as Record<string, unknown> | undefined;
-    const providers = num(s?.uniqueProviders);
-    if (!providers) return null;
-    const listings = num(s?.totalListings);
-    const top2 = num(s?.top2ListingSharePct ?? s?.top2SharePct);
-    const reported = num(s?.reportedTotal);
-    const gap = num(s?.duplicateListings) === 1
-      ? ` The API returned ${fmt(num(s?.returnedListings))} rows. One listing appeared on two pages and was counted once.`
-      : reported > listings ? ` The API reported ${fmt(reported)} listings. Only returned entries are counted.` : "";
-    const stamp = asOfLabel((s?.asOf as string) ?? ((web as Record<string, unknown>)?.updatedAt as string)) ?? "the latest refresh";
+    const {official, reference} = bazaar(web);
+    if (!official) return null;
+    const stamp = asOfLabel(official.asOf);
+    const note = reference ? "Domain scan · " + asOfLabel(reference.asOf) : "";
     return {
-      answer: `As of ${stamp}, we counted ${fmt(listings)} listings across ${fmt(providers)} distinct provider hosts in the Coinbase x402 Bazaar.${gap} These counts describe advertised resources. They do not measure paid usage.`,
-      asOf: (s?.asOf as string) ?? null,
+      answer: `As of ${stamp}, Coinbase reported ${fmt(official.total)} service listings on x402 Bazaar. A provider can list several services.`,
+      asOf: official.asOf,
       rows: [
-        { label: "Unique provider domains", value: fmt(providers), note: "distinct observed hosts" },
-        ...(listings ? [{ label: "Listings counted", value: fmt(listings), note: "multiple endpoints per host" }] : []),
-        ...(top2 ? [{ label: "Top-2 host share of listings", value: `${top2}%`, note: "concentration check" }] : []),
-        ...(listings && providers ? [{ label: "Listings per provider", value: (listings / providers).toFixed(1) }] : []),
-      ],
-      extraFaq: [
-        {
-          q: "Why is this number smaller than the x402 directory count I saw?",
-          a: "One provider may publish hundreds of endpoints. Each returned entry counts as a listing, while we count the host only once.",
-        },
+        {label: "Service listings", value: fmt(official.total), note: "Reported by Coinbase"},
+        ...(reference ? [{label: "Provider domains", value: fmt(reference.uniqueProviders), note}] : []),
+        ...(reference?.top2ListingSharePct != null
+          ? [{label: "Top two domains’ share", value: `${reference.top2ListingSharePct}%`, note}] : []),
       ],
     };
   },

@@ -1,3 +1,4 @@
+import { bazaar } from "@/lib/bazaar";
 import { getActivityFeed, getActivityWeb } from "@/lib/activity-feed";
 import { commerceScan } from "@/lib/commerce";
 import { DASHBOARD_URL } from "@/lib/site-data";
@@ -9,8 +10,8 @@ async function readMetric(key:string){
       const scan=commerceScan(web?.standardsAdoption);
       return {day:scan?.date,value:scan?.checks.find(r=>r.name==="UCP")?.value,label:"domains with a UCP signal",source:"Cloudflare Radar",target:"/agentic-commerce",caveat:"Includes partial implementations."};
     }
-    const r=web?.x402Services;
-    return {day:r?.asOf?.slice(0,10),value:r?.totalListings,label:"distinct x402 listings",source:"Coinbase Bazaar",target:"/agent-supply",caveat:web?.staleSections?.includes("x402Services")?"Refresh incomplete. Last verified snapshot.":"A listing is an offer to sell a service."};
+    const {official}=bazaar(web);
+    return {day:official?.asOf.slice(0,10),value:official?.total,label:"service listings",source:"Coinbase x402 Bazaar",target:"/agent-supply#listings",caveat:"A listing is an offer to sell a service."};
   }
   const feed=await getActivityFeed().catch(()=>null);
   if(key==="agents"){
