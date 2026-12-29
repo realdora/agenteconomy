@@ -455,8 +455,8 @@ ${sec('Feeds', 'Everything the dashboard shows, as JSON.', `<div class="card" st
     <div class="epd">On-chain feed (measured)</div>
     <div class="keys">${['x402', 'olas', 'virtualsAcp', 'erc8004Registry', 'baseAgentic', 'tempoMpp', 'sources', 'updatedAt'].map(k => `<span class="key">${k}</span>`).join('')}</div></div>
   <div class="ep"><span class="method">GET</span><a class="path" href="https://agenteconomy.to/web-sources.json">https://agenteconomy.to/web-sources.json ${icon('open',13)}</a>
-    <div class="epd">Off-chain feed (sourced)</div>
-    <div class="keys">${['agentTokens', 'x402Services', 'agentSupply', 'virtuals', 'devAdoption', 'masumi', 'solanaAgents', 'standardsAdoption', 'inferenceDemand', 'x402TokenSplit'].map(k => `<span class="key">${k}</span>`).join('')}</div></div>
+    <div class="epd">Off-chain feed · Bazaar listings use x402CatalogCheck.reported. Domain counts use x402Services.</div>
+    <div class="keys">${['agentTokens', 'x402CatalogCheck', 'x402Services', 'agentSupply', 'virtuals', 'devAdoption', 'masumi', 'solanaAgents', 'standardsAdoption', 'inferenceDemand', 'x402TokenSplit'].map(k => `<span class="key">${k}</span>`).join('')}</div></div>
   <div class="ep"><span class="method">GET</span><a class="path" href="/commerce-disclosures.json">https://dashboard.agenteconomy.to/commerce-disclosures.json ${icon('open',13)}</a>
     <div class="epd">Company disclosures with publication dates, reporting periods, sources and limitations</div></div>
   <div class="ep"><span class="method">GET</span><a class="path" href="https://agenteconomy.to/openapi.json">https://agenteconomy.to/openapi.json ${icon('open',13)}</a>

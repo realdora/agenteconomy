@@ -1,5 +1,14 @@
 # Daily data monitor (pilot)
 
+## December 29 · Coinbase listings and domain scans
+
+Policy `2026-12-29-bazaar-official` supersedes the older Bazaar notification rules below. The public listing count and its date come from `x402CatalogCheck.reported`. The separate `x402Services` scan supplies provider domains and concentration, with its own date. A missing declaration leaves the current total unavailable. An older successful feed without a check may use its own recorded declaration. Never compare the row count of an older scan with a newer official total.
+
+- Keep routine duplicate URLs, pagination changes, temporary network errors and proven small shifts in diagnostics when the declaration is current. If the last accepted domain scan is at least 72 hours old, include it once in the Monday UTC maintenance digest. No separate cron or new delivery channel is required.
+- Report two consecutive missed declarations from distinct runs, or an official reading aged 24 hours. Count missing declarations separately from failed scans. An ordinary scan failure with a valid declaration resets the missing count.
+- Alert immediately on malformed data, inconsistent evidence, identity conflicts, unexplained large discrepancies, time regression or an official decrease of 20% or more against the last accepted declaration. Alert suppression never authorizes publishing a failed scan.
+- Keep the raw web feed, existing scan and retry budget, workflow schedules and chain jobs independent of the notification policy.
+
 ## December 28 · Official Bazaar total and independent checks
 
 The proposed `2026-12-28-bazaar-snapshots` policy makes Coinbase's declaration the only listings total on the Agent Supply page. The current scan stores the number and its observation time in `x402CatalogCheck.reported`. The table shows a dash if that reading is unavailable. Older successful snapshots can supply their own reported total. The expanded domain breakdown uses the dated, verified `x402Services` snapshot. Failed walks leave that snapshot unchanged.

@@ -85,7 +85,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,2)
  assert.deepEqual(memory.get('state').notifiedIds,[])
  assert(memory.get('state').recentResolutions.some(r=>r.id==='hold.x402Daily'))
- assert.equal(memory.get('state').notificationPolicy,'2026-12-28-bazaar-snapshots')
+ assert.equal(memory.get('state').notificationPolicy,'2026-12-29-bazaar-official')
  assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
  // A healthy data file alone cannot prove that today's requested job completed.
  env.DUNE_RECOVERY='primary'
@@ -172,7 +172,14 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  await scan(4026,4,{problem:'identity-change'})
  assert.equal(sent.length,8)
  await scan(4027,0)
- await scan(4028,1,{problem:'url-change'})
+ const declared={reported:{total:5004,asOf:iso},problem:'repeated-url'}
+ for(const [id,count] of [[40271,1],[40272,2]]){
+   const incident=(await scan(id,count,declared)).issues.find(i=>i.id==='fallback.x402Services')
+   assert.equal(incident.referenceOnly,true)
+   assert.equal(sent.length,8)
+ }
+ await scan(40273,0)
+ await scan(40280,1,{problem:'url-change'})
  assert.equal(sent.length,9)
  assert.match(sent[8].text,/服务网址.*4028/)
 })

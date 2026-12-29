@@ -43,7 +43,7 @@ function validCatalog(cat) {
         c.confirmation.pages===Math.ceil(c.total/990))))
 }
 
-function inspectCatalog(web,data,now) {
+function inspectCatalog(web,data,now,previousReport) {
   const cat=web.x402Services, check=web.x402CatalogCheck
   const stale=Array.isArray(web.staleSections) && web.staleSections.includes('x402Services')
   const hours=age(cat?.asOf,now)
@@ -65,7 +65,11 @@ function inspectCatalog(web,data,now) {
   const report=reportedCatalog(web)
   const invalidReport=check?.reported!==undefined && !report
   if(invalidReport)return {id:'web.catalogIntegrity',detail:'Coinbase 目录声明的总数或时间无效，请核对本轮来源。'+ledger}
-  if(!stale && hours<24)return
+  const misses=check?.missingReports ?? count
+  if(check?.missingReports!==undefined &&
+     (report || !Number.isSafeInteger(misses) || misses<1 || misses>count))
+    return {id:'web.catalogIntegrity',detail:'Coinbase 目录的缺报计数无效。'}
+  if(!stale && report && age(report.asOf,now)<24)return
   const moving=check?.problem==='tail-shift' && overflow && report?.total===t.total &&
     Number.isSafeInteger(t.matched) && t.matched>=32 && t.matched>t.expected &&
     t.received>t.matched && t.received-t.matched<=32 &&
@@ -79,13 +83,20 @@ function inspectCatalog(web,data,now) {
     ref.returned===t.offset+t.matched && ref.distinct>=t.total && ref.distinct-t.total<=referenceMargin(t.total) &&
     (ref.repeatAt===0 ? ref.returned===ref.distinct :
       ref.returned===ref.distinct+1 && ref.repeatAt>0 && ref.repeatAt<=t.offset && ref.repeatAt%t.limit===0)
-  const transient=['total-drift','unstable-page'].includes(check?.problem) || shifted || moving || minor
-  const deferCatalog=stale && transient && (count===1 || minor) && hours<24
+  // A walk is optional for the listing total. A failed walk never renews
+  // the age of the domain breakdown and cannot stand in for a missing total.
+  const transient=['total-drift','unstable-page','repeated-url','unavailable'].includes(check?.problem) ||
+    shifted || moving || minor
+  const referenceOnly=stale && transient && !!report && age(report.asOf,now)<24
+  const sinceReport=age(previousReport?.asOf ?? cat.asOf,now)
+  const deferCatalog=referenceOnly || (stale && transient && !report && misses===1 && sinceReport<24)
   const reasons=new Map([
     ['total-drift','扫描时目录总数变化。'],
     ['unstable-page','分页返回条数不稳定。'],
     ['url-change','复核时服务网址或顺序不一致，请检查目录。'],
     ['identity-change','同一网址的服务标识、条款或其他关键字段变化，请核对。'],
+    ['invalid-format','Coinbase 目录格式异常，请检查返回字段。'],
+    ['unavailable','Coinbase 目录请求未完成。'],
     ['repeated-url','独立复核仍发现重复网址。']
   ])
   const reason=minor?'Coinbase 报告 '+report.total+' 条，同一轮核对到 '+ref.distinct+' 个不同网址。':
@@ -94,9 +105,14 @@ function inspectCatalog(web,data,now) {
     overflow?'Coinbase 目录声明共 '+t.total+' 条，尾页应有 '+t.expected+' 条，实际返回 '+t.received+
       ' 条，多出 '+(t.received-t.expected)+' 条。已保留上次通过校验的目录。':
     reasons.get(check?.problem) || '无法核验本轮目录，请检查采集记录。'
+  const oldReport=report && age(report.asOf,now)>=24
+  const subject=oldReport?'Coinbase 官方目录总数已满 24 小时未更新。':
+    report?'x402 提供方域名统计暂未更新。':'x402 服务目录缺少 Coinbase 官方总数。'
   return {id:stale?'fallback.x402Services':'web.x402Services',...(deferCatalog?{deferCatalog:true}:{}),
+    ...(referenceOnly?{referenceOnly:true,weekly:hours>=72}:{}),
     signals:stale && !transient?['delay',reasons.has(check?.problem)?check.problem:'unverified']:['delay'],
-    detail:(report?'x402 提供方域名统计暂未更新。':'x402 服务目录暂未更新。')+reason+(count?'连续 '+count+' 次未通过检查。':'')+
+    detail:subject+reason+(!report && misses?'连续 '+misses+' 次未取得官方总数。':
+      count?'连续 '+count+' 次未通过检查。':'')+
       '上次核验通过 '+cat.totalListings+' 条，时间 '+cat.asOf+'。'+ledger+
       (typeof check?.runId==='string' && /^[1-9]\d{0,19}$/.test(check.runId)?
         ' https://github.com/realdora/agenteconomy/actions/runs/'+check.runId:'')}
@@ -210,6 +226,8 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     freshness('publish.webSnapshot',published.updatedAt,24)
     if(!validCatalog(published.x402Services))
       add('publish.catalog','公开的 x402 服务目录缺少有效的快照。')
+    else if(published.x402CatalogCheck?.reported!==undefined && !reportedCatalog(published))
+      add('publish.catalog','公开页面的 Coinbase 目录总数或时间无效。')
   }
   if (feeds.tempo && !feeds.tempo.error) {
     freshness('source.tempo', feeds.tempo.updatedAt, 30)
@@ -230,8 +248,18 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     if(!archive) freshness('web.virtualsAggregates',v?.aggregates?.asOf,72)
     if(v?.aggregateStatus && !usableTotals(v.aggregates))
       add('web.virtualsIntegrity','Virtuals ACP 汇总没有可核验的历史记录。')
-    const catalog=inspectCatalog(feeds.web,data,now)
+    const catalog=inspectCatalog(feeds.web,data,now,previous.bazaarReport)
     if(catalog)issues.push(catalog)
+    // Compare declarations only. Hold the baseline through a drop or a replay
+    // so an unchanged snapshot cannot resolve or re-trigger an open alert.
+    const current=reportedCatalog(feeds.web), prior=previous.bazaarReport
+    if(current && catalog?.id!=='web.catalogIntegrity'){
+      if(prior && Date.parse(current.asOf)<Date.parse(prior.asOf)){
+        add('web.catalogRegression','Coinbase 目录的官方时间回退，请核对来源。')
+      }else if(prior && current.total<=prior.total*0.8){
+        add('web.catalogDrop','Coinbase 官方目录总数从 '+prior.total+' 降到 '+current.total+'，降幅达到 20% 或以上。请检查来源。')
+      }else observations.bazaarReport=current
+    }
     const days=feeds.web.inferenceDemand?.days
     const inferenceEnd=Array.isArray(days)?days.filter(r=>validDay(r?.date)&&r.date<today).at(-1)?.date:null
     through('inferenceDemand',inferenceEnd,utc(now-72*HOUR))
@@ -337,6 +365,9 @@ function mailKeys(id, parts) {
 function mailIncidents(issues,notified=[]) {
   const groups = new Map()
   for (const issue of issues) {
+    // Downgrade past duplicate-URL notices as well, even if an old alert
+    // was still open at deployment. Keep the evidence in /status.
+    if(issue.referenceOnly)continue
     // Deferral is not recovery. An open incident closes on a verified refresh.
     if(issue.id==='fallback.x402Services' && issue.deferCatalog && !notified.includes('web.x402Services'))continue
     for (const id of mailKeys(issue.id, issue.signals)) {
@@ -383,6 +414,7 @@ export function reconcileNotices(state, issues, now) {
 export function notificationPlan(state, issues, now, { test = false, daily = false } = {}) {
   if (test) return { kind: 'test', ids: [], subject: '[Agent Economy] 监控测试邮件',
     text: '仅测试投递。新增异常及时通知，持续的服务商活跃度变化每周汇总，恢复情况单独记录。' }
+  const maintenance=issues.filter(i=>i.referenceOnly && i.weekly)
   issues = mailIncidents(issues,state.notifiedIds)
   const sent = new Set(state.notifiedIds || [])
   const changed = issues.filter(i=>!sent.has(i.id) ||
@@ -390,17 +422,19 @@ export function notificationPlan(state, issues, now, { test = false, daily = fal
   const today = new Date(now).toISOString().slice(0,10)
   const monday = daily && new Date(now).getUTCDay()===1 && state.lastActivityDigest !== today
   const weekly = monday ? issues.filter(i=>i.id.startsWith('activity.facilitator.') && sent.has(i.id)) : []
-  if (!changed.length && !weekly.length) return null
+  const catalogDigest=monday && maintenance.length>0
+  if (!changed.length && !weekly.length && !catalogDigest) return null
   const lines = []
   if (changed.length) lines.push('新增或扩大范围的异常', ...changed.map(i=>'• '+i.detail))
   if (weekly.length) lines.push('本周仍在观察的服务商', ...weekly.map(i=>'• '+i.detail))
+  if(catalogDigest)lines.push('维护摘要 · 域名明细已满 72 小时未更新，官方总数仍可用。',...maintenance.map(i=>'• '+i.detail))
   lines.push('运行记录 https://github.com/realdora/agenteconomy/actions')
   return {
     kind: changed.length ? 'alert' : 'weekly',
     ids: issues.map(i=>i.id).sort(),
     signals: Object.fromEntries(issues.filter(i=>i.signals).map(i=>[i.id,i.signals])),
-    digest: weekly.length ? today : undefined,
-    subject: '[Agent Economy] '+(changed.length?'数据监控发现异常':'服务商活动周报'),
+    digest: weekly.length || catalogDigest ? today : undefined,
+    subject: '[Agent Economy] '+(changed.length?'数据监控发现异常':catalogDigest?'数据维护周报':'服务商活动周报'),
     text: lines.join('\n\n'),
   }
 }

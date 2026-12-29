@@ -43,7 +43,8 @@ test('failed web sections stay dated while an independent mirror refreshes even 
     execFileSync(process.execPath,['offline.mjs'],{cwd:dir,env:{},timeout:12000,stdio:'pipe'})
     const out=read(local('public/web-sources.json'))
     assert.equal(out.x402CatalogCheck.failedScans,1)
-    assert.equal(out.x402CatalogCheck.problem,'unverified')
+    assert.equal(out.x402CatalogCheck.problem,'unavailable')
+    assert.equal(out.x402CatalogCheck.missingReports,1)
     for(const key of ['devAdoption','x402Services']){
       assert(out.staleSections.includes(key))
       assert.deepEqual(out[key],prev[key])

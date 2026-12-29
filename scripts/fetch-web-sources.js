@@ -367,8 +367,12 @@ async function main() {
     out.agentTokens.basket.forEach(t => console.log(`     ${t.symbol.padEnd(8)} $${t.mcap.toLocaleString().padStart(13)}  ${t.change24h >= 0 ? '+' : ''}${t.change24h.toFixed(1)}%`))
     out.agentTokens.categories.forEach(c => console.log(`     [cat] ${c.name}: $${c.mcap.toLocaleString()}`))
   }
+  if (out.x402CatalogCheck?.reported) {
+    const {total,asOf}=out.x402CatalogCheck.reported
+    console.log(`  Coinbase Bazaar: ${total.toLocaleString()} listings at ${asOf}`)
+  }
   if (out.x402Services) {
-    console.log(`  x402 providers: ${out.x402Services.uniqueProviders.toLocaleString()} unique domains (${out.x402Services.totalListings.toLocaleString()} listings, top-2 hosts ${out.x402Services.top2ListingSharePct}%)`)
+    console.log(`  Domain scan at ${out.x402Services.asOf}: ${out.x402Services.uniqueProviders.toLocaleString()} unique domains (${out.x402Services.totalListings.toLocaleString()} listings, top-2 hosts ${out.x402Services.top2ListingSharePct}%)`)
   }
   if (out.agentSupply) {
     console.log(`  MCP servers: ${out.agentSupply.officialMcpServers.toLocaleString()} official registry`)
