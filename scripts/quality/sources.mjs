@@ -1,4 +1,4 @@
-import {catalogErrors} from './catalog-health.mjs'
+import {catalogErrors,reportedCatalog} from './catalog-health.mjs'
 import {historicalTotals} from './virtuals-history.mjs'
 import {radarIssues} from '../commerce/radar-state.mjs'
 import {acpWindow} from '../coverage/acp.mjs'
@@ -25,6 +25,7 @@ export function inspect(d,w,e,tempo,today) {
   const smitheryDate=w.agentSupply.smitheryAsOf || w.agentSupply.asOf
   const historical=Number.isSafeInteger(smithery) && smithery>0 && valid(day(smitheryDate))
   const cat=w.x402Services??{}
+  const declaration=reportedCatalog(w)
   errors.push(...catalogErrors(cat))
   function check(rows,key,field,name) {
     if(!rows?.length || rows.some((r,i)=>!valid(r[key]) || (i && rows[i-1][key]>=r[key]) || !counts([r[field]])))
@@ -54,6 +55,7 @@ export function inspect(d,w,e,tempo,today) {
     /^[a-f0-9]{64}$/.test(walk.sha256)
   if(!mcp) issues.push('MCP cursor exhaustion unverified')
   for(const k of w.staleSections||[]) {
+    if(k==='x402Services' && declaration)continue
     if(k==='virtuals' && w.virtuals?.staleParts?.length) {
       const parts=w.virtuals.staleParts.filter(k=>k!=='aggregates'||!historicalTotals(w.virtuals))
       if(parts.length)issues.push('Virtuals last confirmed values shown for '+parts.join(', '))
@@ -111,7 +113,7 @@ export function inspect(d,w,e,tempo,today) {
   add('tempoMpp','Tempo RPC','Channel events','TempoStreamChannel and TIP20ChannelReserve. A channel is active if it emits a lifecycle event in the seven complete UTC days ending on coverage.through. Off-chain vouchers excluded','Emitter, date and event type reconciliation',tempo?.updatedAt)
   for(const [id,src,metric,limit,check,ttl] of [
     ['agentTokens','CoinGecko','Four-token market cap','Curated subset','Basket sum'],
-    ['x402Services','Coinbase Bazaar','Distinct hosts',cat.duplicateListings?'Repeated page boundary counted once':cat.unreturnedListings?'Unreturned listings excluded':'Listings, not paid services','Page boundaries'],
+    ['x402Services','Coinbase Bazaar','Distinct hosts',cat.duplicateListings?'Repeated page boundary counted once':cat.unreturnedListings?'Unreturned listings excluded':'Listings, not paid services','Page boundaries',72],
     ['agentSupply','MCP Registry','Latest listings','All statuses','Terminal cursor'],
 
     ['devAdoption','npm + PyPI','Weekly downloads','Not unique developers','Package basket'],
@@ -134,6 +136,10 @@ export function inspect(d,w,e,tempo,today) {
     asOf:w.virtuals.aggregates.asOf,freshness:'historical',publication:'historical',ttlHours:null
   })
   else add('virtualsAggregates','Virtuals ACP API','Sum of per-agent jobs','May count both parties','Page count',w.virtuals?.aggregates?.asOf,72)
+  if(declaration){
+    add('x402CatalogCheck','Coinbase Bazaar','Service listings','Directory entries, not paid usage',
+      'Coinbase pagination.total',declaration.asOf,24)
+  }
   const catalogSource=sources.find(r=>r.id==='x402Services')
   if(catalogSource.publication==='previous snapshot') catalogSource.freshness='review'
   if(cat.walk!=null){

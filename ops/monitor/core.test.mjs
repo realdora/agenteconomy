@@ -326,7 +326,7 @@ test('a proved shift gets one quiet scan, not a free pass for a missing snapshot
   assert.match(plan().text,/关键字段/)
   assert.equal(plan(),null)
   c.problem='repeated-url'
-  assert.match(plan().text,/重复网址/)
+  assert.equal(plan(),null) // no additional symptom while the official count remains absent
   assert.equal(plan(),null)
   c.failedScans=1;c.problem='page-shift'
   assert.equal(plan(),null)
@@ -368,7 +368,7 @@ test('no deferral without proof, on invalid terms or URLs, or on concurrent tran
     assert.deepEqual(plan().ids,['web.x402Services'])
   }
   c.shift=proof
-  for(const problem of ['url-change','identity-change','repeated-url','unverified','unexpected']){
+  for(const problem of ['url-change','identity-change','invalid-format','unverified','unexpected']){
     c.problem=problem
     assert.deepEqual(plan().ids,['web.x402Services'])
   }
@@ -388,6 +388,9 @@ test('a transient scan never excuses a damaged independent census in the feed or
   const plan=()=>notificationPlan({},inspectFeeds(f,{},now).issues,now)
   assert.equal(plan(),null)
   f.webPublished=structuredClone(w)
+  f.webPublished.x402CatalogCheck.reported={total:0,asOf:w.updatedAt}
+  assert.deepEqual(plan().ids,['publish.catalog'])
+  delete f.webPublished.x402CatalogCheck.reported
   delete f.webPublished.x402Services.walk.tailRechecked
   assert.deepEqual(plan().ids,['publish.catalog'])
   delete f.webPublished
@@ -508,7 +511,7 @@ test('a declared total can explain drift but never renew the verified clock or h
   }
   assert.equal(mail(),null)
   check.failedScans=2
-  assert.match(mail().text,/末尾 573 条.*连续 2 次/)
+  assert.equal(mail(),null) // the declaration is current even after two shifted walks
   assert.equal(mail(),null)
   check.problem='identity-change'
   assert.match(mail().text,/关键字段/)
@@ -521,7 +524,7 @@ test('a declared total can explain drift but never renew the verified clock or h
   assert(!deferred())
   tail.matched=573
   w.x402Services.asOf=new Date(now-24*3600000).toISOString()
-  assert(!deferred())
+  assert.ok(deferred())
   reported.total=-1
   assert.deepEqual(mail().ids,['web.catalogIntegrity'])
 })
@@ -540,7 +543,7 @@ test('same-walk two-listing difference stays internal, regardless of earlier tot
   assert.equal(mail(),null)
   for(const [object,key,value] of [[c.reference,'repeatAt',6791],[c.reference,'distinct',61146],
     [c.tail,'received',52],[c.reported,'total',61144],[c,'reference',undefined],
-    [c,'problem','identity-change'],[c,'problem','repeated-url'],[c,'reported',undefined]]){
+    [c,'problem','identity-change'],[c,'reported',undefined]]){
     const old=object[key]
     object[key]=value
     assert.deepEqual(mail()?.ids,['web.x402Services'],key)
@@ -556,5 +559,82 @@ test('same-walk two-listing difference stays internal, regardless of earlier tot
   c.reference.distinct=61145
   c.reference.returned=61146
   w.x402Services.asOf=new Date(now-24*3600000).toISOString()
-  assert.match(mail().text,/提供方域名.*61143.*61145/)
+  assert.equal(mail(),null)
+})
+
+test('official total survives duplicate URLs, an older domain scan only enters the weekly maintenance digest',()=>{
+  const monday=Date.parse('2026-12-28T07:17:00Z')
+  const iso=new Date(monday).toISOString()
+  const f=healthyFeeds(iso),w=f.web
+  w.staleSections=['x402Services']
+  const c=w.x402CatalogCheck={checkedAt:iso,runId:'52426005122',failedScans:1,
+    problem:'repeated-url',reported:{total:62730,asOf:iso}}
+  const state={notifiedIds:['web.x402Services'],notifiedSignals:{'web.x402Services':['delay','repeated-url']}}
+  function current(){
+    return inspectFeeds(f,{},monday).issues.filter(i=>i.id.includes('x402Services'))
+  }
+  for(const hours of [1,24,71,72,100]){
+    w.x402Services.asOf=new Date(monday-hours*3600000).toISOString()
+    c.failedScans++
+    const issues=current()
+    assert.equal(issues[0]?.referenceOnly,true)
+    reconcileNotices(state,issues,monday)
+    assert.deepEqual(state.notifiedIds,[])
+    assert.equal(notificationPlan(state,issues,monday),null)
+    assert.equal(notificationPlan(state,issues,monday+86400000,{daily:true}),null)
+    const weekly=notificationPlan(state,issues,monday,{daily:true})
+    if(hours<72)assert.equal(weekly,null)
+    else {
+      assert.equal(weekly.kind,'weekly')
+      assert.match(weekly.text,/维护摘要.*72/)
+      assert.deepEqual(weekly.ids,[])
+      assert.equal(notificationPlan({lastActivityDigest:weekly.digest},issues,monday,{daily:true}),null)
+    }
+  }
+  const mixed=notificationPlan({},[...current(),{id:'gap.x402Daily',detail:'daily data missing'}],monday)
+  assert.deepEqual(mixed.ids,['gap.x402Daily'])
+  assert.doesNotMatch(mixed.text,/重复网址/)
+  for(const problem of ['invalid-format','identity-change','url-change']){
+    c.problem=problem
+    assert.equal(notificationPlan({},current(),monday)?.kind,'alert')
+  }
+})
+
+test('missing official totals have their own clock and counter, not the age or failure count of domain scans',()=>{
+  const f=feeds(), w=f.web
+  const previous={bazaarReport:{asOf:w.updatedAt,total:5000}}
+  w.x402Services.asOf=new Date(now-90*3600000).toISOString()
+  w.staleSections=['x402Services']
+  const c=w.x402CatalogCheck={checkedAt:w.updatedAt,failedScans:7,problem:'unavailable',missingReports:1}
+  const mail=()=>notificationPlan({},inspectFeeds(f,previous,now).issues,now)
+  assert.equal(mail(),null)
+  c.missingReports=2
+  assert.match(mail().text,/连续 2 次未取得官方总数/)
+  c.missingReports=1
+  previous.bazaarReport.asOf=new Date(now-24*3600000).toISOString()
+  assert.equal(mail().kind,'alert')
+  c.missingReports=99
+  assert.deepEqual(mail().ids,['web.catalogIntegrity'])
+})
+
+test('a 20% drop compares only dated declarations, survives duplicate callbacks and clears on recovery',()=>{
+  const f=feeds(),w=f.web
+  const first=inspectFeeds(f,{},now).observations
+  assert.equal(first.bazaarReport.total,5000)
+  w.staleSections=['x402Services']
+  const c=w.x402CatalogCheck={checkedAt:new Date(now).toISOString(),failedScans:3,problem:'repeated-url',
+    reported:{total:4001,asOf:new Date(now).toISOString()}}
+  assert.equal(notificationPlan({},inspectFeeds(f,first,now).issues,now),null)
+  c.reported.total=4000
+  const a=inspectFeeds(f,first,now)
+  const plan=notificationPlan({},a.issues,now)
+  assert.deepEqual(plan.ids,['web.catalogDrop'])
+  assert.equal(a.observations.bazaarReport.total,5000)
+  const state={notifiedIds:plan.ids}
+  const again=inspectFeeds(f,a.observations,now)
+  reconcileNotices(state,again.issues,now)
+  assert.equal(notificationPlan(state,again.issues,now),null)
+  c.reported.total=5001
+  reconcileNotices(state,inspectFeeds(f,a.observations,now).issues,now)
+  assert.deepEqual(state.notifiedIds,[])
 })

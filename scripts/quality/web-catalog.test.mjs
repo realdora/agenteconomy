@@ -259,7 +259,7 @@ test('misleading pagination cannot hide invalid data, a large overrun or a persi
       if(fault==='duplicate')p.items[1]=p.items[2]
     },0,{shift:null}))])
     assert.equal(catalogCheck({},result[0],new Date(now).toISOString(),'111').problem,
-      fault==='duplicate'?'repeated-url':'unverified')
+      fault==='duplicate'?'repeated-url':fault==='invalid'?'invalid-format':'unverified')
   }
 })
 
@@ -495,7 +495,7 @@ test('a later small surplus cannot hide a critical overrun, invalid pagination, 
     const [result]=await Promise.allSettled([collectCatalog(opts)])
     assert.equal(result.status,'rejected',mode)
     const c=catalogCheck({},result,new Date(now).toISOString(),'2')
-    assert.equal(c.problem,['duplicate','full-scan-conflict'].includes(mode)?'repeated-url':'unverified',mode)
+    assert.equal(c.problem,mode==='offset'?'invalid-format':'unverified',mode)
     if(mode==='throttle')assert.match(result.reason.message,/cooldown/)
     if(mode==='budget')assert.equal(later.length,1)
     if(mode==='offset')assert.match(result.reason.message,/invalid tail/)
@@ -581,6 +581,7 @@ test('tiny discrepancies never excuse a duplicate away from the boundary, a conf
     const c=catalogCheck({},result,new Date(now).toISOString(),'91')
     assert.equal(result.status,'rejected')
     if(mode==='two-extra')assert.equal(c.problem,'reference-drift')
+    else if(mode==='terms')assert.equal(c.problem,'identity-change')
     else {
       assert.ok(['unverified','repeated-url','identity-change'].includes(c.problem),mode)
       assert.equal(c.reference,undefined)
@@ -618,4 +619,45 @@ test('a small overrun first seen on the last retry requires a matching tail with
     assert.equal(probes,['larger','timeout'].includes(mode)?1:2,mode)
     assert.equal(delays.filter(d=>d===60000).length,1)
   }
+})
+
+test('missing declarations count distinct runs only and reset on an official count even if the walk fails',()=>{
+  const at=new Date(now).toISOString()
+  const failure={status:'rejected',reason:{problem:'unavailable'}}
+  const first=catalogCheck({failedScans:5},failure,at,'900')
+  assert.equal(first.missingReports,1)
+  assert.equal(catalogCheck(first,failure,at,'900').missingReports,1)
+  const second=catalogCheck(first,failure,at,'901')
+  assert.equal(second.missingReports,2)
+  const ok=catalogCheck(second,{status:'rejected',reason:{problem:'repeated-url',reported:{total:62730,asOf:at}}},at,'902')
+  assert.equal(ok.missingReports,undefined)
+  assert.equal(catalogCheck(ok,failure,at,'903').missingReports,1)
+})
+
+test('a malformed Coinbase first page is a format error, not an ordinary timeout',async()=>{
+  for(const request of [async()=>new Response('bad json'),pages(1103,1103,p=>p.pagination.total=0)]){
+    const [result]=await Promise.allSettled([collectCatalog(fixture(request))])
+    const check=catalogCheck({},result,new Date(now).toISOString(),'55')
+    assert.equal(check.problem,'invalid-format')
+    assert.equal(check.reported,undefined)
+  }
+})
+
+test('duplicates do not invalidate a declaration, but malformed first pages do',async()=>{
+  for(const mode of ['duplicate','invalid']){
+    const [result]=await Promise.allSettled([collectCatalog(fixture(pages(1103,1103,p=>{
+      p.items[1]=mode==='duplicate'?p.items[0]:{}
+    })))])
+    const check=catalogCheck({},result,new Date(now).toISOString(),'903')
+    assert.equal(check.reported?.total,mode==='duplicate'?1103:undefined)
+    assert.equal(check.problem,mode==='duplicate'?'repeated-url':'invalid-format')
+  }
+})
+
+test('first page declaration survives a short response without publishing its rows',async()=>{
+  const [result]=await Promise.allSettled([collectCatalog(fixture(pages(1103,1103,p=>p.items.pop())))])
+  assert.equal(result.status,'rejected')
+  const check=catalogCheck({},result,new Date(now).toISOString(),'904')
+  assert.equal(check.reported.total,1103)
+  assert.equal(check.problem,'unstable-page')
 })

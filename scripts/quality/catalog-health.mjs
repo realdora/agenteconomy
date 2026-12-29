@@ -42,13 +42,15 @@ export function reportedCatalog(web) {
   const report=check?.reported
   const valid=n=>Number.isSafeInteger(n) && n>0 && n<=200000
   const stale=Array.isArray(web.staleSections) && web.staleSections.includes('x402Services')
+  const dated=v=>typeof v==='string' && /^\d{4}-\d\d-\d\d(?:T.*Z)?$/.test(v) && Number.isFinite(Date.parse(v))
   if(report===undefined) {
-    if(!stale && !check?.failedScans && valid(cat?.reportedTotal) && Number.isFinite(Date.parse(cat.asOf)))
+    if(!stale && !check?.failedScans && valid(cat?.reportedTotal) && dated(cat.asOf))
       return {total:cat.reportedTotal,asOf:cat.asOf}
     return
   }
-  if(!valid(report?.total) || typeof report.asOf!=='string' || !Number.isFinite(Date.parse(report.asOf)) ||
-     !(Date.parse(report.asOf)<=Date.parse(check.checkedAt)) || !(Date.parse(report.asOf)>=Date.parse(cat?.asOf)) ||
-     (!stale && report.total!==cat?.reportedTotal))return
-  return report
+  if(!valid(report?.total) || !dated(report.asOf) || !dated(check?.checkedAt) ||
+     Date.parse(report.asOf)>Date.parse(check.checkedAt) ||
+     (cat && (!dated(cat.asOf) || Date.parse(report.asOf)<Date.parse(cat.asOf))) ||
+     (!stale && cat && report.total!==cat.reportedTotal))return
+  return {total:report.total,asOf:report.asOf}
 }
