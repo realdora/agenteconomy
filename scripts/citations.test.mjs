@@ -58,12 +58,13 @@ test("report links open the credited page and derivative coverage stays with its
   assert.ok(media.find(c => c.id === "forkast").related.links.some(l => l.name === "Yahoo Finance"));
 });
 
-test("the two Coinbase marks use the same fingerprinted blue artwork, white in dark mode", () => {
+test("the two Coinbase marks share the two-color horizontal artwork, white in dark mode", () => {
   const logo = coverage.find(c => c.id === "coinbase").logo;
   assert.equal(logo.file, "coinbase-institutional.svg");
   const asset = load("public/edition/" + logo.file);
-  assert.match(asset, /<svg [^>]*fill="#0052FF"/i);
-  assert.doesNotMatch(asset, /#141619/i);
+  assert.deepEqual([...asset.matchAll(/<path fill="(#[0-9A-F]+)"/g)].map(m => m[1]), ["#0052FF", "#071422"]);
+  assert.match(asset, /viewBox="50 32\.5 111 9\.25"/);
+  assert.deepEqual([logo.width, logo.height], [216, 18]);
   for (const file of ["components/landing/CitedBy.tsx", "app/citations/page.tsx"]) {
     assert.match(load(file), /src=\{citationLogo\(logo\.file\)\}/);
   }
