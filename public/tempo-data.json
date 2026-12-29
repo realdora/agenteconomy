@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-28T15:10:10.835Z",
-  "totalEvents": 570462,
+  "updatedAt": "2026-12-29T01:26:28.900Z",
+  "totalEvents": 570522,
   "uniquePayers": 3247,
   "uniquePayees": 371,
   "byType": {
-    "ChannelOpened": 300671,
+    "ChannelOpened": 300688,
     "CloseRequested": 4949,
     "ChannelExpired": 2997,
-    "ChannelClosed": 21539,
-    "Settled": 227191,
-    "TopUp": 13115
+    "ChannelClosed": 21547,
+    "Settled": 227204,
+    "TopUp": 13137
   },
   "daily": [
     {
@@ -3944,15 +3944,27 @@
     },
     {
       "day": "2026-12-28",
-      "events": 681,
-      "reserveEvents": 681,
-      "payers": 6,
+      "events": 729,
+      "reserveEvents": 729,
+      "payers": 7,
       "payees": 4,
       "byType": {
-        "TopUp": 543,
-        "ChannelOpened": 67,
-        "Settled": 22,
-        "ChannelClosed": 49
+        "TopUp": 565,
+        "ChannelOpened": 78,
+        "Settled": 33,
+        "ChannelClosed": 53
+      }
+    },
+    {
+      "day": "2026-12-29",
+      "events": 12,
+      "reserveEvents": 12,
+      "payers": 3,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 6,
+        "Settled": 2,
+        "ChannelClosed": 4
       }
     }
   ],
@@ -3961,16 +3973,16 @@
     "version": "stream-and-reserve-v1",
     "emitters": {
       "0x33b901018174ddabe4841042ab76ba85d4e24f25": 48681,
-      "0x4d50500000000000000000000000000000000000": 521781
+      "0x4d50500000000000000000000000000000000000": 521841
     },
     "firstBlock": "9764000",
-    "headBlock": "56079270",
-    "headTs": 1798470331,
+    "headBlock": "56148253",
+    "headTs": 1798507303,
     "from": "2026-03-18",
-    "through": "2026-12-27",
-    "logs": 570462,
-    "headHash": "0xe73e59a5686a592eac9d79473823644df1ac90e94441b4ef52bc6d0a9c097e83",
+    "through": "2026-12-28",
+    "logs": 570522,
+    "headHash": "0xbc3d1fbe6bcdcca62645d22a61ea0ce7d49d90ad953a73758e7227a94078e184",
     "excludedCommitments": 0,
-    "activeChannels7d": 203
+    "activeChannels7d": 264
   }
 }
