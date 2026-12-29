@@ -1,107 +1,103 @@
 {
-  "updatedAt": "2026-12-29T14:42:01.435Z",
+  "updatedAt": "2026-12-29T23:13:25.960Z",
   "schema": 2,
-  "staleSections": [
-    "x402Services"
-  ],
+  "staleSections": [],
   "agentTokens": {
-    "asOf": "2026-12-29T14:42:02.784Z",
+    "asOf": "2026-12-29T23:13:26.361Z",
     "basket": [
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 203444276,
-        "price": 0.309048,
-        "change24h": -0.17297
+        "mcap": 200208110,
+        "price": 0.304013,
+        "change24h": -0.57843
       },
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 190419769,
-        "price": 0.063762,
-        "change24h": -1.46391
+        "mcap": 194277136,
+        "price": 0.065062,
+        "change24h": 0.27452
       },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 170212497,
-        "price": 0.073589,
-        "change24h": -1.85894
+        "mcap": 168486434,
+        "price": 0.07286,
+        "change24h": -2.14005
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9512826,
-        "price": 0.03106042,
-        "change24h": 0.1844
+        "mcap": 9465013,
+        "price": 0.03089523,
+        "change24h": -0.91075
       }
     ],
-    "basketMcap": 573589368,
-    "basketVol24h": 58931425,
+    "basketMcap": 572436693,
+    "basketVol24h": 57698052,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 3183894124,
-        "vol24h": 274721814,
-        "updatedAt": "2026-12-29T14:34:40.000Z"
+        "mcap": 3093423245,
+        "vol24h": 240006591,
+        "updatedAt": "2026-12-29T23:08:40.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 615178495,
-        "vol24h": 71771135,
-        "updatedAt": "2026-12-29T14:34:40.000Z"
+        "mcap": 608236541,
+        "vol24h": 67285952,
+        "updatedAt": "2026-12-29T23:08:40.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402CatalogCheck": {
-    "checkedAt": "2026-12-29T14:44:12.635Z",
-    "runId": "52543867266",
-    "failedScans": 2,
-    "problem": "total-drift",
+    "checkedAt": "2026-12-29T23:15:55.724Z",
+    "runId": "52634597668",
     "reported": {
-      "total": 61505,
-      "asOf": "2026-12-29T14:44:04.297Z"
+      "total": 61121,
+      "asOf": "2026-12-29T23:14:46.448Z"
     },
-    "drift": {
-      "offset": 18430,
-      "limit": 970,
-      "expected": 61505,
-      "observed": 61491
-    }
+    "failedScans": 0
   },
   "x402Services": {
-    "asOf": "2026-12-28T19:21:30.803Z",
-    "uniqueProviders": 3715,
-    "totalListings": 61296,
-    "reportedTotal": 61297,
-    "returnedListings": 61296,
-    "unreturnedListings": 1,
+    "asOf": "2026-12-29T23:14:46.448Z",
+    "uniqueProviders": 3730,
+    "totalListings": 61121,
+    "reportedTotal": 61121,
+    "returnedListings": 61121,
+    "unreturnedListings": 0,
     "duplicateListings": 0,
     "walk": {
-      "pages": 62,
-      "limit": 1000,
-      "total": 61297,
+      "pages": 64,
+      "limit": 970,
+      "total": 61121,
       "headRechecked": true,
-      "distinctUrls": 61296,
-      "sha256": "ab2c5b786ea7c6c139461f3420508ec1f98a7e0da6f5e6616afb81820d296e9a"
+      "tailRechecked": true,
+      "distinctUrls": 61121,
+      "sha256": "be0c1250e9f291900f5ce5724d01a198f24269504b74efb4ffc08136c2a6150f",
+      "repairs": [],
+      "alternate": 990,
+      "guard": 32,
+      "emptyNext": true
     },
     "top2ListingSharePct": 9,
-    "note": "Coinbase x402 Bazaar. Only returned listings and observed hosts are counted. Listings do not prove payments. The API reports one more listing than its verified final page returns."
+    "note": "Coinbase x402 Bazaar. Only observed unique URLs and hosts are counted. Listings do not prove payments."
   },
   "agentSupply": {
-    "asOf": "2026-12-28T19:23:50.060Z",
-    "officialMcpServers": 109589,
+    "asOf": "2026-12-29T23:15:55.724Z",
+    "officialMcpServers": 111218,
     "walk": {
-      "count": 109589,
-      "pages": 1096,
+      "count": 111218,
+      "pages": 1113,
       "exhausted": true,
-      "sha256": "23843c809d5203bdb76d0b745afdf5acabada2dadd3aa5003644338b39b9f430",
-      "startedAt": "2026-12-28T19:20:32.527Z",
+      "sha256": "b7761b4ed75d12e9257225146c228dbf5ea377529e51db7a28a4f3315b533bbb",
+      "startedAt": "2026-12-29T23:13:26.000Z",
       "method": "sequential-cursor"
     },
     "smitheryMcpServers": 20729,
@@ -110,17 +106,17 @@
     "note": "Official MCP Registry, latest version per unique name across all statuses. Smithery is a separate historical snapshot."
   },
   "virtuals": {
-    "launchedAgents": 60480,
+    "launchedAgents": 60482,
     "launchHost": "api.virtuals.io",
     "launchesByChain": {
-      "BASE": 59860,
+      "BASE": 59862,
       "SOLANA": 618,
       "ETH": 2
     },
     "launchFailedScans": 0,
-    "launchedAsOf": "2026-12-29T14:42:03.400Z",
+    "launchedAsOf": "2026-12-29T23:13:28.102Z",
     "acpRegisteredAgents": 44704,
-    "acpAsOf": "2026-12-29T14:42:03.713Z",
+    "acpAsOf": "2026-12-29T23:13:28.713Z",
     "aggregates": {
       "asOf": "2026-12-16T16:52:40.745Z",
       "grossAgenticUsd": 429985260,
@@ -255,7 +251,7 @@
       "aggregates"
     ],
     "aggregateStatus": "historical",
-    "asOf": "2026-12-29T14:42:03.400Z"
+    "asOf": "2026-12-29T23:13:28.102Z"
   },
   "devAdoption": {
     "asOf": "2026-12-29T01:35:30.530Z",
@@ -311,7 +307,7 @@
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2026-12-29T14:42:08.788Z",
+    "asOf": "2026-12-29T23:13:31.900Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
