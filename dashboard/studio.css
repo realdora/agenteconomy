@@ -130,13 +130,13 @@ body:has(dialog[open]){overflow:hidden}
 [data-theme=dark] #whats-new :is(.news-date,a:hover){color:var(--brand)}
 [data-theme=dark] #whats-new a span{color:var(--muted)}
 @media(min-width:861px){
- /* Keep the last navigation link visible above the full-width citation. */
- .nav a{padding-block:clamp(2px,1.8vh - 12.1px,9px)}
+ /* Keep the last navigation link visible above the two full-width citations. */
+ .nav a{padding-block:clamp(2px,1.8vh - 13px,9px)}
  .nav .h{padding-block:clamp(7px,3.8vh - 19px,20px) 5px}
  .press{padding-top:clamp(5px,3vh - 16px,22px)}
 }
 @media(min-width:861px) and (max-height:795px){
- .brand{height:54px}.nav a{padding-block:clamp(2px,1.7vh - 10px,4px)}
+ .brand{height:54px}.nav a{padding-block:clamp(1.4px,1.7vh - 10.9px,4px)}
  .nav .h{padding-block:6px 3px}.theme-switch{margin-top:6px;padding-top:8px}
 }
 @media(max-width:1090px){.stamp{font-size:11px}.submit-source{padding:0 9px;font-size:12px}}

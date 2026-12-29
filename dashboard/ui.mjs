@@ -108,7 +108,7 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
   <div class="press-marks">
     <a class="cite-coinbase" href="https://assets.ctfassets.net/k3n74unfin40/4DwPYtLxv44fhM53aaiYF2/4cfb0877b5e3506d76fb2132d4c67806/CB_CryptoMarketOutlook_2027.pdf#page=19" target="_blank" rel="noopener noreferrer"
       title="Coinbase Institutional · 2027 Crypto Market Outlook" aria-label="Coinbase Institutional · 2027 Crypto Market Outlook (opens in a new tab)">
-      <img src="/assets/coinbase-institutional.svg" alt="Coinbase Institutional" width="120" height="34">
+      <img src="/assets/coinbase-institutional-horizontal.svg" alt="Coinbase Institutional" width="216" height="18">
     </a>
     <a class="cite-rothschild" href="https://am.eu.rothschildandco.com/en/news/blockchain-cryptography-under-scrutiny-adoption-accelerating/" target="_blank" rel="noopener noreferrer"
       title="Rothschild &amp; Co Asset Management · Blockchain: Cryptography under scrutiny, adoption accelerating" aria-label="Rothschild &amp; Co Asset Management · Blockchain: Cryptography under scrutiny, adoption accelerating (opens in a new tab)">
