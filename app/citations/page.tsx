@@ -1,5 +1,4 @@
 import { Filters } from "./Filters";
-import { citationLogo } from "@/lib/citation-logo";
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { FooterSection } from "@/components/landing/FooterSection";
 import citations from "@/content/citations.json";
@@ -20,7 +19,7 @@ type Citation = {
   person?: boolean;
   label?: string;
   related?: { label: string; links: { name: string; url: string }[] };
-  logo?: { file: string; width: number; height: number };
+  icon: string;
 };
 
 const groups: { id: string; name: string; short: string; entries: Citation[] }[] = [
@@ -88,12 +87,13 @@ function Quotation() {
 }
 
 function CitationRow({ item }: { item: Citation }) {
-  const { publisher, logo, id, url, title } = item;
+  const { publisher, icon, id, url, title } = item;
   return (
     <li id={id}>
       <a className="ref-row" href={url} target="_blank" rel="noopener noreferrer">
-        <span className={`ref-publisher cite-${id}`}>
-          {logo ? <img src={citationLogo(logo.file)} alt={publisher} width={logo.width} height={logo.height} /> : publisher}
+        <span className="ref-publisher">
+          <img className="ref-icon" src={icon} alt="" width={26} height={26} />
+          <span>{publisher}</span>
         </span>
         <h3 className="ref-copy">{title}</h3>
         <PublicationDate item={item} />
