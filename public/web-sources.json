@@ -1,69 +1,72 @@
 {
-  "updatedAt": "2026-12-29T23:13:25.960Z",
+  "updatedAt": "2026-12-30T05:28:10.781Z",
   "schema": 2,
-  "staleSections": [],
+  "staleSections": [
+    "x402Services"
+  ],
   "agentTokens": {
-    "asOf": "2026-12-29T23:13:26.361Z",
+    "asOf": "2026-12-30T05:28:11.118Z",
     "basket": [
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 200208110,
-        "price": 0.304013,
-        "change24h": -0.57843
+        "mcap": 200604847,
+        "price": 0.304659,
+        "change24h": -2.59009
       },
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 194277136,
-        "price": 0.065062,
-        "change24h": 0.27452
+        "mcap": 197063882,
+        "price": 0.066015,
+        "change24h": -0.56255
       },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 168486434,
-        "price": 0.07286,
-        "change24h": -2.14005
+        "mcap": 170928319,
+        "price": 0.073927,
+        "change24h": -2.58721
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9465013,
-        "price": 0.03089523,
-        "change24h": -0.91075
+        "mcap": 9565323,
+        "price": 0.03122263,
+        "change24h": -0.88498
       }
     ],
-    "basketMcap": 572436693,
-    "basketVol24h": 57698052,
+    "basketMcap": 578162371,
+    "basketVol24h": 59242845,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 3093423245,
-        "vol24h": 240006591,
-        "updatedAt": "2026-12-29T23:08:40.000Z"
+        "mcap": 3113826626,
+        "vol24h": 235524804,
+        "updatedAt": "2026-12-30T05:19:50.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 608236541,
-        "vol24h": 67285952,
-        "updatedAt": "2026-12-29T23:08:40.000Z"
+        "mcap": 614988734,
+        "vol24h": 68063236,
+        "updatedAt": "2026-12-30T05:19:50.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402CatalogCheck": {
-    "checkedAt": "2026-12-29T23:15:55.724Z",
-    "runId": "52634597668",
+    "checkedAt": "2026-12-30T05:30:14.493Z",
+    "runId": "52686920387",
+    "failedScans": 1,
+    "problem": "url-change",
     "reported": {
-      "total": 61121,
-      "asOf": "2026-12-29T23:14:46.448Z"
-    },
-    "failedScans": 0
+      "total": 59793,
+      "asOf": "2026-12-30T05:28:46.336Z"
+    }
   },
   "x402Services": {
     "asOf": "2026-12-29T23:14:46.448Z",
@@ -106,17 +109,17 @@
     "note": "Official MCP Registry, latest version per unique name across all statuses. Smithery is a separate historical snapshot."
   },
   "virtuals": {
-    "launchedAgents": 60482,
+    "launchedAgents": 60483,
     "launchHost": "api.virtuals.io",
     "launchesByChain": {
-      "BASE": 59862,
+      "BASE": 59863,
       "SOLANA": 618,
       "ETH": 2
     },
     "launchFailedScans": 0,
-    "launchedAsOf": "2026-12-29T23:13:28.102Z",
+    "launchedAsOf": "2026-12-30T05:28:12.767Z",
     "acpRegisteredAgents": 44704,
-    "acpAsOf": "2026-12-29T23:13:28.713Z",
+    "acpAsOf": "2026-12-30T05:28:13.323Z",
     "aggregates": {
       "asOf": "2026-12-16T16:52:40.745Z",
       "grossAgenticUsd": 429985260,
@@ -128,13 +131,9 @@
     "aggregateProblem": "missing-fields",
     "platformJobs": {
       "source": "https://api.acp.virtuals.io/metrics?metricType=JOB&granularity=1d",
-      "through": "2026-12-28",
-      "asOf": "2026-12-29T01:33:29.776Z",
+      "through": "2026-12-29",
+      "asOf": "2026-12-30T05:28:14.278Z",
       "daily": [
-        {
-          "day": "2026-12-01",
-          "increment": 9
-        },
         {
           "day": "2026-12-02",
           "increment": 1
@@ -242,60 +241,64 @@
         {
           "day": "2026-12-28",
           "increment": 1
+        },
+        {
+          "day": "2026-12-29",
+          "increment": 0
         }
       ],
-      "last7": 30,
+      "last7": 25,
       "note": "Virtuals JOB counter changes. Separate from on-chain completed jobs."
     },
     "staleParts": [
       "aggregates"
     ],
     "aggregateStatus": "historical",
-    "asOf": "2026-12-29T23:13:28.102Z"
+    "asOf": "2026-12-30T05:28:12.767Z"
   },
   "devAdoption": {
-    "asOf": "2026-12-29T01:35:30.530Z",
-    "totalWeeklyAvg4w": 1566062,
+    "asOf": "2026-12-30T05:30:14.493Z",
+    "totalWeeklyAvg4w": 1567011,
     "components": [
       {
         "registry": "npm",
         "pkg": "@x402/core",
-        "weeklyAvg4w": 828231
+        "weeklyAvg4w": 837949
       },
       {
         "registry": "npm",
         "pkg": "x402",
-        "weeklyAvg4w": 503322
+        "weeklyAvg4w": 495346
       },
       {
         "registry": "npm",
         "pkg": "@coinbase/x402",
-        "weeklyAvg4w": 91419
+        "weeklyAvg4w": 91286
       },
       {
         "registry": "pypi",
         "pkg": "x402",
-        "weeklyAvg4w": 84107
+        "weeklyAvg4w": 85100
       },
       {
         "registry": "pypi",
         "pkg": "cdp-sdk",
-        "weeklyAvg4w": 46962
+        "weeklyAvg4w": 45393
       },
       {
         "registry": "npm",
         "pkg": "@virtuals-protocol/acp-node",
-        "weeklyAvg4w": 5590
+        "weeklyAvg4w": 5669
       },
       {
         "registry": "npm",
         "pkg": "@virtuals-protocol/acp-node-v2",
-        "weeklyAvg4w": 4237
+        "weeklyAvg4w": 4179
       },
       {
         "registry": "npm",
         "pkg": "agent0-sdk",
-        "weeklyAvg4w": 2065
+        "weeklyAvg4w": 1960
       },
       {
         "registry": "pypi",
@@ -307,7 +310,7 @@
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2026-12-29T23:13:31.900Z",
+    "asOf": "2026-12-30T05:28:15.627Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
@@ -2069,13 +2072,13 @@
     "note": "Daily token usage of top-50 public models on OpenRouter + aggregated other row (trailing default window). Provider-specific tokenizers — totals not comparable across models. Demand-side CONTEXT metric, not on-chain data."
   },
   "x402TokenSplit": {
-    "asOf": "2026-12-29T03:19:05.561847Z",
+    "asOf": "2026-12-30T03:18:50.358302Z",
     "windowDays": 30,
-    "usdcVol": 841847.9771899786,
-    "totalVol": 841850.2907590488,
-    "usdcTxs": 6463137,
-    "usdcSharePct": 99.99972518046313,
-    "totalPayments": 6463380,
+    "usdcVol": 831771.0643491183,
+    "totalVol": 831773.377918188,
+    "usdcTxs": 6347007,
+    "usdcSharePct": 99.99972185103164,
+    "totalPayments": 6347249,
     "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume"
   }
 }
