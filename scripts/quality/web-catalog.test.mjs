@@ -314,6 +314,15 @@ test('an empty interior page can be replaced, but a tail gap still needs the mat
   }
 })
 
+test('a repeated resource with revised payment terms stops without retrying away the conflict',async()=>{
+  const delays=[]
+  await assert.rejects(collectCatalog(mixedPages((page,limit,offset)=>{
+    if(!delays.includes(60000) && limit===970 && offset===1940)
+      page.items[3]={resource:resource(100),price:3}
+  },0,{shift:null,delays})),{problem:'identity-change'})
+  assert.ok(!delays.includes(60000))
+})
+
 test('a residual duplicate or incomplete refill gets one delayed scan from zero, never a union',async()=>{
   for(const fault of ['repeat','short','persistent']){
     const delays=[], after=[]
@@ -324,7 +333,7 @@ test('a residual duplicate or incomplete refill gets one delayed scan from zero,
       }
       if(limit===970 && offset===1940){
         if(fault==='short')page.items.pop()
-        else page.items[3]={resource:resource(100),price:3}
+        else page.items[3]={resource:resource(100)}
       }
       if(fault==='short' && limit===940 && offset===2820)page.items.pop()
     },0,{shift:null,delays}))

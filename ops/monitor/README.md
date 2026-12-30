@@ -1,5 +1,37 @@
 # Daily data monitor (pilot)
 
+## December 30 · Separate official readings, daily details and publication
+
+Policy `2026-12-30-bazaar-independent` supersedes the older Bazaar sections below when activated. This section documents the candidate and how to verify it. A local build does not establish a production rollout.
+
+### Collection and evidence
+
+- Keep the existing six-hour Web workflow and its serialized job. A queued job checks out its current branch so it can see the previous run's committed scan marker. Every execution reads Coinbase's first page (`limit=20`, `offset=0`) with a 30-second budget. `x402CatalogCheck.reported` contains only the observed `pagination.total` and its UTC observation time. An accepted total is a positive integer up to 200,000. A temporary failure retains the original date and increments `missingReports` once per distinct run. Never substitute a detailed walk for a missing reading in `daily-v1`.
+- Start one detailed verification on the first eligible run per UTC date, with at most 240 seconds including the existing bounded pagination checks and retries. The date comes from `scan.startedAt`. Carry the complete scan marker through failures and later same-day runs. A same-day legacy check also counts. The guard depends on a committed marker. A cancelled job before the write leaves no proof of an attempt.
+- `x402Services` holds the last accepted domain snapshot and its original date. A failed walk cannot change it. `failedScans` counts failed checks, while `staleSections` flags the detail section independently. Public consumers must read the total from `reported`. Once the last accepted breakdown is 72 hours old at the feed check, omit the concentration figure. Keep the dated domain count.
+- For diagnosis compare the run IDs of the check and scan, then inspect `declaration`, `scan.walks`, `failurePhase`, `failureOffset`, request/retry counts and elapsed time. If both independent passes reached comparison, `scan.difference` reports URL counts unique to each pass, distinct hosts on those URLs and hosts exclusive to the pass. Missing comparison means unknown. Keep service records, credentials and payment details out of diagnostics.
+
+### Notification decisions
+
+| Evidence | Response |
+| --- | --- |
+| Valid total and only a pagination mismatch, reorder, duplicate or interrupted walk | Keep diagnostics. At 72 hours include the dated reference in the Monday UTC maintenance mail if the official reading is current. |
+| First missed official reading with a valid observation under 24 hours | Retain its date. Escalate after two distinct missed readings or when the latest accepted reading reaches 24 hours. |
+| No reliable total, invalid format, a time regression, a rewritten observation, a drop of at least 20%, corrupt snapshot or conflicting service identity or terms | Alert upon detection. Preserve the baseline. Unverified walks cannot clear an identity or format incident. |
+| Successful Dashboard build | Compare both published feeds and both rendered rows with the feed at the build SHA. Wrong values for identical timestamps or broken evidence alert immediately. An older or unconfirmed page has two hours from build completion to catch up. A newer callback cannot reset a pending deadline. |
+| No completed Web callback for 12 hours | Record an internal watch. Keep the existing 30-hour workflow check and the independent 24-hour official deadline. |
+
+During the transition, a previously accepted conflict or format alert carries over only if the legacy signal and the original scan run ID both match. An old detail warning cannot acknowledge a new outage of the official count.
+
+The authenticated status includes `bazaarClock`, `bazaarPublication` and `bazaarNext`. A nominal scheduled slot is an estimate. Check GitHub for actual queued and completed runs. The existing monitor object rechecks the next outstanding deadline using its [internal alarm](https://developers.cloudflare.com/durable-objects/api/alarms/). This path only inspects saved observations and published surfaces. It cannot dispatch collectors or run Dune. Offline tests verify which alerts would be sent. Inbox delivery requires separate evidence.
+
+### Rollout after approval
+
+1. Release the compatible website reader first. Verify both legacy and `daily-v1` input in Preview, including retained totals and missing references.
+2. Update the existing monitor with its **current live settings**. Check the actual recovery selector, schedules, mail, Mini and bindings before and after. The checked-in `DUNE_RECOVERY` default is `off` and must never silently replace an active production selector.
+3. Release the Dashboard, producer and relay together. Check the next natural Web run, the next Dashboard build, a subsequent same-day lightweight check and the next UTC day's detailed attempt. Verify the build SHA, public dates, separate counters and callback IDs. Avoid manual runs for acceptance.
+4. If the producer needs rollback, keep both compatible readers and the monitor in place until legacy feeds have propagated. Preserve data history, mail idempotency records, scheduler settings and the last verified snapshot.
+
 ## December 29 · Coinbase listings and domain scans
 
 Policy `2026-12-29-bazaar-official` supersedes the older Bazaar notification rules below. The public listing count and its date come from `x402CatalogCheck.reported`. The separate `x402Services` scan supplies provider domains and concentration, with its own date. A missing declaration leaves the current total unavailable. An older successful feed without a check may use its own recorded declaration. Never compare the row count of an older scan with a newer official total.

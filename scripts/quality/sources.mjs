@@ -1,4 +1,4 @@
-import {catalogErrors,reportedCatalog} from './catalog-health.mjs'
+import {catalogErrors,reportedCatalog,independentCatalog,validCatalog} from './catalog-health.mjs'
 import {historicalTotals} from './virtuals-history.mjs'
 import {radarIssues} from '../commerce/radar-state.mjs'
 import {acpWindow} from '../coverage/acp.mjs'
@@ -26,7 +26,15 @@ export function inspect(d,w,e,tempo,today) {
   const historical=Number.isSafeInteger(smithery) && smithery>0 && valid(day(smitheryDate))
   const cat=w.x402Services??{}
   const declaration=reportedCatalog(w)
-  errors.push(...catalogErrors(cat))
+  // A missing reference must not interrupt publication of the other feeds.
+  // Never publish corrupt counts or broken page evidence.
+  const noReference=independentCatalog(w.x402CatalogCheck) && !w.x402Services && declaration
+  if(!noReference) {
+    errors.push(...catalogErrors(cat))
+    if(independentCatalog(w.x402CatalogCheck) && !validCatalog(cat))errors.push('Invalid Bazaar scan evidence')
+  }
+  if(w.x402CatalogCheck?.reported!==undefined && !declaration && independentCatalog(w.x402CatalogCheck))
+    errors.push('Invalid Coinbase declaration')
   function check(rows,key,field,name) {
     if(!rows?.length || rows.some((r,i)=>!valid(r[key]) || (i && rows[i-1][key]>=r[key]) || !counts([r[field]])))
       errors.push(name+' invalid, unordered or duplicate observations')
@@ -91,7 +99,7 @@ export function inspect(d,w,e,tempo,today) {
     const part=({virtuals:'launches',virtualsRegistrations:'registrations',virtualsAggregates:'aggregates'})[id]
     const fallback=part && Array.isArray(w.virtuals?.staleParts)
       ? w.virtuals.staleParts.includes(part) : (w.staleSections||[]).includes(part?'virtuals':id)
-    const withheld=id==='agentSupply'&&!mcp || id==='acpV2'&&!acp || id==='erc8004Sources'&&!host
+    const withheld=(id==='x402Services' && noReference) || id==='agentSupply'&&!mcp || id==='acpV2'&&!acp || id==='erc8004Sources'&&!host
     sources.push({id,source,metric,limitation,check,reference,executionId:run?.executionId,asOf,ttlHours:ttl,
       freshness:status, publication:withheld?'withheld':fallback?'previous snapshot':'snapshot'})
   }
@@ -139,6 +147,7 @@ export function inspect(d,w,e,tempo,today) {
   if(declaration){
     add('x402CatalogCheck','Coinbase Bazaar','Service listings','Directory entries, not paid usage',
       'Coinbase pagination.total',declaration.asOf,24)
+    if(w.x402CatalogCheck?.missingReports)sources.at(-1).publication='previous snapshot'
   }
   const catalogSource=sources.find(r=>r.id==='x402Services')
   if(catalogSource.publication==='previous snapshot') catalogSource.freshness='review'

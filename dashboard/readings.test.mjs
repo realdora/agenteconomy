@@ -31,10 +31,10 @@ test('x402 snapshots and embeds reflect the coverage notice supplied at build ti
   }
 })
 
-function render({share,providers=3,registrations=0,stale=false,reported,withheld=false}={}){
+function render({share,providers=3,registrations=0,stale=false,reported,withheld=false,check}={}){
   const w={
     updatedAt:'2026-01-01',staleSections:stale?['x402Services']:[],
-    x402CatalogCheck:{checkedAt:'2026-01-01',failedScans:stale?1:0,reported},agentSupply:{officialMcpServers:12345,smitheryMcpServers:91},
+    x402CatalogCheck:{checkedAt:'2026-01-01',failedScans:stale?1:0,reported,...check},agentSupply:{officialMcpServers:12345,smitheryMcpServers:91},
     virtuals:{acpRegisteredAgents:registrations},x402Services:{uniqueProviders:providers,
       totalListings:108,top2ListingSharePct:share,asOf:'2025-12-30'}
   }
@@ -81,4 +81,17 @@ test('only Coinbase supplies the public listing count, with an independent date 
   const blocked=render({stale:true,reported,withheld:true,share:22})
   assert.match(blocked,/<strong>132<\/strong>/)
   assert.doesNotMatch(blocked,/<strong>108<\/strong>|class="blocks"|<b>3<\/b> provider/)
+})
+
+test('daily head and retained total use their own clock. A 72h-old domain count stays dated without concentration',()=>{
+  const check={mode:'daily-v1',checkedAt:'2026-01-02T00:00:00Z'}
+  const reported={total:511,asOf:'2026-01-01T23:59:00Z'}
+  const html=render({check,share:21,providers:27,reported}).split('id="listings"')[1].split('</details>')[0]
+  assert.match(html,/<strong>511<\/strong>/)
+  assert.match(html,/27<\/b> provider domains/)
+  assert.match(html,/datetime="2025-12-30"/)
+  assert.doesNotMatch(html,/Top two domains|21%/)
+  const retained=render({check:{...check,missingReports:1},share:21,reported})
+  assert.match(retained,/Last reported by Coinbase · <time datetime="2026-01-01T23:59:00Z"/)
+  assert.match(render({check}),/No current total from Coinbase/)
 })

@@ -19,7 +19,8 @@
 
 import { checkedTokenSplit, displayTokenShare } from './dune/x402-contract.mjs'
 import { collectRadar } from './commerce/radar.mjs'
-import { catalogCheck, collectCatalog, collectDownloads } from './quality/web-catalog.mjs'
+import { collectDownloads } from './quality/web-catalog.mjs'
+import { collectBazaar } from './quality/bazaar.mjs'
 import { expectedArchive } from './quality/virtuals-history.mjs'
 import { collectSupply, collectVirtuals, historicalSmithery } from './quality/supply.mjs'
 import { writeFileSync, readFileSync } from 'fs'
@@ -307,7 +308,7 @@ async function main() {
 
   const sections = [
     ['agentTokens', () => fetchAgentTokens()],
-    ['x402Services', () => collectCatalog()],
+    ['x402Services', () => collectBazaar(prev,{runId:process.env.GITHUB_RUN_ID})],
     ['agentSupply', () => collectSupply(prev.agentSupply, { get: getJsonRetry })],
     ['virtuals', () => collectVirtuals(prev.virtuals, {
       // Bound the primary + mirror path. Keep directory retries independent.
@@ -327,8 +328,17 @@ async function main() {
   out.staleSections = []
   let fulfilled = 0
   sections.forEach(([key], i) => {
-    if(key==='x402Services') out.x402CatalogCheck=catalogCheck(prev.x402CatalogCheck,results[i],
-      new Date().toISOString(),process.env.GITHUB_RUN_ID)
+    if(key==='x402Services') {
+      // Expected network failures are separate dated results. An internal
+      // programming error must not look like a successful Web refresh.
+      if(results[i].status==='rejected')throw results[i].reason
+      Object.assign(out,results[i].value)
+      const c=out.x402CatalogCheck
+      if(c.failedScans)out.staleSections.push(key)
+      if(!c.reportProblem || (!c.failedScans && c.startedAt===c.scan.startedAt))fulfilled++
+      console.log('  Bazaar checks:',JSON.stringify(c))
+      return
+    }
     if (results[i].status === 'fulfilled') { out[key] = results[i].value; fulfilled += 1 }
     else {
       console.warn(`::warning::${key} failed:`, results[i].reason?.message)

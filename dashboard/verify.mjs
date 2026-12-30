@@ -124,7 +124,7 @@ assert.ok(summary.includes('Service listings'))
 assert.ok(summary.includes('<strong>'+(declared?declared.total.toLocaleString('en-US'):'—')+'</strong>'))
 assert.equal((catalog.match(/<strong>/g)||[]).length,1)
 if(declared){
-  assert.ok(catalog.includes('Reported by Coinbase'))
+  assert.ok(catalog.includes(web.x402CatalogCheck?.missingReports?'Last reported by Coinbase':'Reported by Coinbase'))
   assert.ok(summary.includes('datetime="'+declared.asOf.slice(0,10)+'"'))
   assert.ok(catalog.includes('datetime="'+declared.asOf+'"'))
   assert.doesNotMatch(summary,/Delayed|Unavailable/)

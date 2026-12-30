@@ -1,4 +1,4 @@
-import {reportedCatalog,catalogErrors} from '../scripts/quality/catalog-health.mjs'
+import {reportedCatalog,catalogErrors,agedReference} from '../scripts/quality/catalog-health.mjs'
 import {icon} from './ui.mjs'
 
 // A directory page can span several refresh windows, including archived sources.
@@ -47,13 +47,13 @@ export function supplyPage({w,observation,noteFor,esc,fmt}){
       return `<time datetime="${esc(iso)}">${esc(day)} · ${t.toISOString().slice(11,16)} UTC</time>`
     }
     const share=x?.top2ListingSharePct??x?.top2SharePct
-    const insight=domains&&Number.isFinite(share)&&share>=0&&share<=100?`<div class="insight">
+    const insight=domains&&!agedReference(w)&&Number.isFinite(share)&&share>=0&&share<=100?`<div class="insight">
       <div class="blocks" aria-hidden="true">${'<i class="full"></i>'.repeat(Math.round(share))}${'<i></i>'.repeat(100-Math.round(share))}</div>
       <p>Top two domains · <b>${fmt(share)}%</b> of listings</p></div>`:''
     return `<details class="record" id="listings" data-source="x402Services">
       <summary><span class="r-name">x402 Bazaar</span><span class="r-unit">Service listings${report?'':'<em>Unavailable</em>'}</span>
         ${date(report?.asOf)}<strong>${report?fmt(report.total):'—'}</strong>${icon('down')}</summary>
-      <div class="explain">${report?`Reported by Coinbase · ${stamp(report.asOf)}`:'No current total from Coinbase.'}</div>
+      <div class="explain">${report?`${w.x402CatalogCheck?.missingReports?'Last reported':'Reported'} by Coinbase · ${stamp(report.asOf)}`:'No current total from Coinbase.'}</div>
       ${domains?`<div class="catalog-domains"><div><p><b>${fmt(x.uniqueProviders)}</b> provider domains</p>
         <p>Domain scan · ${stamp(x.asOf)}</p></div>${insight}</div>`:''}
     </details>`
