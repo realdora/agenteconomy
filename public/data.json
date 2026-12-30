@@ -3520,31 +3520,18 @@
     ]
   },
   "tempoMpp": {
-    "totalEvents": 570791,
-    "uniquePayers": 3248,
+    "totalEvents": 571014,
+    "uniquePayers": 3249,
     "uniquePayees": 372,
     "byType": {
-      "ChannelOpened": 300726,
+      "ChannelOpened": 300769,
       "CloseRequested": 4949,
       "ChannelExpired": 2997,
-      "ChannelClosed": 21560,
-      "Settled": 227227,
-      "TopUp": 13332
+      "ChannelClosed": 21596,
+      "Settled": 227233,
+      "TopUp": 13470
     },
     "daily": [
-      {
-        "day": "2026-10-01",
-        "events": 300,
-        "reserveEvents": 286,
-        "payers": 17,
-        "payees": 74,
-        "byType": {
-          "ChannelOpened": 145,
-          "Settled": 71,
-          "TopUp": 26,
-          "ChannelClosed": 58
-        }
-      },
       {
         "day": "2026-10-02",
         "events": 158,
@@ -4742,15 +4729,28 @@
       },
       {
         "day": "2026-12-29",
-        "events": 281,
-        "reserveEvents": 281,
+        "events": 302,
+        "reserveEvents": 302,
         "payers": 10,
         "payees": 4,
         "byType": {
-          "ChannelOpened": 44,
-          "Settled": 25,
+          "ChannelOpened": 46,
+          "Settled": 27,
           "ChannelClosed": 17,
-          "TopUp": 195
+          "TopUp": 212
+        }
+      },
+      {
+        "day": "2026-12-30",
+        "events": 202,
+        "reserveEvents": 131,
+        "payers": 5,
+        "payees": 3,
+        "byType": {
+          "TopUp": 121,
+          "Settled": 4,
+          "ChannelOpened": 41,
+          "ChannelClosed": 36
         }
       }
     ],
@@ -4758,18 +4758,18 @@
       "chain": 4217,
       "version": "stream-and-reserve-v1",
       "emitters": {
-        "0x33b901018174ddabe4841042ab76ba85d4e24f25": 48681,
-        "0x4d50500000000000000000000000000000000000": 522110
+        "0x33b901018174ddabe4841042ab76ba85d4e24f25": 48752,
+        "0x4d50500000000000000000000000000000000000": 522262
       },
       "firstBlock": "9764000",
-      "headBlock": "56293197",
-      "headTs": 1798584969,
+      "headBlock": "56328082",
+      "headTs": 1798603667,
       "from": "2026-03-18",
-      "through": "2026-12-28",
-      "logs": 570791,
-      "headHash": "0x6b044558fc43510046908b5c1878bebc38cfad157f4dd539c83e3a9e77f8d5a8",
+      "through": "2026-12-29",
+      "logs": 571014,
+      "headHash": "0x4bf2049e88d402d9ce9d50b5aefebf9296be14f2d3b3d2f365d745927133f057",
       "excludedCommitments": 0,
-      "activeChannels7d": 264
+      "activeChannels7d": 282
     }
   },
   "erc8004Registry": {
