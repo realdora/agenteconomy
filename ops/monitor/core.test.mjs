@@ -291,7 +291,8 @@ test('one catalog fluctuation is quiet, two scans notify once, a successful scan
   for(let i=0;i<4;i++)assert.equal(inspect(),null)
   w.x402CatalogCheck.failedScans=2
   const first=inspect()
-  assert.match(first.text,/服务目录.*连续 2 次.*日表.*2026-09-14.*runs\/1234/)
+  assert.match(first.text,/服务目录.*连续 2 次.*域名.*runs\/1234/)
+  assert.doesNotMatch(first.text,/链上日表/)
   assert.deepEqual(first.ids,['web.x402Services'])
   assert.equal(inspect(),null)
   w.x402Services.asOf=new Date(now-25*3600000).toISOString()
@@ -594,7 +595,9 @@ test('official total survives duplicate URLs, an older domain scan only enters t
   const mixed=notificationPlan({},[...current(),{id:'gap.x402Daily',detail:'daily data missing'}],monday)
   assert.deepEqual(mixed.ids,['gap.x402Daily'])
   assert.doesNotMatch(mixed.text,/重复网址/)
-  for(const problem of ['invalid-format','identity-change','url-change']){
+  c.problem='url-change'
+  assert.equal(notificationPlan({},current(),monday),null)
+  for(const problem of ['invalid-format','identity-change']){
     c.problem=problem
     assert.equal(notificationPlan({},current(),monday)?.kind,'alert')
   }

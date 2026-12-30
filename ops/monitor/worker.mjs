@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers'
-import { inspectFeeds, inspectEvents, notificationPlan, reconcileNotices, retainUnobserved, monitorHealthy, WORKFLOWS } from './core.mjs'
+import { buildTarget, clocks, nextCheck, inspectPublication, publicationId, validSHA } from './bazaar-publication.mjs'
+import { inspectBazaar, inspectFeeds, inspectEvents, notificationPlan, reconcileNotices, retainUnobserved, monitorHealthy, WORKFLOWS } from './core.mjs'
 import { readMini, inspectMini } from './mini.mjs'
 import { guardCron, primaryCron, primaryClock, guardEnabled, recover, recoveryIssues, collectionIssues } from './schedule-guard.mjs'
 import { receiptRequest } from './dune-receipts.mjs'
@@ -16,8 +17,8 @@ const urls = {
   coinbaseRegistry: 'https://raw.githubusercontent.com/Merit-Systems/x402scan/main/packages/external/facilitators/src/facilitators/coinbase.ts',
   x402Page: 'https://agenteconomy.to/stats/x402-daily-transactions',
 }
-async function collect(fetcher = fetch,webRun) {
-  return Object.fromEntries(await Promise.all(Object.entries(urls).map(async ([name, url]) => {
+async function collect(fetcher = fetch,webRun,sources=urls) {
+  return Object.fromEntries(await Promise.all(Object.entries(sources).map(async ([name, url]) => {
     try {
       const target=name==='web' && Number.isSafeInteger(webRun) ? url+'?run='+webRun : url
       const response = await fetcher(target, { headers: { 'User-Agent': 'AgentEconomyDataMonitor/1.0', 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(12000) })
@@ -31,7 +32,15 @@ async function sha(value) {
 }
 
 // One object serializes cron and workflow callbacks, preventing duplicate sends.
+const isCatalog=id=>/^web\.catalog|^(web|fallback)\.x402Services$/.test(id)
+
 export class MonitorState extends DurableObject {
+  // No public route, cron, relay event or recovery dispatch for this check.
+  async alarm() {
+    const response=await this.fetch(new Request('https://internal/bazaar-check',{method:'POST'}))
+    if(!response.ok)throw Error('Bazaar recheck failed')
+  }
+
   async fetch(request) {
     return this.ctx.blockConcurrencyWhile(async () => {
       const path = new URL(request.url).pathname
@@ -62,7 +71,10 @@ export class MonitorState extends DurableObject {
         return Response.json({accepted:true, receivedAt:iso}) // No mail or data fetch on heartbeat.
       }
       if (path === '/mini-check') return Response.json({checkedAt:iso, issues:inspectMini(state.mini, now), lastReceivedAt:state.mini?.receivedAt || null})
-      let event = null
+      const alarm=path==='/bazaar-check'
+      if(alarm && !(state.bazaarNext && Date.parse(state.bazaarNext)<=now) && !state.pending)
+        return Response.json({skipped:'superseded check'})
+      let event = null, catalogOnly=alarm
       if (path === '/event') {
         event = await request.json()
         if (!WORKFLOWS.includes(event.name) || !Number.isSafeInteger(event.id) || !['success', 'failure', 'cancelled', 'timed_out', 'action_required'].includes(event.conclusion)) return new Response('Invalid event', { status: 400 })
@@ -70,22 +82,60 @@ export class MonitorState extends DurableObject {
         const previous = state.events[event.name]
         if (previous && previous.id >= event.id) return Response.json({ skipped: 'duplicate/older event' })
         if (event.completedAt && (!Number.isFinite(Date.parse(event.completedAt)) || Date.parse(event.completedAt) > now + 60000)) return new Response('Invalid completion time', { status: 400 })
-        state.events[event.name] = { id: event.id, conclusion: event.conclusion, at: iso, completedAt: event.completedAt || iso }
+        event.completedAt ||= iso
+        const startedAt=Date.parse(event.startedAt)<=Date.parse(event.completedAt)?event.startedAt:null
+        state.events[event.name] = { id:event.id, conclusion:event.conclusion, at:iso, completedAt:event.completedAt,
+          ...(startedAt?{startedAt}:{}),...(validSHA(event.headSha)?{headSha:event.headSha}:{}),
+          ...(['schedule','workflow_dispatch','workflow_run'].includes(event.trigger)?{trigger:event.trigger}:{}) }
+        const checkBuild=event.name==='Update Dashboard' && validSHA(event.headSha)
         // A successful web workflow can include a retained catalog. Inspect
         // the committed scan even when no incident was open before this run.
-        if (event.conclusion === 'success' && event.name!=='Update Web Sources' && !(state.issues || []).length) {
+        const otherIssues=(state.issues??[]).some(i=>!i.referenceOnly && !publicationId(i.id))
+        catalogOnly=checkBuild && event.conclusion==='success' && !otherIssues
+        if (event.conclusion === 'success' && !checkBuild && event.name!=='Update Web Sources' && !otherIssues && !state.pending) {
           await this.ctx.storage.put('state', state)
           return Response.json({ skipped: 'healthy success' })
         }
       }
       const test = path === '/test'
-      let issues = state.issues || [], observations = state.observations || {}
+      const priorIssues=state.issues || []
+      let issues = [...priorIssues], observations = state.observations || {}
       if (!test) {
-        const feeds = await collect(fetch,event?.name==='Update Web Sources'?event.id:undefined)
-        const inspected = inspectFeeds(feeds, observations, now)
-        issues = inspected.issues; observations = inspected.observations
-        issues.push(...inspectEvents(state.events, now))
-        if(guardEnabled(this.env)){
+        const target=buildTarget(event,state.bazaarPublication)
+        const due=Date.parse(state.bazaarClock?.officialDue)<=now
+        const checkPages=target && (target!==state.bazaarPublication ||
+          Date.parse(target.recheckAt)<=now || (!alarm && Object.keys(target.pending).length>0))
+        const sources=catalogOnly?(due?{web:urls.web}:{}):urls
+        const reads=collect(fetch,event?.name==='Update Web Sources'?event.id:undefined,sources)
+        const publication=checkPages?inspectPublication(target,now,
+          {webFeed:catalogOnly?undefined:reads.then(feeds=>feeds.webPublished)}):null
+        const feeds=await reads
+        if(catalogOnly){
+          // Do not re-evaluate or clear other feeds on a Bazaar deadline.
+          if(due && feeds.web && !feeds.web.error) {
+            const result=inspectBazaar(feeds.web,observations,now)
+            issues=issues.filter(i=>!isCatalog(i.id)).concat(result.issues)
+            Object.assign(observations,result.observations)
+          }else if(due && !issues.some(i=>i.id==='web.x402Services')){
+            issues.push({id:'web.x402Services',detail:'Coinbase 官方总数已满 24 小时未确认，无法读取最新 Web 记录。'})
+          }
+        }else{
+          const inspected=inspectFeeds(feeds,observations,now)
+          issues=inspected.issues; observations=inspected.observations
+          issues.push(...inspectEvents(state.events, now))
+        }
+        state.bazaarClock=clocks(state.events,feeds.web,state.bazaarClock,now)
+        if(publication){
+          const result=await publication
+          state.bazaarPublication=result.publication
+          issues=issues.filter(i=>!publicationId(i.id)).concat(result.issues)
+        }else if(!catalogOnly){
+          issues.push(...(state.issues??[]).filter(i=>publicationId(i.id)))
+        }
+        const wake=nextCheck(state,now)
+        state.bazaarNext=wake?new Date(wake).toISOString():null
+        if(wake && this.ctx.storage.setAlarm)await this.ctx.storage.setAlarm(wake)
+        if(!catalogOnly && guardEnabled(this.env)){
           if(path==='/daily'){
             state.recovery=await guardStub(this.env).fetch(new Request('https://internal/schedule-guard'))
               .then(r=>r.ok?r.json():null).catch(()=>null)
@@ -96,18 +146,18 @@ export class MonitorState extends DurableObject {
             issues.push(...collectionIssues(state.recovery,state.events?.['Update Dune Data'],feeds.canonical,now))
           }
         }
-        if (this.env.MINI_MONITOR_ENABLED === 'true') {
+        if (!catalogOnly && this.env.MINI_MONITOR_ENABLED === 'true') {
           issues.push(...(path === '/daily' ? inspectMini(state.mini, now) : (state.issues || []).filter(i => i.id.startsWith('mini.'))))
         }
-        retainUnobserved(state.issues, issues)
+        if(!catalogOnly)retainUnobserved(state.issues, issues)
         issues = [...new Map(issues.map(i => [i.id, i])).values()]
-        state.lastCheckedAt = iso
+        if(!catalogOnly)state.lastCheckedAt = iso
         state.monitorVersion = '2026-12-12-quality-v4'
-        state.notificationPolicy = '2026-12-29-bazaar-official'
+        state.notificationPolicy = '2026-12-30-bazaar-independent'
         if (path === '/daily') state.lastDailyAt = iso
         state.issues = issues; state.observations = observations
       }
-      if (!test && !state.pending) reconcileNotices(state, issues, now)
+      if (!test && !state.pending) reconcileNotices(state, issues, now, priorIssues)
       let plan = notificationPlan(state, issues, now, { test, daily:path==='/daily' })
       // Save pending payload before sending. Same key/body can be retried after
       // an ambiguous network failure without duplicate delivery (24h window).

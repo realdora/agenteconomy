@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import { healthyFeeds } from './fixtures/healthy-feeds.mjs'
 let code=fs.readFileSync(new URL('./worker.mjs',import.meta.url),'utf8')
 code=code.replace("import { DurableObject } from 'cloudflare:workers'",'class DurableObject { constructor(ctx,env){this.ctx=ctx;this.env=env} }')
-for(const name of ['core','mini','dune-receipts','schedule-guard'])code=code.replace(`'./${name}.mjs'`,JSON.stringify(new URL(`./${name}.mjs`,import.meta.url).href))
+for(const name of ['core','mini','dune-receipts','schedule-guard','bazaar-publication'])code=code.replace(`'./${name}.mjs'`,JSON.stringify(new URL(`./${name}.mjs`,import.meta.url).href))
 const {default:worker,MonitorState}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
 test('Mini key can only submit reports; ingest is quiet, replay cannot freshen heartbeat, preview is read-only',async t=>{
  const original=globalThis.fetch;let network=0;globalThis.fetch=async()=>{network++;throw Error('No external calls expected')};t.after(()=>{globalThis.fetch=original})
@@ -85,7 +85,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
  assert.deepEqual(restored.issues,[]);assert.equal(sent.length,2)
  assert.deepEqual(memory.get('state').notifiedIds,[])
  assert(memory.get('state').recentResolutions.some(r=>r.id==='hold.x402Daily'))
- assert.equal(memory.get('state').notificationPolicy,'2026-12-29-bazaar-official')
+ assert.equal(memory.get('state').notificationPolicy,'2026-12-30-bazaar-independent')
  assert.equal(memory.get('state').monitorVersion,'2026-12-12-quality-v4')
  // A healthy data file alone cannot prove that today's requested job completed.
  env.DUNE_RECOVERY='primary'
@@ -221,4 +221,74 @@ test('one selected clock, independent daily monitor, no dispatch through the pub
    const res=await worker.fetch(new Request('https://worker/schedule-guard',{method:'POST',headers:{Authorization:'Bearer admin'}}),env)
    assert.equal(res.status,404)
  }
+})
+
+test('callback pins the build and rechecks once at 2h, watches at 12h, alerts on official expiry at 24h only',async t=>{
+  const original=globalThis.fetch, savedNow=Date.now
+  t.after(()=>{globalThis.fetch=original;Date.now=savedNow})
+  const base=Date.parse('2026-12-30T06:00:00Z'),hour=3600000,iso=h=>new Date(base+h*hour).toISOString()
+  let h=0
+  Date.now=()=>base+h*hour
+  const w=healthyFeeds(iso(0)).web
+  const sent=[],reads=[],alarms=[]
+  const headSha='c'.repeat(40)
+  const memory=new Map([['state',{events:{'Update Web Sources':{id:2,completedAt:iso(0),startedAt:iso(-.1)}},
+    bazaarClock:{completedAt:iso(0),officialAt:iso(0),officialDue:iso(24)}}]])
+  const ctx={storage:{get:async k=>structuredClone(memory.get(k)),put:async(k,v)=>memory.set(k,structuredClone(v)),
+    setAlarm:async at=>alarms.push(at)},blockConcurrencyWhile:f=>f()}
+  const env={MONITOR_TOKEN:'admin',EMAIL_ENABLED:'true',DUNE_RECOVERY:'primary',RESEND_API_KEY:'fake',
+    ALERT_TO:'test@example.invalid',ALERT_FROM:'test@example.invalid'}
+  const object=new MonitorState(ctx,env)
+  env.MONITOR={idFromName:s=>s,get:key=>{
+    assert.equal(key,'daily-data-monitor-v1')
+    return object
+  }}
+  globalThis.fetch=async (url,options)=>{
+    if(url==='https://api.resend.com/emails'){
+      sent.push(JSON.parse(options.body))
+      return Response.json({id:'simulated'})
+    }
+    reads.push(url)
+    if(url.endsWith('/web-sources.json'))return Response.json(w)
+    if(url.endsWith('/agent-supply'))return new Response('<details data-source="x402Services"><summary><strong>5,000</strong></summary>'+
+      '<div>Reported by Coinbase <time datetime="'+iso(0)+'">Dec 30 · 06:00 UTC</time></div>'+
+      '<b>100</b> provider domains<p>Domain scan · <time datetime="'+iso(0)+'">Dec 30 · 06:00 UTC</time></p></details>')
+    if(url.endsWith('/stats/how-many-services-accept-x402'))return new Response('temporarily unavailable',{status:503})
+    throw Error('unexpected network')
+  }
+  const callback=()=>worker.fetch(new Request('https://worker/event',{
+    method:'POST',headers:{Authorization:'Bearer admin'},body:JSON.stringify({name:'Update Dashboard',
+      id:13,headSha,startedAt:iso(-0.2),completedAt:iso(0),conclusion:'success'})
+  }),env)
+  assert.equal((await callback()).status,200)
+  assert.equal((await (await callback()).json()).skipped,'duplicate/older event')
+  assert.ok(reads.some(url=>url.includes('/'+headSha+'/public/')))
+  assert.equal(reads.length,5)
+  assert.equal(alarms.at(-1),base+2*hour)
+  assert.equal(sent.length,0)
+  assert.equal((await worker.fetch(new Request('https://worker/bazaar-check',{method:'POST',
+    headers:{Authorization:'Bearer admin'}}),env)).status,404)
+  h=2
+  await object.alarm()
+  assert.equal(reads.length,9)
+  assert.equal(sent.length,1)
+  assert.match(sent[0].text,/官网统计页/)
+  assert.equal(alarms.at(-1),base+12*hour)
+  h=12
+  await object.alarm()
+  assert.equal(memory.get('state').bazaarClock.watch,true)
+  assert.equal(reads.length,9)
+  assert.equal(sent.length,1)
+  assert.equal(alarms.at(-1),base+24*hour)
+  h=24
+  await object.alarm()
+  await object.alarm()
+  assert.equal(sent.length,2)
+  assert.match(sent[1].text,/24 小时/)
+  assert.equal(reads.length,10)
+  assert.ok(reads.at(-1).endsWith('/main/public/web-sources.json'))
+  assert.ok(!reads.some(url=>url.includes('dune')||url.includes('cdp.coinbase')))
+  assert.equal(memory.get('state').bazaarNext,null)
+  assert.equal(memory.get('state').lastDailyAt,undefined)
+  assert.deepEqual(memory.get('state').notifiedIds,['publish.bazaar.stats','web.x402Services'])
 })

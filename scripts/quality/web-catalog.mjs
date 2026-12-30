@@ -1,6 +1,6 @@
 // Public, unauthenticated sources. Keep retries local to these two sections.
 import {createHash} from 'node:crypto'
-import {referenceMargin} from './catalog-health.mjs'
+import {referenceMargin,validTotal} from './catalog-health.mjs'
 const DAY = 86400000
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const isoDay = ms => new Date(ms).toISOString().slice(0,10)
@@ -14,13 +14,15 @@ export function retryDelay(value, now=Date.now()) {
   return Number.isFinite(ms) ? Math.max(ms,0) : 0
 }
 
-async function get(url, {request=fetch, wait=sleep, clock=Date.now, deadline}, validate, service) {
+async function get(url, {request=fetch, wait=sleep, clock=Date.now, deadline, diagnostics, stop}, validate, service) {
   for (let attempt=0; ; attempt++) {
     const remaining=deadline==null ? 30000 : Math.min(30000,deadline-clock())
-    if(remaining<=0) throw Error(service+' recovery time exhausted')
+    if(stop?.aborted || remaining<=0) throw Error(service+' recovery time exhausted')
+    if(diagnostics){diagnostics.requests++; if(attempt)diagnostics.httpRetries++}
     let response
     try {
-      response=await request(url, {signal:AbortSignal.timeout(remaining),redirect:'error',
+      const timeout=AbortSignal.timeout(remaining)
+      response=await request(url, {signal:stop?AbortSignal.any([stop,timeout]):timeout,redirect:'error',
         headers:{'User-Agent':'AgentEconomy/1.0 (+https://agenteconomy.to)','Accept':'application/json'}})
       if(!response.ok) {
         await response.body?.cancel()
@@ -28,8 +30,12 @@ async function get(url, {request=fetch, wait=sleep, clock=Date.now, deadline}, v
       }
       return validate(await response.json())
     } catch (e) {
+      if(diagnostics && e instanceof Error) {
+        const offset=new URL(url).searchParams.get('offset')
+        if(offset!==null)e.offset=Number(offset)
+      }
       const status=response?.status
-      if (attempt>=2 || e.restart || (status>=400 && status<500 && ![408,429].includes(status))) throw e
+      if (stop?.aborted || attempt>=2 || e.restart || (status>=400 && status<500 && ![408,429].includes(status))) throw e
       const delay=retryDelay(response?.headers.get('retry-after'),clock())
       // Respect the upstream cooldown. If it is long, leave this section for the next run.
       const capped=service.startsWith('PyPI') ? 120000 : 10000
@@ -40,6 +46,59 @@ async function get(url, {request=fetch, wait=sleep, clock=Date.now, deadline}, v
       await wait(pause)
     }
   }
+}
+
+// The first page is authoritative only for pagination.total. A short page
+// cannot supply verified rows, but a well-formed response still declares a count.
+export async function collectDeclaration(opts={}) {
+  const {clock=Date.now}=opts
+  try {
+    return await get(catalog+'?limit=20&offset=0',opts,body=>{
+      const p=body?.pagination
+      if(p?.limit!==20 || p.offset!==0 || !validTotal(p.total) ||
+        !Array.isArray(body.items) || !body.items.length || body.items.length>20)
+        changed('Bazaar invalid declaration','invalid-format')
+      if(!body.items.every(item=>{
+        const url=item?.resource || item?.resourceUrl || item?.url
+        return typeof url==='string' && URL.canParse(url) && !!new URL(url).host
+      }))changed('Bazaar invalid resource schema','invalid-format')
+      return {total:p.total,asOf:new Date(clock()).toISOString()}
+    },'Bazaar total')
+  }catch(e) {
+    if(e instanceof SyntaxError || / HTTP 4(?!08|29)\d\d$/.test(e?.message))
+      e.problem='invalid-format'
+    throw e
+  }
+}
+
+// Diagnostics are counts and offsets only. A partial walk must never look
+// complete, and a comparison that did not run is unknown, not zero.
+function startWalk(opts,limit) {
+  const walk={limit,phase:'pages',reported:null,returned:null,distinctUrls:null,domains:null,
+    headRechecked:null,tailRechecked:null,emptyNext:null}
+  opts.diagnostics?.walks.push(walk)
+  return walk
+}
+function countRows(walk,rows) {
+  walk.returned=rows.length
+  walk.distinctUrls=new Set(rows.map(r=>r.url)).size
+  walk.domains=new Set(rows.map(r=>r.host)).size
+}
+function differences(left,right) {
+  const only=(a,b)=>{
+    const domains=new Set()
+    let urls=0
+    for(const url of a.keys())if(!b.has(url)){
+      urls++
+      domains.add(new URL(url).host)
+    }
+    return {urls,affectedDomains:domains.size}
+  }
+  const hosts=rows=>new Set(Array.from(rows.keys(),url=>new URL(url).host))
+  const a=hosts(left),b=hosts(right)
+  const exclusive=(from,to)=>[...from].filter(host=>!to.has(host)).length
+  return {only970:{...only(left,right),exclusiveDomains:exclusive(a,b)},
+    only990:{...only(right,left),exclusiveDomains:exclusive(b,a)}}
 }
 
 const fingerprint=item=>createHash('sha256').update(JSON.stringify(item)).digest('hex')
@@ -91,16 +150,19 @@ function comparison() {
 }
 
 async function scan(opts) {
+  const walk=startWalk(opts,1000)
   let total, offset=0, limit=1000, first, last, overlap, pages=0
   const hosts=new Map(), seen=new Set(), urls=new Map()
   const compare=comparison()
   const {wait=sleep,clock=Date.now}=opts
   do {
+    walk.offset=offset
     const rows=await get(catalog+'?limit='+limit+'&offset='+offset,opts,page=>{
       const p=page?.pagination
       if(p?.offset!==offset || !Number.isSafeInteger(p.limit) || p.limit<20 || p.limit>1000 ||
           p.limit%10 || (pages && p.limit!==limit) || !Number.isSafeInteger(p.total) || p.total<=0 || p.total>200000)
         throw Error('Bazaar invalid pagination at '+offset)
+      walk.reported??=p.total
       if (total!=null && total!==p.total) changed('Bazaar total changed at '+offset)
       const expected=Math.min(p.limit,p.total-offset)
       const finalShort=offset>0 && expected>1 && offset+expected===p.total && page.items?.length===expected-1
@@ -147,12 +209,15 @@ async function scan(opts) {
       hosts.set(host,(hosts.get(host)||0)+1)
     }
     offset+=rows.length
+    Object.assign(walk,{limit,returned:offset,distinctUrls:urls.size,domains:hosts.size})
     last=rows
     if(rows.length<limit)break
     if(offset<total)await wait(250)
   } while(offset<total)
 
   const verifyPage=async (start,width,expected)=>{
+    walk.phase=start===0?'head':'boundary'
+    walk.offset=start
     await wait(250)
     await get(catalog+'?limit='+width+'&offset='+start,opts,page=>{
       const p=page?.pagination
@@ -160,8 +225,9 @@ async function scan(opts) {
           page.items.length!==expected.length)
         changed('Bazaar boundary could not be verified at '+start)
       const actual=page.items.map(item=>listing(item,start))
-      if(!compare.matches(actual,expected))
-        changed('Bazaar boundary changed at '+start,conflict(actual,expected))
+      const ok=compare.matches(actual,expected)
+      if(start===0)walk.headRechecked=ok
+      if(!ok)changed('Bazaar boundary changed at '+start,conflict(actual,expected))
     },'Bazaar verification')
   }
   let crossWidth
@@ -185,6 +251,7 @@ async function scan(opts) {
     await verifyPage(base+100,100,[])
   }
   await verifyPage(0,limit,first)
+  Object.assign(walk,{phase:'verified',headRechecked:true})
   const [a,b=0]=[...hosts.values()].sort((a,b)=>b-a)
   return {asOf:new Date(clock()).toISOString(),uniqueProviders:hosts.size,totalListings:seen.size,
     reportedTotal:total,returnedListings:offset,unreturnedListings:total-offset,
@@ -203,8 +270,19 @@ const unstablePage=(message,problem='unstable-page')=>Object.assign(Error(messag
 const pagingOnly=e=>['unstable-page','page-shift','reference-drift'].includes(e?.problem)
 const unavailable=e=>e?.name==='TimeoutError' || (e instanceof TypeError && /fetch|network/i.test(e.message)) ||
   / HTTP (408|429|5\d\d)$|retry deferred|recovery time exhausted/.test(e?.message)
-const conflict=(a,b)=>a.length===b.length && a.every((r,i)=>r.url===b[i].url)
-  ?'identity-change':'url-change'
+function conflict(a,b) {
+  // A reordered page may ALSO contain revised payment terms. Compare the
+  // shared identities, not just URLs in matching array positions.
+  const key=r=>JSON.stringify([r.url,r.key??null])
+  const prior=new Map(b.map(r=>[key(r),r.id]))
+  const unique=(rows)=>new Set(rows.map(r=>r.url)).size===rows.length
+  if(unique(a) && unique(b)){
+    const urls=new Map(b.map(r=>[r.url,r.id]))
+    if(a.some(r=>urls.has(r.url) && urls.get(r.url)!==r.id))return 'identity-change'
+  }
+  return (a.length===b.length && a.every((r,i)=>r.url===b[i].url)) ||
+    a.some(r=>prior.has(key(r)) && prior.get(key(r))!==r.id) ? 'identity-change':'url-change'
+}
 
 // Prove a small offset shift with two complete, unique ordered anchors. A
 // single substituted URL, changed terms or truncated anchor cannot qualify.
@@ -252,12 +330,14 @@ export function catalogCheck(previous,result,checkedAt,runId) {
 async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
   const alternate=width===970?990:970, guard=32, {wait=sleep,clock=Date.now}=opts
   const maxRepairs=2
+  const walk=startWalk(opts,width)
   let total=expectedTotal
   const page=(offset,limit,settings=opts)=>get(catalog+'?limit='+limit+'&offset='+offset,settings,data=>{
     const p=data?.pagination
     if(p?.limit!==limit || p.offset!==offset || !Number.isSafeInteger(p.total) ||
        p.total<4000 || p.total>200000)
       changed('Bazaar invalid independent pagination at '+offset+' (width '+limit+')')
+    if(offset===0)walk.reported??=p.total
     const expected=Math.max(0,Math.min(limit,p.total-offset))
     if(!Array.isArray(data.items))throw Error('Bazaar missing items at '+offset)
     if(total!=null && p.total!==total) {
@@ -311,7 +391,8 @@ async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
       const offsets=[i,i+limit,i+2*limit].filter(n=>n<end)
       const batch=await Promise.allSettled(offsets.map(n=>page(n,limit,settings)))
       // Never let a repairable hole mask a sibling's throttle or invalid response.
-      const fatal=batch.find(a=>a.status==='rejected' && !a.reason?.retryCatalog)
+      const fatal=batch.find(a=>a.reason?.problem==='identity-change') ??
+        batch.find(a=>a.status==='rejected' && !a.reason?.retryCatalog)
       if(fatal) throw fatal.reason
       const terminal=batch.find(a=>a.status==='rejected' && a.reason.tail)
       if(terminal) {
@@ -322,6 +403,7 @@ async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
         // not make the walk publishable as a verified provider snapshot.
         const error=terminal.reason
         const observed=first.concat(rows,...batch.filter(a=>a.status==='fulfilled').map(a=>a.value),error.tailRows)
+        if(width===limit && start===limit && end===total)countRows(walk,observed)
         const seen=new Set()
         let repeatAt=0
         for(const [i,row] of observed.entries()){
@@ -368,6 +450,7 @@ async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
     if(!limit)changed('Bazaar cannot span short page at '+start)
     const base=Math.floor((start-guard)/limit)*limit
     const settings=partial ? {...opts,deadline:Math.min(opts.deadline??Infinity,clock()+30000)} : opts
+    walk.phase='anchors'; walk.offset=start
     const check=await range(base,end+guard,limit,settings)
     const lo=start-base,hi=end-base
     const left=rows.slice(start-guard,start), right=rows.slice(end,end+guard)
@@ -412,26 +495,36 @@ async function rescan(opts,width=970,expectedTotal,expectedIdentities) {
     await replace(start,end)
     repairs.push(at)
   }
+  walk.phase='uniqueness'
+  countRows(walk,rows)
   const urls=new Set(rows.map(r=>r.url))
   // Neither deduplicate a partial response nor union two different walks.
   if(urls.size!==rows.length)
     throw unstablePage('Bazaar independent scan still contains repeated resources',duplicateProblem(rows))
   const tail=Math.floor((total-1)/width)*width
   for(const [offset,expected] of [[0,first],[tail,rows.slice(tail)],[tail+width,[]]]) {
+    const flag=offset===0?'headRechecked':offset===tail?'tailRechecked':'emptyNext'
+    walk.phase=flag; walk.offset=offset
     const actual=await page(offset,width)
-    if(!matches(actual,expected))changed('Bazaar independent scan boundary changed at '+offset,conflict(actual,expected))
+    walk[flag]=matches(actual,expected)
+    if(!walk[flag])changed('Bazaar independent scan boundary changed at '+offset,conflict(actual,expected))
   }
   const missing=total-rows.length,sha256=urlDigest(urls)
   let confirmation
+  walk.phase='comparison'
+  if(opts.diagnostics && expectedIdentities)opts.diagnostics.difference=differences(expectedIdentities,urls)
   if(expectedIdentities && rows.some(r=>expectedIdentities.has(r.url) && expectedIdentities.get(r.url)!==r.id))
     changed('Bazaar independent identities differ','identity-change')
   if(missing && width===970) {
     const other=await rescan(opts,alternate,total,new Map(rows.map(r=>[r.url,r.id])))
-    if(other.reportedTotal!==total || other.totalListings!==rows.length || other.walk.sha256!==sha256)
+    if(other.reportedTotal!==total || other.totalListings!==rows.length || other.walk.sha256!==sha256){
+      if(opts.diagnostics)opts.diagnostics.failurePhase='url-sets'
       changed('Bazaar independent URL sets differ','url-change')
+    }
     confirmation={limit:alternate,pages:other.walk.pages,sha256,returned:rows.length,total}
     if(other.walk.refilledPages) confirmation.refilledPages=other.walk.refilledPages
   }
+  walk.phase=expectedIdentities?'confirmed':'verified'
   const hosts=new Map()
   for(const {host} of rows) hosts.set(host,(hosts.get(host)||0)+1)
   const [a,b=0]=[...hosts.values()].sort((a,b)=>b-a)
@@ -454,6 +547,7 @@ async function waitForTail(opts,failure,maxProbes=3) {
   let last=failure, ids=failure.tailRows.map(r=>r.id), intact=true
   const identities=new Map(failure.tailRows.map(r=>[r.url,r.id]))
   const initial=ids.length
+  if(opts.diagnostics)opts.diagnostics.walks.at(-1).phase='tail-probe'
   for(let n=1;n<=maxProbes;n++) {
     const probe=await get(catalog+'?limit='+limit+'&offset='+offset,opts,data=>{
       const p=data?.pagination
@@ -521,7 +615,9 @@ export async function collectCatalog(opts={}) {
       if(reported)error.reported=reported
       if(error instanceof SyntaxError || /^Bazaar (?:invalid |missing items )/.test(error.message))
         error.problem='invalid-format'
-      else if(!error.problem && unavailable(error))error.problem='unavailable'
+      else if(!error.problem && (unavailable(error) || error.name==='AbortError'))error.problem='unavailable'
+      else if(!error.problem && /Bazaar (gap|incomplete page)/.test(error.message))error.problem='unverified'
+      else if(!error.problem)error.problem='invalid-format'
     }
     throw error
   }
@@ -532,14 +628,16 @@ async function collectWithRecovery(opts) {
   const {wait=sleep,clock=Date.now}=opts
   try {return await scan(attempt)}
   catch(e) {
-    if(!e.restart) throw e
+    if(!e.restart || e.problem==='identity-change') throw e
     await wait(2500)
     if(!attempt.largeCatalog) return scan(opts)
   }
   try {return await rescan(opts)}
   catch(e) {
-    if(!e.retryCatalog) throw e
+    if(!e.retryCatalog || e.problem==='identity-change') throw e
     const delay=60000
+    if(opts.deadline!=null && clock()+delay>=opts.deadline)throw e
+    if(opts.diagnostics)opts.diagnostics.delayedRetryMs=delay
     await wait(delay)
     const recovery={...opts,deadline:Math.min(opts.deadline??Infinity,clock()+90000)}
     let result,probes

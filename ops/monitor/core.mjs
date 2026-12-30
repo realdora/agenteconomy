@@ -1,7 +1,7 @@
 import {tempoDays} from '../../scripts/quality/tempo.mjs'
 import {dualCoverage} from '../../scripts/quality/tempo-contracts.mjs'
 import {radarIssues} from '../../scripts/commerce/radar-state.mjs'
-import {catalogErrors,reportedCatalog,referenceMargin} from '../../scripts/quality/catalog-health.mjs'
+import {validCatalog,reportedCatalog,referenceMargin,independentCatalog,dated} from '../../scripts/quality/catalog-health.mjs'
 import {expectedArchive,usableTotals} from '../../scripts/quality/virtuals-history.mjs'
 import {registryReview} from '../../scripts/quality/registry-review.mjs'
 import { validDay } from '../../scripts/dune/x402-contract.mjs'
@@ -31,19 +31,9 @@ function ordinaryShift(s) {
     (s.before!==0 || s.after!==0)
 }
 
-function validCatalog(cat) {
-  if(!cat?.walk || catalogErrors(cat).length)return false
-  // An independent width must still carry its end-of-catalog evidence.
-  const c=cat.walk
-  return c.alternate===undefined || (c.limit===970 && c.alternate===990 &&
-    c.guard===32 && c.tailRechecked===true && c.emptyNext===true &&
-    c.distinctUrls===cat.totalListings && (!cat.unreturnedListings ||
-      (c.confirmation?.limit===990 && c.confirmation.sha256===c.sha256 &&
-        c.confirmation.total===cat.reportedTotal && c.confirmation.returned===cat.returnedListings &&
-        c.confirmation.pages===Math.ceil(c.total/990))))
-}
-
-function inspectCatalog(web,data,now,previousReport) {
+// Pre-split feeds used one attempt counter and stored the declaration on
+// the walk. Interpret that evidence only while reading old snapshots.
+function legacyCatalog(web,now,previousReport) {
   const cat=web.x402Services, check=web.x402CatalogCheck
   const stale=Array.isArray(web.staleSections) && web.staleSections.includes('x402Services')
   const hours=age(cat?.asOf,now)
@@ -52,9 +42,7 @@ function inspectCatalog(web,data,now,previousReport) {
     (check && (!Number.isSafeInteger(check.failedScans) || check.failedScans<0 ||
       Boolean(stale)!==(check.failedScans>0) || !(Date.parse(check.checkedAt)>=Date.parse(cat.asOf)) ||
       age(check.checkedAt,now)< -1))
-  const day=completeX402Days(data,now).at(-1)?.day
-  const ledger=day?'链上日表最后完整日为 '+day+' UTC。':'链上日表状态待核实。'
-  if(invalid) return {id:'web.catalogIntegrity',detail:'x402 服务目录缺少可核验的快照或分页证据异常。'+ledger}
+  if(invalid) return {id:'web.catalogIntegrity',detail:'x402 服务目录缺少可核验的快照或分页证据异常。'}
   const count=check?.failedScans
   const shifted=check?.problem==='page-shift' && ordinaryShift(check.shift)
   const t=check?.tail
@@ -64,7 +52,7 @@ function inspectCatalog(web,data,now,previousReport) {
     t.total-t.offset===t.expected && t.expected>0 && t.received>t.expected && t.received<=t.limit
   const report=reportedCatalog(web)
   const invalidReport=check?.reported!==undefined && !report
-  if(invalidReport)return {id:'web.catalogIntegrity',detail:'Coinbase 目录声明的总数或时间无效，请核对本轮来源。'+ledger}
+  if(invalidReport)return {id:'web.catalogIntegrity',detail:'Coinbase 目录声明的总数或时间无效，请核对本轮来源。'}
   const misses=check?.missingReports ?? count
   if(check?.missingReports!==undefined &&
      (report || !Number.isSafeInteger(misses) || misses<1 || misses>count))
@@ -85,7 +73,7 @@ function inspectCatalog(web,data,now,previousReport) {
       ref.returned===ref.distinct+1 && ref.repeatAt>0 && ref.repeatAt<=t.offset && ref.repeatAt%t.limit===0)
   // A walk is optional for the listing total. A failed walk never renews
   // the age of the domain breakdown and cannot stand in for a missing total.
-  const transient=['total-drift','unstable-page','repeated-url','unavailable'].includes(check?.problem) ||
+  const transient=(!!report && check?.problem==='url-change') || ['total-drift','unstable-page','repeated-url','unavailable'].includes(check?.problem) ||
     shifted || moving || minor
   const referenceOnly=stale && transient && !!report && age(report.asOf,now)<24
   const sinceReport=age(previousReport?.asOf ?? cat.asOf,now)
@@ -93,7 +81,7 @@ function inspectCatalog(web,data,now,previousReport) {
   const reasons=new Map([
     ['total-drift','扫描时目录总数变化。'],
     ['unstable-page','分页返回条数不稳定。'],
-    ['url-change','复核时服务网址或顺序不一致，请检查目录。'],
+    ['url-change','两次核对的服务网址或顺序不同。'],
     ['identity-change','同一网址的服务标识、条款或其他关键字段变化，请核对。'],
     ['invalid-format','Coinbase 目录格式异常，请检查返回字段。'],
     ['unavailable','Coinbase 目录请求未完成。'],
@@ -113,9 +101,123 @@ function inspectCatalog(web,data,now,previousReport) {
     signals:stale && !transient?['delay',reasons.has(check?.problem)?check.problem:'unverified']:['delay'],
     detail:subject+reason+(!report && misses?'连续 '+misses+' 次未取得官方总数。':
       count?'连续 '+count+' 次未通过检查。':'')+
-      '上次核验通过 '+cat.totalListings+' 条，时间 '+cat.asOf+'。'+ledger+
+      (report?'Coinbase 于 '+report.asOf+' 报告 '+report.total+' 条服务。':'')+
+      '上次核验于 '+cat.asOf+'，共 '+cat.uniqueProviders+' 个域名。'+
       (typeof check?.runId==='string' && /^[1-9]\d{0,19}$/.test(check.runId)?
         ' https://github.com/realdora/agenteconomy/actions/runs/'+check.runId:'')}
+}
+
+const runLink=id=>typeof id==='string' && /^[1-9]\d{0,19}$/.test(id)
+  ?' https://github.com/realdora/agenteconomy/actions/runs/'+id:''
+
+// Each issue follows the affected data. A skipped day or a different page
+// error cannot close a previously observed identity conflict.
+function dailyCatalog(web,report,now,add) {
+  const cat=web.x402Services, c=web.x402CatalogCheck, scan=c.scan
+  const misses=c.missingReports??0
+  const run=runLink(c.runId), detailRun=runLink(scan?.runId)
+  const order=(a,b)=>dated(a) && dated(b) && Date.parse(a)<=Date.parse(b)
+  const validClock=order(c.startedAt,c.checkedAt) && age(c.checkedAt,now)>=-1
+  const current=report && validClock && age(report.asOf,now)<24
+  const old=report?'Coinbase 于 '+report.asOf+' 报告 '+report.total+' 条服务。':'当前没有可信的官方总数。'
+  const badReport=!validClock || (c.reported!==undefined && !report) ||
+    !Number.isSafeInteger(misses) || misses<0 ||
+    (!!c.reportProblem !== (misses>0)) ||
+    (c.reportProblem && !['unavailable','invalid-format','regression'].includes(c.reportProblem)) ||
+    (report && !misses && Date.parse(report.asOf)<Date.parse(c.startedAt))
+  if(badReport || c.reportProblem==='invalid-format'){
+    add('web.catalogReportInvalid','Coinbase 官方总数或时间格式异常，请检查首页响应及保存记录。'+
+      (badReport?'':old)+run)
+  }else if(c.reportProblem==='regression'){
+    add('web.catalogRegression','Coinbase 官方总数的观测时间回退，保留原记录。'+old+run)
+  }else if(!report || !current || misses>=2){
+    add('web.x402Services','Coinbase 目录总数未更新。'+
+      (misses?'连续 '+misses+' 次未取得官方总数。':'')+
+      (report && !current?'上次有效记录已满 24 小时。':'')+old+run)
+  }else if(misses){
+    add('fallback.x402Services','本轮未取得 Coinbase 官方总数。'+old+run,{deferCatalog:true})
+  }
+
+  const stale=Array.isArray(web.staleSections) && web.staleSections.includes('x402Services')
+  const valid=validCatalog(cat) && order(cat?.asOf,scan?.checkedAt) &&
+    order(scan?.startedAt,scan?.checkedAt) && order(scan.checkedAt,c.checkedAt) &&
+    Number.isSafeInteger(c.failedScans) && c.failedScans>=0 &&
+    (web.staleSections==null || Array.isArray(web.staleSections)) &&
+    stale===(c.failedScans>0) && stale===Boolean(c.problem) &&
+    (stale || scan.legacy || order(scan.startedAt,cat.asOf)) &&
+    (!c.risks || (stale && Object.keys(c.risks).every(k=>['identity-change','invalid-format'].includes(k))))
+  if(!valid)add('web.catalogIntegrity','Bazaar 域名快照、核验时间或分页证据异常，请检查已保存的明细。'+detailRun)
+  for(const [kind,id,reason] of [
+    ['identity-change','web.catalogIdentity','同一服务的关键字段不一致。请核对服务标识和收款条款。'],
+    ['invalid-format','web.catalogFormat','明细格式或扫描证据异常。请检查返回字段。']
+  ]){
+    if(c.problem!==kind && !c.risks?.[kind])continue
+    const sourceRun=c.risks?.[kind]?.runId??scan?.runId
+    add(id,'Bazaar 已拒绝这批明细。'+reason+runLink(sourceRun),{sourceRun})
+  }
+  if(!valid || !stale)return
+  const reasons={
+    'total-drift':'翻页时目录总数变动。','repeated-url':'不同分页返回了重复网址。',
+    'unstable-page':'分页返回条数不稳定。','url-change':'两遍网址集合或顺序不同。',
+    'page-shift':'相邻分页错位。','tail-shift':'尾页位置发生变化。',
+    'reference-drift':'末页条数与声明不同。','unavailable':'明细请求未完成。',
+    'unverified':'明细未通过分页核验。'
+  }
+  if(!Object.hasOwn(reasons,c.problem)){
+    if(!['identity-change','invalid-format'].includes(c.problem))
+      add('web.catalogIntegrity','Bazaar 返回未知的明细错误，请检查采集记录。'+detailRun)
+    return
+  }
+  const d=scan.difference
+  const change=d && c.problem==='url-change' && [d.only970?.urls,d.only990?.urls].every(Number.isSafeInteger)
+    ?'两遍分别有 '+d.only970.urls+' 和 '+d.only990.urls+' 个网址只出现一次。':''
+  add('web.catalogReference',old+'域名上次核验于 '+cat.asOf+'，共 '+cat.uniqueProviders+' 个域名。'+
+    reasons[c.problem]+change+'已保留旧明细。'+detailRun,
+    {referenceOnly:true,weekly:!!current && !misses && !badReport && !c.risks && age(cat.asOf,now)>=72})
+}
+
+export function inspectBazaar(web,previous={},now=Date.now()) {
+  const issues=[],observations={}
+  const add=(id,detail,flags={})=>issues.push({id,detail,...flags})
+  const c=web.x402CatalogCheck, report=reportedCatalog(web)
+  const prior=previous.bazaarReport
+  if(independentCatalog(c)){
+    dailyCatalog(web,report,now,add)
+    // An unchanged scan time promises the exact same verified breakdown.
+    // A routine republish or a different official total must not alter it.
+    if(!issues.some(i=>i.id==='web.catalogIntegrity')){
+      const cat=web.x402Services, before=previous.bazaarReference
+      const next={asOf:cat.asOf,domains:cat.uniqueProviders,rows:cat.totalListings,
+        share:cat.top2ListingSharePct??cat.top2SharePct??null,sha256:cat.walk.sha256}
+      if(before && Date.parse(next.asOf)<Date.parse(before.asOf))
+        add('web.catalogIntegrity','Bazaar 域名核验时间从 '+before.asOf+' 回退到 '+next.asOf+'。请检查保存的快照。'+runLink(c.runId))
+      else if(before && Date.parse(next.asOf)===Date.parse(before.asOf) &&
+          ['domains','rows','share','sha256'].some(k=>next[k]!==before[k]))
+        add('web.catalogIntegrity','Bazaar 同一核验时间 '+next.asOf+' 的域名明细发生变化，请检查保存的快照。'+runLink(c.runId))
+      else observations.bazaarReference=next
+    }
+  }else {
+    const legacy=legacyCatalog(web,now,prior)
+    if(legacy)issues.push(legacy)
+  }
+  // An old reading, a failed read or a broken clock cannot replace the last
+  // good baseline. Keep the drop open even through a missed observation.
+  if(report && prior && Date.parse(report.asOf)<Date.parse(prior.asOf)){
+    if(!issues.some(i=>i.id==='web.catalogRegression'))
+      add('web.catalogRegression','Coinbase 目录的官方时间从 '+prior.asOf+' 回退到 '+report.asOf+'，请核对来源。'+runLink(c?.runId))
+  }else if(independentCatalog(c) && report && prior && Date.parse(report.asOf)===Date.parse(prior.asOf) &&
+      report.total!==prior.total){
+    if(!issues.some(i=>i.id==='web.catalogReportInvalid'))
+      add('web.catalogReportInvalid','Coinbase 同一观测时间 '+report.asOf+' 的总数从 '+prior.total+
+        ' 变成 '+report.total+'。请检查保存的快照。'+runLink(c.runId))
+  }else if(report && prior && report.total*5<=prior.total*4){
+    add('web.catalogDrop','Coinbase 官方目录总数从 '+prior.total+' 降到 '+report.total+
+      '，降幅达到 20% 或以上。请检查来源。'+runLink(c?.runId))
+  }else if(report && !c?.reportProblem && !issues.some(i=>
+    ['web.catalogReportInvalid','web.x402Services','web.catalogRegression'].includes(i.id))) {
+    observations.bazaarReport=report
+  }
+  return {issues,observations}
 }
 
 export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
@@ -248,18 +350,9 @@ export function inspectFeeds(feeds, previous = {}, now = Date.now()) {
     if(!archive) freshness('web.virtualsAggregates',v?.aggregates?.asOf,72)
     if(v?.aggregateStatus && !usableTotals(v.aggregates))
       add('web.virtualsIntegrity','Virtuals ACP 汇总没有可核验的历史记录。')
-    const catalog=inspectCatalog(feeds.web,data,now,previous.bazaarReport)
-    if(catalog)issues.push(catalog)
-    // Compare declarations only. Hold the baseline through a drop or a replay
-    // so an unchanged snapshot cannot resolve or re-trigger an open alert.
-    const current=reportedCatalog(feeds.web), prior=previous.bazaarReport
-    if(current && catalog?.id!=='web.catalogIntegrity'){
-      if(prior && Date.parse(current.asOf)<Date.parse(prior.asOf)){
-        add('web.catalogRegression','Coinbase 目录的官方时间回退，请核对来源。')
-      }else if(prior && current.total<=prior.total*0.8){
-        add('web.catalogDrop','Coinbase 官方目录总数从 '+prior.total+' 降到 '+current.total+'，降幅达到 20% 或以上。请检查来源。')
-      }else observations.bazaarReport=current
-    }
+    const bazaar=inspectBazaar(feeds.web,previous,now)
+    issues.push(...bazaar.issues)
+    Object.assign(observations,bazaar.observations)
     const days=feeds.web.inferenceDemand?.days
     const inferenceEnd=Array.isArray(days)?days.filter(r=>validDay(r?.date)&&r.date<today).at(-1)?.date:null
     through('inferenceDemand',inferenceEnd,utc(now-72*HOUR))
@@ -388,11 +481,25 @@ function mailIncidents(issues,notified=[]) {
 
 // Migrate previously accepted IDs before looking for recoveries. A pending
 // email keeps its original body and retry key until acceptance.
-export function reconcileNotices(state, issues, now) {
+export function reconcileNotices(state, issues, now, priorIssues=state.issues) {
   const active = new Map(mailIncidents(issues,state.notifiedIds).map(i=>[i.id,i]))
   const oldParts = state.notifiedSignals?.['fallback.virtuals'] ??
     issues.find(i=>i.id==='fallback.virtuals')?.signals
   const accepted = [...new Set((state.notifiedIds || []).flatMap(id=>mailKeys(id,oldParts)))]
+  // The legacy monitor grouped detail conflicts and missing totals together.
+  // Transfer an acknowledgement only for an identical signal AND original run.
+  // Never let an old detail notice acknowledge a new official-total outage.
+  const legacy=accepted.indexOf('web.x402Services')
+  const prior=priorIssues?.find(i=>i.id==='fallback.x402Services' && i.signals?.length)
+  if(legacy>=0 && prior && !issues.some(i=>i.id==='fallback.x402Services' && i.signals?.length)){
+    for(const [kind,id] of [['identity-change','web.catalogIdentity'],['invalid-format','web.catalogFormat']]){
+      if(!prior.signals.includes(kind) || !state.notifiedSignals?.['web.x402Services']?.includes(kind))continue
+      const link=runLink(active.get(id)?.sourceRun)
+      accepted.splice(legacy,1)
+      if(link && prior.detail?.endsWith(link) && !accepted.includes(id))accepted.push(id)
+      break
+    }
+  }
   const closed = accepted.filter(id=>!active.has(id))
   if (closed.length) {
     const at = new Date(now).toISOString()
