@@ -69,7 +69,11 @@ export type WebSourcesData = {
     basket: TokenRow[];
     categories: TokenCategory[];
   };
-  x402CatalogCheck?: { checkedAt: string; failedScans: number; reported?: { total: number; asOf: string } };
+  x402CatalogCheck?: {
+    mode?: "daily-v1"; startedAt?: string; checkedAt: string; failedScans: number;
+    missingReports?: number; reportProblem?: string; reported?: { total: number; asOf: string };
+    scan?: { startedAt: string; checkedAt: string; runId?: string };
+  };
   x402Services?: { asOf: string; uniqueProviders: number; totalListings: number; reportedTotal?: number;
     top2ListingSharePct?: number; top2SharePct?: number };
   agentSupply: { officialMcpServers: number; smitheryMcpServers: number; asOf?: string; smitheryAsOf?: string; walk?: { exhausted?: boolean; count?: number; pages?: number; sha256?: string } };

@@ -370,3 +370,42 @@ test('PayAI notices follow the relevant query without changing catalog or token 
   assert.equal(payaiNote('x402-transactions'),null);
   assert.match(payaiNote('x402-transactions',{}),/under review/);
 });
+
+test('daily Bazaar declarations and scans can disagree in either order without crossing the clocks',()=>{
+  const {bazaarLens,lensStaleness}=load('./bazaar')
+  const doc=getStatDoc('how-many-services-accept-x402')
+  const scan='2026-12-29T06:00:00Z', head='2026-12-29T05:59:45Z'
+  const web={staleSections:['virtuals'],x402CatalogCheck:{mode:'daily-v1',failedScans:0,checkedAt:scan,
+    reported:{total:59793,asOf:head}},
+    x402Services:{asOf:scan,reportedTotal:61121,totalListings:61121,uniqueProviders:3730,top2ListingSharePct:9}}
+  const c=web.x402CatalogCheck
+  assert.equal(doc.build({web}).rows[0].value,'59,793')
+  assert.equal(doc.build({web}).rows[1].observedAt,scan)
+  assert.equal(bazaarLens(web).asOf,head)
+  assert.equal(bazaarLens(web).status,'reported')
+  assert.equal(bazaarLens(web).domainScan.asOf,scan)
+  c.checkedAt='2026-12-29T12:00:00Z'
+  c.missingReports=1
+  assert.equal(doc.build({web}).rows[0].note,'Last reported by Coinbase')
+  assert.equal(bazaarLens(web).status,'retained')
+  assert.equal(bazaarLens(web).asOf,head)
+  assert.deepEqual(lensStaleness(web),['virtuals','x402Services'])
+  delete c.missingReports
+  c.checkedAt='2027-01-01T06:00:00Z'
+  c.reported={total:61001,asOf:c.checkedAt}
+  c.failedScans=3
+  web.staleSections.push('x402Services')
+  assert.equal(doc.build({web}).rows[0].value,'61,001')
+  assert.equal(doc.build({web}).rows[1].value,'3,730')
+  assert.equal(doc.build({web}).rows.length,2)
+  assert.equal(bazaarLens(web).domainScan.top2ListingSharePct,undefined)
+  assert.deepEqual(lensStaleness(web),['virtuals'])
+  c.failedScans=0
+  web.staleSections=[]
+  for(const reported of [undefined,{total:-1,asOf:head},{total:22,asOf:'2026-02-31T12:00:00Z'}]){
+    c.reported=reported
+    assert.equal(bazaarLens(web).status,'unavailable')
+    assert.equal(doc.build({web}),null)
+    assert.deepEqual(lensStaleness(web),['x402Services'])
+  }
+})

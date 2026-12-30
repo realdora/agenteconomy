@@ -27,7 +27,7 @@ export type StatComputed = {
   usesMasumi?: boolean;
   answer: string; // the quotable, number-first paragraph
   asOf: string | null;
-  rows: { label: string; value: string; note?: string }[];
+  rows: { label: string; value: string; note?: string; observedAt?: string }[];
   chart?: ChartSpec;
   monthlyChart?: ChartSpec;
   extraFaq?: { q: string; a: string }[];
@@ -1536,12 +1536,12 @@ const x402Services: StatDoc = {
       heading: "How we count listings",
       body: [
         "Coinbase reports the directory total. One provider can list many endpoints. A listing alone cannot establish that the service works or has received a payment.",
-        "We scan the directory separately to count provider domains and measure concentration. Pages can overlap or change during a scan, so these figures carry their own observation date.",
+        "We check provider domains once a day. If pages overlap or change, we keep the last verified domain count and its date. We omit the top two domains’ share after 72 hours without a verified scan.",
       ],
     },
   ],
   build: ({ web }) => {
-    const {official, reference} = bazaar(web);
+    const {official, reference, retained} = bazaar(web);
     if (!official) return null;
     const stamp = asOfLabel(official.asOf);
     const note = reference ? "Domain scan · " + asOfLabel(reference.asOf) : "";
@@ -1549,8 +1549,8 @@ const x402Services: StatDoc = {
       answer: `As of ${stamp}, Coinbase reported ${fmt(official.total)} service listings on x402 Bazaar. A provider can list several services.`,
       asOf: official.asOf,
       rows: [
-        {label: "Service listings", value: fmt(official.total), note: "Reported by Coinbase"},
-        ...(reference ? [{label: "Provider domains", value: fmt(reference.uniqueProviders), note}] : []),
+        {label: "Service listings", value: fmt(official.total), note: retained ? "Last reported by Coinbase" : "Reported by Coinbase"},
+        ...(reference ? [{label: "Provider domains", value: fmt(reference.uniqueProviders), note, observedAt: reference.asOf}] : []),
         ...(reference?.top2ListingSharePct != null
           ? [{label: "Top two domains’ share", value: `${reference.top2ListingSharePct}%`, note}] : []),
       ],
