@@ -185,7 +185,8 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
   const facts = details.length > 0 && (
     <table className="stat-facts">
       <caption className={scanDate ? "stat-scan-date" : compact ? "sr-only" : ""}>
-        {scanDate ?? (compact ? doc.shortTitle : "Breakdown")}
+        {scanDate && details[0]?.observedAt ? <time dateTime={details[0].observedAt}>{scanDate}</time>
+          : scanDate ?? (compact ? doc.shortTitle : "Breakdown")}
       </caption>
       <tbody>{details.map(row => (
         <tr key={row.label}>

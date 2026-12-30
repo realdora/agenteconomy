@@ -116,7 +116,10 @@ try {
     assert.equal(lens.domainScan?.asOf,web.x402Services?.asOf);
     assert.equal(fresh.offChain.perLensAsOf.x402Services,current.asOf);
     assert.equal(fresh.offChain.bazaarDomainScanAsOf,web.x402Services?.asOf ?? null);
-    assert.deepEqual(fresh.offChain.staleSections,(web.staleSections ?? []).filter(k=>k!=="x402Services"));
+    const retained=web.x402CatalogCheck.mode==="daily-v1" && !!web.x402CatalogCheck.missingReports;
+    const stale=(web.staleSections ?? []).filter(k=>k!=="x402Services");
+    assert.equal(lens.status,retained?"retained":"reported");
+    assert.deepEqual(fresh.offChain.staleSections,retained?[...stale,"x402Services"]:stale);
   }
   assert.equal(fresh.offChain.scanDate, web.standardsAdoption.meta.date);
   assert.equal(fresh.tempo.updatedAt,files["/tempo-data.json"].updatedAt);
