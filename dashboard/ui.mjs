@@ -101,7 +101,7 @@ export function page(slug, title, content, nav, analytics, date, subtitle) {
 <a class="skip" href="#main">Skip to data</a><div class="scrim"></div>
 <aside class="side" id="sidebar"><div class="brand">${logo}<button class="close" aria-label="Close navigation">${icon('close')}</button></div>
 <nav class="nav" aria-label="Dashboard">
-${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l]) => `<a href="${s === 'index' ? '/' : '/' + s}"${s === slug ? ' class="on" aria-current="page"' : ''}>${protocolMark(s) || icon(s,18)}${l}</a>`).join('')).join('')}
+${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l, sitePath, iconId]) => `<a href="${sitePath ? website + sitePath : (s === 'index' ? '/' : '/' + s)}"${s === slug ? ' class="on" aria-current="page"' : ''}>${protocolMark(s) || icon(iconId || s,18)}${l}</a>`).join('')).join('')}
 </nav>
 <section class="press" aria-labelledby="cited-title">
   <div class="h"><span id="cited-title">Cited by</span><a class="press-all" href="${website}/citations">View all citations ${icon('open',13)}</a></div>
@@ -154,7 +154,7 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
 <button id="submit-source" class="submit-source" aria-haspopup="dialog" aria-controls="suggest" aria-label="Submit a source" data-open="suggest">${icon("plus",15)} Submit<span> a source</span></button></div></header>
 ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}
 ${content}
-<footer class="foot"><a href="${website}">agenteconomy.to ${icon('open',13)}</a><a href="/methodology">Methodology</a><a href="/data-api">Data API</a><details class="export"><summary>${icon('download',16)} Export<span> data</span>${icon('down',13)}</summary>
+<footer class="foot"><a href="${website}">agenteconomy.to ${icon('open',13)}</a><a href="${website}/research">Research ${icon('open',13)}</a><a href="${website}/reports">Reports ${icon('open',13)}</a><a href="/methodology">Sources &amp; pipeline</a><a href="/data-api">Feeds &amp; API</a><details class="export"><summary>${icon('download',16)} Export<span> data</span>${icon('down',13)}</summary>
 <div class="menu"><a href="/data.json" download>On-chain JSON ${icon('download')}</a><a href="/web-sources.json" download>Web sources JSON ${icon('download')}</a><a href="/monthly-reports.json" download>Monthly reports JSON ${icon('download')}</a><a href="/data-api">Data API ${icon('arrow')}</a></div></details></footer>
 </main>${newsPanel}${creatorPanel}
 <dialog id="suggest" aria-labelledby="suggest-heading" aria-describedby="suggest-copy">

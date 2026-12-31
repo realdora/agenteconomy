@@ -36,7 +36,7 @@ for (const [url,html] of pages) {
   assert.doesNotMatch(content,/\b(NaN|undefined|Invalid Date)\b/,url)
   const nav = content.match(/<nav class="nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || ''
   const links = [...nav.matchAll(/<a [^>]+>(.*?)<\/a>/g)]
-  assert.equal(links.length,pages.size,url)
+  assert.equal(links.length,pages.size + 2,url)
   for(const [,label] of links) assert.match(label,/^<(img class="protocol-mark |svg class="icon")/,url)
   assert.match(content,/<div class="news-entries">\s*<button [^>]*class="support-pin" data-creator [^>]*aria-controls="creator">/,url)
   const press = content.match(/<section class="press"[\s\S]*?<\/section>/)?.[0] ?? ''
@@ -53,6 +53,8 @@ for (const [url,html] of pages) {
   const home = new URL('/', archive).href
   const logoLinks = [...content.matchAll(/<a class="logo" href="([^"]+)"/g)]
   assert.deepEqual(logoLinks.map(m=>m[1]), [home,home], url+' sidebar and mobile logos must open the website')
+  assert.deepEqual([...nav.matchAll(/<a href="(https?:\/\/[^"]+)"/g)].map(m=>m[1]),
+    [new URL('/research', home).href, new URL('/reports', home).href], url+' sidebar website links must point to research and reports')
   assert.match(nav, /<a href="\/"[^>]*>[^<]*?(?:<[^>]+>)*Overview<\/a>/, url+' Overview must stay on the dashboard')
   assert.equal((content.match(/<dialog id="creator"/g)||[]).length,1,url)
   assert.ok(html.includes('<script src="/assets/creator.js" integrity="'+supportIntegrity+'"></script>'),url)
