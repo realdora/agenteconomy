@@ -76,9 +76,14 @@
       }
     },
     "mc-services": {
-      "error": "http-404",
-      "failures": 1,
-      "firstFailure": "2026-12-31"
+      "lastSuccess": "2026-12-31",
+      "listed": 16,
+      "items": {
+        "034df5f35e30cb7625d91c47f35b2d44bcfca39bb64dd58337c145810510be86": "b7f855403fda2283281739e204f12be7a6aac30150b40cc1634ed01b277f8b60",
+        "4304ead1faa4691acf510b6c846c1ed35483ce3e96c666d6240a515606867a3e": "a21196d8c5069759801e66c0ca76958694593fc5f575d1fbb6241e1fc38925e8",
+        "fe6d5809b5bda6e0d62e7af9ddf65e681250cba28367e2eac89f5ce47ea56d11": "18e82d145f1568a6f2610d54e4f3943b45963e1746147666c26e75fcd9f2ad4a",
+        "a25393af643d623ab9e1c765c43172043010d70c9fca04bdd7cfe956a430eece": "646d8f93fbfbcc51075d0a11d791358c37e69869ac338ba8f81a5f74be1cc27c"
+      }
     },
     "visa-ready": {
       "lastSuccess": "2026-12-31",
@@ -479,6 +484,51 @@
       "title": "NETS and Ant International Deepen Partnership to Empower Singapore’s Businesses for a Future in Agentic Commerce with Agentic Mobile Protocol",
       "previous": null,
       "fingerprint": "e205c1f27ccee18994e8b3710f16642145786b2aad1657bf23a9534e8117cefa"
+    },
+    {
+      "id": "2a675054cc66faea139e",
+      "date": "2026-12-31",
+      "source": "mc-services",
+      "kind": "baseline",
+      "reason": "AI payments",
+      "url": "https://mbi.mastercardservices.com/industry-insights/market-trends/mastercard-payments-navigator-agentic-ai-edition",
+      "title": "Mastercard Payments Navigator — Agentic AI edition",
+      "previous": null,
+      "fingerprint": "b7f855403fda2283281739e204f12be7a6aac30150b40cc1634ed01b277f8b60"
+    },
+    {
+      "id": "86f2af36847bb7ee9e9b",
+      "date": "2026-12-31",
+      "source": "mc-services",
+      "kind": "baseline",
+      "reason": "agent commerce",
+      "url": "https://mbi.mastercardservices.com/consumer-research/mrc/how-australian-merchants-are-preparing-rise-agentic-commerce",
+      "title": "How Australian merchants are preparing for the rise of agentic commerce",
+      "previous": null,
+      "fingerprint": "a21196d8c5069759801e66c0ca76958694593fc5f575d1fbb6241e1fc38925e8"
+    },
+    {
+      "id": "9ea1ebc5a431ab4b6064",
+      "date": "2026-12-31",
+      "source": "mc-services",
+      "kind": "baseline",
+      "reason": "AI payments",
+      "url": "https://mbi.mastercardservices.com/industry-insights/market-trends/emerging-role-ai-enabled-agents-b2b-payments",
+      "title": "The emerging role of AI-enabled agents in B2B payments",
+      "previous": null,
+      "fingerprint": "18e82d145f1568a6f2610d54e4f3943b45963e1746147666c26e75fcd9f2ad4a"
+    },
+    {
+      "id": "b84e1c7b3539ba43ce3e",
+      "date": "2026-12-31",
+      "source": "mc-services",
+      "kind": "baseline",
+      "reason": "agent commerce",
+      "url": "https://mbi.mastercardservices.com/industry-insights/market-trends/agentic-commerce-readiness-playbook",
+      "title": "The agentic commerce readiness playbook",
+      "previous": null,
+      "fingerprint": "646d8f93fbfbcc51075d0a11d791358c37e69869ac338ba8f81a5f74be1cc27c"
     }
-  ]
+  ],
+  "retriedOn": "2026-12-31"
 }
