@@ -32,6 +32,7 @@ export async function GET() {
     "",
     "- [What is the agent economy?](https://agenteconomy.to/stats/what-is-the-agent-economy): The agent economy is the network of people, businesses and software agents that exchange work, services and payments. An AI agent can find a supplier, carry out a task or make a purchase within limits set by the person or organization it represents.",
     "- [Agentic commerce](https://agenteconomy.to/agentic-commerce): Company disclosures on AI shopping, pilots and payments, alongside weekly web adoption. Cite the reporting period, source and limitations.",
+    "- [The agent economy, explained in 26 questions](https://agenteconomy.to/stats/guide): December 2026 edition with examples and sources. Use the individual statistics pages for the latest readings.",
     "- [Statistics](https://agenteconomy.to/stats): Research questions with methods and data sources.",
     "",
     "## Learn and original research", "",

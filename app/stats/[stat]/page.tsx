@@ -1,4 +1,5 @@
 import "../stats.css";
+import edition from "@/content/stats-guide-2026-12.json";
 import { DASHBOARD_URL } from "@/lib/site-data";
 import type { Metadata } from "next";
 import { CitationButton } from "@/components/CitationButton";
@@ -76,6 +77,7 @@ export default async function StatPage({ params }: StatPageProps) {
   const computed = doc.build(ctx);
   const payai = computed && payaiNote(doc.slug, ctx.data.x402?.payaiSolanaCoverage);
   const guide = doc.definition;
+  const example = edition.find(q => q.slug === doc.slug);
   const webOnly = doc.sources.some(s => s.url === `${SITE}/web-sources.json`) &&
     !doc.sources.some(s => s.url === `${SITE}/data.json`);
   const feed = webOnly ? "/web-sources.json" : "/data.json";
@@ -165,7 +167,7 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
   const gross = rest.find(row => row.label === "Gross transfer volume");
   const chains = rest.find(row => row.label === "Chains tracked");
   const x402Summary = doc.slug === "x402-transactions" && lead && gross && chains
-    ? <p className="stat-answer">{gross.value} in gross transfers across {chains.value} chains. Includes EVM transactions and Solana transfers.</p>
+    ? <p className="stat-answer">{gross.value} in gross transfers across {chains.value} chains. Each transaction ID counts once per provider per UTC day, including on Solana.</p>
     : null;
   const details = x402Summary ? rest.filter(row => row !== gross && row !== chains) : rest;
   const compact = !!lead && details.length <= 4;
@@ -232,12 +234,20 @@ const citation = `AgentEconomy, “${doc.question}”, ${SITE}/stats/${doc.slug}
         </header>
 
         {!guide && readings}
-        {payai && <p className="mb-6 text-[15px] text-[var(--muted)]"><strong>Coverage</strong> · {payai}</p>}
+        {payai && <details className="stat-coverage">
+          <summary>Some Solana transfers may be missing</summary>
+          <p>{payai}</p>
+        </details>}
         {doc.slug === "x402-transactions" && <p className="mb-8 text-[15px] text-[var(--muted)]">
           Repeat calls and tests can appear in the total. Gross transfers alone cannot establish merchant revenue.
           {" "}<Link className="underline underline-offset-4 text-[var(--green)]" href="/stats/x402-daily-transactions">See the last 60 days →</Link>
         </p>}
         {doc.slug === "x402-daily-transactions" && <Link className="stat-link mb-8" href="/stats/x402-transactions">See cumulative totals and monthly counts <ArrowRightIcon /></Link>}
+
+        {example && <Link className="stat-edition-link" href={`/stats/guide#${example.anchor}`}>
+          <span>December 2026 · {example.anchor.slice(1)} / {edition.length}</span>
+          Read the full explanation <ArrowRightIcon />
+        </Link>}
 
         <div className="stat-reading">
           <div className="stat-copy">

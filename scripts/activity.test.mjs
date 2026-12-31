@@ -409,3 +409,16 @@ test('daily Bazaar declarations and scans can disagree in either order without c
     assert.deepEqual(lensStaleness(web),['x402Services'])
   }
 })
+
+test('each December question leads to a known statistic',()=>{
+  const questions=load('../content/stats-guide-2026-12.json');
+  for(const entry of questions) assert.equal(getStatDoc(entry.slug)?.slug,entry.slug);
+});
+
+test('the x402 cumulative series and Tempo sessions distinguish requests, transaction IDs and transfers',()=>{
+  const total=getStatDoc('x402-transactions').build({data:main});
+  assert.match(total.answer,/once per provider per UTC day, including on Solana/);
+  const sessions=getStatDoc('x402-vs-tempo-mpp').build({data:main});
+  assert.match(sessions.answer,/settle several charges together/);
+  assert.doesNotMatch(JSON.stringify(sessions),/one payment, one on-chain record/);
+});

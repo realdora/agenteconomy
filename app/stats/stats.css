@@ -196,3 +196,20 @@
   .stat-figure button, .stat-filters, .stat-plot input { display: none; }
   .stat-datagrid { overflow: visible; max-height: none; }
 }
+
+.stat-entry-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.stat-entry-links a, .stat-edition-link { display: inline-flex; min-height: 44px; align-items: center; }
+.stat-edition-link { flex-wrap: wrap; gap: 4px 8px; padding: 8px 0; margin-bottom: 20px; font-size: 15px; color: var(--green); font-weight: 535; }
+.stat-edition-link span { font-size: 13px; font-weight: 440; color: var(--muted); margin-right: 8px; }
+.stat-edition-link svg { width: 18px; height: 18px; }
+.stat-edition-link:hover { text-decoration: underline; text-underline-offset: .21em; }
+@media (max-width: 760px) {
+  .stat-edition-link { display: block; }
+  .stat-edition-link span { display: block; margin-bottom: 4px; }
+  .stat-edition-link svg { display: inline; }
+}
+
+.stat-coverage { color: var(--muted); font-size: 15px; margin-bottom: 16px; }
+.stat-coverage summary { width: fit-content; min-height: 44px; padding-block: 10px; cursor: pointer; font-weight: 525; }
+.stat-coverage p { padding-bottom: 8px; }
+.stat-related a, .stat-reference li a { padding-right: 4px; }
