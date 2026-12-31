@@ -121,7 +121,7 @@ const x402Transactions: StatDoc = {
     {
       heading: "What counts as a transaction?",
       body: [
-        "We count transactions on EVM chains and transfers on Solana. If one agent pays for ten API calls in ten separate transactions, the count increases by ten. Tests, infrastructure traffic and payments to oneself can also appear in the data.",
+        "The monthly and cumulative figures count a transaction ID once per payment provider per UTC day, including on Solana. A transaction linked to two providers can appear twice. The separate daily chart counts each qualifying transfer on Solana.",
         "The cumulative line shows all recorded activity through each month. A steeper slope means more transactions were added. Use complete months to compare growth rates.",
       ],
     },
@@ -143,12 +143,12 @@ const x402Transactions: StatDoc = {
     const milestone = reconciled && points.find(p => p.value >= 100_000_000);
     const daily = arr(x.daily).at(-1) ?? {};
     return {
-      answer: `AgentEconomy tracks ${fmt(x.totalTxs)} x402 transactions and ${usd(x.totalVolume)} in gross transfers across ${fmt(x.chainsTracked)} chains. The count includes EVM transactions and Solana transfers.`,
+      answer: `AgentEconomy tracks ${fmt(x.totalTxs)} x402 transactions and ${usd(x.totalVolume)} in gross transfers across ${fmt(x.chainsTracked)} chains. Each transaction ID counts once per provider per UTC day, including on Solana.`,
       asOf,
       rows: [
         { label: "Cumulative transactions", value: fmt(x.totalTxs) },
         { label: "Gross transfer volume", value: usd(x.totalVolume) },
-        { label: "Latest full day", value: fmt(daily.txs), note: asOfLabel(String(daily.day ?? "")) ?? undefined },
+        { label: "Latest full day · daily records", value: fmt(daily.txs), note: asOfLabel(String(daily.day ?? "")) ?? undefined },
         { label: "Chains tracked", value: fmt(x.chainsTracked) },
         { label: "Facilitators tracked", value: fmt(x.facilitatorsTracked) },
       ],
@@ -395,16 +395,16 @@ const concentration: StatDoc = {
   ],
   sections: [
     {
-      heading: "The rule",
+      heading: "What does a shared domain tell us?",
       body: [
-        "Headline counts in this field are cheap to move. Registering an agent is one transaction; a payment rail can be driven by one integration. So next to each total that can be split by source, this page reports two more figures: the share that comes from the largest single source, and the total with that source removed.",
-        "The rule is mechanical and the same everywhere: rank the sources by count, take the top one, subtract it. It does not decide whether that source is legitimate, automated, or valuable — a large platform onboarding real users and a script minting identities look the same to it. What it tells you is how much of the number depends on one party, which is the question to ask before reading a total as broad adoption.",
+        "A registration can point to an online profile. Many profiles can share a host, just as many shops can use the same e-commerce platform. A shared domain alone tells us little about who controls the agents.",
+        "The table shows how the total changes when we set aside the records attributed to the leading source in each series.",
       ],
     },
     {
       heading: "What a source is in each series",
       body: [
-        "ERC-8004: the host of the agent-card URL written into each Registered event, across every chain the pipeline scans, testnets excluded. Registrations sharing a host come from one application, whatever the number of owner addresses behind them.",
+        "ERC-8004 counts the domains in registration links. When a domain appears only once or twice on a given day for the same network and registry contract, its name is omitted from the breakdown. Published host counts are lower bounds.",
         "x402: the facilitator that submitted the settlement, attributed through this site's reviewed address registry. The window is the set of complete days in the published dataset, which is shorter than a week.",
         "Virtuals ACP: jobs on Virtuals' current contract on EVM chains. There is no single-source split here yet, so the page reports how many jobs complete and how many distinct buyers and sellers appear instead. ACP on Solana is not covered.",
       ],
@@ -427,11 +427,11 @@ const concentration: StatDoc = {
       ? ` On x402, the leading named facilitator (${x.largest}) accounted for ${pct(x.share)} of ${fmt(x.total)} transactions over the ${x.days} complete days to ${asOfLabel(`${x.to}T00:00:00Z`) ?? x.to}.`
       : "";
     return {
-      answer: `In the seven days to ${stamp}, ${pct(e.share)} of the ${fmt(e.total)} new ERC-8004 agent registrations came from a single source (${e.largest}); without it, ${fmt(e.exLargest)} remain.${xSentence} These are measured shares, recomputed daily, and they say how much of each headline number depends on one party.`,
+      answer: `In the seven days to ${stamp}, at least ${pct(e.share)} of ${fmt(e.total)} new ERC-8004 registrations linked to the same domain (${e.largest}). Setting aside those records leaves ${fmt(e.exLargest)}.${xSentence}`,
       asOf: `${e.to}T00:00:00Z`,
       rows: [
         { label: "ERC-8004 registrations, last 7 days", value: fmt(e.total), note: `${e.from} to ${e.to}` },
-        { label: "— from the largest single source", value: pct(e.share), note: e.largest },
+        { label: "— linked to the leading domain, at least", value: pct(e.share), note: e.largest },
         { label: "— excluding that source", value: fmt(e.exLargest) },
         { label: `ERC-8004 card-host records since ${coverage.erc.allTime.from}`, value: fmt(coverage.erc.allTime.total), note: [`through ${coverage.erc.allTime.to}`, coverage.erc.historyNote].filter(Boolean).join(" · ") },
         { label: "— leading host in daily top-five lists", value: pct(coverage.erc.allTime.largestShare), note: coverage.erc.allTime.largestSource },
@@ -461,7 +461,7 @@ const concentration: StatDoc = {
       extraFaq: [
         {
           q: "Does a high concentration mean the activity is fake?",
-          a: "No. It means the number depends on one party. A single application onboarding many real users and a single script creating many identities both produce a high share. The figure tells you how much weight a headline total can bear, not what the activity is worth.",
+          a: "No. A single application can register many real users, or one operator can register many profiles. The concentration figure alone cannot distinguish the two.",
         },
       ],
     };
@@ -472,10 +472,10 @@ const concentration: StatDoc = {
 const agentEconomySize: StatDoc = {
   slug: "how-big-is-the-agent-economy",
   topic: "Overview",
-  question: "How big is the on-chain agent economy?",
-  shortTitle: "On-chain agent economy size",
+  question: "How big is the agent economy?",
+  shortTitle: "Agent economy size",
   seoDescription:
-    "The measured size of the on-chain agent economy: total events across seven activity series plus gross transfer volume — observed data, not a forecast.",
+    "Compare public evidence of AI agent activity, from registered identities and payments to orders attributed to AI. Each measure covers a different part of the market.",
   related: ["x402-transactions", "how-many-ai-agents-are-onchain", "virtuals-acp-activity"],
   sources: [
     { label: "Masumi escrow transactions (Cardano)", url: "https://agenteconomy.to/web-sources.json" },
@@ -491,16 +491,16 @@ const agentEconomySize: StatDoc = {
   ],
   sections: [
     {
-      heading: "Measured size vs forecast size",
+      heading: "One economy, several measures",
       body: [
-        "Most published answers to “how big is the agent economy” are forecasts of future commerce — McKinsey's trillions by 2030, Juniper's multi-billion agentic-commerce curves — or enterprise-software market sizing that has nothing to do with on-chain activity. This page answers a narrower, checkable question: how much agent-protocol activity is observable on public blockchains right now. That means transaction and event counts across seven activity series (x402, ERC-8004, Virtuals ACP, Olas, Tempo MPP, Masumi, and Base's agentic ecosystem), plus the stablecoin volume x402 settlement actually moved.",
-        "The two kinds of numbers answer different questions and should not be blended. A forecast prices the opportunity; a measurement prices the present. When a report says agents will transact trillions, and the measured gross transfer volume is in the tens of millions, both can be true — the gap is the distance between thesis and adoption, and tracking that gap over time is precisely what this dataset is for.",
+        "Registration tells us that someone gave an agent an identity. A payment record shows money moving. A retailer may also see an order that began in an AI chat, even if the shopper placed the order themselves.",
+        "A market forecast estimates future spending. To see what has already happened, look at the dates and the unit each source counted.",
       ],
     },
     {
-      heading: "What counts as 'the agent economy' here",
+      heading: "How to read the activity index",
       body: [
-        "Inclusion is protocol-level, not vibe-level: an event counts if it is emitted by one of the tracked agent-protocol families on a public chain. Events are not dollars — a registry registration, a commerce memo, and a payment settlement are different units, which is why the table keeps them as separate rows and only x402 carries a USD volume figure. Double counting is possible where protocols overlap (an ACP job can settle via a payment rail), so the total is best read as an activity index, not a census of unique economic acts.",
+        "We add the events we can observe across seven public blockchain series. For example, an agent can accept a job and make a payment to finish it. Both actions can appear in the index. The total counts activity and cannot tell us the value of all goods and services bought by agents.",
       ],
     },
   ],
@@ -510,10 +510,10 @@ const agentEconomySize: StatDoc = {
     const stamp = asOfLabel(data.updatedAt) ?? "the latest pipeline run";
     return {
       usesMasumi: true,
-      answer: `As of ${stamp}, Agent Economy indexed ${fmt(total)} events across seven activity series, including ${fmt(data.x402.totalTxs)} tracked x402 transactions with ${usd(data.x402.totalVolume)} in gross transfer volume. The series can overlap, so the index counts activity across sources and may include the same transaction more than once.`,
+      answer: `As of ${stamp}, we had recorded ${fmt(data.x402.totalTxs)} x402 transactions and ${usd(data.x402.totalVolume)} in gross transfers. Our wider index includes ${fmt(total)} events across seven overlapping blockchain series. The worldwide value of agent purchases remains unknown.`,
       asOf: data.updatedAt ?? null,
       rows: [
-        { label: "Total indexed events", value: fmt(total), note: "activity index" },
+        { label: "Total indexed events", value: fmt(total), note: "seven overlapping activity series" },
         { label: "x402 gross transfer volume", value: usd(data.x402?.totalVolume) },
         ...parts.map((p) => ({ label: `— ${p.label}`, value: fmt(p.value) })),
       ],
@@ -526,7 +526,7 @@ const agentEconomySize: StatDoc = {
       extraFaq: [
         {
           q: "Is the agent economy really worth trillions?",
-          a: "Trillion-dollar figures are forecasts of future agentic commerce (McKinsey projects $3–5T by 2030), not measurements. The measured on-chain footprint today — the number on this page — is many orders of magnitude smaller. Both numbers are useful; confusing them is not.",
+          a: "Some estimates project what agents could help people buy in the future. Our activity index counts observed events. A purchase can produce several events and a registry entry can appear without a purchase.",
         },
       ],
     };
@@ -572,12 +572,12 @@ const x402Daily: StatDoc = {
     const last7 = week.length === 7 && new Set(week.map(r => r.day)).size === 7 ? week.reduce((s, d) => s + num(d.txs), 0) : null;
     const stamp = asOfLabel(x402DailyExecution(data) as string) ?? "the latest pipeline run";
     return {
-      answer: `As of ${stamp}, tracked x402 facilitator addresses recorded ${fmt(latest.txs)} transactions on ${endDay}, the latest complete UTC day${last7 === null ? ". The preceding seven-day window has missing dates" : `, and ${fmt(last7)} over the seven complete days ending ${endDay}`}. We count EVM transactions and Solana transfers. Today’s partial data is excluded. Address coverage is maintained separately; these figures are not a complete census of all x402 payments.`,
+      answer: `As of ${stamp}, tracked x402 facilitator addresses recorded ${fmt(latest.txs)} payment records on ${endDay}, the latest complete UTC day${last7 === null ? ". The preceding seven-day window has missing dates" : `, and ${fmt(last7)} over the seven complete days ending ${endDay}`}. We count EVM transactions and Solana transfers. Today’s partial data is excluded. The monthly and cumulative figures use a separate counting rule and address list.`,
       asOf: x402DailyExecution(data) as string,
       rows: [
         { label: "Latest complete UTC day", value: fmt(latest.txs), note: endDay },
         { label: "Trailing 7 complete days", value: last7 === null ? "Unavailable" : fmt(last7), note: `${startDay} to ${endDay} UTC` },
-        { label: "Cumulative transactions", value: fmt(x?.totalTxs) },
+        { label: "Cumulative transactions · separate series", value: fmt(x?.totalTxs) },
       ],
       chart: { kind: "line", period: "day", title: "Daily x402 transactions (last 60 days)", unit: "txs/day", points },
     };
@@ -690,10 +690,10 @@ const virtualsActivity: StatDoc = {
 const olasTransactions: StatDoc = {
   slug: "olas-transactions",
   topic: "Agents & jobs",
-  question: "How many transactions have Olas agents made?",
-  shortTitle: "Olas transaction count",
+  question: "How many Olas service wallet records can we verify?",
+  shortTitle: "Olas service wallet activity",
   seoDescription:
-    "The latest cumulative Olas autonomous-agent transaction count, weekly trend, and chain distribution — with the Gnosis-concentration caveat made explicit.",
+    "Our independent Olas count combines transactions sent to service wallets on Ethereum-compatible networks and execution instructions on Solana.",
   protocolSlug: "olas",
   related: ["how-big-is-the-agent-economy", "how-many-ai-agents-are-onchain"],
   sources: [
@@ -702,9 +702,9 @@ const olasTransactions: StatDoc = {
   ],
   sections: [
     {
-      heading: "Autonomous services leave a different trail",
+      heading: "What service wallets reveal",
       body: [
-        "Olas agents are continuously-running autonomous services — prediction-market traders, DeFi automations, governance agents — so their transaction trail reflects ongoing operation rather than one-off payments. The weekly series is the right grain for this: service activity is lumpy across days but legible across weeks.",
+        "Olas publishes its own total for its agents. Our separate count follows registered service wallets. We count transactions sent to those wallets on Ethereum-compatible networks and execution instructions on Solana. One Solana transaction can include several instructions.",
         "One caveat dominates interpretation: the large majority of measured Olas activity settles on Gnosis, so the aggregate curve mostly tracks Gnosis-based services. The per-chain rows keep that visible rather than flattening it into one number.",
       ],
     },
@@ -720,15 +720,15 @@ const olasTransactions: StatDoc = {
     const share = num(o.totalTxs) > 0 ? Math.round((num(top.txs) / num(o.totalTxs)) * 1000) / 10 : 0;
     const stamp = asOfLabel(o.asOf ?? data?.updatedAt) ?? "the latest pipeline run";
     return {
-      answer: `As of ${stamp}, Olas autonomous agents have made ${fmt(o.totalTxs)} cumulative on-chain transactions across ${fmt(chains.length)} chains. ${String(top.name ?? "Gnosis")} dominates with ${fmt(top.txs)} transactions — ${share}% of the tracked total — so the aggregate trend largely reflects Gnosis-based services.`,
+      answer: `As of ${stamp}, we had counted ${fmt(o.totalTxs)} Olas service wallet activity records across ${fmt(chains.length)} networks. ${String(top.name ?? "The leading network")} accounted for ${fmt(top.txs)} records (${share}%). The count combines transactions on Ethereum-compatible networks and execution instructions on Solana.`,
       asOf: o.asOf ?? data?.updatedAt ?? null,
       rows: [
-        { label: "Cumulative transactions", value: fmt(o.totalTxs) },
+        { label: "Service wallet activity records", value: fmt(o.totalTxs) },
         { label: "Latest complete week", value: fmt(latest.txs), note: `week of ${String(latest.week ?? "")}` },
         { label: "Largest chain", value: String(top.name ?? "—"), note: `${share}% of total` },
         { label: "Chains tracked", value: fmt(chains.length) },
       ],
-      chart: { kind: "line", period: "week", title: "Weekly Olas transactions (last 26 weeks)", unit: "txs/week", points },
+      chart: { kind: "line", period: "week", title: "Weekly Olas activity (last 26 weeks)", unit: "records/week", points },
     };
   },
 };
@@ -888,9 +888,9 @@ const standardsAdoption: StatDoc = {
   ],
   sections: [
     {
-      heading: "Adoption here is a weekly scan, not a live counter",
+      heading: "What was visible on the scan date?",
       body: [
-        "These figures come from a weekly agent-readiness scan of the top web domains, so the as-of stamp on this page is a data week, not a single day. A value that ticks up between Monday and Thursday is the same weekly measurement re-read; treating it as a daily series over-reads noise that is not there. Month-over-month change compares this week's scan against the scan from roughly a month earlier — the honest grain for a signal that moves slowly.",
+        "The date marks one web scan. A signal seen on a domain tells us what the scanner could detect there at the time. The four-week change compares two scans taken about a month apart.",
       ],
     },
     {
@@ -947,10 +947,10 @@ const standardsAdoption: StatDoc = {
     const week = asOfLabel(s.meta?.date) ?? asOfLabel(s.asOf) ?? "the latest scan";
 
     return {
-      answer: `In the week of ${week}, Cloudflare Radar scanned ${fmt(denom)} domains. Reported domain counts included x402 (${x402c}), AP2 (${ap2c}), UCP (${ucpc}), MCP server cards (${mcpc}) and A2A agent cards (${a2ac}). These checks measure visible web signals. They cannot establish how many purchases took place.`,
+      answer: `In its scan dated ${week}, Cloudflare Radar successfully checked ${fmt(denom)} domains. Reported counts included WebMCP (${detected("webMcp")}), x402 (${x402c}), AP2 (${ap2c}), UCP (${ucpc}), MCP server cards (${mcpc}) and A2A agent cards (${a2ac}). These checks measure visible web signals. They cannot establish how many purchases took place.`,
       asOf: s.meta?.date ?? null,
       rows: [
-        { label: "Top domains scanned", value: fmt(denom), note: `of ${fmt(num(s.meta?.totalDomains))} crawled · data week ${String(s.meta?.date ?? "")}` },
+        { label: "Top domains scanned", value: fmt(denom), note: `of ${fmt(num(s.meta?.totalDomains))} crawled · scan dated ${String(s.meta?.date ?? "")}` },
         ...stdRows,
       ],
       chart: {
@@ -1018,7 +1018,7 @@ const inferenceDemand: StatDoc = {
     }));
     const stamp = asOfLabel(i.asOf ?? web?.updatedAt) ?? "the latest crawl";
     return {
-      answer: `Over the ${fmt(win)} days ending ${stamp}, the public models ranked on OpenRouter processed about ${tokensT(totalTokens)} of inference — roughly ${tokensT(avg)} per day. This is a demand-side context metric for the agent economy (off-chain), not on-chain activity: agent transactions are downstream of the inference that powers them. ${attribution}.`,
+      answer: `Over the ${fmt(win)} days ending ${stamp}, the public models ranked on OpenRouter processed about ${tokensT(totalTokens)}, or roughly ${tokensT(avg)} per day. Those tokens include ordinary chats as well as work by agents. ${attribution}.`,
       asOf: i.asOf ?? web?.updatedAt ?? null,
       rows: [
         { label: `Total inference (${fmt(win)}-day window)`, value: tokensT(totalTokens), note: "demand-side context" },
@@ -1223,7 +1223,7 @@ const x402VsAcp: StatDoc = {
       answer: `x402 handles payment for requests. Virtuals ACP coordinates jobs between agents.${jobs ? ` From ${jobs.from} to ${jobs.to}, the ACP V2 contracts we track recorded ${fmt(jobs.completed)} job completions on EVM chains.` : ""} Several legacy memos can describe a single job, and a job can involve multiple payments.`,
       asOf: data.updatedAt ?? null,
       rows: [
-        { label: "x402 cumulative records", value: fmt(x), note: stamp ?? "EVM transactions and Solana transfers" },
+        { label: "x402 cumulative records", value: fmt(x), note: stamp ?? "Transaction IDs per provider per UTC day" },
         { label: "x402 gross transfer volume", value: usd(data.x402?.totalVolume) },
         ...(jobs ? [{ label: "ACP V2 · completed jobs", value: fmt(jobs.completed), note: `${jobs.from} to ${jobs.to} · EVM only` }] : []),
         { label: "Legacy ACP · cumulative memos", value: fmt(memos), note: "Base contracts only" },
@@ -1293,7 +1293,7 @@ const isX402Growing: StatDoc = {
     const stamp = asOfLabel(x.asOf ?? data?.updatedAt) ?? "the latest pipeline run";
     const dir = mom >= 0 ? "up" : "down";
     return {
-      answer: `${last.month} recorded ${fmt(last.txs)} x402 transactions and transfers, ${dir} ${Math.abs(mom).toFixed(1)}% from ${prev.month}. Gross transfers totaled ${usd(last.vol)}, averaging $${size(last).toFixed(3)} per record. The largest monthly amount was ${usd(peakVol.vol)} in ${peakVol.month}. Figures through ${stamp} include complete months only.`,
+      answer: `${last.month} recorded ${fmt(last.txs)} x402 transactions, ${dir} ${Math.abs(mom).toFixed(1)}% from ${prev.month}. Gross transfers totaled ${usd(last.vol)}, averaging $${size(last).toFixed(3)} per record. The largest monthly amount was ${usd(peakVol.vol)} in ${peakVol.month}. Figures through ${stamp} include complete months only.`,
       asOf: (x.asOf as string) ?? data?.updatedAt ?? null,
       rows: [
         { label: `Latest complete month (${last.month})`, value: fmt(last.txs), note: "transactions" },
@@ -1461,7 +1461,7 @@ const tokenMarketCap: StatDoc = {
   question: "What is the market cap of AI agent tokens?",
   shortTitle: "Agent token market cap",
   seoDescription:
-    "The market capitalisation of AI agent tokens from a deliberately curated basket, and why the broad exchange category figure is not a usable answer.",
+    "Compare our four-token basket with CoinGecko’s broader AI Agents category. Market cap reflects the price and circulating supply of tokens.",
   related: ["how-big-is-the-agent-economy", "how-much-money-do-ai-agents-move", "olas-transactions"],
   sources: [
     { label: "agent economy web-sources.json (off-chain feed)", url: "https://agenteconomy.to/web-sources.json" },
@@ -1469,10 +1469,10 @@ const tokenMarketCap: StatDoc = {
   ],
   sections: [
     {
-      heading: "Why a curated basket, not the category",
+      heading: "Why two market caps appear",
       body: [
-        "Exchange listings carry a broad “AI agent” category whose market cap runs far higher than the figure on this page. That number is not usable: the category is heavily contaminated by memecoins that reference agents in their branding and have no agent infrastructure behind them. Quoting it would measure narrative, not the sector.",
-        "The basket here is deliberately small and named, covering tokens attached to protocols this site independently measures on-chain. It will understate any broad definition of the sector, and that is the trade being made: a smaller number you can audit beats a bigger one you cannot.",
+        "CoinGecko groups projects under AI Agents based on their features and purpose. Our smaller selection covers four uses of tokens in the agent economy. The two lists have different membership rules.",
+        "We track VIRTUAL for agent commerce, KITE for payments, FET for infrastructure and OLAS for autonomous services.",
       ],
     },
     {
@@ -1494,12 +1494,12 @@ const tokenMarketCap: StatDoc = {
     const stamp = asOfLabel((t?.asOf as string) ?? (web as Record<string, unknown>)?.updatedAt as string) ?? "the latest refresh";
     const top = basket.map((b) => ({ s: String(b.symbol ?? ""), m: num(b.mcap) })).sort((a, b) => b.m - a.m);
     return {
-      answer: `As of ${stamp}, a curated basket of ${fmt(basket.length)} agent-protocol tokens (${basket.map((b) => String(b.symbol ?? "")).join(", ")}) carries a combined market capitalisation of ${usd(mcap)} on ${usd(vol)} of 24-hour trading volume.${broad ? ` The broad exchange “AI agent” category is far larger at ${usd(broad)}, but it is memecoin-contaminated and is shown only as contrast.` : ""} Market data is off-chain context and is kept separate from the measured on-chain activity elsewhere on this site.`,
+      answer: `As of ${stamp}, the ${fmt(basket.length)} tokens we track (${basket.map((b) => String(b.symbol ?? "")).join(", ")}) had a combined market cap of ${usd(mcap)} and 24-hour trading volume of ${usd(vol)}.${broad ? ` CoinGecko’s broader AI Agents category totaled ${usd(broad)}.` : ""} Token prices can change even when agents complete exactly the same amount of work.`,
       asOf: (t?.asOf as string) ?? null,
       rows: [
         { label: "Curated basket market cap", value: usd(mcap), note: `${fmt(basket.length)} tokens` },
         { label: "Basket 24h volume", value: usd(vol) },
-        ...(broad ? [{ label: "Broad exchange category (contrast)", value: usd(broad), note: "memecoin-contaminated" }] : []),
+        ...(broad ? [{ label: "CoinGecko AI Agents category", value: usd(broad), note: "different selection criteria" }] : []),
         ...top.map((b) => ({ label: `— ${b.s}`, value: usd(b.m) })),
       ],
       chart: {
@@ -1511,7 +1511,7 @@ const tokenMarketCap: StatDoc = {
       extraFaq: [
         {
           q: "Why is your agent token market cap lower than the one I saw elsewhere?",
-          a: "Most published figures use an exchange's broad AI-agent category, which sweeps in tokens whose only connection to agents is the name. This page uses a named basket of tokens attached to protocols measured on-chain here, so it is smaller and checkable rather than larger and vague.",
+          a: "Which tokens a source includes matters. Our basket covers four tokens. CoinGecko reviews a wider set of projects for its AI Agents category.",
         },
       ],
     };
@@ -1562,10 +1562,10 @@ const x402Services: StatDoc = {
 const solanaAgents: StatDoc = {
   slug: "how-many-ai-agents-are-on-solana",
   topic: "Agents & jobs",
-  question: "How many AI agents are on Solana?",
+  question: "How many accounts do Solana’s AI agent registries hold?",
   shortTitle: "Agents on Solana",
   seoDescription:
-    "How many AI agents are on Solana: registry accounts read directly from the on-chain programs — an upper bound on registrations, not active agents.",
+    "See how many accounts the tracked Solana registry programs hold, with a separate count for each program.",
   related: ["how-many-ai-agents-are-onchain", "which-chain-has-the-most-ai-agents", "erc-8004-agents"],
   sources: [{ label: "agent economy web-sources.json (off-chain feed)", url: "https://agenteconomy.to/web-sources.json" }],
   sections: [
@@ -1573,7 +1573,7 @@ const solanaAgents: StatDoc = {
       heading: "Read from the registry programs, not a dashboard",
       body: [
         "Solana's agent identity landscape is not one registry but several, run by different teams with different schemas. This count comes from reading the registry programs' own accounts directly, which is why it can be recomputed by anyone with an RPC endpoint and does not depend on any project's self-reported figure.",
-        "Because the registries are independent, an agent registered in two of them counts twice. The total is therefore an upper bound on distinct agents, and the per-registry breakdown is the more honest view.",
+        "The same agent can appear in both programs. An account can also hold information about a service. Program ownership alone does not establish how many distinct agents use the network.",
       ],
     },
     {
@@ -1594,10 +1594,10 @@ const solanaAgents: StatDoc = {
       .sort((a, b) => b.v - a.v);
     const stamp = asOfLabel((s?.asOf as string) ?? ((web as Record<string, unknown>)?.updatedAt as string)) ?? "the latest refresh";
     return {
-      answer: `As of ${stamp}, Solana's on-chain agent registries hold ${fmt(total)} registered agent accounts across ${fmt(regs.length)} independent registries${regs.length ? `, led by ${regs[0].name} with ${fmt(regs[0].v)}` : ""}. The figure is read directly from the registry programs, so it is independently recomputable — but because the registries do not deduplicate against each other, treat it as an upper bound on distinct agents rather than a census.`,
+      answer: `As of ${stamp}, we counted ${fmt(total)} accounts owned by ${fmt(regs.length)} Solana registry programs${regs.length ? `, including ${fmt(regs[0].v)} in ${regs[0].name}` : ""}. One agent can appear more than once.`,
       asOf: (s?.asOf as string) ?? null,
       rows: [
-        { label: "Total registered accounts", value: fmt(total), note: "upper bound — registries overlap" },
+        { label: "Program accounts", value: fmt(total), note: "registries can overlap" },
         ...regs.map((r) => ({ label: `— ${r.name}`, value: fmt(r.v) })),
       ],
       ...(regs.length > 1
@@ -1656,7 +1656,7 @@ const devAdoption: StatDoc = {
       .sort((a, b) => b.v - a.v);
     const stamp = asOfLabel((d?.asOf as string) ?? ((web as Record<string, unknown>)?.updatedAt as string)) ?? "the latest refresh";
     return {
-      answer: `As of ${stamp}, ${fmt(comps.length)} agent-payment SDKs averaged an estimated ${fmt(total)} downloads per week. We use 28 days of npm downloads and convert PyPI’s monthly totals to a weekly estimate. Downloads include automated builds and repeat installations.`,
+      answer: `As of ${stamp}, the ${fmt(comps.length)} software packages we track averaged a combined ${fmt(total)} downloads per week. We use 28 days of npm downloads and convert PyPI’s monthly totals to a weekly estimate. Downloads include automated builds and repeat installations.`,
       asOf: (d?.asOf as string) ?? null,
       rows: [
         { label: "Estimated weekly downloads", value: fmt(total), note: `${fmt(comps.length)}-package basket` },
@@ -1665,7 +1665,7 @@ const devAdoption: StatDoc = {
       extraFaq: [
         {
           q: "Can you tell me how many developers are building AI agents?",
-          a: "Not credibly, and neither can anyone else — package registries do not expose unique installers. This page reports what is measurable, weekly download volume across a named SDK basket, and is explicit that CI and mirror traffic inflate it.",
+          a: "Package registries count downloads. Repeat installations, automated builds and shared environments keep us from converting those counts into a developer headcount.",
         },
       ],
     };
@@ -1676,24 +1676,29 @@ const devAdoption: StatDoc = {
 const x402VsTempo: StatDoc = {
   slug: "x402-vs-tempo-mpp",
   topic: "Payments",
-  question: "What is the difference between x402 and Tempo MPP?",
+  question: "How do x402 payments and Tempo sessions differ?",
   shortTitle: "x402 vs Tempo MPP",
   seoDescription:
-    "x402 vs Tempo MPP: both build on HTTP 402, but one settles per request and the other opens payment channels — with current measured figures for each.",
+    "See how x402 paid requests, batch settlement and Tempo payment sessions work, and why transaction and channel event counts differ.",
   related: ["x402-transactions", "tempo-mpp-stats", "x402-vs-virtuals-acp"],
-  sources: [{ label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" }],
+  sources: [
+    { label: "AgentEconomy · protocol data", url: "https://agenteconomy.to/data.json" },
+    {"label": "How x402 works", "url": "https://docs.x402.org/introduction"},
+    {"label": "Tempo sessions", "url": "https://mpp.dev/blog/sessions-improved"},
+    {"label": "x402 batch settlement", "url": "https://docs.x402.org/schemes/batch-settlement"},
+  ],
   sections: [
     {
-      heading: "Per-request settlement versus payment channels",
+      heading: "How a paid request works",
       body: [
-        "Both protocols answer the same question — how does a machine pay another machine for a resource — and both take HTTP 402 as their starting point, which is why they get lumped together. The mechanism differs. x402 settles each request on its own: a payment per call, independently visible on-chain. Tempo MPP opens a channel between a payer and a payee, through which many payments can flow before the channel closes.",
-        "That difference makes the raw counts incomparable. An x402 transaction is one payment. An MPP event is a channel lifecycle step, and a single channel can carry a great deal of value across many interactions while emitting few events. A protocol with fewer events is not necessarily smaller.",
+        "x402 explains how a website can ask software to pay. A Tempo session keeps a running tab. For example, an agent requests a price quote. With x402 the service can reply “402 Payment Required,” tell the agent the price and return the quote once the agent supplies payment details.",
+        "A session under the Machine Payments Protocol (MPP) on Tempo lets the agent set funds aside once and approve a running total as more quotes arrive. The provider can collect several charges together. x402 also supports batch settlement, so either approach can cover many requests with one settlement.",
       ],
     },
     {
-      heading: "Maturity, and why the smaller number is not the weaker one",
+      heading: "What we can count",
       body: [
-        "x402 has a longer public history and far more measured activity. Tempo MPP is early: the figures here are measured first-hand from the chain since mainnet debut, which is narrow but complete — this site runs its own indexer for it rather than relying on a third-party dataset. Its unique payer and payee counts are the more informative early signal, because they show whether usage is spreading or concentrated in a handful of parties.",
+        "A channel can stay open across many requests. Funding it, collecting a payment or closing it can each leave a record. Dividing the x402 transaction count by Tempo channel events would give no useful comparison of purchases.",
       ],
     },
   ],
@@ -1708,12 +1713,12 @@ const x402VsTempo: StatDoc = {
     const payees = num(t?.uniquePayees);
     const stamp = asOfLabel(data.updatedAt) ?? "the latest pipeline run";
     return {
-      answer: `Both are machine payment protocols built on HTTP 402, but x402 settles one payment per request while Tempo MPP opens payment channels through which many payments flow. As of ${stamp}, x402 has recorded ${fmt(xt)} settlements moving ${usd(x?.totalVolume)}, and Tempo MPP has recorded ${fmt(te)} channel events across ${fmt(payers)} unique payers and ${fmt(payees)} payees. The counts are not comparable one-to-one — a channel event is not a payment, and one channel can carry many.`,
+      answer: `x402 lets a service quote a price when software requests a resource. A Tempo session lets a customer authorize a running total over several requests. Both can settle several charges together. As of ${stamp}, we counted ${fmt(xt)} x402 transactions and ${fmt(te)} Tempo channel events.`,
       asOf: data.updatedAt ?? null,
       rows: [
-        { label: "x402 — mechanism", value: "Per-request settlement", note: "one payment, one on-chain record" },
+        { label: "x402 — mechanism", value: "Payment for a resource", note: "can settle in batches" },
         { label: "Tempo MPP — mechanism", value: "Payment channels", note: "many payments per channel" },
-        { label: "x402 cumulative settlements", value: fmt(xt) },
+        { label: "x402 cumulative transactions", value: fmt(xt) },
         { label: "x402 gross transfer volume", value: usd(x?.totalVolume) },
         { label: "Tempo MPP channel events", value: fmt(te) },
         { label: "Tempo MPP unique payers", value: fmt(payers), note: `${fmt(payees)} payees` },
@@ -1721,11 +1726,11 @@ const x402VsTempo: StatDoc = {
       extraFaq: [
         {
           q: "Is Tempo MPP smaller than x402?",
-          a: `By raw count, far smaller — ${fmt(te)} channel events against ${fmt(xt)} x402 settlements — but the units differ and MPP is much younger. A channel event is not a payment, so the ratio overstates the gap in economic activity by an unknown factor.`,
+          a: "One payment channel can cover many requests. The two totals cannot tell us which system handled more purchases.",
         },
         {
           q: "Do x402 and Tempo MPP compete?",
-          a: "They overlap in intent and differ in shape. Per-request settlement suits one-off calls to arbitrary services; channels suit sustained relationships between two parties where opening a channel amortises over many interactions. Which is better depends on the traffic pattern, not on which has the larger counter.",
+          a: "They can serve similar purposes. A service can quote the price for a single request or keep a running balance for a series of requests.",
         },
       ],
     };

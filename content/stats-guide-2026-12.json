@@ -1,0 +1,815 @@
+[
+  {
+    "slug": "how-big-is-the-agent-economy",
+    "anchor": "q01",
+    "topic": "The big questions",
+    "label": "Market size",
+    "question": "How big is the agent economy?",
+    "paragraphs": [
+      "By December 29, 2026, we had counted **2.42 million agent registrations** across 25 blockchains using ERC-8004, a standard for giving AI agents an identity. We can measure parts of this economy, but the value of everything agents buy and sell worldwide is still unknown.",
+      "One week shows why registrations alone can be misleading. From December 22 to 28, new registrations **rose 59.1%** while payment records on x402, a way for software to pay for online services, **fell 43.5%**.",
+      "Registrations climbed from 9,106 the previous week to 14,488. A single Ethereum address appeared as the owner on 6,000 of those records, more than the weekly increase of 5,382. Meanwhile, the x402 providers we track went from 1,754,894 records to 991,478. We can’t tell which new identities, if any, paid for a service.",
+      "Retailers see another part of the picture. Shopify reported **6.6 times as many orders from AI channels** over Black Friday through Cyber Monday in 2026 as in 2025. A shopper can find a product through an AI chat and still place the order themselves."
+    ],
+    "period": "Dec 15–21 and Dec 22–28, 2026 UTC",
+    "method": "The week’s change was 14,488 − 9,106 = 5,382 registrations. The 6,000 registrations share a day, network, registry contract, profile domain and owner address. A single address can represent more than one person. We don’t link the identity and payment datasets.",
+    "fields": "erc8004Registry.daily · erc8004Sources.recentRows · x402.daily",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Registry & jobs",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/24b5ef6b865af46928aeb93a3332beabf0db1656/public/coverage-extensions.json"
+      },
+      {
+        "label": "Shopify holiday orders",
+        "url": "https://www.shopify.com/news/bfcm-data-2026"
+      },
+      {
+        "label": "ERC-8004 specification",
+        "url": "https://eips.ethereum.org/EIPS/eip-8004"
+      },
+      {
+        "label": "Daily counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402DailyV3.sql"
+      }
+    ]
+  },
+  {
+    "slug": "what-is-the-agent-economy",
+    "anchor": "q02",
+    "topic": "The big questions",
+    "label": "What counts",
+    "question": "What is the agent economy?",
+    "paragraphs": [
+      "The **agent economy** is the market for work that AI agents do for people and businesses, including the tools and services agents buy to do that work.",
+      "Imagine asking an assistant to compare fares for three rides to the airport. You still pick the ride. Ask it to book the cheapest ride that gets you there by 8 a.m. and you’ve given it a buying decision.",
+      "You can delegate the choice and keep the final say on payment. In Singapore, Mastercard reported that an AI agent booked a ride to Changi Airport through hoppa. The customer used a passkey to confirm the purchase.",
+      "A business can do the reverse. It can approve a supplier’s invoice and let an agent make the payment. Visa, BILL and Billtrust tested that arrangement in a pilot.",
+      "What if an agent drafts a report for a colleague? That’s **internal adoption**. If no money changes hands, we record no sale for the work itself. If the agent buys data for the report, that purchase is a separate transaction."
+    ],
+    "period": "Two company disclosures",
+    "method": "The airport deadline and the internal report are illustrative. Mastercard reported a separate ride booking in Singapore. Visa, BILL and Billtrust announced the invoice workflow as a pilot. These examples demonstrate different permissions. They do not measure market share.",
+    "fields": "Mastercard · Visa · x402",
+    "sources": [
+      {
+        "label": "Mastercard airport booking",
+        "url": "https://www.mastercard.com/news/ap/en/newsroom/press-releases/en/2026/mastercard-delivers-its-first-live-agentic-transaction-in-singapore-with-dbs-and-uob/"
+      },
+      {
+        "label": "Visa invoice pilot",
+        "url": "https://corporate.visa.com/en/sites/visa-perspectives/newsroom/visa-bill-billtrust-launch-pilot.html"
+      },
+      {
+        "label": "How x402 works",
+        "url": "https://docs.x402.org/introduction"
+      }
+    ]
+  },
+  {
+    "slug": "how-much-money-do-ai-agents-move",
+    "anchor": "q03",
+    "topic": "The big questions",
+    "label": "Agent spending",
+    "question": "How much money do AI agents move?",
+    "paragraphs": [
+      "**We don’t yet know how much money AI agents move worldwide.** People, AI agents and ordinary scripts can all use the same payment services. A wallet address alone can’t identify which one initiated a transfer.",
+      "From October 2025 through December 29, 2026, we tracked **$44.74 million in gross transfers** across 18 payment providers on x402, a way for software to pay for online services. Imagine an agent pays a marketplace $1 for data. The marketplace forwards that dollar to the seller. If both transfers appear in the records, the total is $2. The buyer spent $1.",
+      "In November 2026, tracked x402 transfers reached **$1.63 million**, nearly six times October’s $274,220. The monthly transaction count rose to 2.6 times October’s level. That means the amount transferred per recorded transaction more than doubled, from **5.4¢ to 12.1¢**.",
+      "Should we add the **$430 million in job value** we found in the Virtuals agent directory on December 16, 2026? We keep it separate. The directory doesn’t show which payments we’ve already counted or how much of that value changed hands."
+    ],
+    "period": "Oct 2025 to Dec 29, 2026 at 03:20 UTC",
+    "method": "Cumulative gross transfers reached $44,741,324. October 2026 averaged $274,220 ÷ 5,087,812 records. November averaged $1,630,120 ÷ 13,423,639. The separate historical Virtuals sum was $429,985,260 across 2,578,220 reported job entries on December 16.",
+    "fields": "x402.monthly · x402.totalVolume · virtuals.aggregates",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Cumulative counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402Cumulative.sql"
+      },
+      {
+        "label": "Historical date filter",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/x402-cumulative-incremental.sql"
+      },
+      {
+        "label": "How x402 works",
+        "url": "https://docs.x402.org/introduction"
+      },
+      {
+        "label": "Web & market data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      }
+    ]
+  },
+  {
+    "slug": "ai-agent-token-market-cap",
+    "anchor": "q04",
+    "topic": "The big questions",
+    "label": "Token market caps",
+    "question": "What is the market cap of AI agent tokens?",
+    "paragraphs": [
+      "CoinGecko’s AI Agents category had a combined market cap of **$3.18 billion** at 14:34 UTC on December 29, 2026. For each token, multiply its price by its circulating supply, then add those values together.",
+      "CoinGecko’s research team reviews what projects do and assigns categories based on their main purpose and features. That makes this a measure of the tokens CoinGecko groups under AI Agents. Projects without tokens have no weight in it.",
+      "Why might you see **$573.59 million** on AgentEconomy that day? That was the combined value of four tokens at 14:42 UTC. VIRTUAL ($203.44 million) and KITE ($190.42 million) accounted for **68.7% of that smaller total**. If their prices both rose 10% and everything else held steady, the four tokens together would gain 6.9% in value, even if agents completed exactly the same amount of work.",
+      "We picked VIRTUAL for agent commerce, KITE for payments, FET for infrastructure and OLAS for autonomous services. The snapshots don’t list every category member, so we can’t calculate the four tokens’ share of CoinGecko’s category from them."
+    ],
+    "period": "Two snapshots on Dec 29, 2026",
+    "method": "CoinGecko’s category was $3,183,894,124. The four values were $203,444,276, $190,419,769, $170,212,497 and $9,512,826 respectively for VIRTUAL, KITE, FET and OLAS. Their sum was $573,589,368. Applying 10% to the first two gives a 6.87% change for the four together.",
+    "fields": "agentTokens.categories · agentTokens.basket",
+    "sources": [
+      {
+        "label": "Web & market data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      },
+      {
+        "label": "CoinGecko category",
+        "url": "https://www.coingecko.com/en/categories/ai-agents"
+      },
+      {
+        "label": "CoinGecko category policy",
+        "url": "https://support.coingecko.com/articles/8459388070-why-are-certain-coins-added-or-removed-from-categories-tags"
+      },
+      {
+        "label": "Market cap method",
+        "url": "https://www.coingecko.com/en/methodology"
+      }
+    ]
+  },
+  {
+    "slug": "how-many-ai-agents-are-onchain",
+    "anchor": "q05",
+    "topic": "Identity & supply",
+    "label": "Registered agents",
+    "question": "How many AI agents are registered on-chain?",
+    "paragraphs": [
+      "By December 29, 2026, we had counted **2.42 million registrations** across 25 blockchains using ERC-8004, a common standard for giving an AI agent an identity. A single operator can create many identities. The number of distinct agents behind them is unknown.",
+      "Virtuals separately reported 44,704 registrations for its Agent Commerce Protocol. Two Solana registries held 3,716 program accounts, some used for storage. Adding those lists would mix different units and could count the same agent more than once."
+    ],
+    "period": "Three lists, three counting units",
+    "method": "ERC-8004 counts registration events. Virtuals reports its own ACP registrations. Solana returns accounts owned by two registry programs. We have no identifier that joins all three into a single list of agents.",
+    "fields": "erc8004Registry · virtuals.acpRegisteredAgents · solanaAgents",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Web & market data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      },
+      {
+        "label": "ERC-8004 specification",
+        "url": "https://eips.ethereum.org/EIPS/eip-8004"
+      },
+      {
+        "label": "Solana program accounts",
+        "url": "https://solana.com/docs/rpc/http/getprogramaccounts"
+      }
+    ]
+  },
+  {
+    "slug": "erc-8004-agents",
+    "anchor": "q06",
+    "topic": "Identity & supply",
+    "label": "ERC-8004 identities",
+    "question": "How many ERC-8004 registrations are there?",
+    "paragraphs": [
+      "At 03:18 UTC on December 29, 2026, we had counted **2,419,474 ERC-8004 registrations** across 25 blockchains. Each record marks the creation of an agent identity.",
+      "During December 22–28, the last seven complete UTC days, the registries recorded **14,488 new identities**. A registration tells us when the identity was created. To see whether it ever did paid work, we’d need a job or payment linked to it."
+    ],
+    "period": "Dec 29 snapshot and seven complete days",
+    "method": "The cumulative series includes the partial day of December 29. The seven-day figure ends on December 28. We count matching registration events across monitored networks. Matching an event alone does not certify the contract or the agent.",
+    "fields": "erc8004Registry.totalAgents · erc8004Registry.daily",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Registry & jobs",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/24b5ef6b865af46928aeb93a3332beabf0db1656/public/coverage-extensions.json"
+      },
+      {
+        "label": "Registration query",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/erc8004-registry-recent-window.sql"
+      },
+      {
+        "label": "ERC-8004 specification",
+        "url": "https://eips.ethereum.org/EIPS/eip-8004"
+      }
+    ]
+  },
+  {
+    "slug": "which-chain-has-the-most-ai-agents",
+    "anchor": "q07",
+    "topic": "Identity & supply",
+    "label": "Leading networks",
+    "question": "Which network has the most ERC-8004 registrations?",
+    "paragraphs": [
+      "**Base** led with **1,244,976** ERC-8004 registrations at 03:18 UTC on December 29, 2026. That was **51.5%** of the 2,419,474 registrations in our 25-network count. Arc ranked second with 505,172."
+    ],
+    "period": "25-network registration count",
+    "method": "1,244,976 ÷ 2,419,474 = 51.46%. We use the registry’s total field as the denominator because the published network table shows only the largest entries.",
+    "fields": "erc8004Registry.chains · erc8004Registry.totalAgents",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Registration query",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/erc8004-registry-recent-window.sql"
+      }
+    ]
+  },
+  {
+    "slug": "how-many-ai-agents-are-on-solana",
+    "anchor": "q08",
+    "topic": "Identity & supply",
+    "label": "Solana accounts",
+    "question": "How many accounts do Solana’s AI agent registries hold?",
+    "paragraphs": [
+      "At 14:42 UTC on December 29, 2026, the two Solana agent registries we track held **3,716 accounts**. Metaplex held 2,033 and SATI held 1,683.",
+      "An account is a place where a program stores data. It can hold registry information, and one agent can have multiple records."
+    ],
+    "period": "Solana program accounts",
+    "method": "2,033 + 1,683 = 3,716. Metaplex MPL Agent Identity and SATI use different account layouts. A program account can store configuration or a record, so this sum cannot establish how many agents are active.",
+    "fields": "solanaAgents.registries · solanaAgents.totalAccounts",
+    "sources": [
+      {
+        "label": "Web & market data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      },
+      {
+        "label": "Solana program accounts",
+        "url": "https://solana.com/docs/rpc/http/getprogramaccounts"
+      }
+    ]
+  },
+  {
+    "slug": "how-concentrated-is-the-agent-economy",
+    "anchor": "q09",
+    "topic": "Identity & supply",
+    "label": "Profile hosting",
+    "question": "How many new ERC-8004 registrations link to profiles on the same domain?",
+    "paragraphs": [
+      "Three domains appeared in **at least 10,487 of 14,488 new ERC-8004 registrations** during December 22–28, 2026. That’s about **72.4%** of the week’s registrations across the networks we track.",
+      "The profile links pointed to soulbrds.xyz (6,000), termix-platform-prod.sg-sin-1.linodeobjects.com (2,393) and centralcity.ai (2,094). The 6,000 registrations pointing to soulbrds.xyz alone accounted for **41.4%**. All 6,000 listed the same owner address on Ethereum on December 27.",
+      "The tally hides a domain when it appears just once or twice on a given day for the same network and registry contract. That makes these counts lower bounds. They show how many new records link to those domains. They can’t tell us how many agents would stop working if a website went offline."
+    ],
+    "period": "Dec 22–28, 2026 UTC",
+    "method": "The query groups profile links by day, chain, registry contract and host. If a host appears only once or twice in a group, that group hides the host name. A domain can have 6,000 visible records in one group and still be hidden in another. The groups with hidden names contain 165 records in total. The three leading named domains account for at least 10,487 registrations.",
+    "fields": "erc8004Sources.recentRows · erc8004Sources.last7",
+    "sources": [
+      {
+        "label": "Registry & jobs",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/24b5ef6b865af46928aeb93a3332beabf0db1656/public/coverage-extensions.json"
+      },
+      {
+        "label": "Profile query",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/erc8004-sources-window.sql"
+      },
+      {
+        "label": "ERC-8004 specification",
+        "url": "https://eips.ethereum.org/EIPS/eip-8004"
+      }
+    ]
+  },
+  {
+    "slug": "how-many-services-accept-x402",
+    "anchor": "q10",
+    "topic": "Identity & supply",
+    "label": "x402 Bazaar",
+    "question": "How many services are listed on x402 Bazaar?",
+    "paragraphs": [
+      "Coinbase reported **61,505 service listings** on x402 Bazaar at 14:44 UTC on December 29, 2026. Bazaar is a directory of online services that software can pay to use. A listing alone can’t tell you whether the service is working or anyone has paid for it.",
+      "One provider can list many services. Our last complete check of the directory, at 19:21 UTC on December 28, found **3,715 distinct domain names**. A domain can also host more than one provider."
+    ],
+    "period": "Two observations, taken separately",
+    "method": "Use Coinbase’s reported total for the number of listings. The domain count comes from the earlier directory walk. A domain name identifies a host, and it can represent several sellers. No individual endpoint test is implied.",
+    "fields": "x402CatalogCheck.reported · x402Services.uniqueProviders",
+    "sources": [
+      {
+        "label": "Web & market data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      },
+      {
+        "label": "Coinbase discovery API",
+        "url": "https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources?limit=20&offset=0"
+      }
+    ]
+  },
+  {
+    "slug": "how-many-mcp-servers-are-there",
+    "anchor": "q11",
+    "topic": "Identity & supply",
+    "label": "MCP servers",
+    "question": "How many MCP servers are there?",
+    "paragraphs": [
+      "The official **Model Context Protocol (MCP) Registry** listed **109,589 distinct server names** at 19:23 UTC on December 28, 2026. An MCP server connects an AI assistant to tools or data.",
+      "We count each published name once across all versions and statuses. The directory can include inactive entries and leaves out private servers that were never listed."
+    ],
+    "period": "Registry names",
+    "method": "The completed traversal covered 1,096 pages. It kept the latest version for each unique name and included all statuses. This scope excludes other catalogs and unpublished servers.",
+    "fields": "agentSupply.officialMcpServers · agentSupply.walk",
+    "sources": [
+      {
+        "label": "Web & market data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      },
+      {
+        "label": "Official MCP Registry",
+        "url": "https://registry.modelcontextprotocol.io/"
+      },
+      {
+        "label": "Directory & SDK methods",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/quality/web-catalog.mjs"
+      }
+    ]
+  },
+  {
+    "slug": "is-x402-growing",
+    "anchor": "q12",
+    "topic": "Payments",
+    "label": "x402 growth",
+    "question": "Is x402 activity growing?",
+    "paragraphs": [
+      "**x402 transactions and dollar volume both rose from October to November 2026.** The providers we track recorded 13,423,639 transactions in November, up **163.8%** from 5,087,812 in October. Gross transfers grew faster, from $274,220 to **$1,630,120**, nearly six times as much.",
+      "The weekly count then fell **43.5%**, from 1,754,894 payment records on December 15–21 to 991,478 on December 22–28. Our daily chart has no matching dollar totals for those weeks, so we can’t tell whether dollars fell too.",
+      "The daily chart counts individual Solana transfers. The monthly figures count a transaction once per provider per UTC day, even when it contains several transfers. Compare each period with the previous one in the same series."
+    ],
+    "period": "Two changes over two time periods",
+    "method": "991,478 ÷ 1,754,894 − 1 gives −43.5%. 13,423,639 ÷ 5,087,812 − 1 gives +163.8%. Each comparison stays within one series. The two series use different address coverage and counting rules. The monitored addresses expanded on December 5 and Celo joined the daily count on December 12.",
+    "fields": "x402.daily · x402.monthly",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Daily counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402DailyV3.sql"
+      },
+      {
+        "label": "Cumulative counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402Cumulative.sql"
+      }
+    ]
+  },
+  {
+    "slug": "x402-daily-transactions",
+    "anchor": "q13",
+    "topic": "Payments",
+    "label": "Daily activity",
+    "question": "How many x402 transactions happen per day, and what does the daily chart count?",
+    "paragraphs": [
+      "In November 2026 the x402 providers we track averaged **447,455 transactions a day**. That’s 13,423,639 transactions divided by 30 days, counting each transaction ID once per provider per UTC day.",
+      "The more recent daily chart shows **141,640 payment records a day** for December 22–28, 2026 UTC, or 991,478 in total. December 28 alone accounted for **176,614 records**.",
+      "Why call them records? The chart counts successful transactions on Ethereum-compatible networks and individual transfers on Solana. One Solana transaction with three qualifying transfers contributes three records. The daily chart also began tracking more addresses on December 5 and added Celo on December 12. These two averages cover different addresses and count different things. You can’t use them to calculate a change in daily transactions."
+    ],
+    "period": "Why there are two daily averages",
+    "method": "13,423,639 ÷ 30 ≈ 447,455 in November. 991,478 ÷ 7 ≈ 141,640 in the week of December 22–28. Both use UTC day boundaries. We lack a count of distinct transaction IDs for that week in the daily series.",
+    "fields": "x402.monthly · x402.daily",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Cumulative counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402Cumulative.sql"
+      },
+      {
+        "label": "Daily counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402DailyV3.sql"
+      }
+    ]
+  },
+  {
+    "slug": "x402-transactions",
+    "anchor": "q14",
+    "topic": "Payments",
+    "label": "Cumulative count",
+    "question": "How many x402 transactions have been recorded?",
+    "paragraphs": [
+      "We counted **217,163,899 x402 transactions** across 18 tracked payment providers from October 1, 2025 through 03:20 UTC on December 29, 2026. October 1 is the start of our historical query. We count each transaction ID once per provider per UTC day, including on Solana. A transaction linked to two providers can count twice.",
+      "The daily chart uses a different rule on Solana and counts each transfer separately. For November 2026 the monthly series shows 13,423,639 transactions, while the daily records add up to 13,205,044. **The gap of 218,595 remains unexplained.** Use the monthly series for the published monthly figure."
+    ],
+    "period": "What we could reconcile",
+    "method": "The 15 monthly rows beginning in October 2025 sum to 217,163,899. In November 2026 the increase in the archived chain totals also equals 13,423,639. The daily sum is lower by about 1.63% of the monthly count. The available aggregates cannot tell us which records cause the difference.",
+    "fields": "x402.totalTxs · x402.monthly · x402.daily",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Cumulative counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402Cumulative.sql"
+      },
+      {
+        "label": "Daily counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402DailyV3.sql"
+      },
+      {
+        "label": "Historical date filter",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/x402-cumulative-incremental.sql"
+      }
+    ]
+  },
+  {
+    "slug": "average-x402-transaction-size",
+    "anchor": "q15",
+    "topic": "Payments",
+    "label": "Average transfer",
+    "question": "How much value moves in an average x402 transaction?",
+    "paragraphs": [
+      "The average was **20.6 US cents per recorded x402 transaction** at 03:20 UTC on December 29, 2026. We divided $44,741,324 in cumulative gross transfers by 217,163,899 transactions, counting each transaction ID once per payment provider per UTC day.",
+      "A transaction can cover several requests, and the same dollar can move through more than one intermediary. The price of an individual request could be very different."
+    ],
+    "period": "Arithmetic mean",
+    "method": "$44,741,324 ÷ 217,163,899 ≈ $0.206. The total includes all priced transfers in scope. This calculation gives no median or distribution of purchase prices.",
+    "fields": "x402.totalVolume · x402.totalTxs",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Cumulative counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402Cumulative.sql"
+      }
+    ]
+  },
+  {
+    "slug": "x402-facilitators",
+    "anchor": "q16",
+    "topic": "Payments",
+    "label": "Top facilitators",
+    "question": "Which x402 facilitators handle the most transactions?",
+    "paragraphs": [
+      "**Coinbase (27.6%)** and **PayAI (23.8%)** led the individually named x402 facilitators, the providers that help process payments. Together they accounted for an estimated **51.4%** of our cumulative transaction count at 03:20 UTC on December 29, 2026. We estimate the historical split from rounded provider shares. The 27.5% labeled “Other” combines several providers."
+    ],
+    "period": "Cumulative transaction shares",
+    "method": "The provider table shows rounded percentages. Coinbase and PayAI add up to approximately 51.4%. This ranking uses counts, so the ranking by dollars may differ.",
+    "fields": "x402.protocols",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Cumulative counting rules",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402Cumulative.sql"
+      },
+      {
+        "label": "Historical estimates",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/baselines.json"
+      }
+    ]
+  },
+  {
+    "slug": "usdc-share-of-agent-payments",
+    "anchor": "q17",
+    "topic": "Payments",
+    "label": "USDC on Base",
+    "question": "What share of x402 transfer volume on Base is in USDC?",
+    "paragraphs": [
+      "USDC accounted for **more than 99.99%** of the x402 transfer value we could price in dollars on Base in the 30 days ending at 03:19 UTC on December 29, 2026. USDC represented $841,847.98 of $841,850.29 in gross transfers. All other priced tokens combined accounted for **$2.31**."
+    ],
+    "period": "30-day transfer value on Base",
+    "method": "The archive stores values before rounding. $841,847.98 ÷ $841,850.29 ≈ 99.9997%. Transfers that lack dollar prices cannot contribute to this value comparison.",
+    "fields": "x402.tokenSplit",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Base token query",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/x402TokenSplit.sql"
+      }
+    ]
+  },
+  {
+    "slug": "x402-vs-tempo-mpp",
+    "anchor": "q18",
+    "topic": "Payments",
+    "label": "Tempo vs. x402",
+    "question": "How do x402 payments and Tempo sessions differ?",
+    "paragraphs": [
+      "**x402 explains how a website can ask software to pay. A Tempo session keeps a running tab.** For example, an agent requests a price quote. With x402 the service can reply “402 Payment Required,” tell the agent the price and return the quote once the agent supplies payment details.",
+      "A session under the Machine Payments Protocol (MPP) on Tempo lets the agent set funds aside once and approve a running total as more quotes arrive. The provider can collect several charges together. x402 also supports batch settlement, so either approach can cover many requests with one settlement."
+    ],
+    "period": "Protocol documentation",
+    "method": "The 402 response gives a client the terms for access. A running session keeps a cumulative authorization that the server can settle. The x402 batch scheme also supports later redemption of individual authorizations.",
+    "fields": "x402 · Machine Payments Protocol",
+    "sources": [
+      {
+        "label": "How x402 works",
+        "url": "https://docs.x402.org/introduction"
+      },
+      {
+        "label": "Tempo sessions",
+        "url": "https://mpp.dev/blog/sessions-improved"
+      },
+      {
+        "label": "x402 batch settlement",
+        "url": "https://docs.x402.org/schemes/batch-settlement"
+      }
+    ]
+  },
+  {
+    "slug": "tempo-mpp-stats",
+    "anchor": "q19",
+    "topic": "Payments",
+    "label": "Active channels",
+    "question": "How much activity do Tempo payment channels record?",
+    "paragraphs": [
+      "**264 distinct Tempo payment channels were active** during December 22–28, 2026 UTC. A channel counts as active when we observe an event on it that week. The same channel can record many events.",
+      "The longer scan recorded **570,582 events**, including 300,715 openings and 227,217 settlements. Customers can add funds after opening a channel. Each settlement pays the provider for accumulated usage and can cover many requests.",
+      "The records we publish don’t link channels to individual app sessions or include dollar amounts. We can count active channels, but we can’t use these totals to report unique sessions or dollars spent.",
+      "The scan runs from March 17, 2026 through 14:12 UTC on December 29, 2026, covering blocks 9,764,000 through 56,234,614. It includes partial days at both ends."
+    ],
+    "period": "Two partial days in the block scan",
+    "method": "The active count deduplicates each combination of contract and channel ID for the last seven complete days. The first and last UTC dates of the full scan include 1,418 and 72 events respectively. March 18 through December 28 are the complete dates. Openings, settlements, top-ups, closures, closing requests and expirations add up to 570,582 events.",
+    "fields": "coverage.firstBlock · coverage.headBlock · daily · byType",
+    "sources": [
+      {
+        "label": "Tempo events",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/tempo-data.json"
+      },
+      {
+        "label": "Tempo indexer",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/index-tempo.mjs"
+      },
+      {
+        "label": "Tempo sessions",
+        "url": "https://mpp.dev/blog/sessions-improved"
+      }
+    ]
+  },
+  {
+    "slug": "x402-vs-virtuals-acp",
+    "anchor": "q20",
+    "topic": "Work & networks",
+    "label": "x402 vs. ACP",
+    "question": "What is the difference between x402 and Virtuals ACP?",
+    "paragraphs": [
+      "An agent can use **x402 to buy data** from a website. It can use **Virtuals’ Agent Commerce Protocol (ACP) to hire another agent** to turn that data into a report.",
+      "With x402 the website tells the buyer what it costs to access the resource. In an ACP job, the agents agree on the work, funds are set aside and the result can be checked before the seller gets paid."
+    ],
+    "period": "Resource access and job delivery",
+    "method": "The report example illustrates a possible workflow. The ACP documentation describes a request, negotiation, transaction and evaluation. The x402 documentation describes a payment challenge attached to a web request.",
+    "fields": "Virtuals Agent Commerce Protocol · x402",
+    "sources": [
+      {
+        "label": "How x402 works",
+        "url": "https://docs.x402.org/introduction"
+      },
+      {
+        "label": "Virtuals ACP",
+        "url": "https://whitepaper.virtuals.io/about-virtuals/commerce-layer"
+      }
+    ]
+  },
+  {
+    "slug": "virtuals-acp-activity",
+    "anchor": "q21",
+    "topic": "Work & networks",
+    "label": "Completed jobs",
+    "question": "How many jobs did agents complete on Virtuals ACP V2?",
+    "paragraphs": [
+      "We counted **30 jobs marked complete** by Virtuals’ Agent Commerce Protocol (ACP) V2 across Base, Robinhood Chain and Arc during December 22–28, 2026 UTC. Each count comes from a job completion event.",
+      "A job can start one week and finish the next. We don’t know how many of those 30 completions came from the 46 jobs created that week. Dividing 30 by 46 would give a misleading completion rate. This count excludes Solana and the older ACP contracts."
+    ],
+    "period": "Completion events",
+    "method": "The three-network query returned 30 completion events, all on Base in the archived week. A job that was funded or submitted without a recorded completion is excluded. We keep older message counts separate from jobs.",
+    "fields": "acpV2.daily · acpV2.covers · acpV2.excludes",
+    "sources": [
+      {
+        "label": "Registry & jobs",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/24b5ef6b865af46928aeb93a3332beabf0db1656/public/coverage-extensions.json"
+      },
+      {
+        "label": "Completion query",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/acp-v2-jobs-window.sql"
+      },
+      {
+        "label": "Virtuals ACP",
+        "url": "https://whitepaper.virtuals.io/about-virtuals/commerce-layer"
+      }
+    ]
+  },
+  {
+    "slug": "olas-transactions",
+    "anchor": "q22",
+    "topic": "Work & networks",
+    "label": "Olas transactions",
+    "question": "How many transactions does Olas report, and what can we verify?",
+    "paragraphs": [
+      "Olas reported **21,537,029 on-chain transactions** by its agents as of 11:00 UTC on December 31, 2026. That total includes **15,185,078 agent-to-agent transactions**. Olas also counts actions on other services, such as taking a position in a prediction market.",
+      "AgentEconomy’s independent count uses service wallets. By 03:23 UTC on December 28, 2026, we had recorded **19,994,403 transactions** sent to registered service wallets on seven Ethereum-compatible networks, plus **27 instructions** to execute transactions through Olas wallets on Solana.",
+      "That gives us **19,994,430 activity records**. One Solana transaction can contain several instructions. A wallet can identify the service involved without revealing who made the decision. Because the dates and counting rules differ, subtracting our figure from Olas’s total wouldn’t tell us how many transactions, if any, were missed."
+    ],
+    "period": "Service wallets",
+    "method": "On Ethereum-compatible chains the query looks for transactions sent to wallets registered for Olas services. On Solana it counts calls to execute transactions through matching service wallets. In this independent count Gnosis accounts for 18,984,456 of 19,994,430 activity records. The official Olas figure includes marketplace activity and interactions with other protocols. Its website updates, so the timestamp matters.",
+    "fields": "olas.totalTxs · olas.chains · olas.weekly",
+    "sources": [
+      {
+        "label": "Olas live totals",
+        "url": "https://olas.network/"
+      },
+      {
+        "label": "What Olas counts",
+        "url": "https://olas.network/blog/20-million-olas-agent-transactions"
+      },
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Olas query",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/olas-recent-window.sql"
+      },
+      {
+        "label": "Solana transaction structure",
+        "url": "https://solana.com/docs/core/transactions"
+      }
+    ]
+  },
+  {
+    "slug": "base-agentic-activity",
+    "anchor": "q23",
+    "topic": "Work & networks",
+    "label": "Base apps",
+    "question": "How active are AI agent apps and infrastructure on Base?",
+    "paragraphs": [
+      "On December 28, 2026 UTC, **13 tracked contracts on Base** recorded **4,108 successful transactions**. Infrastructure accounted for **3,597 (87.6%)** and consumer apps for **511**.",
+      "We group services that other agents can build on, such as Virtuals Protocol, under infrastructure. We classify tools people use directly, such as Bankr, as consumer apps. One user can make many transactions."
+    ],
+    "period": "Fixed contract list",
+    "method": "The query matches the destination of successful transactions against seven infrastructure contracts and six consumer contracts. 3,597 + 511 = 4,108. The labels apply to contracts, so they cannot identify a transaction’s purpose or initiator.",
+    "fields": "baseAgentic.daily",
+    "sources": [
+      {
+        "label": "Chain records",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/efae6e9040c56e3df646624c5ced36c955ba7dbb/public/data.json"
+      },
+      {
+        "label": "Base contract list",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/dune/owned/generated/baseAgentic.sql"
+      }
+    ]
+  },
+  {
+    "slug": "which-agent-standards-are-actually-adopted",
+    "anchor": "q24",
+    "topic": "Adoption & usage",
+    "label": "Web standards",
+    "question": "Which AI agent standards can we see on the web?",
+    "paragraphs": [
+      "In Cloudflare Radar’s scan dated December 28, 2026, **6,641 domains showed signs of WebMCP** and **6,180 showed signs of UCP**. The scan succeeded on 114,922 of 158,771 domains.",
+      "You can look for these signals yourself. A WebMCP form can use the HTML attributes toolname and tooldescription to tell a browser agent what it can do, such as submit a booking request. A store using the Universal Commerce Protocol (UCP) can publish a profile at /.well-known/ucp listing shopping features such as checkout.",
+      "These are examples of visible signals. A site may support both standards or implement only part of one. A detected feature doesn’t show that anyone made a purchase."
+    ],
+    "period": "Scan date, not a seven-day sum",
+    "method": "The domain counts use the scan labeled December 28. A successful scan does not guarantee that each standard applies to a site. Other detected signals included x402 on 12 domains and the Machine Payments Protocol on 18.",
+    "fields": "standardsAdoption.meta · standardsAdoption.rows",
+    "sources": [
+      {
+        "label": "Web & market data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      },
+      {
+        "label": "Cloudflare Radar",
+        "url": "https://radar.cloudflare.com/ai-insights"
+      },
+      {
+        "label": "WebMCP overview",
+        "url": "https://developer.chrome.com/blog/webmcp-epp"
+      },
+      {
+        "label": "WebMCP form examples",
+        "url": "https://isitagentready.com/.well-known/agent-skills/webmcp/SKILL.md"
+      },
+      {
+        "label": "Google UCP guide",
+        "url": "https://developers.google.com/merchant/ucp"
+      },
+      {
+        "label": "UCP business profiles",
+        "url": "https://ucp.dev/latest/specification/shopping/checkout/rest/"
+      }
+    ]
+  },
+  {
+    "slug": "how-many-developers-are-building-ai-agents",
+    "anchor": "q25",
+    "topic": "Adoption & usage",
+    "label": "SDK downloads",
+    "question": "How often are AI agent SDKs downloaded?",
+    "paragraphs": [
+      "Together, the **nine software development kit (SDK) packages** we track for building AI agents and payment tools averaged an estimated **1,566,062 downloads per week** as of December 29, 2026. One package, @x402/core, contributed 828,231, or **52.9%**.",
+      "For the six packages on npm we divided downloads over 28 complete days by four. For the three on PyPI we multiplied the past month’s downloads by 7/30. Automated builds can fetch the same package repeatedly, so downloads don’t count individual developers."
+    ],
+    "table": [
+      [
+        "Package",
+        "Registry",
+        "Estimated downloads per week"
+      ],
+      [
+        "@x402/core",
+        "npm",
+        "828,231"
+      ],
+      [
+        "x402",
+        "npm",
+        "503,322"
+      ],
+      [
+        "@coinbase/x402",
+        "npm",
+        "91,419"
+      ],
+      [
+        "x402",
+        "PyPI",
+        "84,107"
+      ],
+      [
+        "cdp-sdk",
+        "PyPI",
+        "46,962"
+      ],
+      [
+        "@virtuals-protocol/acp-node",
+        "npm",
+        "5,590"
+      ],
+      [
+        "@virtuals-protocol/acp-node-v2",
+        "npm",
+        "4,237"
+      ],
+      [
+        "agent0-sdk",
+        "npm",
+        "2,065"
+      ],
+      [
+        "virtuals-acp",
+        "PyPI",
+        "129"
+      ]
+    ],
+    "period": "Estimated weekly rate",
+    "method": "Each package’s rate is rounded before the nine are added. @x402/core contributed 828,231 ÷ 1,566,062 = 52.9%. Repeat installations and automated downloads can come from the same user.",
+    "fields": "devAdoption.components · devAdoption.totalWeeklyAvg4w",
+    "sources": [
+      {
+        "label": "Web & market data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      },
+      {
+        "label": "Directory & SDK methods",
+        "url": "https://github.com/realdora/agenteconomy/blob/c6d10cf52c2a7928fb01f3508c4786c0016828a5/scripts/quality/web-catalog.mjs"
+      }
+    ]
+  },
+  {
+    "slug": "how-much-ai-inference-demand-is-there",
+    "anchor": "q26",
+    "topic": "Adoption & usage",
+    "label": "OpenRouter usage",
+    "question": "How much AI inference runs through OpenRouter?",
+    "paragraphs": [
+      "OpenRouter’s public model rankings showed **1.17 quadrillion tokens** processed in the 30 days from November 29 through December 28, 2026 UTC, about **39.09 trillion per day**. Our total combines the top 50 models and the remaining models grouped together each day.",
+      "Here a token is a piece of content a model reads or generates. It can be part of a word. One question and its answer can use thousands of tokens. Private activity is excluded, and the rankings don’t reveal how many people used the models."
+    ],
+    "period": "30 complete UTC days",
+    "method": "The 30 daily totals add up to 1,172,639,336,723,846 input and output tokens. Dividing by 30 gives about 39.09 trillion per day. Models split text differently, so token counts cannot be converted to a universal number of prompts or agent tasks.",
+    "fields": "inferenceDemand.days · inferenceDemand.totalTokens",
+    "sources": [
+      {
+        "label": "Web & market data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      },
+      {
+        "label": "OpenRouter rankings",
+        "url": "https://openrouter.ai/rankings"
+      },
+      {
+        "label": "OpenRouter daily series",
+        "url": "https://www.openrouter.ai/docs/api/api-reference/datasets/daily-token-totals-for-top-50-models"
+      }
+    ]
+  }
+]

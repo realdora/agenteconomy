@@ -55,7 +55,10 @@ return (
       <main id="overview" className="ae-route-page stat-page">
         <header className="stat-intro">
           <h1>Agent economy <em>stats</em></h1>
-          <p className="stat-answer">Web scans and company reports → <Link href="/agentic-commerce">Agentic commerce</Link></p>
+          <div className="stat-answer stat-entry-links">
+            <Link href="/stats/guide">Read all 26 answers →</Link>
+            <Link href="/agentic-commerce">Agentic commerce →</Link>
+          </div>
         </header>
         <StatsDirectory entries={entries.map(({ doc, computed }) => {
           const first = computed?.rows[0];

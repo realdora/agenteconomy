@@ -35,6 +35,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : path === "/data" ? 0.6 : 0.8,
   }));
 
+  liveRoutes.push({url: BASE + "/stats/guide", lastModified: new Date("2026-12-31"), priority: 0.8});
+
   for (const doc of stats) {
     liveRoutes.push({
       url: `${BASE}/stats/${doc.slug}`,
