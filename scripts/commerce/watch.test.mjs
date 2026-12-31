@@ -73,7 +73,7 @@ test('a change in a watched article body is queued without retaining article tex
 test('sitemaps, RSS and editorial indexes adapt to their own schemas, with no silent truncation',()=>{
   const rows=parseIndex(source('paypal'),'<item><link>https://newsroom.paypal-corp.com/2026-12-14-test</link><title><![CDATA[Agentic commerce]]></title></item>')
   assert.equal(classify(rows[0]),'agent commerce')
-  const entries=parseIndex({...source('mc-services'),min:1},'<loc>https://www.mastercardservices.com/en/resources/webinar/agentic-commerce</loc>')
+  const entries=parseIndex({type:'sitemap',url:'https://www.mastercardservices.com/',path:/^\/en\/resources\//,min:1},'<loc>https://www.mastercardservices.com/en/resources/webinar/agentic-commerce</loc>')
   assert.equal(classify(entries[0]),'agent commerce')
   const adobe={...source('adobe'),min:1}
   const data=[{path:'/news/2026/12/data',title:'Data',description:'AI traffic to US retail sites'}]
@@ -150,4 +150,22 @@ test('CI resumes the weekly schedule on Monday after a manual baseline on Thursd
   assert((await ci(monday.state,9)).skipped)
   assert((await ci(monday.state,14)).skipped)
   assert.equal((await ci(monday.state,15)).state.date,'2026-12-28')
+})
+
+test('Mastercard public research cards stay on the publisher, same-day repair skips healthy sources',async()=>{
+  const mc=source('mc-services')
+  const good='/industry-insights/market-trends/agentic-commerce'
+  const card=url=>'<image-overlay-card url="'+url+'" share-url="/other"><span slot="image-overlay-card--title"><span>Agentic commerce</span></span></image-overlay-card>'
+  const body=card(good)+card(good+'?tracking=1')+card('https://elsewhere.test'+good)+card('/about-us')
+  assert.throws(()=>parseIndex(mc,body),/layout/)
+  const list=[{...mc,min:1},source('shopify')]
+  const a=await scan({},s=>s.id==='shopify'?html():'error',day(4),list,true)
+  const repair=async p=>scan(p,s=>{assert.equal(s.id,mc.id);return body},day(4),list,true,true)
+  const b=await repair(a.state)
+  assert.equal(health(b.state).failed.length,0)
+  assert.equal(b.delta.length,1)
+  assert.equal(b.delta[0].url,new URL(good,mc.url).href)
+  assert.equal(b.delta[0].title,'Agentic commerce')
+  assert((await repair(b.state)).skipped)
+  assert.deepEqual(b.state.sources.shopify,a.state.sources.shopify)
 })
