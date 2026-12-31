@@ -1,6 +1,15 @@
 // Synthetic, fixed-clock inputs. Offline regressions must not inherit a live
 // producer outage, refresh hold, activity change, or expiring review date.
 import {contract,reserve,version,utc,firstDay} from '../../../scripts/quality/tempo-contracts.mjs'
+// Mirror the visible fields of /stats/x402-daily-transactions. Keep the
+// daily figure first, as on Stats. Do not use prose alone as a healthy page.
+export function dailyPageHtml(day,count,unit='payment records') {
+  return `<html><head><link rel="canonical" href="https://agenteconomy.to/stats/x402-daily-transactions"/></head>
+    <body><main id="overview" class="ae-route-page stat-page"><header>
+    <p class="stat-answer">Tracked x402 facilitator addresses recorded ${count} ${unit} on ${day}, the latest complete UTC day, and 986,523 over the seven complete days ending ${day}.</p>
+    </header><div class="stat-snapshot"><div class="stat-lead"><div>Latest complete UTC day</div><strong class="">${count}</strong><small>${day}</small></div></div></main></body></html>`
+}
+
 export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
   const keys = ['x402Cumulative','x402Daily','x402Chains','x402TokenSplit','baseAgentic','virtualsAcp','erc8004Registry','olas']
   const daily = Array.from({length:9}, (_,i) => ({day:new Date(Date.parse(iso.slice(0,10))-(9-i)*864e5).toISOString().slice(0,10),txs:10000}))
@@ -42,5 +51,5 @@ export function healthyFeeds(iso = '2026-10-22T02:00:00Z') {
   return {extensions,canonical,apex:structuredClone(canonical),dashboard:structuredClone(canonical),web,tempo:{...canonical.tempoMpp,updatedAt:iso},
     payaiSupported:{kinds:[{network:'solana',extra:{feePayer:'2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4'}}]},
     coinbaseRegistry:{source:`[Network.BASE]: [{ address: '${address}', tokens: [] }], [Network.SOLANA]: []`},
-    x402Page:{source:`<p>recorded 10000 transactions on ${daily.at(-1).day}, the latest complete UTC day</p>`}}
+    x402Page:{source:dailyPageHtml(daily.at(-1).day,10000)}}
 }

@@ -77,18 +77,59 @@ export function inspectX402Coverage(data, reference, previous = {}, now = Date.n
   return {issues,observations}
 }
 
-// Inspect what visitors actually see, independently of the JSON endpoint.
-// Allow two hours for the hourly ISR and edge caches after a source refresh.
+// Read the rendered Stats fields, never an English sentence, chart or JSON-LD.
+const dailyPage = 'https://agenteconomy.to/stats/x402-daily-transactions'
+function reading(count, day) {
+  count = count?.trim()
+  day = day?.trim()
+  if (!validDay(day) || !/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(count)) return null
+  const txs = Number(count.replaceAll(',', ''))
+  return validCount(txs) ? {day,txs} : null
+}
+function dailyReadings(source) {
+  const html = source.replace(/<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'')
+    .replace(/<!--[\s\S]*?-->/g,'')
+  const canonical = html.match(/<link\b[^>]*\srel=["']canonical["'][^>]*>/i)?.[0]
+  if (canonical?.match(/\shref=["']([^"']+)["']/i)?.[1] !== dailyPage) return null
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]
+  if (!main) return null
+  const leads = [...main.matchAll(/<div\b[^>]*\sclass=["']([^"']*)["'][^>]*>/gi)]
+    .filter(m=>m[1].split(/\s+/).includes('stat-lead'))
+  const answers = [...main.matchAll(/<p\b[^>]*\sclass=["']([^"']*)["'][^>]*>([\s\S]*?)<\/p>/gi)]
+    .filter(m=>m[1].split(/\s+/).includes('stat-answer'))
+  if (leads.length!==1 || answers.length!==1) return null
+  const box = main.slice(leads[0].index, leads[0].index+1200)
+  const row = box.match(/^<div\b[^>]*>\s*<div\b[^>]*>[^<]+<\/div>\s*<strong\b[^>]*>([^<]+)<\/strong>\s*<small\b[^>]*>([^<]+)<\/small>\s*<\/div>/i)
+  const hidden = /\s(?:hidden\b|aria-hidden=["']true["']|style=["'][^"']*(?:display\s*:\s*none|visibility\s*:\s*hidden))/i
+  if (!row || hidden.test(row[0]) || hidden.test(answers[0][0])) return null
+  const lead = reading(row[1],row[2])
+  // Stats puts the daily figure first, before the seven-day total. Read the
+  // first standalone count and ISO day independently, in either order. The
+  // 402 in x402 and digits in a date must never be treated as counts.
+  const text = answers[0][2].replace(/<[^>]+>/g,' ').replace(/&nbsp;/gi,' ')
+  const date = /\b\d{4}-\d{2}-\d{2}\b/g
+  const day = text.match(date)?.[0]
+  const count = text.replace(date,' ').match(/(?:^|[\s(])(\d+(?:,\d+)*)(?=\s|$|[),;.!?](?:\s|$))/)?.[1]
+  const stated = reading(count,day)
+  return {lead,stated}
+}
+
+// Keep the two-hour cache grace after a source refresh.
 export function inspectX402Page(data, page, now=Date.now()) {
   const stamp=Date.parse(data?.meta?.queries?.x402Daily?.executedAt)
   if(!Number.isFinite(stamp) || now-stamp<2*3600000) return []
   const latest=completeX402Days(data,now).at(-1)
   if(!latest) return []
-  if(page?.error || typeof page?.source!=='string') return [{id:'page.x402',detail:`无法检查实际 x402 日指标页面：${page?.error||'响应缺失'}。JSON 更新成功不能证明页面已更新。`}]
-  const text=page.source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')
-  const match=text.match(/recorded ([\d,]+) transactions on (\d{4}-\d{2}-\d{2}), the latest complete UTC day/)
-  if(!match) return [{id:'page.x402',detail:'x402 页面完整日摘要无法识别；请检查展示或页面结构，不能默认为正常。'}]
-  if(match[2]!==latest.day || Number(match[1].replaceAll(',',''))!==latest.txs) return [{id:'page.x402',detail:`x402 页面显示 ${match[2]} 的 ${match[1]} 笔，应为 ${latest.day} 的 ${latest.txs} 笔；已超过两小时缓存宽限。`}]
+  const alert=(signal,detail)=>[{id:'page.x402',signals:[signal],detail:detail+' '+dailyPage}]
+  if(page?.error || typeof page?.source!=='string') return alert('unreadable','无法读取 x402 日指标页面，暂不能核对展示。')
+  const values = dailyReadings(page.source)
+  if(!values) return alert('unreadable','无法定位 x402 日指标页面的主数字和摘要，请检查页面结构。')
+  for(const [section,value] of [['主数字',values.lead],['摘要',values.stated]]){
+    if(value && (value.day!==latest.day || value.txs!==latest.txs)){
+      return alert('mismatch',`x402 页面${section}显示 ${value.day} 的 ${value.txs} 条，应为 ${latest.day} 的 ${latest.txs} 条，已超过两小时缓存宽限。`)
+    }
+  }
+  if(!values.lead || !values.stated) return alert('unreadable','无法核对 x402 页面上的完整日日期和数量，请检查主数字和摘要。')
   return []
 }
 

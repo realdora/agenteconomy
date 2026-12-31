@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { healthyFeeds } from './fixtures/healthy-feeds.mjs'
+import { dailyPageHtml, healthyFeeds } from './fixtures/healthy-feeds.mjs'
 let code=fs.readFileSync(new URL('./worker.mjs',import.meta.url),'utf8')
 code=code.replace("import { DurableObject } from 'cloudflare:workers'",'class DurableObject { constructor(ctx,env){this.ctx=ctx;this.env=env} }')
 for(const name of ['core','mini','dune-receipts','schedule-guard','bazaar-publication'])code=code.replace(`'./${name}.mjs'`,JSON.stringify(new URL(`./${name}.mjs`,import.meta.url).href))
@@ -49,7 +49,7 @@ test('successful jobs with bad data still generate email; repeats dedupe; correc
   if(String(url)==='https://api.resend.com/emails'){sent.push(JSON.parse(options.body));return Response.json({id:'test-mail-'+sent.length})}
   if(String(url)==='https://facilitator.payai.network/supported')return Response.json(fixture.payaiSupported)
   if(String(url).includes('coinbase.ts'))return new Response(registry)
-  if(String(url).includes('/stats/'))return new Response(`<p>recorded ${latest.txs} transactions on ${latest.day}, the latest complete UTC day</p>`)
+  if(String(url).includes('/stats/'))return new Response(dailyPageHtml(latest.day,latest.txs))
   if(String(url).includes('coverage-extensions'))return Response.json(fixture.extensions)
   if(String(url).includes('web-sources')){
    const raw=new URL(url).hostname==='raw.githubusercontent.com'
