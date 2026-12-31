@@ -30,9 +30,14 @@ export function fetchFeed(url: string, revalidate: number = FEED_REVALIDATE_SECO
       .then(({ readFile }) => readFile(process.cwd() + "/public" + pathname, "utf8"))
       .then(body => new Response(body, { headers: { "Content-Type": "application/json" } }));
   }
+  // Dashboard publication invalidates this feed independently. Keep a short
+  // fallback for missed callbacks without reducing unrelated feed lifetimes.
+  const next = url === "https://dashboard.agenteconomy.to/web-sources.json"
+    ? { revalidate: Math.min(revalidate, 300), tags: ["ae-web-sources"] }
+    : { revalidate };
   let timer: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
-    fetch(url, { next: { revalidate } }),
+    fetch(url, { next }),
     new Promise<never>((_, reject) => {
       timer = setTimeout(
         () => reject(new Error(`feed timeout after ${FEED_TIMEOUT_MS}ms: ${url}`)),
