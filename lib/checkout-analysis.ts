@@ -32,7 +32,7 @@ export const comparisonMultiple = screening.comparison / screening.automatic;
 export const minimumComparisonOnly = 100 * (1 - screening.automatic / screening.comparison);
 export const researchSurvey = {
   source: "https://www.envisionhorizons.com/2026-ai-shopping-report/",
-  comparison: "https://www.einpresswire.com/article/944004227/envision-horizons-laura-meyer-named-finalist-for-stevie-award-in-2026-stevie-awards-for-women-in-business",
+  comparison: "https://www.envisionhorizons.com/walmart-sparky-ai-product-discovery/",
   respondents: 1035, earlier: 49, later: 63.1, switched: 79,
 };
 export const tasks = {
@@ -50,5 +50,5 @@ export const execution = {
   bill: "Pilot announced, no completion count",
 };
 export function executionNote(id: string) {
-  return Object.hasOwn(execution, id) ? execution[id as keyof typeof execution] : "No identified agent checkout in the metric";
+  return Object.hasOwn(execution, id) ? execution[id as keyof typeof execution] : "These figures don’t tell us how many orders an agent placed";
 }

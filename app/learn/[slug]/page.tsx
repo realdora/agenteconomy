@@ -34,9 +34,9 @@ export default async function Guide(props:Params){
       <div className={"lab-tile "+g.art}><Print art={g.art}/></div>
     </div>
     <div className="lab-columns">
-      <article className="lab-prose">{g.sections.map(([head,body],i)=><section key={head} id={"part-"+(i+1)}><h2>{head}</h2><p>{body}</p></section>)}
-        {g.id === "agent-transactions" && <p>See <a href="/research/who-checked-out">how we classified seven other announcements</a>, or compare <a href="/stats/x402-transactions">on-chain transfer counts</a>.</p>}
-        {g.id === "agent-adoption" && <p>See <a href="/research/ucp-adoption">how UCP moves a shopping cart from Google to a store</a>.</p>}
+      <article className="lab-prose lab-lesson">{g.sections.map(([head,body],i)=><section key={head} id={"part-"+(i+1)}><h2>{head}</h2>{body.split("\n\n").map((paragraph,j)=><p key={j}>{paragraph}</p>)}</section>)}
+        {g.id === "agent-transactions" && <p>Read <a href="/research/who-checked-out">what seven company announcements reveal about who placed the order</a>.</p>}
+        {g.id === "agent-adoption" && <p><a href="/research/ucp-adoption">Follow a shopping cart from Google to the store.</a></p>}
         <Quiz quiz={g.quiz}/>
         <div className="lab-sources"><h2>Sources &amp; citation</h2>{g.sources.map(r=><a key={r.url} href={r.url}>{r.name} {r.url.startsWith("/")?"→":"↗"}</a>)}
           <blockquote>{citation}</blockquote><CitationButton text={citation}/>

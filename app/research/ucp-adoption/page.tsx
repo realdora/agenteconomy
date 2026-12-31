@@ -15,7 +15,7 @@ import "./study.css";
 export const metadata = pageMetadata(study.path, study.title + " | AgentEconomy", study.finding);
 const url = SITE_URL + study.path;
 const csv = study.path + "/evidence.csv";
-const citation = `AgentEconomy. “${study.title}” December 19, 2026. Revised December 21, 2026. Analysis of Google’s UCP checkout and reporting rules. Appendix based on Cloudflare Radar scans, July 6–December 14, 2026. ${url}`;
+const citation = `AgentEconomy. “${study.title}” December 19, 2026. Revised December 31, 2026. Analysis of Google’s UCP checkout and reporting rules. Appendix based on Cloudflare Radar scans, July 6–December 14, 2026. ${url}`;
 
 export default function UcpStudy() {
   const json = {
@@ -36,12 +36,12 @@ export default function UcpStudy() {
       <nav><a href="/research">← All research</a></nav>
       <div className="ucp-hero">
         <header>
-          <div className="ucp-byline">AgentEconomy · <time dateTime={study.published}>Dec 19, 2026</time> · Revised <time dateTime={study.revised}>Dec 21</time></div>
+          <div className="ucp-byline">AgentEconomy · <time dateTime={study.published}>Dec 19, 2026</time> · Revised <time dateTime={study.revised}>Dec 31</time></div>
           <h1>{study.headline[0]} <em>{study.headline[1]}</em></h1>
           <h2 id="what-is-ucp">What is UCP?</h2>
           <p>{study.definition}</p>
           <p>Suppose a shopper chooses two red T-shirts in Google’s AI Mode. Each costs $25. When they click a link to the store’s website, the page opens with both shirts already in the cart. Google calls this a <a href={study.cart}>cart transfer</a>.</p>
-          <p><strong>Did the shopper spend $50 or leave empty-handed?</strong> Google’s <a href={study.reporting}>UCP report</a> can’t answer that question. It counts the click that opened the store’s website. The store handles checkout, so the answer is in its order records.</p>
+          <p><strong>Did the shopper spend $50 or leave empty-handed?</strong> Google’s <a href={study.reporting}>cart transfer report</a> can’t answer that question. It counts the click that opened the store’s website. The store handles checkout, so the answer is in its order records.</p>
           <a href="#handoff">Compare checkout options ↓</a>
         </header>
         <CartExample />
@@ -50,7 +50,7 @@ export default function UcpStudy() {
         <section className="ucp-body" id="handoff">
           <header><span>Checkout</span><h2>How Google counts a $50 sale</h2></header>
           <div>
-            <p>In the US, <a href={study.shopper}>Google offers two ways to pay</a>. For eligible products from participating stores, shoppers can check out directly on Google. For other stores, they finish their purchase on the store’s website.</p>
+            <p>In the US, <a href={study.shopper}>Google offers two ways to pay</a>. For eligible products from participating stores, shoppers can check out directly on Google. Shoppers can also follow a link to a store’s website to pay. Even within one store, the options can vary by product.</p>
             <p>Assume the shopper buys both shirts for $50 before tax. Here’s <a href={study.reporting}>what the retailer sees in Google’s reports</a> depending on where the shopper pays.</p>
             <table className="ucp-routes">
               <caption className="sr-only">How the retailer and Google record the same $50 purchase at two different checkouts</caption>
@@ -62,7 +62,8 @@ export default function UcpStudy() {
               </tbody>
             </table>
             <p>When shoppers <a href={study.checkout}>check out on Google</a>, Google records both the click on Buy and the completed purchase. For orders placed on the store’s website, “Not tracked” means Google’s report has no purchase data. The store still sold two shirts.</p>
-            <p><strong>Google can report more purchases even when the retailer sells exactly the same number of shirts.</strong> All it takes is for some customers who used to pay on the retailer’s site to start paying on Google. To see whether sales grew, the retailer needs to count orders from both checkouts.</p>
+            <p><strong>Google’s purchase count can rise while the store’s sales stay flat.</strong> Imagine ten customers each buy the same two shirts. Eight pay on Google and two finish on the store’s website. Next week ten customers buy the same shirts, all on Google. Google’s UCP purchase count rises from eight to ten, a 25% increase. The store sells twenty shirts both weeks.</p>
+            <p>To find out whether the store sold more, count paid orders and items across both checkouts. Adding Google’s ten purchases to the store’s ten orders would count the same sales twice.</p>
           </div>
         </section>
 
@@ -80,7 +81,7 @@ export default function UcpStudy() {
           <div>
             <p>Consider a coffee roaster on Shopify that offers a bag of beans for sale on Google. Under <a href={study.shopify}>Shopify’s checkout rules</a>, a customer can buy a single bag on Google. To have the same beans delivered every month, the customer needs to subscribe on the roaster’s website.</p>
             <p>That distinction matters when we count stores that support UCP. <a href={study.eligibility}>Google lets retailers</a> accept carts on their own sites and decide separately which products shoppers can buy on Google.</p>
-            <p>In the last eight weeks of our 24-week study, Cloudflare detected UCP on <a href="#evidence">about {loss.toFixed(0)}% fewer domains per week</a> than in the first eight. A scan can pick up signs of UCP on the roaster’s site. It can’t tell us which purchases qualify for Google checkout or how many bags the roaster sold.</p>
+            <p>The <a href="#scan-appendix">Cloudflare scans we analyzed</a> can detect a sign that the store supports UCP. They cannot tell us whether the subscription qualifies for checkout or how many bags the roaster sold.</p>
           </div>
         </section>
 
@@ -88,17 +89,23 @@ export default function UcpStudy() {
           <header><span>Measuring sales</span><h2>Which items did the shopper actually buy?</h2></header>
           <div>
             <p>Suppose the shopper removes one red shirt on the store’s website and buys the other. The retailer received a $50 cart from Google and made a $25 sale. Using the cart value would double the sales figure. Using only Google’s purchase count would miss the sale entirely.</p>
-            <p>A retailer can measure spending on items shoppers chose in AI Mode by matching carts from Google to paid orders. We’d count each order once and add up only the original items the shopper bought. We’d report items added on the store’s website separately and mark any carts we couldn’t trace as unknown.</p>
+            <p>A store can keep the cart number it creates for Google and link it to the final order number. For each paid order, compare the items and quantities in the original cart with those on the receipt. Count that order once. Record items added at the store separately and deduct refunds when reporting what the store kept.</p>
+            <p>If the link between the cart and the order is missing, mark the outcome as unknown. The customer may have paid on another device. Treating every missing match as an abandoned cart would understate sales whenever that happens.</p>
             <p><strong>The retailer can verify that the shopper selected a shirt in AI Mode and paid $25 for it on the store’s website.</strong> The receipt alone can’t tell us <a href="/research/who-checked-out#limits">whether the shopper would have bought the shirt without AI</a>.</p>
           </div>
         </section>
       </article>
       <section id="evidence">
-        <h2>Sources and evidence</h2>
-        <p>We reviewed Google’s documentation for <a href={study.cart}>cart transfers</a>, <a href={study.checkout}>checkout on Google</a> and <a href={study.reporting}>Merchant Center reports</a>. The two shirts and their prices come from <a href={study.example}>Google’s sample cart</a>. The checkout outcomes are hypothetical. We have no retailer order data to estimate how often shoppers complete a purchase.</p>
+        <h2>Sources and assumptions</h2>
+        <p>We reviewed Google’s documentation for <a href={study.cart}>cart transfers</a>, <a href={study.checkout}>checkout on Google</a> and <a href={study.reporting}>Merchant Center reports</a>. The two shirts and their prices come from <a href={study.example}>Google’s sample cart</a>. The checkout outcomes and the example with ten customers are hypothetical. We have no retailer order data to estimate how often shoppers complete a purchase.</p>
+        <p><a href="#scan-appendix">See the separate analysis of 24 weekly website scans ↓</a></p>
+        <h2>Cite this research</h2>
+        <p>{citation}</p><CitationButton text={citation} />
+        <h2 id="scan-appendix">Appendix · How often did sites show signs of UCP?</h2>
+        <p>We looked at a different question here. How many domain names showed a public sign of UCP in a weekly scan? That can change even when no store changes its checkout. These scans do not tell us how many sales appeared as clicks.</p>
         <details className="ucp-appendix">
-          <summary>What the 20% drop in UCP detections measures</summary>
-          <p>We divided 24 weekly scans into three eight-week periods. Cloudflare detected UCP on an average of {count(opening.ucp)} domains per week in the first period, {count(middle.ucp)} in the second and {count(closing.ucp)} in the third. The final period’s weekly average was {loss.toFixed(1)}% lower than the average for the first eight weeks.</p>
+          <summary>Why fewer detections do not mean 20% of stores dropped UCP</summary>
+          <p>A domain is a site name, such as example.com. One business can use several. We divided 24 weekly scans into three eight-week periods. Cloudflare detected UCP on an average of {count(opening.ucp)} domains per week in the first period, {count(middle.ucp)} in the second and {count(closing.ucp)} in the third. The final period’s weekly average was {loss.toFixed(1)}% lower than the average for the first eight weeks.</p>
           <ScanChart />
           <p>Cloudflare successfully scanned {coverage.toFixed(1)}% more domains per week in the final period than in the first. The average share of those domains showing UCP fell from {pct(opening.rate)} to {pct(closing.rate)}. Each bar represents one week. Each line marks an eight-week average. We weight weeks equally and use unrounded values to calculate changes. The same domain can appear in several weekly scans.</p>
           <p>In {aboveClose} of the first eight weeks, the count exceeded even the highest weekly count in the final period ({count(strongestClose)}). The <a href={study.sample}>sites in the sample</a> can change from week to week. We can’t tell from the totals whether a store removed UCP or simply dropped out of the sample.</p>
@@ -130,8 +137,6 @@ export default function UcpStudy() {
           <p>The rate fell from {pct(last.prior)} on Nov 16 to {pct(last.rate)} on Dec 14. Nov 16 was the highest week in that stretch. Averaging the first four weeks and the last four instead gives a rise from {pct(last.before)} to {pct(last.after)}. The two methods disagreed in {changes} of {windows.length} overlapping comparisons. Try changing the end date below.</p>
           <Compare />
         </details>
-        <h2>Cite this research</h2>
-        <p>{citation}</p><CitationButton text={citation} />
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(json) }} />
     </main>

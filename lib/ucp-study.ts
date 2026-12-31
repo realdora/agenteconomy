@@ -50,10 +50,10 @@ const google = "https://developers.google.com/merchant/ucp";
 export const study = {
   path: "/research/ucp-adoption",
   published: "2026-12-19",
-  revised: "2026-12-21",
+  revised: "2026-12-31",
   headline,
   title: headline.join(" "),
-  definition: "The Universal Commerce Protocol (UCP) is an open standard that lets AI assistants and online stores share information about products, shopping carts and orders.",
+  definition: "The Universal Commerce Protocol (UCP) is an open standard that gives AI assistants and online stores a common way to exchange product details, fill a cart and place an order. Each store chooses which steps it supports.",
   finding: "The Universal Commerce Protocol (UCP) lets shoppers fill a cart on Google and pay on a store’s website. Google’s cart transfer report can’t tell a sale from an abandoned cart.",
   cart: google + "/guides/overview/cart-overview",
   example: google + "/implementation/2026-04-08/cart-api",

@@ -93,3 +93,18 @@
  .checkout figure,.shop-count,.checkout details,.checkout .lab-sources {break-inside:avoid}
  .checkout h2 {break-after:avoid}
 }
+.checkout #method h3 {font-size:clamp(20px,1.8vw,25px);line-height:1.26;letter-spacing:-.03em;font-weight:600;margin:32px 0 0;scroll-margin-top:24px}
+.checkout #method .shop-split {margin-top:24px}
+
+.checkout .shop-switch figcaption {display:flex;align-items:baseline;gap:12px;margin:0 0 16px;font-weight:500;line-height:1}
+.checkout .shop-switch figcaption b {font-weight:560;font-size:clamp(54px,5.5vw,84px);letter-spacing:-.065em}
+.checkout .shop-switch>div {font-size:clamp(17px,1.35vw,20px);line-height:1.45;max-width:35ch}
+.checkout .shop-switch small {border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);padding-top:16px;margin-top:20px}
+.checkout .lab-metric a,.checkout .lab-result button {min-height:44px}
+.checkout .lab-scope {color:var(--muted);max-width:68ch;font-size:17px;line-height:1.55;margin-top:16px}
+.checkout .lab-reported {font-size:17px;line-height:1.55}
+.checkout .lab-reported strong {color:var(--ink);font-weight:600}
+.checkout #method .shop-math {font-size:16px;line-height:1.65;list-style:decimal;padding-left:1.4em}
+.checkout #method .shop-math li {padding-left:4px;margin-top:16px}
+.checkout #method .shop-math li::marker {font-weight:550;color:var(--green)}
+.checkout #method .shop-math b {font-weight:570}
