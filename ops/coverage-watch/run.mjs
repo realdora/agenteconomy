@@ -1,7 +1,7 @@
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {registries} from './scope.mjs'
-import {advance,matrix,seed,targets} from './history.mjs'
+import {advance,checkHistory,matrix,seed,targets} from './history.mjs'
 
 const limit=2*1024*1024
 export async function collect(target,get=fetch){
@@ -14,27 +14,40 @@ export async function collect(target,get=fetch){
     result.http=response.status
     if(response.status!==200||Number(response.headers.get('content-length'))>limit){
       await response.body?.cancel()
-      return result
+      const code=result.http
+      const problem=code===200?'too-large':code>=300&&code<400?'redirect':
+        [401,403].includes(code)?'access-required':[404,410].includes(code)?'path-unavailable':
+        code===429?'rate-limit':code>=500?'upstream-error':'http-error'
+      return {...result,problem}
     }
     const chunks=[]
     let size=0
     for await(const bytes of response.body){
       size+=bytes.length
-      if(size>limit)return result
+      if(size>limit)return {...result,problem:'too-large'}
       chunks.push(bytes)
     }
     const data=JSON.parse(Buffer.concat(chunks).toString('utf8'))
     if(!Array.isArray(data?.kinds)||!data.kinds.length||data.error||
-      data.kinds.some(k=>!k || typeof k.network!=='string'))return result
+      data.kinds.some(k=>!k || typeof k.network!=='string'))return {...result,problem:'invalid-schema'}
     const payers=data.kinds.filter(k=>k.extra?.feePayer!=null).map(k=>[k.network,k.extra.feePayer])
-    return {...result,signers:data.signers??{},payers}
-  }catch{return result}
+    const facilitators=data.kinds.filter(k=>k.extra?.facilitatorAddress!=null)
+      .map(k=>[k.network,k.extra.facilitatorAddress])
+    return {...result,signers:data.signers??{},payers,facilitators}
+  }catch(error){
+    const code=String(error.cause?.code??error.code??'')
+    const problem=error instanceof SyntaxError?'invalid-json':
+      /ENOTFOUND|EAI_AGAIN/.test(code)?'dns':/CERT|TLS|SSL/.test(code)?'tls':
+      /TIMEOUT|ETIMEDOUT/.test(code)||error.name==='TimeoutError'?'timeout':'connection'
+    return {...result,problem}
+  }
 }
 
 export function report(state,tables){
   const rows=matrix(state,tables)
   const observed=rows.filter(r=>r.observed)
-  const candidates=observed.filter(r=>r.scope==='mainnet' &&
+  const declared=observed.filter(r=>r.role==='facilitatorAddress')
+  const candidates=observed.filter(r=>r.scope==='mainnet' && r.role!=='facilitatorAddress' &&
     Object.values(r.membership).some(m=>m.status!=='listed'))
   const status=Object.fromEntries(['observed','partial','no-disclosures','unavailable','invalid']
     .map(v=>[v,state.sources.filter(s=>s.status===v).length]))
@@ -45,6 +58,12 @@ export function report(state,tables){
     '## Endpoint health',
     state.sources.length+' URLs · '+status.observed+' with valid disclosures · '+status.partial+' partial · '+
       status['no-disclosures']+' without addresses · '+status.invalid+' invalid · '+status.unavailable+' unreachable, redirected or denied.',
+    '',
+    ...state.sources.filter(s=>s.problem).map(s=>'- '+s.project+' · '+s.problem+' · '+(s.http||'no HTTP response')),
+    '',
+    '## Other advertised addresses',
+    'A facilitator address alone cannot establish the signer or fee payer. These declarations are excluded from the missing signer count.',
+    ...declared.map(r=>'- '+r.project+' · '+r.network+' · '+r.address.slice(0,10)+'…'),
     '',
     '## Changes since the previous observation',
     state.changes.length+' source records changed, including wildcard and test networks. A missing address needs review.',
@@ -74,8 +93,7 @@ async function main(){
   if(!dir)throw Error('Specify an isolated output directory')
   const tables=registries()
   const prior=priorPath?JSON.parse(readFileSync(priorPath,'utf8')):seed()
-  if(prior.schema!==1 || prior.sources?.length!==targets.length || !Array.isArray(prior.history) ||
-     !prior.history.length)throw Error('Previous artifact incomplete')
+  checkHistory(prior)
   const results=[]
   for(let i=0;i<targets.length;i+=4)results.push(...await Promise.all(targets.slice(i,i+4).map(t=>collect(t))))
   const current=advance(prior,{observed:new Date().toISOString(),endpoints:results})

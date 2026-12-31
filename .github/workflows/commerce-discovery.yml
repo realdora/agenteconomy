@@ -1,5 +1,6 @@
 name: Check agentic commerce announcements
 on:
+  workflow_dispatch:
   schedule:
     # Monday discovery and Tuesday retry. The script skips healthy sources on retry.
     - cron: '27 6 * * 1,2'

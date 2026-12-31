@@ -95,3 +95,16 @@ test('12h completion watch is distinct from 24h official deadline and publicatio
   assert.equal(nextCheck({bazaarClock:c},now+23*H),null)
   assert.equal(nextCheck({bazaarClock:c,bazaarPublication:{recheckAt:iso(2)}},now),now+2*H)
 })
+
+import {inspectRelease} from './check-web-release.mjs'
+test('invalidate only stale website copies after the expected Dashboard release',async()=>{
+  assert.equal(await inspectRelease(base,request()),'current')
+  assert.equal(await inspectRelease(base,request(stats.replace('5,000','4,999'))),'refresh')
+  assert.equal(await inspectRelease(base,request('')),'refresh')
+  const bad=async()=>Response.json({})
+  assert.equal(await inspectRelease(base,bad),'waiting-for-dashboard')
+  assert.equal(await inspectRelease(base,url=>url.endsWith('to/web-sources.json')&&
+    url.startsWith('https://agenteconomy.')?bad():request()(url)),'refresh')
+  await assert.rejects(inspectRelease({},request()))
+  await assert.rejects(inspectRelease(base,async()=>new Response('',{status:500})))
+})

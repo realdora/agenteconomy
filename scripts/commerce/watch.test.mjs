@@ -140,3 +140,14 @@ test('thirty days of quiet six-hourly jobs require five weekly passes and no oth
   assert.equal(reads,5)
   assert.equal(state.queue.length,1)
 })
+
+test('CI resumes the weekly schedule on Monday after a manual baseline on Thursday',async()=>{
+  const ci=(prev,n)=>scan(prev,()=>html(),day(n),[source('shopify')],true)
+  const first=await ci({},4)
+  assert((await ci(first.state,5)).skipped)
+  const monday=await ci(first.state,8)
+  assert.equal(monday.state.date,'2026-12-21')
+  assert((await ci(monday.state,9)).skipped)
+  assert((await ci(monday.state,14)).skipped)
+  assert.equal((await ci(monday.state,15)).state.date,'2026-12-28')
+})

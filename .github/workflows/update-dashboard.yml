@@ -9,12 +9,12 @@ on:
   schedule:
     - cron: '15 3,9,15,21 * * *'
   workflow_dispatch:
-  # Reprint as soon as fresh Dune data lands — GitHub cron is best-effort
-  # (the 03:15 UTC slot was skipped outright on 2026-07-15), so the daily
-  # data commit itself is the reliable trigger. Runs even when the data
-  # workflow fails its SLA gate: data is still committed in that case.
+  # Use the saved main snapshot after either publication, including a
+  # collector that committed before its SLA check failed. A missed cron
+  # must not leave the website behind a successful web-source collection.
   workflow_run:
-    workflows: ["Update Dune Data"]
+    branches: [main]
+    workflows: ["Update Dune Data", "Update Web Sources"]
     types: [completed]
 
 permissions:
@@ -28,6 +28,10 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
+        # A queued job must use the latest committed feeds when it starts.
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -48,6 +52,7 @@ jobs:
       - name: Install Vercel CLI
         run: npm install --prefix "$RUNNER_TEMP/vercel-cli" --no-audit --no-fund --ignore-scripts vercel@50.4.0
       - name: Deploy
+        id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: team_fFSVN6tRoGVgunTP7gDNa5g3
@@ -58,5 +63,37 @@ jobs:
           # repo's package.json (npm run build -> exit 254) instead of shipping
           # the static dist. Pin the CLI major that treats the cwd as a plain
           # static upload — same version the manual deploys used all week.
+          set -euo pipefail
           cd dashboard/dist
           "$RUNNER_TEMP/vercel-cli/node_modules/.bin/vercel" deploy --prod --yes --token="$VERCEL_TOKEN"
+          echo 'published=yes' >> "$GITHUB_OUTPUT"
+
+      # Only stale web sources need invalidation. Do not clear the whole
+      # website or let cache propagation block collection or the next build.
+      - name: Compare live Dashboard and website with this build
+        id: origin
+        if: steps.deploy.outputs.published == 'yes' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node ops/monitor/check-web-release.mjs
+
+      - name: Invalidate only the website web-source cache tag
+        if: steps.origin.outputs.refresh == 'yes'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_fFSVN6tRoGVgunTP7gDNa5g3
+          VERCEL_PROJECT_ID: prj_Tl7iGyxrRvj0GWVtTUJ2Cpkeet0T
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/web-refresh/.vercel"
+          cd "$RUNNER_TEMP/web-refresh"
+          node -e "require('node:fs').writeFileSync('.vercel/project.json',JSON.stringify({orgId:process.env.VERCEL_ORG_ID,projectId:process.env.VERCEL_PROJECT_ID}))"
+          "$RUNNER_TEMP/vercel-cli/node_modules/.bin/vercel" cache invalidate --tag ae-web-sources --yes --token="$VERCEL_TOKEN"
+
+      - name: Warm and verify both public representations
+        if: steps.origin.outputs.refresh == 'yes'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node ops/monitor/check-web-release.mjs --verify

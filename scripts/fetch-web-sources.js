@@ -19,6 +19,7 @@
 
 import { checkedTokenSplit, displayTokenShare } from './dune/x402-contract.mjs'
 import { collectRadar } from './commerce/radar.mjs'
+import { rankings } from './quality/openrouter.mjs'
 import { collectDownloads } from './quality/web-catalog.mjs'
 import { collectBazaar } from './quality/bazaar.mjs'
 import { expectedArchive } from './quality/virtuals-history.mjs'
@@ -230,20 +231,9 @@ async function fetchInferenceDemand(prev) {
   if (isFresh(prev)) { console.log('  inferenceDemand: fresh (<20h), reusing'); return prev }
   if (!OPENROUTER_KEY) throw new Error('OPENROUTER_API_KEY not set (run ~/setup-agenteconomy-keys.sh)')
   const data = await getJson(`${OPENROUTER_DATASETS}/rankings-daily`, { headers: { Authorization: `Bearer ${OPENROUTER_KEY}` } })
-  const rows = Array.isArray(data?.data) ? data.data : Array.isArray(data?.rows) ? data.rows : null
-  if (!rows || rows.length === 0) throw new Error('OpenRouter rankings-daily returned no rows')
-  const perDay = new Map()
-  for (const r of rows) {
-    const day = String(r.date ?? r.day ?? '').slice(0, 10)
-    const raw = r.total_tokens ?? r.tokens ?? r.token_count
-    if (!/^\d+$/.test(String(raw)) || !Number.isSafeInteger(Number(raw)) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) throw Error('Invalid OpenRouter row')
-    const tok = Number(raw)
-    if (day) perDay.set(day, (perDay.get(day) || 0) + tok)
-  }
-  const days = [...perDay.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, tokens]) => ({ date, tokens }))
-  if (days.some((r,i)=>i && Date.parse(r.date)-Date.parse(days[i-1].date)!==864e5)) throw Error('Incomplete OpenRouter series')
-  const totalTokens = days.reduce((s, d) => s + d.tokens, 0)
-  if (totalTokens <= 0) throw new Error('OpenRouter token totals parsed to 0 — response shape changed?')
+  const {days,totalTokens,tailMissing} = rankings(data)
+  if (tailMissing.length && tailMissing.length < days.length)
+    console.warn('::warning::OpenRouter has no other row on '+tailMissing.join(', ')+'. Check long-tail coverage.')
   return {
     asOf: new Date().toISOString(), windowDays: days.length, days, totalTokens,
     attribution: 'Source: OpenRouter (openrouter.ai/rankings)',

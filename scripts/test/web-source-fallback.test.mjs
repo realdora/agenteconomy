@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync,mkdirSync,copyFileSync,writeFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,dirname} from 'node:path'
-import {execFileSync} from 'node:child_process'
+import {spawnSync,execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
@@ -16,7 +16,7 @@ function scratch(t){
   const local=file=>join(dir,file)
   for(const name of ['public/data.json','scripts/fetch-web-sources.js','scripts/dune/x402-contract.mjs',
     'scripts/quality/supply.mjs','scripts/quality/bazaar.mjs','scripts/quality/web-catalog.mjs','scripts/quality/catalog-health.mjs','scripts/quality/registry-walk.mjs',
-    'scripts/quality/virtuals-history.mjs',
+    'scripts/quality/virtuals-history.mjs','scripts/quality/openrouter.mjs','scripts/coverage/lib.mjs',
     ...['radar.mjs','radar-state.mjs','radar-seed.json','watch.mjs','sources.mjs'].map(k=>'scripts/commerce/'+k)]){
     mkdirSync(dirname(local(name)),{recursive:true})
     copyFileSync(join(root,name),local(name))
@@ -28,6 +28,7 @@ function scratch(t){
 test('failed web sections stay dated while an independent mirror refreshes even if discovery is missing or malformed',t=>{
   const {dir,local}=scratch(t)
   const prev=read(join(root,'public/web-sources.json'))
+  prev.inferenceDemand.asOf='2000-01-01T00:00:00Z'
   prev.devAdoption.asOf='2000-01-01T00:00:00Z'
   prev.agentSupply.asOf='2001-01-01T00:00:00Z'
   prev.agentSupply.smitheryAsOf='2000-01-01T00:00:00Z'
@@ -36,7 +37,8 @@ test('failed web sections stay dated while an independent mirror refreshes even 
   prev.x402Services.asOf='2001-01-01T00:00:00Z'
   delete prev.x402CatalogCheck
   const fixture=[
-    'globalThis.fetch=async()=>new Response("",{status:429,headers:{"retry-after":"3600"}})',
+    'const row={date:"2026-12-01",model_permaslug:"model/duplicate",total_tokens:"12"}',
+    'globalThis.fetch=async(url)=>String(url).endsWith("/rankings-daily")?Response.json({data:[row,row]}):new Response("",{status:429,headers:{"retry-after":"3600"}})',
     'globalThis.setTimeout=(fn)=>setImmediate(fn)',
     'await import("./scripts/fetch-web-sources.js")'
   ].join('\n')
@@ -45,12 +47,14 @@ test('failed web sections stay dated while an independent mirror refreshes even 
   for(const sidecar of [null,'{',JSON.stringify(watch)]){
     if(sidecar)writeFileSync(local('ops/commerce-watch.json'),sidecar)
     writeFileSync(local('public/web-sources.json'),JSON.stringify(prev))
-    execFileSync(process.execPath,['offline.mjs'],{cwd:dir,env:{},timeout:12000,stdio:'pipe'})
+    const result=spawnSync(process.execPath,['offline.mjs'],{cwd:dir,env:{OPENROUTER_API_KEY:'mock'},timeout:12000,stdio:'pipe'})
+    assert.equal(result.status,0,result.stderr?.toString())
+    assert.match(result.stderr.toString(),/Duplicate OpenRouter model/)
     const out=read(local('public/web-sources.json'))
     assert.equal(out.x402CatalogCheck.failedScans,1)
     assert.equal(out.x402CatalogCheck.problem,'unavailable')
     assert.equal(out.x402CatalogCheck.missingReports,1)
-    for(const key of ['devAdoption','x402Services']){
+    for(const key of ['devAdoption','x402Services','inferenceDemand']){
       assert(out.staleSections.includes(key))
       assert.deepEqual(out[key],prev[key])
     }

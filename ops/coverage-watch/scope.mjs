@@ -13,6 +13,8 @@ const tests = new Set([97,998,1301,43113,80002,84532,421614,11142220,11155420,11
 const aliases = new Map([
   ['solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp','solana'],
   ['solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1','solana-devnet'],
+  ['abstract','eip155:2741'],['arbitrum','eip155:42161'],['avalanche','eip155:43114'],
+  ['bsc','eip155:56'],['ethereum','eip155:1'],['optimism','eip155:10'],
   ['stellar:pubnet','stellar'],['base','eip155:8453'],['polygon','eip155:137']
 ])
 const nameOf = s => s.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^ultravioleta(dao)?$/,'ultravioleta')

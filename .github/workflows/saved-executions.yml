@@ -1,0 +1,36 @@
+name: Review saved Dune executions
+on:
+  workflow_dispatch:
+  workflow_run:
+    branches: [main]
+    workflows: ["Update Dune Data", "Update Coverage Extensions"]
+    types: [completed]
+permissions:
+  contents: read
+# Never block the data-monitor relay, collector or publisher.
+concurrency:
+  group: saved-execution-review
+  cancel-in-progress: false
+
+jobs:
+  receipts:
+    if: >-
+      github.repository == 'realdora/agenteconomy' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test proof handling without credentials
+        run: node --test ops/audit/saved-executions.test.mjs
+      - name: Compare saved execution receipts and extension summaries
+        env:
+          DATA_MONITOR_URL: ${{ vars.DATA_MONITOR_URL }}
+          MONITOR_TOKEN: ${{ secrets.DATA_MONITOR_TOKEN }}
+        run: node ops/audit/saved-executions.mjs

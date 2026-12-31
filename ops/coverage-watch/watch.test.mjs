@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {normalize,registries,classify,parseRows} from './scope.mjs'
-import {seed,matrix,advance,targets} from './history.mjs'
+import {checkHistory,seed,matrix,advance,targets} from './history.mjs'
 import {mainnet,legacy} from '../../scripts/dune/payai-coverage.mjs'
 import {collect,report} from './run.mjs'
 import {readFileSync} from 'node:fs'
@@ -85,7 +85,7 @@ test('partial EVM list cannot mark other claims removed',()=>{
   assert.equal(h.sources.find(r=>r.project==='payai').status,'partial')
 })
 test('read-only report counts monitored endpoints once per URL',()=>{
-  assert.equal(targets.length,36)
+  assert.equal(targets.length,35)
   const current=tick()
   const r=report(current,tables)
   assert.equal(Object.values(r.status).reduce((a,b)=>a+b),36)
@@ -121,4 +121,27 @@ test('canonical RPC and legacy network names collapse to one fee payer',async()=
   assert.equal(h.sources.find(s=>s.project==='payai').claims,1)
   assert.equal(currentPayer(h).state,'seen')
   assert.equal(h.history.find(s=>s.project==='payai'&&s.role==='signer').state,'held')
+})
+test('migrated roster keeps old evidence, never fetches obsolete links and isolates disclosures',async()=>{
+  checkHistory(initial)
+  assert.throws(()=>checkHistory({...initial,sources:initial.sources.slice(1)}))
+  assert.equal(targets.filter(x=>x.project==='dexter').length,1)
+  assert.equal(targets.find(x=>x.project==='meridian').url,'https://api.mrdn.finance/v1/supported')
+  await assert.rejects(collect({project:'meridian',url:'https://api.mrdn.finance/supported'}),/not allowed/)
+  const entries=await Promise.all(targets.map(t=>collect(t,async()=>t.project==='anyspend'
+    ?Response.json({kinds:['abstract','arbitrum','avalanche','base','bsc','ethereum','optimism','polygon','eip155:8453']
+      .map(network=>({network,extra:{facilitatorAddress:base}}))})
+    :new Response(null,{status:404}))))
+  const current=advance(initial,{observed:'2026-12-29',endpoints:entries})
+  checkHistory(current)
+  assert(current.history.filter(r=>r.project==='dexter').every(r=>r.state==='held'))
+  assert.equal(current.sources.find(r=>r.project==='meridian').problem,'path-unavailable')
+  const r=report(current,tables)
+  assert.equal(r.rows.filter(x=>x.observed&&x.scope==='mainnet'&&x.role==='facilitatorAddress').length,8)
+  assert.equal(r.candidates.length,0)
+})
+test('unavailable sources keep a bounded diagnostic without exposing the response',async()=>{
+  for(const [http,kind] of [[308,'redirect'],[403,'access-required'],[429,'rate-limit'],[503,'upstream-error']])
+    assert.equal((await collect(endpoint,()=>new Response(null,{status:http}))).problem,kind)
+  assert.equal((await collect(endpoint,()=>{throw new Error('test',{cause:{code:'ENOTFOUND'}})})).problem,'dns')
 })
