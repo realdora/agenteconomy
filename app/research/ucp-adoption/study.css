@@ -85,3 +85,6 @@
   .ucp-study .ucp-routes :is(th,td) {padding:10px 5px}
   .ucp-body header span {font-size:12px}
 }
+
+.ucp-study #scan-appendix {margin-top:48px;scroll-margin-top:24px}
+.ucp-compare select,.ucp-compare button,.ucp-study #evidence summary {min-height:44px}

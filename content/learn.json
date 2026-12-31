@@ -3,42 +3,55 @@
     "id": "ai-agent-data",
     "topic": "Essentials",
     "title": "What is AI agent data?",
-    "dek": "Tell registrations, tasks, payments and adoption signals apart.",
+    "dek": "Follow one airport booking through the records it leaves behind.",
     "art": "identity",
     "metric": "agents",
-    "reviewed": "2026-12-14",
+    "reviewed": "2026-12-31",
     "reviewDays": 90,
-    "answer": "AI agent data is evidence of what software agents can do, what they have done and how people use them. A registry entry, a finished job and a payment each describe a different part of that story.",
+    "answer": "AI agent data records the work people give an AI assistant, the steps it takes and the result. An assistant booking a ride to the airport might leave four price quotes, one booking and one payment. Each record answers a different question about the same trip.",
     "sections": [
       [
-        "One assistant, several records",
-        "Imagine a travel assistant that registers an identity, checks four fares and books one ride. The registry might show one registration. The fare service could record four requests. The booking system might count one order. Adding those numbers would give you six events, with no way to tell how many people used the service."
+        "What makes the software an agent?",
+        "Suppose you tell a travel assistant, “Book me a ride to the airport tomorrow. I need to arrive by eight, and I can spend up to $40.”\n\nAn AI agent is software that can work toward a goal by choosing steps and using tools on your behalf. In this example it looks up journey times, checks prices and sends a booking request. You set the limits. If every ride costs more than $40, the agent should stop and ask you what to do."
       ],
       [
-        "Which number answers your question?",
-        "To study supply, look at registered identities and listed services. To study usage, look for completed work over a defined period. To study spending, look for a payment amount and check whether it covers transfers, purchases or fees. Each question needs its own unit."
+        "How does one errand become part of an economy?",
+        "A car company supplies the ride. A mapping company might charge the assistant’s operator a few cents to estimate travel time. You pay for the ride. The operator might pay for the map even if you decide to stay home.\n\nThose exchanges are part of the agent economy. People and businesses delegate work to software, and other businesses supply the information, tools and services it needs. Some agents also hire other agents. Much of the work happens inside ordinary apps."
       ],
       [
-        "Check who recorded it",
-        "A blockchain can show that a transfer occurred. A retailer can report where orders came from. A web scan can find a technical capability. None of these observations alone tells you whether a human approved each purchase. Keep the date, population and collection method beside the figure."
+        "Which records would you look for?",
+        "To find out how often people ask for a ride, look at requests in the travel app. To count paid bookings, start with the car company’s paid orders and count each booking number once. To find the ones an assistant booked, match each number to the request the assistant sent. To count people who actually traveled, you would need trip records and a way to distinguish passengers.\n\nPeople can give their agents public identities by registering them in a directory called the ERC-8004 registry. Suppose a company registers 500 of them. The directory can tell you how many entries appeared. All 500 could appear before the company serves its first passenger."
+      ],
+      [
+        "What can an outsider check?",
+        "A retailer can link some orders to a visit from an AI chat and share a summary. Shopify reported 6.6 times as many orders from AI channels over Black Friday through Cyber Monday 2026 as a year earlier. We can read that comparison, but we cannot inspect the receipts to see who placed each order.\n\nA public blockchain is a shared record anyone can read. If the mapping company takes payment there, an outside researcher can look up a transfer and check the amount and destination. To connect it to your airport trip, someone still needs to match that payment to the request for an estimate of travel time. That is why we name the source, the date and the thing counted beside each figure."
       ]
     ],
     "quiz": {
-      "question": "A registry adds 500 entries. How many people started using agents?",
+      "question": "Your assistant checks four fares, books one car and cancels it before pickup. How many rides did you take through that booking?",
       "choices": [
-        "500 people",
-        "The registry cannot tell us"
+        "Four",
+        "One",
+        "None"
       ],
-      "correct": 1,
-      "reason": "An operator can register multiple identities and a registration can sit unused."
+      "correct": 2,
+      "reason": "The app checked four prices and made one booking. The cancellation left you with no completed ride."
     },
     "sources": [
       {
-        "name": "ERC-8004 identity registry",
+        "name": "Shopify’s 2026 holiday sales report",
+        "url": "https://www.shopify.com/news/bfcm-data-2026"
+      },
+      {
+        "name": "ERC-8004 registration records",
         "url": "https://eips.ethereum.org/EIPS/eip-8004"
       },
       {
-        "name": "AgentEconomy methodology",
+        "name": "Public Ethereum transaction records",
+        "url": "https://ethereum.org/en/developers/docs/transactions/"
+      },
+      {
+        "name": "How AgentEconomy measures activity",
         "url": "/methodology"
       }
     ]
@@ -47,63 +60,76 @@
     "id": "agent-transactions",
     "topic": "Payments",
     "title": "What counts as an agent transaction?",
-    "dek": "Follow a single purchase from request to payment.",
+    "dek": "Match an order to a payment and check who sent it.",
     "art": "loop",
     "metric": "x402",
-    "reviewed": "2026-12-19",
+    "reviewed": "2026-12-31",
     "reviewDays": 30,
-    "answer": "An agent transaction is an exchange a software agent carries out for someone. A store might count an order, a network might count a settlement, and an API might count paid requests. Always ask which record the number represents.",
+    "answer": "When an AI agent acts with your permission, look for one of two results. Did the seller accept an order the agent submitted? Did a payment the agent started go through? In this guide, either counts as an agent transaction. If the agent did both for one purchase, we count that purchase once.",
     "sections": [
       [
-        "One purchase can leave several traces",
-        "Suppose your assistant buys a weather forecast for a trip. It asks for the forecast, reads the price, then sends a signed payment instruction with a second request. That is two requests for one forecast. If the second request succeeds, the seller may have one sale."
+        "Who placed the order? Who started the payment?",
+        "You ask an AI assistant to find a coffee shop. It sends a link. You pick a drink and tap Pay. The bank processes your instruction. You placed the order and started the payment. The assistant helped you find the shop.\n\nNow tell the assistant, “Order my usual coffee if it costs $5 or less.” It checks the price, sends the order and the shop accepts it. The assistant placed the order, even if you have to approve the card charge on your phone.\n\nThe reverse is possible too. You order the coffee yourself and ask the assistant to pay the bill if the price matches. It checks the bill and sends the payment request to your digital wallet. If payment succeeds, the assistant initiated the payment while you placed the order."
       ],
       [
-        "Where duplicates enter the count",
-        "A single blockchain transaction can contain several transfers. Counting transfers answers how many movements of funds took place. Counting distinct transaction identifiers answers how many transactions carried those movements. The gross amount can include fees and funds moving more than once."
+        "What evidence connects the agent to the purchase?",
+        "For an order, match the shop’s confirmation number to the request that placed it. For a payment, match the bill to the instruction that started the charge and the receipt confirming it went through. In either case, check which assistant sent the request and what its user allowed it to do.\n\nFor a card payment, a temporary hold only sets money aside. In this example, count a card payment when the provider confirms the seller has charged the card. This step is called capture. The money may reach the seller’s bank account later.\n\nA receipt alone leaves the assistant’s role unknown. A bank can process your payment or renew a subscription on a fixed schedule without any AI involvement. A later cancellation or refund also changes what the shop kept."
       ],
       [
-        "What the chart lets you say",
-        "AgentEconomy follows known x402 facilitators on supported networks. Its daily series combines EVM activity with Solana transfer records. Test traffic, repeat calls and changes in facilitator coverage can all affect the count. Use it as a measure of tracked activity. A store receipt or order log would be needed to confirm retail purchases."
+        "Why public blockchains help with the accounting",
+        "A public blockchain is a shared record of transactions. Many computers keep copies, so people can check the same entry independently.\n\nImagine a shop says it received $5 in digital tokens. It gives you the network name and a transaction ID. You can enter that ID on a public transaction viewer, check that the transaction succeeded and look for the transfer to the shop’s address. Check the token and amount too. If the shop returned $2 in a separate transfer, the original $5 record would still be there.\n\nAnyone with those details can repeat that check without access to the shop’s bank account. To say the shop kept $3 for this order, you also need to link the refund to it. The public ledger alone does not tell you who decided to buy the coffee."
       ],
       [
-        "A live coffee purchase",
-        "On November 19, 2026, Mastercard and Ant International described an agent buying coffee with permission the customer had granted in advance. That establishes one reported purchase. The announcement gives no share of all coffee orders."
+        "Why can two payment charts count the same activity differently?",
+        "Take x402, a way for programs to pay for online services. Any program can use it, even one that uses no AI. Our x402 charts count payment records. To count purchases made by agents, you still need to know who placed the order or started the payment.\n\nHere, “transaction” is a technical term. It means a set of instructions recorded together on a payment network under one ID. A transfer is one movement of money. Think of one bank statement reference covering two transfers.\n\nSuppose a single transaction on the Solana network contains two transfers through the same provider. Both meet our tracking rules. The daily chart counts the two transfers. The monthly figures count the ID once for that provider on that day. That’s two daily records and one monthly record. Neither tells us who placed an order.\n\nOn Ethereum and similar networks, the daily chart counts successful transactions that meet our rules. We use UTC, the world time standard, to decide which day each record belongs to."
       ],
       [
-        "A controlled business purchase",
-        "The same release describes a Singapore pilot where an agent bought digital services under company spending rules. The two examples share an announcement. Count them separately by setting, and keep the pilot out of consumer order totals."
-      ],
-      [
-        "A test run without a checkout",
-        "On November 5, 2026, Visa reported that models passed 57.2% of its shopping tests. A model could pass by declining an unsuitable purchase. The test stopped before checkout, so its score cannot measure the percentage of payments that succeeded."
+        "What have companies shown in public?",
+        "On November 19, 2026, Mastercard and Ant International described a live coffee purchase an agent made with permission given in advance. The same release described a separate business pilot in Singapore where an agent bought digital services within company rules.\n\nVisa reported a 57.2% pass rate in a shopping test that stopped before checkout. A model could do well at choosing an item without ever paying for it. We keep test results, business pilots and completed consumer purchases separate."
       ]
     ],
     "quiz": {
-      "question": "One order creates two transfers. What is the confirmed order count?",
+      "question": "A shop confirms a paid order. Its only clue about AI is a link from a chat. Who placed the order?",
       "choices": [
-        "One",
-        "Two"
+        "The shopper",
+        "The agent",
+        "We can’t tell yet"
       ],
-      "correct": 0,
-      "reason": "The order is the unit in this example. The two transfers describe how funds moved."
+      "correct": 2,
+      "reason": "The link tells us how someone reached the shop. A record of who submitted that order would answer the question."
     },
     "sources": [
       {
-        "name": "x402 payment flow",
-        "url": "https://docs.x402.org/core-concepts/http-402"
-      },
-      {
-        "name": "Coverage and counting rules",
-        "url": "https://dashboard.agenteconomy.to/x402#counting"
-      },
-      {
-        "name": "Mastercard and Ant International · live purchase and business pilot",
+        "name": "Mastercard and Ant International on the coffee purchase and business pilot",
         "url": "https://www.mastercard.com/hk/en/news-and-trends/press/2026/november/mastercard-and-ant-international-advance-trusted-agentic-commerc.html"
       },
       {
-        "name": "Visa · shopping benchmark design and results",
+        "name": "Visa’s shopping test",
         "url": "https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22936.html"
+      },
+      {
+        "name": "Card payments, from a hold to a completed charge",
+        "url": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method"
+      },
+      {
+        "name": "Ethereum transaction receipts",
+        "url": "https://ethereum.org/en/developers/docs/apis/json-rpc/#eth_gettransactionreceipt"
+      },
+      {
+        "name": "How a token transfer is recorded",
+        "url": "https://eips.ethereum.org/EIPS/eip-20"
+      },
+      {
+        "name": "Solana transactions and instructions",
+        "url": "https://solana.com/docs/core/transactions"
+      },
+      {
+        "name": "Daily x402 counting rules",
+        "url": "/stats/x402-daily-transactions"
+      },
+      {
+        "name": "Monthly and cumulative x402 counts",
+        "url": "/stats/x402-transactions"
       }
     ]
   },
@@ -111,34 +137,38 @@
     "id": "agentic-commerce",
     "topic": "Commerce",
     "title": "What is agentic commerce?",
-    "dek": "See where a shopper hands over a decision to software.",
+    "dek": "Learn which decisions you can hand over, from comparing rides to booking one.",
     "art": "bag",
     "metric": "ucp",
-    "reviewed": "2026-12-14",
+    "reviewed": "2026-12-31",
     "reviewDays": 30,
-    "answer": "Agentic commerce is shopping or purchasing in which software acts on a buyer’s behalf. The buyer can delegate a search, a choice, an order or a payment. Those permissions can stop at different points.",
+    "answer": "Agentic commerce means letting an AI assistant do part of the shopping for you. You give it a goal and decide how far it can go. It might compare airport rides, reserve one after you approve it, or book the cheapest one that meets your rules.",
     "sections": [
       [
-        "Find me a ride",
-        "A traveler asks for a car to the airport under a fixed price. One assistant returns a list of options. A second can book the selected car after the traveler approves it. Both help the shopper, but only the second carries out the booking."
+        "What did you let the assistant decide?",
+        "Suppose you need a car that fits a folded wheelchair. You tell an assistant to check three options under $40 and compare the space in the trunk. It rules out a small car and shows you two suitable rides. You choose one and make the booking yourself.\n\nNow give it one more instruction. “Once I choose, book the ride for me.” The assistant submits your choice and the car company sends a confirmation.\n\nBoth examples count as agentic commerce under our broad definition. Only the second is an agent booking. The comparison also matters to the small-car operator. It lost a chance at the sale in both examples, before you ever visited its booking page."
       ],
       [
-        "Look for the handoff",
-        "In March 2026, Mastercard described an agent completing a live ride booking in Singapore. The company also described how it captured consent and confirmed the payment. Software can carry out the final action while the person retains approval."
+        "Can I still approve the purchase?",
+        "Yes. Choosing the ride, submitting the booking and approving the payment are separate decisions. You can let an assistant book a car and require a prompt on your phone before anyone charges your card.\n\nIn March 2026, Mastercard described an agent booking a ride to Singapore’s Changi Airport. The company explained how the customer gave consent. It is an example of a completed booking with human permission."
       ],
       [
-        "Read the evidence in order",
-        "A merchant can publish checkout capabilities before receiving a single order. A shopper can arrive from an AI chat and complete checkout manually. Ask who selected the item, who placed the order and who approved payment. Leave any unanswered step open."
+        "Does this work for businesses too?",
+        "Imagine a shop running low on printer paper. It lets an assistant reorder the same paper from an approved supplier, up to $100 a month. If the supplier changes the price, the assistant checks the remaining budget before it orders. The shop can let the software place orders while requiring its bookkeeper to approve every invoice.\n\nVisa, BILL and Billtrust announced a pilot for paying invoices after approval. Their agents can initiate payments for invoices a business has already approved. A pilot announcement tells us what the companies are testing. It gives us no count of invoices paid across all their customers."
+      ],
+      [
+        "How often do assistants place bookings?",
+        "A retailer can count how many people arrived from AI chats. To count agent bookings, it also needs to know who submitted each order. To report a share, divide completed agent bookings by all completed bookings for the same stores and dates. If the company can’t tell who submitted some bookings, the confirmed agent share is only a minimum. An increase in visits alone tells us little about that share."
       ]
     ],
     "quiz": {
-      "question": "An order came through an AI referral. Who submitted it?",
+      "question": "You choose a ride and approve the price. Your assistant sends the booking request and the driver accepts it. Who placed the booking?",
       "choices": [
-        "The agent",
-        "We need more evidence"
+        "You did",
+        "The assistant did"
       ],
       "correct": 1,
-      "reason": "The referral tells us how the buyer arrived. It leaves the checkout step open."
+      "reason": "You chose the ride and gave permission. The assistant carried out the booking."
     },
     "sources": [
       {
@@ -146,7 +176,11 @@
         "url": "https://www.mastercard.com/news/ap/en/newsroom/press-releases/en/2026/mastercard-delivers-its-first-live-agentic-transaction-in-singapore-with-dbs-and-uob/"
       },
       {
-        "name": "Our review of seven disclosures",
+        "name": "Visa, BILL and Billtrust’s invoice pilot",
+        "url": "https://corporate.visa.com/en/sites/visa-perspectives/newsroom/visa-bill-billtrust-launch-pilot.html"
+      },
+      {
+        "name": "What seven company announcements can tell us",
         "url": "/research/who-checked-out"
       }
     ]
@@ -155,139 +189,186 @@
     "id": "how-x402-works",
     "topic": "Payments",
     "title": "What is x402 and how does it work?",
-    "dek": "See how an agent pays for one API call in two requests.",
+    "dek": "Follow a two-cent request from price quote to payment.",
     "art": "wave",
     "metric": "x402",
-    "reviewed": "2026-12-14",
+    "reviewed": "2026-12-31",
     "reviewDays": 30,
-    "answer": "x402 is an open payment standard for the web. It lets an API tell software what a request costs and how to pay for it. People and automated clients can both use it.",
+    "answer": "x402 lets one program pay another for one use of a web service. A travel assistant could buy a single traffic report for two cents without asking you to sign up for a monthly plan.",
     "sections": [
       [
-        "The server quotes a price",
-        "Imagine a map service that charges per route. An assistant asks for directions and receives HTTP 402 Payment Required, along with payment terms. The assistant can check the price against the budget its user set."
+        "Why would software need a way to pay?",
+        "Imagine you have a flight to catch. Your assistant can calculate when to leave, but it needs a fresh estimate of the drive to the airport. A map company sells that information through an API, a way for one piece of software to ask another for something.\n\nYou might pay two cents to find out whether there is a traffic jam. You probably wouldn’t want to visit a new website, create an account and enter your card number for every estimate. x402 gives the two programs a common way to handle that small purchase."
       ],
       [
-        "The client decides whether to pay",
-        "If the terms fit, the client can send a signed payment instruction with its next request. The server can use a facilitator to verify the instruction and handle settlement. The service can then return the route."
+        "The map service names a price",
+        "The assistant asks for the driving time. The map service replies with “402 Payment Required.” The number 402 is a message code in HTTP, the language browsers and websites use to talk to each other. x402 adds the payment terms a program can read.\n\nIn our example, the service asks for 0.02 USDC, a digital token designed to track the US dollar. It specifies which payment network to use and where to send the money. So far, no money has moved."
       ],
       [
-        "Reading activity",
-        "A payment record tells us something different from a directory listing. The same endpoint may serve thousands of paid requests or none at all. The x402 dashboard tracks activity linked to known facilitators."
+        "The assistant checks your limit",
+        "Imagine you use a digital wallet, an app that can approve payments. You let the assistant spend up to five cents on this trip. Your wallet can sign a message that authorizes the two-cent charge. The signature shows permission to pay. The map company still has to collect the money. The assistant sends the request again, this time with that signed instruction.\n\nIf the price were eight cents, your rule would stop the purchase. That limit comes from the permissions you set in the app or wallet. Simply turning on x402 does not decide how much the assistant can spend."
+      ],
+      [
+        "How does the map company get paid?",
+        "In a common setup, the map service asks a payment helper, called a facilitator, to check the signed instruction and submit the transfer to the network. The service can also do this itself. After successful payment in this example, the assistant gets the driving time and a payment result. It can tell you when to leave.\n\nThat was one traffic report, two requests and one payment. The first request asked for the report. The second included permission to pay."
+      ],
+      [
+        "Does every report show up on a blockchain?",
+        "Some services collect several authorized charges in one later payment. A public blockchain is a shared record anyone can read. It can show that a transfer went through. The map service’s records show which reports it delivered. For a combined payment you also need the service’s list of charges. Match the report to its charge and then to the payment that covered that group.\n\nOrdinary programs can use the same process. Seeing an x402 payment does not tell you how much of the decision an AI made."
       ]
     ],
     "quiz": {
-      "question": "What does an HTTP 402 response establish?",
+      "question": "The service sends “402 Payment Required” and quotes eight cents. Your assistant has a five-cent limit and stops. What did you spend?",
       "choices": [
-        "The server asked for payment",
-        "Money has settled"
+        "Nothing",
+        "Five cents",
+        "Eight cents"
       ],
       "correct": 0,
-      "reason": "The response asks for payment. The client can still decline."
+      "reason": "The service quoted a price. The assistant stopped before authorizing a payment."
     },
     "sources": [
       {
-        "name": "x402 protocol documentation",
+        "name": "x402 payment messages",
         "url": "https://docs.x402.org/core-concepts/http-402"
       },
       {
-        "name": "Facilitator coverage",
-        "url": "/stats/x402-facilitators"
+        "name": "Who checks a payment?",
+        "url": "https://docs.x402.org/core-concepts/facilitator"
       },
       {
-        "name": "x402 protocol guide and statistics",
-        "url": "/x402"
+        "name": "When charges are collected together",
+        "url": "https://docs.x402.org/schemes/batch-settlement"
+      },
+      {
+        "name": "USDC and the US dollar",
+        "url": "https://www.circle.com/usdc"
+      },
+      {
+        "name": "Our x402 transaction count",
+        "url": "/stats/x402-transactions"
       }
     ]
   },
   {
     "id": "agent-adoption",
     "topic": "Adoption",
-    "title": "How many websites support AI agents?",
-    "dek": "Read a web scan and spot the limits of an adoption claim.",
+    "title": "How many websites show signs of support for AI shopping?",
+    "dek": "What a scan of 114,922 domains can tell us about shopping with AI.",
     "art": "globe",
     "metric": "ucp",
-    "reviewed": "2026-12-14",
+    "reviewed": "2026-12-31",
     "reviewDays": 30,
-    "answer": "One way to measure adoption is to count websites that publicly advertise a capability an agent can use. The answer depends on which sites were checked, which feature was tested and when the scan ran.",
+    "answer": "In a December 28, 2026 scan, Cloudflare detected signs of a shopping standard called UCP on 6,180 of the 114,922 domain names it successfully checked. That’s about 5.4% of that sample. The number of websites worldwide where an AI assistant can complete a purchase is still unknown.",
     "sections": [
       [
-        "Read the merchant’s menu",
-        "A merchant can publish a Universal Commerce Protocol (UCP) profile. It describes features such as checkout and fulfillment. Think of it as a menu of actions a service offers. Opening the menu leaves no evidence of an order."
+        "What does a website tell an assistant?",
+        "UCP stands for Universal Commerce Protocol. It gives a store a way to tell a shopping assistant which tasks it supports, such as putting items into a cart. Think of a sign in a shop window that says “Delivery available.” You still have to ask whether the shop delivers to your address.\n\nA store can publish a file at /.well-known/ucp describing its services. A web scan looks for visible technical signals like these. Reading the sign is a much easier test than placing an order."
       ],
       [
-        "Check the denominator",
-        "A crawler may try to reach more domains than it successfully checks. A signal can also appear alongside several other standards on one domain. You need the relevant tested population to calculate a rate and domain-level data to count unique sites across standards."
+        "Can I buy the same coffee in two ways?",
+        "Take an eligible store that sells coffee through Shopify. You may be able to buy one bag directly in Google’s AI Mode. If you want that same coffee delivered every month, you have to arrange the subscription with the store. Shopify’s checkout on Google currently supports the one-time purchase only.\n\nA scan can pick up UCP on the store’s website in either case. To test whether the purchase works, you’d have to specify the product, the country and how you want to pay."
       ],
       [
-        "A weekly increase needs context",
-        "If the count goes up, check whether the sample changed or a test was revised. A signal can reflect a partial implementation. An actual order would need separate evidence from the retailer or payment network."
+        "Where did the 5.4% come from?",
+        "A domain is the name of a site, such as example.com. One company can use several. Cloudflare tried 158,771 domains and successfully checked 114,922. Dividing the 6,180 detections by the 114,922 successful checks gives 5.38%. For the remaining 43,849 attempts, the scan leaves the answer open.\n\nThis group of domains covers only part of the web. It also leaves out activity inside private apps. We can’t use that 5.4% to estimate how many stores worldwide accept orders from an agent."
+      ],
+      [
+        "Can we add up all the standards?",
+        "The same scan found signs of WebMCP on 6,641 domains. WebMCP lets sites describe actions an assistant can take in a browser, such as filling in a form. A form could be for something as simple as joining a mailing list. Before counting shopping sites, we would need to check which actions each site actually offers. We’d also have to count a domain that supports both standards only once.\n\nIf a later scan finds more sites, check how many domains it reached and whether the test changed. To measure sales, look for completed orders."
       ]
     ],
     "quiz": {
-      "question": "A domain publishes a checkout profile. How many sales can we infer?",
+      "question": "Two scans find 100 and 120 stores with a checkout signal. They successfully checked 1,000 and 2,000 stores. What happened to the share?",
       "choices": [
-        "At least one",
-        "Unknown"
+        "It rose",
+        "It fell",
+        "It stayed the same"
       ],
       "correct": 1,
-      "reason": "A capability can be visible before the first transaction takes place."
+      "reason": "The count rose by 20. The share fell from 10% to 6% because the second scan covered twice as many stores. The scans alone cannot explain why."
     },
     "sources": [
       {
-        "name": "Google’s UCP profiles",
+        "name": "December 28 scan in the archived web data",
+        "url": "https://raw.githubusercontent.com/realdora/agenteconomy/c6d10cf52c2a7928fb01f3508c4786c0016828a5/public/web-sources.json"
+      },
+      {
+        "name": "How Cloudflare scans domains",
+        "url": "https://blog.cloudflare.com/agent-readiness/"
+      },
+      {
+        "name": "Google’s guide to UCP profiles",
         "url": "https://developers.google.com/merchant/ucp/guides/overview/ucp-profile"
       },
       {
-        "name": "Cloudflare Radar",
-        "url": "https://radar.cloudflare.com/ai-insights"
+        "name": "Shopify checkout eligibility",
+        "url": "https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google"
+      },
+      {
+        "name": "WebMCP in the browser",
+        "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp"
       }
     ]
   },
   {
     "id": "service-listings",
     "topic": "Adoption",
-    "title": "How do you count paid API listings?",
-    "dek": "One provider can list many services.",
+    "title": "How do you count listings for paid API services?",
+    "dek": "See why a directory’s listing count and its domain count can tell different stories.",
     "art": "layers",
     "metric": "listings",
-    "reviewed": "2026-12-14",
+    "reviewed": "2026-12-31",
     "reviewDays": 30,
-    "answer": "An x402 service directory lists resources that advertise payment terms. A provider can list many resources. We use the listing total reported by Coinbase. A separate scan counts the domains behind those listings.",
+    "answer": "We use the listing total Coinbase reports for x402 Bazaar, its directory of services that software can pay to use. We check the web addresses separately to count distinct host names. If our copy contains a repeat, the headline still shows Coinbase’s reported total.",
     "sections": [
       [
-        "Why the last page matters",
-        "The December 14, 2026 Bazaar snapshot returned 50,791 rows. One identical listing appeared at the end of one page and the start of the next. We checked the boundary with two page sizes and counted that listing once, leaving 50,790 listings."
+        "What counts as one listing?",
+        "Imagine a weather company offering a current temperature, a five-day forecast and a storm alert. It lists each separately on Bazaar. A program can request any of the three through an API, a way for one program to ask another for information.\n\nSuppose all three have addresses that begin with weather.example. That gives the directory three listings and our check one host, the part of the address that identifies the site. We call these hosts “provider domains” in the statistics.\n\nIf the company uses both api.weather.example and maps.weather.example, we count two hosts. Several sellers can also share one host. To see how concentrated the listings are, count how many each host offers. A host count alone cannot tell us how many businesses are selling services."
       ],
       [
-        "What makes one service distinct?",
-        "A single host might offer a currency quote, a chart and a download at three endpoints. A directory can list all three. Counting the host once answers a different question about how concentrated the supply is."
+        "Why did we once count one fewer listing?",
+        "On December 14, 2026, Coinbase reported 50,791 listings. Our copy of the directory also contained 50,791 rows. One entry appeared at the end of one page and again at the start of the next. The whole entry matched, including the service address. We checked the overlap with two page sizes.\n\nCounting that repeated entry once left 50,790 distinct entries in our copy, across 3,932 hosts. Under today’s rules the headline for that snapshot is 50,791, the number Coinbase reported. We can show that our copy contained a repeat. We can’t tell from that alone whether Coinbase counted anything twice in its own system."
       ],
       [
-        "From listing to usage",
-        "An advertised price is evidence of an offer. To establish demand, look for paid requests over a stated period. Without an identifier connecting a payment to the endpoint, the directory cannot tell you which service earned the money."
+        "Why can the two dates differ?",
+        "We read the published total several times a day. Once a day we try to read the whole directory to count hosts. Listings can move between pages while we read them. If we can’t verify the set, we keep the last reliable host count with its original date. A fresh total can sit beside an older breakdown."
+      ],
+      [
+        "Did anyone pay for the forecast?",
+        "A listing means the service was offered. The weather company could receive a thousand paid requests for the forecast and none for the other two services. The directory would still show three listings.\n\nTo measure sales, we would match completed payments to the specific service and choose a time period. Until then, we can count the offers."
       ]
     ],
     "quiz": {
-      "question": "One host lists four different endpoints. What should the directory show?",
+      "question": "Coinbase reports 800 listings. Our copy has 800 rows, including one repeat. Which number goes into the listing total?",
       "choices": [
-        "One listing",
-        "Four listings"
+        "799",
+        "800",
+        "The number of hosts"
       ],
       "correct": 1,
-      "reason": "Distinct endpoints can belong to a single provider. Host counts and listing counts serve different purposes."
+      "reason": "We publish the 800 Coinbase reports. The separate check has 799 distinct entries. Its host count answers a different question."
     },
     "sources": [
       {
-        "name": "Bazaar counts on December 14, 2026",
+        "name": "Coinbase’s discovery endpoint",
+        "url": "https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources?limit=20&offset=0"
+      },
+      {
+        "name": "How a Bazaar listing works",
+        "url": "https://docs.x402.org/extensions/bazaar"
+      },
+      {
+        "name": "December 14 check, including the repeated entry",
         "url": "/learn/bazaar-2026-12-14.json"
       },
       {
-        "name": "AgentEconomy web sources",
-        "url": "/web-sources.json"
+        "name": "Listing total and dated domain count",
+        "url": "/stats/how-many-services-accept-x402"
       },
       {
-        "name": "How we count services",
-        "url": "/stats/how-many-services-accept-x402"
+        "name": "Latest public directory data",
+        "url": "/web-sources.json"
       }
     ]
   }

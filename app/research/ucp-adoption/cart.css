@@ -22,7 +22,7 @@
 .cart-choice {font-size:clamp(13px,3.3cqi,15px);font-weight:510}
 .cart-choice+.cart-choice {margin-top:8px}
 .cart-choice [role=group] {padding:3px;background:#ccdfd3;border-radius:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:66%}
-.cart-choice button {border-radius:6px;min-height:38px;padding:3px 4px;line-height:1.2;font-size:clamp(12px,3cqi,14px);color:#2c5647;font-weight:525;letter-spacing:-.015em}
+.cart-choice button {border-radius:6px;min-height:44px;padding:3px 4px;line-height:1.2;font-size:clamp(12px,3cqi,14px);color:#2c5647;font-weight:525;letter-spacing:-.015em}
 .cart-choice button:hover {color:#052d21}
 .cart-choice button[aria-pressed=true] {background:#fffefa;color:#005638;box-shadow:0 1px 3px #00392612}
 .cart-choice button:focus-visible {outline:2px solid #006d4b;outline-offset:1px}
@@ -38,7 +38,6 @@
   .cart-item {padding-left:6px;gap:6px;margin:15px 0}
   .cart-choice {gap:6px}
   .cart-choice [role=group] {width:73%}
-  .cart-choice button {min-height:40px}
   .cart-note {min-height:4.2em}
   .cart-reports dl {gap:3%}
   .cart-reports dl>div+div {padding-left:6%}
@@ -46,6 +45,6 @@
 @container(max-width:287px) {
   .cart-demo figcaption {flex-wrap:wrap}
   .cart-demo .cart-item svg {width:42px}
-  .cart-choice button {font-size:11.5px}
+  .cart-choice button {font-size:12px}
   .cart-reports dd {font-size:16px}
 }

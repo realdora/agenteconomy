@@ -119,3 +119,18 @@
 .lab-tabs{flex-wrap:wrap}
 .lab-tabs button{white-space:nowrap}
 @media(max-width:370px){.lab-tabs{justify-content:flex-start;column-gap:13px}}
+
+.lab-lesson section p + p {margin-top:16px}
+.lab-lesson .lab-quiz {margin-top:32px}
+.lab-choices {display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lab .lab-choices button {min-width:44px;min-height:44px;margin:0;padding:10px 16px;line-height:1.45;text-align:left}
+.lab .lab-choices button:focus-visible {outline:2px solid var(--green);outline-offset:3px}
+.lab-lesson .lab-sources a {width:fit-content;padding-block:10px;display:flex;align-items:center;min-height:44px;margin-top:0;line-height:1.5}
+.lab-lesson .lab-sources h2 {margin-bottom:8px}
+
+/* Keep the definition and first example together on small screens. */
+@media(max-width:760px){
+  .lab-lesson + .lab-metric {grid-row:auto}
+  .lab-lesson + .lab-metric a,.lab-trail a,.lab-result button,.lab-tabs button,.lab-empty button {min-height:44px;min-width:44px}
+  .lab-trail a,.lab-lesson + .lab-metric a {display:flex;align-items:center}
+}
