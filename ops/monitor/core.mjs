@@ -512,7 +512,13 @@ export function reconcileNotices(state, issues, now, priorIssues=state.issues) {
     if (!current) continue
     // Older catalog notices acknowledged a delay without an integrity code.
     // Never mark a newly observed critical condition as already sent.
-    const known = state.notifiedSignals?.[id] ?? (id==='web.x402Services'?['delay']:current)
+    // A pre-upgrade page-read alert must not suppress a new, real mismatch.
+    let known = state.notifiedSignals?.[id]
+    if (!known && id==='page.x402') {
+      const previous = priorIssues?.find(i=>i.id===id)
+      known = [previous?.detail?.startsWith('x402 页面显示 ') ? 'mismatch' : 'unreadable']
+    }
+    known ??= id==='web.x402Services' ? ['delay'] : current
     signals[id] = current.filter(s=>known.includes(s))
   }
   state.notifiedSignals = signals

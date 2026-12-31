@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { healthyFeeds } from './fixtures/healthy-feeds.mjs'
+import { dailyPageHtml, healthyFeeds } from './fixtures/healthy-feeds.mjs'
 import { currentCoinbaseBaseAddresses, inspectX402Coverage, inspectX402Page } from './coverage.mjs'
 import { assertX402Contract } from '../../scripts/dune/x402-contract.mjs'
 const a='0x'+'a'.repeat(40), b='0x'+'b'.repeat(40)
@@ -78,10 +78,10 @@ test('other facilitator coverage cannot be treated as reviewed forever',()=>{
  assert.ok(result.issues.some(i=>i.id==='registry.reviewDue'))
 })
 test('page verification catches stale display even when JSON is correct, with a two hour grace',()=>{
- const stale={source:'<p>recorded 26 transactions on 2026-10-22, the latest complete UTC day</p>'}
+ const stale={source:dailyPageHtml('2026-10-22',26)}
  assert.equal(inspectX402Page(data,stale,now)[0].id,'page.x402')
  assert.deepEqual(inspectX402Page(data,stale,Date.parse('2026-10-22T03:00:00Z')),[])
- assert.deepEqual(inspectX402Page(data,{source:'<p>recorded 10 transactions on 2026-10-21, the latest complete UTC day</p>'},now),[])
+ assert.deepEqual(inspectX402Page(data,{source:dailyPageHtml('2026-10-21',10,'transactions')},now),[])
  assert.equal(inspectX402Page(data,{source:'new unrecognized layout'},now)[0].id,'page.x402')
 })
 
