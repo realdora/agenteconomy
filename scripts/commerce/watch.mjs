@@ -56,11 +56,11 @@ function evaluate(source, body, previous, date) {
   return {state:{lastSuccess:date,listed:entries.length,items},changes}
 }
 
-export async function scan(previous={},read=readSource,now=Date.now(),list=sources,calendarWeek=false) {
+export async function scan(previous={},read=readSource,now=Date.now(),list=sources,calendarWeek=false,manualRetry=false) {
   const date=new Date(now).toISOString().slice(0,10)
   // The weekly schedule has a separate retry slot. Only a full
   // scan advances the weekly clock. Retry failed sources once on a later
-  // UTC date without rereading healthy pages or delaying next week's run.
+  // UTC date or manually after a repair. Healthy pages are skipped.
   const dayCount=previous.date==null ? 7 : (Date.parse(date)-Date.parse(previous.date))/864e5
   if(!Number.isInteger(dayCount)||dayCount<0 || previous.retriedOn>date)
     throw Error('Invalid discovery date or clock moved backwards')
@@ -68,7 +68,7 @@ export async function scan(previous={},read=readSource,now=Date.now(),list=sourc
   // Resume on the next UTC Monday. Tuesday retries only the missed reads.
   const sinceMonday=(new Date(now).getUTCDay()+6)%7
   const full=dayCount>=7 || (calendarWeek && dayCount>sinceMonday)
-  const due=full ? list : (dayCount>0 && !previous.retriedOn
+  const due=full ? list : ((dayCount>0 || manualRetry) && !previous.retriedOn
     ? list.filter(s=>previous.sources?.[s.id]?.error) : [])
   if(!due.length)return {state:previous,delta:[],skipped:true}
   const state=full
@@ -112,7 +112,7 @@ export function summary(state,delta) {
     (status.total-status.failed.length)+'/'+status.total+' sources healthy. '+delta.length+' review items. No automatic publication.',
     ...status.failed.map(s=>'- '+s.id+' · '+s.reason+' · failed checks: '+s.failures),
     ...delta.map(c=>'- '+c.source+' · '+c.kind+' · '+c.reason+' · '+c.id),
-    'Review queue in ops/commerce-watch.json. Mastercard Services and Ant International provide partial coverage.'].join('\n')+'\n'
+    'Review queue in ops/commerce-watch.json. Mastercard Business Intelligence covers featured research. Ant International coverage is partial.'].join('\n')+'\n'
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
@@ -120,7 +120,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   if(ci && (process.env.GITHUB_ACTIONS!=='true'||process.env.GITHUB_REF!=='refs/heads/main'))throw Error('Requires trusted main workflow')
   const path=resolve(ci?'ops/commerce-watch.json':'.commerce-local.json')
   const initial=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):{}
-  const {state,delta,skipped}=await scan(initial,readSource,Date.now(),sources,ci)
+  const {state,delta,skipped}=await scan(initial,readSource,Date.now(),sources,ci,ci && process.env.GITHUB_EVENT_NAME==='workflow_dispatch')
   if(!skipped)save(path,state)
   if(ci && !skipped && process.env.GITHUB_STEP_SUMMARY)
     appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary(state,delta))

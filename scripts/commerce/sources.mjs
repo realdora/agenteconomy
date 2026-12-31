@@ -1,5 +1,5 @@
 // Static allowlist. Discovered article URLs are never fetched automatically.
-// MasterCard Services covers research/events only. Ant International does not
+// Mastercard Business Intelligence covers featured articles only. Ant International does not
 // cover domestic Alipay. Do not equate either feed with all company releases.
 export const sources = [
   {id:'visa', name:'Visa press releases', url:'https://usa.visa.com/about-visa/newsroom/press-releases-listing.html', type:'html', path:/^\/about-visa\/newsroom\/press-releases\.release[iI]d\.\d+\.html$/, min:5},
@@ -9,7 +9,7 @@ export const sources = [
   {id:'stripe', name:'Stripe Newsroom', url:'https://stripe.com/newsroom/news', type:'html', path:/^\/(?:[a-z-]+\/)?newsroom\/news\/[a-z\d-]+$/, min:3},
   {id:'stripe-blog', name:'Stripe Blog', url:'https://stripe.com/blog/feed.rss', type:'rss', path:/^\/blog\/[a-z\d-]+$/, min:1},
   {id:'ant', name:'Ant International', url:'https://www.ant-intl.com/en/news/', type:'html', path:/^\/en\/news\/detail\/[a-z\d-]+\/?$/, min:2},
-  {id:'mc-services', name:'Mastercard Services', url:'https://www.mastercardservices.com/sitemap.xml', type:'sitemap', path:/^\/en\/resources\/(?:events?|webinars?|economics-institute|expertise)\//, min:5},
+  {id:'mc-services', name:'Mastercard Business Intelligence', url:'https://mbi.mastercardservices.com/', type:'html', path:/^\/(?:consumer-research|industry-insights|innovation-enablement|economic-insights|marketing-engagement|performance-optimization|cyber-risk)\/[a-z\d-]+\/[a-z\d-]+\/?$/, min:5},
   // Revision watch for five of the seven sources in the local editorial sample.
   {id:'visa-ready', name:'Visa Agentic Ready', url:'https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22986.html', type:'article', topic:/agentic ready/i},
   {id:'visa-bill', name:'Visa B2B pilot', url:'https://corporate.visa.com/en/sites/visa-perspectives/newsroom/visa-bill-billtrust-launch-pilot.html', type:'article', topic:/billtrust/i},
@@ -49,7 +49,13 @@ export function parseIndex(source,body) {
     for(const row of data)add(row.path,row.title,row.description)
   } else if(source.type==='html') {
     const html=body.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
-    for(const [,url,label] of html.matchAll(/<a\b[^>]*?\shref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi))add(url,label)
+    if(source.id==='mc-services'){
+      for(const [,attrs,body] of html.matchAll(/<image-overlay-card\b([^>]*)>([\s\S]*?)<\/image-overlay-card>/gi)){
+        const url=attrs.match(/\surl=["']([^"']+)["']/i)?.[1]
+        const title=body.match(/<span\s+slot=["']image-overlay-card--title["']\s*>([\s\S]*?)<\/span>/i)?.[1]
+        if(title)add(url,title)
+      }
+    } else for(const [,url,label] of html.matchAll(/<a\b[^>]*?\shref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi))add(url,label)
   } else if(source.type==='sitemap') {
     for(const [,url] of body.matchAll(/<loc>([^<]+)<\/loc>/gi))add(url)
   } else if(source.type==='rss') {
