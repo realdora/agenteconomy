@@ -46,6 +46,15 @@ jobs:
         with:
           paths: public/web-sources.json
           message: "chore: update web sources"
-        # No deploy hook: the dashboard is rebuilt on schedule by
-        # update-dashboard.yml and the apex site proxies web-sources.json at
-        # request time. The old hook targeted a now-deleted project.
+        # The trusted Dashboard workflow runs on completion. No deploy
+        # credentials, paid queries or redeploy hooks in this collector.
+
+      - name: Compare saved Virtuals JOB and ACP completion counts
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          echo '### Virtuals JOB and ACP completions' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          node ops/audit/virtuals-check.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
