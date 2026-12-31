@@ -8,11 +8,11 @@ function MainNav(){
   const path = usePathname();
   const active = (href: string) => path === href ? "page" : path.startsWith(href + "/") ? "location" : undefined;
   return (<nav aria-label="Main">
-      <a href="/#sources" aria-current={active("/#sources")}>Sources</a>
-      <a href="/stats" aria-current={active("/stats")}>Stats</a>
       <a href="/research" aria-current={active("/research")}>Research</a>
-      <a href="/learn" aria-current={active("/learn")}>Learn</a>
+      <a href="/agentic-commerce" aria-current={active("/agentic-commerce")}>Commerce</a>
       <a href="/reports" aria-current={active("/reports")}>Reports</a>
+      <a href="/stats" aria-current={active("/stats")}>Stats</a>
+      <a href="/learn" aria-current={active("/learn")}>Learn</a>
       <a href="/data" aria-current={active("/data")}>Data API</a>
       <a href="/about" aria-current={active("/about")}>About</a>
       <button type="button" data-updates aria-expanded="false" aria-controls="whats-new">What’s new</button>
