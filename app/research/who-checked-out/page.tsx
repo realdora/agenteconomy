@@ -1,6 +1,7 @@
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { CitationButton } from "@/components/CitationButton";
+import { ReportNotify } from "@/components/ReportNotify";
 import Study from "@/components/learn/Study";
 import { research as s, quote, stamp } from "@/lib/learn";
 import { safeJsonLd, SITE_URL, pageMetadata } from "@/lib/seo";
@@ -226,6 +227,7 @@ export default function Article() {
         <a href={usage+"#checkout"}>Reuse terms →</a>
       </aside>
     </div>
+    <ReportNotify kind="research" />
     <div className="lab-trail"><a href="/research">← All research</a><a href="/learn/agentic-commerce">What is agentic commerce? →</a></div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(json)}}/>
   </main><FooterSection/></>;

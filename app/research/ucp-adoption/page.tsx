@@ -1,6 +1,7 @@
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { CitationButton } from "@/components/CitationButton";
+import { ReportNotify } from "@/components/ReportNotify";
 import { pageMetadata, SITE_URL, safeJsonLd } from "@/lib/seo";
 import {
   scans, study, changes, windows, last, day, pct, delta, count, opening, middle, closing,
@@ -138,6 +139,7 @@ export default function UcpStudy() {
           <Compare />
         </details>
       </section>
+      <ReportNotify kind="research" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(json) }} />
     </main>
     <FooterSection />

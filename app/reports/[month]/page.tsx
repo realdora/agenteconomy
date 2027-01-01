@@ -11,7 +11,8 @@ import { notFound } from "next/navigation";
 import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
-import { asOfLabel, buildMonthlyReport, isClosedMonth, isValidYm, monthName } from "@/lib/report-data";
+import { ReportNotify } from "@/components/ReportNotify";
+import { asOfLabel, buildMonthlyReport, isClosedMonth, isValidYm, monthName, nextMonthYm } from "@/lib/report-data";
 import { safeJsonLd } from "@/lib/seo";
 import { latestEdition, bundledReports, getReportCatalog, reportMonths } from "@/lib/report-catalog";
 import { getCoverage } from "@/lib/coverage-feed";
@@ -194,6 +195,7 @@ export default async function MonthlyReportPage({ params }: ReportPageProps) {
               </details>
             </div>
           </section>
+          <ReportNotify nextMonth={months[0] ? monthName(nextMonthYm(months[0])) : undefined} />
         </article>
         <nav className="siblings" aria-label="Report editions by month">
           {older && <Link rel="prev" href={`/reports/${older}`}><ArrowRightIcon /> {monthName(older)}</Link>}

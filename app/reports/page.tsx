@@ -6,7 +6,8 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@/components/icons/ArrowRightIcon";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { HeaderSection } from "@/components/landing/HeaderSection";
-import { buildMonthlyReport, isClosedMonth } from "@/lib/report-data";
+import { ReportNotify } from "@/components/ReportNotify";
+import { buildMonthlyReport, isClosedMonth, monthName, nextMonthYm } from "@/lib/report-data";
 import { getReportCatalog, reportMonths } from "@/lib/report-catalog";
 
 const SITE = "https://agenteconomy.to";
@@ -86,6 +87,7 @@ export default async function ReportsIndex() {
             </div>
           </div>
         </aside>
+        <ReportNotify nextMonth={latest ? monthName(nextMonthYm(latest.ym)) : undefined} />
       </main>
       <FooterSection />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageJsonLd("CollectionPage", "/reports", metadata, list) }} />

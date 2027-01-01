@@ -1,0 +1,195 @@
+.ae-notify {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 32px;
+  align-items: start;
+  padding-top: 40px;
+  margin-top: 52px;
+  border-top: 1px solid #b8bdb2;
+}
+.ae-notify-kicker {
+  font: 500 12px/1.5 var(--font-geist-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: .075em;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+.ae-notify h2 {
+  font-size: clamp(26px, 2.4vw, 35px);
+  font-weight: 555;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ae-notify h2 em {
+  font: italic 400 1.12em/.95 Denton, var(--font-denton), Georgia, serif;
+  color: var(--green);
+  letter-spacing: -.045em;
+  padding-right: .07em;
+}
+.ae-notify-body p {
+  color: var(--muted);
+  font-size: clamp(15px, 1.22vw, 17px);
+  line-height: 1.55;
+  max-width: 58ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+.ae-notify-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  max-width: 490px;
+}
+.ae-notify-form input[type="email"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #b1b8aa;
+  border-radius: 7px;
+  background: var(--surface, #fff);
+  color: var(--ink);
+  font: 15px/1.4 var(--font-geist-sans), sans-serif;
+}
+.ae-notify-form input[type="email"]::placeholder {
+  color: #777d72;
+}
+.ae-notify-form input[type="email"]:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+  border-color: var(--green);
+}
+.ae-notify .ae-notify-form button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 118px;
+  padding: 0 20px;
+  border-radius: 7px;
+  background: var(--green);
+  color: #fff;
+  font: 540 14px/1 var(--font-geist-sans), sans-serif;
+  cursor: pointer;
+  transition: background-color .16s, transform .13s;
+}
+.ae-notify .ae-notify-form button:hover {
+  color: #fff;
+}
+.ae-notify .ae-notify-form button:hover:not(:disabled) {
+  background: #005037;
+  color: #fff;
+}
+.ae-notify .ae-notify-form button:disabled {
+  opacity: .68;
+  cursor: default;
+}
+.ae-notify-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px !important;
+  padding: 11px 15px;
+  border-radius: 8px;
+  background: #e1f1e9;
+  color: #005435 !important;
+  font-weight: 520;
+  font-size: 15px !important;
+}
+.ae-notify-error {
+  margin-top: 10px !important;
+  color: #b13924 !important;
+  font-size: 14px !important;
+}
+.ae-notify-error a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ae-notify-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ae-notify-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--green);
+  font-weight: 530;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #9bb19f;
+}
+.ae-notify-meta a:hover {
+  text-decoration-color: currentColor;
+}
+.research-index .ae-notify {
+  margin-top: 0;
+  border-top: 0;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  .ae-notify {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding-top: 28px;
+    margin-top: 38px;
+  }
+  .research-index .ae-notify {
+    margin-top: 0;
+    padding-bottom: 26px;
+  }
+  .ae-notify-form input[type="email"] {
+    font-size: 16px; /* Prevents iOS Safari zoom on input focus */
+  }
+  .ae-notify-form button {
+    width: 100%;
+  }
+}
+
+@media screen {
+  html[data-theme=dark] .ae-notify {
+    border-color: var(--stroke, #4e685b);
+  }
+  html[data-theme=dark] .research-index .ae-notify {
+    border-color: var(--line);
+  }
+  html[data-theme=dark] .ae-notify-form input[type="email"] {
+    background: var(--surface);
+    border-color: var(--stroke, #4e685b);
+    color: var(--ink);
+  }
+  html[data-theme=dark] .ae-notify-form input[type="email"]::placeholder {
+    color: var(--muted);
+  }
+  html[data-theme=dark] .ae-notify .ae-notify-form button,
+  html[data-theme=dark] .ae-notify .ae-notify-form button:hover {
+    background: var(--green);
+    color: #08261c;
+  }
+  html[data-theme=dark] .ae-notify .ae-notify-form button:hover:not(:disabled) {
+    background: #96f0ce;
+    color: #08261c;
+  }
+  html[data-theme=dark] .ae-notify-done {
+    background: var(--inset, #1b342a);
+    color: var(--green) !important;
+  }
+  html[data-theme=dark] .ae-notify-error {
+    color: #ff998b !important;
+  }
+}
+
+@media print {
+  .ae-notify {
+    display: none !important;
+  }
+}

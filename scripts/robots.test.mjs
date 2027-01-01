@@ -20,7 +20,7 @@ function excluded(path) {
 }
 
 test("bare and parameterized service URLs stay out of web crawls", () => {
-  for (const path of ["/api/mcp", "/api/message", "/api/sse", "/api/sources"]) {
+  for (const path of ["/api/mcp", "/api/message", "/api/sse", "/api/sources", "/api/subscribe"]) {
     for (const suffix of ["", "/", "?via=chatgpt", "?via=claude", "?via=gemini", "/?v=1"]) {
       assert.equal(excluded(path + suffix), true, path + suffix);
     }
@@ -31,7 +31,7 @@ test("bare and parameterized service URLs stay out of web crawls", () => {
 test("pages, feeds, discovery files and verification paths stay accessible", () => {
   for (const path of [
     "/", "/data", "/data/usage-v1", "/research", "/stats/x402-transactions",
-    "/learn", "/reports", "/agentic-commerce", "/sitemap.xml", "/openapi.json", "/llms.txt",
+    "/learn", "/reports", "/agentic-commerce", "/feed.xml", "/sitemap.xml", "/openapi.json", "/llms.txt",
     "/.well-known/mcp-registry-auth", "/.well-known/openai-apps-challenge",
     "/.well-known/google-connected-apps", "/_next/static/main.js",
     ...Array.from(feeds.keys()).flatMap(file => ["/" + file, "/api/feeds/" + file]),
