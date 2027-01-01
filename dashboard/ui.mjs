@@ -111,6 +111,10 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
       title="Coinbase Institutional · 2027 Crypto Market Outlook" aria-label="Coinbase Institutional · 2027 Crypto Market Outlook (opens in a new tab)">
       <img src="/assets/coinbase-institutional-horizontal.svg" alt="Coinbase Institutional" width="216" height="18">
     </a>
+    <a class="cite-circle" href="https://www.circle.com/executiveinsights/circle-2026-year-in-review" target="_blank" rel="noopener noreferrer"
+      title="Circle · The Year Money Started Working Like the Internet" aria-label="Circle · The Year Money Started Working Like the Internet (opens in a new tab)">
+      <img src="/assets/circle.svg" alt="Circle" width="111" height="28">
+    </a>
     <a class="cite-rothschild" href="https://am.eu.rothschildandco.com/en/news/blockchain-cryptography-under-scrutiny-adoption-accelerating/" target="_blank" rel="noopener noreferrer"
       title="Rothschild &amp; Co Asset Management · Blockchain: Cryptography under scrutiny, adoption accelerating" aria-label="Rothschild &amp; Co Asset Management · Blockchain: Cryptography under scrutiny, adoption accelerating (opens in a new tab)">
       <img src="/assets/rothschild-am.svg" alt="Rothschild &amp; Co Asset Management" width="241" height="43">
