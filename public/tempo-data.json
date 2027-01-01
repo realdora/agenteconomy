@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-31T23:02:03.749Z",
-  "totalEvents": 571710,
+  "updatedAt": "2027-01-01T04:43:50.236Z",
+  "totalEvents": 571753,
   "uniquePayers": 3250,
   "uniquePayees": 372,
   "byType": {
-    "ChannelOpened": 300858,
+    "ChannelOpened": 300862,
     "CloseRequested": 4949,
     "ChannelExpired": 2997,
     "ChannelClosed": 21737,
-    "Settled": 227293,
-    "TopUp": 13876
+    "Settled": 227298,
+    "TopUp": 13910
   },
   "daily": [
     {
@@ -3983,15 +3983,27 @@
     },
     {
       "day": "2026-12-31",
-      "events": 271,
-      "reserveEvents": 271,
+      "events": 281,
+      "reserveEvents": 281,
       "payers": 7,
       "payees": 4,
       "byType": {
-        "ChannelOpened": 41,
+        "ChannelOpened": 42,
         "ChannelClosed": 9,
-        "Settled": 39,
-        "TopUp": 182
+        "Settled": 40,
+        "TopUp": 190
+      }
+    },
+    {
+      "day": "2027-01-01",
+      "events": 33,
+      "reserveEvents": 33,
+      "payers": 4,
+      "payees": 2,
+      "byType": {
+        "ChannelOpened": 3,
+        "TopUp": 26,
+        "Settled": 4
       }
     }
   ],
@@ -4000,16 +4012,16 @@
     "version": "stream-and-reserve-v1",
     "emitters": {
       "0x33b901018174ddabe4841042ab76ba85d4e24f25": 48790,
-      "0x4d50500000000000000000000000000000000000": 522920
+      "0x4d50500000000000000000000000000000000000": 522963
     },
     "firstBlock": "9764000",
-    "headBlock": "56615778",
-    "headTs": 1798757801,
+    "headBlock": "56653967",
+    "headTs": 1798778239,
     "from": "2026-03-18",
-    "through": "2026-12-30",
-    "logs": 571710,
-    "headHash": "0xdc56fa9651aa3a31485fc3d2c258f736fc3964adedcdd71652503407f43a6051",
+    "through": "2026-12-31",
+    "logs": 571753,
+    "headHash": "0x696c78d4eca963d3da3314d0a777d19c7a4c19833dccfb38af4cc629d6a917af",
     "excludedCommitments": 0,
-    "activeChannels7d": 453
+    "activeChannels7d": 470
   }
 }
