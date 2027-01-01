@@ -1,174 +1,135 @@
 {
-  "updatedAt": "2026-12-31T23:14:57.176Z",
+  "updatedAt": "2027-01-01T05:50:35.884Z",
   "schema": 2,
-  "staleSections": [
-    "x402Services"
-  ],
+  "staleSections": [],
   "agentTokens": {
-    "asOf": "2026-12-31T23:14:57.488Z",
+    "asOf": "2027-01-01T05:50:36.244Z",
     "basket": [
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 196347947,
-        "price": 0.065733,
-        "change24h": 2.62524
+        "mcap": 204976544,
+        "price": 0.066228,
+        "change24h": 0.64838
       },
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 189107900,
-        "price": 0.287223,
-        "change24h": -6.6299
+        "mcap": 188580404,
+        "price": 0.286427,
+        "change24h": -7.3417
       },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 163385751,
-        "price": 0.070734,
-        "change24h": -2.47971
+        "mcap": 165265331,
+        "price": 0.071512,
+        "change24h": -3.73692
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9844898,
-        "price": 0.03210447,
-        "change24h": 2.73466
+        "mcap": 9817468,
+        "price": 0.03204487,
+        "change24h": -0.23368
       }
     ],
-    "basketMcap": 558686496,
-    "basketVol24h": 77338623,
+    "basketMcap": 568639747,
+    "basketVol24h": 65909764,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 2999108247,
-        "vol24h": 223123167,
-        "updatedAt": "2026-12-31T23:07:40.000Z"
+        "mcap": 3029928873,
+        "vol24h": 194094118,
+        "updatedAt": "2027-01-01T05:44:40.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 593066531,
-        "vol24h": 88511991,
-        "updatedAt": "2026-12-31T23:07:40.000Z"
+        "mcap": 592047271,
+        "vol24h": 77066174,
+        "updatedAt": "2027-01-01T05:44:40.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402CatalogCheck": {
     "mode": "daily-v1",
-    "startedAt": "2026-12-31T23:14:57.208Z",
-    "checkedAt": "2026-12-31T23:14:57.730Z",
-    "runId": "53053944593",
+    "startedAt": "2027-01-01T05:50:35.923Z",
+    "checkedAt": "2027-01-01T05:51:16.694Z",
+    "runId": "53096796315",
     "declaration": {
       "requests": 1,
       "httpRetries": 0,
       "waitMs": 0,
-      "elapsedMs": 522
+      "elapsedMs": 384
     },
     "reported": {
-      "total": 57738,
-      "asOf": "2026-12-31T23:14:57.730Z"
+      "total": 58951,
+      "asOf": "2027-01-01T05:50:36.307Z"
     },
     "scan": {
-      "runId": "52908838804",
-      "startedAt": "2026-12-31T05:29:28.516Z",
-      "checkedAt": "2026-12-31T05:32:03.257Z",
-      "elapsedMs": 154741,
-      "requests": 170,
+      "runId": "53096796315",
+      "startedAt": "2027-01-01T05:50:35.923Z",
+      "checkedAt": "2027-01-01T05:51:16.694Z",
+      "elapsedMs": 40771,
+      "requests": 71,
       "httpRetries": 0,
-      "waitMs": 77750,
+      "waitMs": 9000,
       "walks": [
         {
           "limit": 1000,
           "phase": "pages",
-          "reported": 60377,
-          "returned": 9000,
-          "distinctUrls": 9000,
-          "domains": 2171,
+          "reported": 58951,
+          "returned": 6000,
+          "distinctUrls": 6000,
+          "domains": 1539,
           "headRechecked": null,
           "tailRechecked": null,
           "emptyNext": null,
-          "offset": 9000
+          "offset": 6000
         },
         {
           "limit": 970,
-          "phase": "comparison",
-          "reported": 60377,
-          "returned": 60376,
-          "distinctUrls": 60376,
-          "domains": 3754,
+          "phase": "verified",
+          "reported": 58951,
+          "returned": 58951,
+          "distinctUrls": 58951,
+          "domains": 3697,
           "headRechecked": true,
           "tailRechecked": true,
           "emptyNext": true,
-          "offset": 61110
-        },
-        {
-          "limit": 990,
-          "phase": "pages",
-          "reported": 60377,
-          "returned": null,
-          "distinctUrls": null,
-          "domains": null,
-          "headRechecked": null,
-          "tailRechecked": null,
-          "emptyNext": null
-        },
-        {
-          "limit": 970,
-          "phase": "pages",
-          "reported": 60376,
-          "returned": 60393,
-          "distinctUrls": 60393,
-          "domains": 3755,
-          "headRechecked": null,
-          "tailRechecked": null,
-          "emptyNext": null
+          "offset": 59170
         }
       ],
-      "difference": null,
-      "delayedRetryMs": 60000,
-      "failurePhase": "pages",
-      "failureOffset": 60140
+      "difference": null
     },
-    "problem": "unstable-page",
-    "tail": {
-      "offset": 60140,
-      "limit": 970,
-      "total": 60376,
-      "expected": 236,
-      "received": 253
-    },
-    "risks": {
-      "identity-change": {
-        "runId": "52763370434"
-      }
-    },
-    "failedScans": 3
+    "failedScans": 0
   },
   "x402Services": {
-    "asOf": "2026-12-29T23:14:46.448Z",
-    "uniqueProviders": 3730,
-    "totalListings": 61121,
-    "reportedTotal": 61121,
-    "returnedListings": 61121,
+    "asOf": "2027-01-01T05:51:16.694Z",
+    "uniqueProviders": 3697,
+    "totalListings": 58951,
+    "reportedTotal": 58951,
+    "returnedListings": 58951,
     "unreturnedListings": 0,
     "duplicateListings": 0,
     "walk": {
-      "pages": 64,
+      "pages": 61,
       "limit": 970,
-      "total": 61121,
+      "total": 58951,
       "headRechecked": true,
       "tailRechecked": true,
-      "distinctUrls": 61121,
-      "sha256": "be0c1250e9f291900f5ce5724d01a198f24269504b74efb4ffc08136c2a6150f",
+      "distinctUrls": 58951,
+      "sha256": "ea1f0fa307fdfa1a3f5e1de83584c71a5e990c05be03dec1447bbd3d9e1a55e7",
       "repairs": [],
       "alternate": 990,
       "guard": 32,
-      "emptyNext": true
+      "emptyNext": true,
+      "displayChanges": 27
     },
     "top2ListingSharePct": 9,
     "note": "Coinbase x402 Bazaar. Only observed unique URLs and hosts are counted. Listings do not prove payments."
@@ -190,17 +151,17 @@
     "note": "Official MCP Registry, latest version per unique name across all statuses. Smithery is a separate historical snapshot."
   },
   "virtuals": {
-    "launchedAgents": 60487,
+    "launchedAgents": 60492,
     "launchHost": "api.virtuals.io",
     "launchesByChain": {
-      "BASE": 59867,
+      "BASE": 59872,
       "SOLANA": 618,
       "ETH": 2
     },
     "launchFailedScans": 0,
-    "launchedAsOf": "2026-12-31T23:14:58.927Z",
+    "launchedAsOf": "2027-01-01T05:50:37.394Z",
     "acpRegisteredAgents": 44704,
-    "acpAsOf": "2026-12-31T23:14:59.249Z",
+    "acpAsOf": "2027-01-01T05:50:37.811Z",
     "aggregates": {
       "asOf": "2026-12-16T16:52:40.745Z",
       "grossAgenticUsd": 429985260,
@@ -212,13 +173,9 @@
     "aggregateProblem": "missing-fields",
     "platformJobs": {
       "source": "https://api.acp.virtuals.io/metrics?metricType=JOB&granularity=1d",
-      "through": "2026-12-30",
-      "asOf": "2026-12-31T05:29:31.308Z",
+      "through": "2026-12-31",
+      "asOf": "2027-01-01T05:50:38.583Z",
       "daily": [
-        {
-          "day": "2026-12-03",
-          "increment": 6
-        },
         {
           "day": "2026-12-04",
           "increment": 5
@@ -326,16 +283,20 @@
         {
           "day": "2026-12-30",
           "increment": 0
+        },
+        {
+          "day": "2026-12-31",
+          "increment": 1
         }
       ],
-      "last7": 22,
+      "last7": 10,
       "note": "Virtuals JOB counter changes. Separate from on-chain completed jobs."
     },
     "staleParts": [
       "aggregates"
     ],
     "aggregateStatus": "historical",
-    "asOf": "2026-12-31T23:14:58.927Z"
+    "asOf": "2027-01-01T05:50:37.394Z"
   },
   "devAdoption": {
     "asOf": "2026-12-31T14:03:09.786Z",
@@ -391,7 +352,7 @@
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2026-12-31T23:15:00.463Z",
+    "asOf": "2027-01-01T05:50:45.578Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
@@ -2153,13 +2114,13 @@
     "note": "Daily token usage of top-50 public models on OpenRouter + aggregated other row (trailing default window). Provider-specific tokenizers — totals not comparable across models. Demand-side CONTEXT metric, not on-chain data."
   },
   "x402TokenSplit": {
-    "asOf": "2026-12-31T03:19:03.787117Z",
+    "asOf": "2027-01-01T03:20:01.15641Z",
     "windowDays": 30,
-    "usdcVol": 810505.2304791902,
-    "totalVol": 810507.5440482602,
-    "usdcTxs": 6253073,
-    "usdcSharePct": 99.99971455304927,
-    "totalPayments": 6253311,
+    "usdcVol": 765826.4137877193,
+    "totalVol": 765828.7273567892,
+    "usdcTxs": 6167706,
+    "usdcSharePct": 99.99969789993673,
+    "totalPayments": 6167940,
     "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume"
   },
   "commerceMonitor": {
