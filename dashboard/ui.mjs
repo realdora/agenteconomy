@@ -52,12 +52,13 @@ const website = previewSite === 'http://127.0.0.1:5188' && process.env.AE_LOCAL_
   ? previewSite : 'https://agenteconomy.to'
 const newsButton = `<button class="news-trigger" type="button" aria-controls="whats-new" aria-expanded="false" aria-label="What’s new" title="What’s new" data-updates><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6M4 15l2 6h4l-2-6"/></svg><span>What’s new</span></button>`
 // Keep Support the creator first. Update the entries and release version on both hosts for every product release.
-const newsPanel = `<aside id="whats-new" data-version="edition-research-1222" aria-labelledby="news-heading" hidden>
-  <div class="news-date">December 2026</div>
+const newsPanel = `<aside id="whats-new" data-version="edition-chatgpt-20270101" aria-labelledby="news-heading" hidden>
+  <div class="news-date">January 2027</div>
   <h2 id="news-heading">What’s new</h2>
   <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div class="news-entries">
     <button type="button" class="support-pin" data-creator aria-haspopup="dialog" aria-controls="creator"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+    <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b2720c67d588191aafff10bfaa31178" target="_blank" rel="noopener noreferrer"><strong>Use AgentEconomy in ChatGPT</strong><span>Ask about agent payments, jobs or adoption and get figures with dates and source links.</span></a>
     <a href="/#latest-readings"><strong>Four trends in Overview</strong><span>Switch between x402, ERC-8004, Virtuals ACP and Tempo MPP without leaving the page.</span></a>
     <a href="/agent-supply"><strong>Agents and tools, counted separately</strong><span>Check each source’s date and see how x402 listings are distributed across domains.</span></a>
     <a href="${website}/citations"><strong>Who cites our data?</strong><span>Find our data in the 2027 outlooks from Coinbase Institutional and Sygnum Bank, alongside reporting and tools.</span></a>
@@ -66,7 +67,7 @@ const newsPanel = `<aside id="whats-new" data-version="edition-research-1222" ar
     <a href="/virtuals-acp"><strong>Current figures and historical data</strong><span>Check the last Bazaar refresh, see which Virtuals totals are historical and review past ERC-8004 differences.</span></a>
     <a href="${website}/research/ucp-adoption"><strong>Why an AI-assisted sale can look like a click</strong><span>The Universal Commerce Protocol (UCP) lets shoppers fill a cart on Google and pay on a store’s website. Google’s cart transfer report can’t tell a sale from an abandoned cart.</span></a>
     <a href="${website}/stats"><strong>Explore the new Stats directory</strong></a>
-    <a href="${website}/data#mcp"><strong>Ask an AI assistant about the data</strong><span>Set up ChatGPT, Claude or Gemini to check figures and find the sources behind them.</span></a>
+    <a href="${website}/data#mcp"><strong>AI assistant setup guides</strong></a>
     <a href="${website}/reports/2026-11"><strong>Share November’s findings</strong><span>The new share card pairs payment and registration trends with Visa’s issuer figures.</span></a>
     <a href="/agent-supply"><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
     <a href="/x402#activity"><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>
