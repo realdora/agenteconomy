@@ -31,7 +31,13 @@ if (legacyManifest.dailyAlternative.generated !== 'generated/x402Daily.sql') thr
 ;[legacyManifest.queries.x402Daily, legacyManifest.dailyAlternative] = [legacyManifest.dailyAlternative, legacyManifest.queries.x402Daily]
 writeFileSync(manifestFile, JSON.stringify(legacyManifest))
 
-const hoursAgo = h => new Date(Date.now() - h * 36e5).toISOString()
+const hoursAgo = h => {
+  const now = Date.now()
+  // The one-hour fixtures model a cache from this UTC day. During its first
+  // hour, yesterday's result would correctly trigger a calendar refresh.
+  const stamp = now - h * 36e5
+  return new Date(h === 1 ? Math.max(stamp, now - now % 864e5) : stamp).toISOString()
+}
 
 // ── Fixtures (shapes mirror the real Dune result schemas) ────
 function fixtureRows(id, { totalTxs = 150_000_000, totalVol = 40_000_000 } = {}) {
