@@ -1,75 +1,75 @@
 {
-  "updatedAt": "2027-01-01T14:40:24.230Z",
+  "updatedAt": "2027-01-01T23:21:07.237Z",
   "schema": 2,
   "staleSections": [],
   "agentTokens": {
-    "asOf": "2027-01-01T14:40:24.502Z",
+    "asOf": "2027-01-01T23:21:07.911Z",
     "basket": [
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 201040069,
-        "price": 0.0649,
-        "change24h": -1.51271
+        "mcap": 192623224,
+        "price": 0.062237,
+        "change24h": -5.98938
       },
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 190509302,
-        "price": 0.28931,
-        "change24h": -4.13713
+        "mcap": 178758546,
+        "price": 0.27151,
+        "change24h": -5.45506
       },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 167016140,
-        "price": 0.072289,
-        "change24h": -2.43093
+        "mcap": 161480727,
+        "price": 0.069859,
+        "change24h": -1.17297
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9845348,
-        "price": 0.03213589,
-        "change24h": -1.07052
+        "mcap": 9659183,
+        "price": 0.03152824,
+        "change24h": -2.00506
       }
     ],
-    "basketMcap": 568410859,
-    "basketVol24h": 59934350,
+    "basketMcap": 542521680,
+    "basketVol24h": 57019657,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 3136875919,
-        "vol24h": 197739853,
-        "updatedAt": "2027-01-01T14:35:50.000Z"
+        "mcap": 3049664970,
+        "vol24h": 198420253,
+        "updatedAt": "2027-01-01T23:15:50.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 592127619,
-        "vol24h": 68524740,
-        "updatedAt": "2027-01-01T14:35:50.000Z"
+        "mcap": 568175213,
+        "vol24h": 64592631,
+        "updatedAt": "2027-01-01T23:15:50.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402CatalogCheck": {
     "mode": "daily-v1",
-    "startedAt": "2027-01-01T14:40:24.266Z",
-    "checkedAt": "2027-01-01T14:40:24.564Z",
-    "runId": "53153232704",
+    "startedAt": "2027-01-01T23:21:07.362Z",
+    "checkedAt": "2027-01-01T23:21:07.866Z",
+    "runId": "53215511400",
     "declaration": {
       "requests": 1,
       "httpRetries": 0,
       "waitMs": 0,
-      "elapsedMs": 298
+      "elapsedMs": 504
     },
     "reported": {
-      "total": 59533,
-      "asOf": "2027-01-01T14:40:24.564Z"
+      "total": 60003,
+      "asOf": "2027-01-01T23:21:07.866Z"
     },
     "scan": {
       "runId": "53096796315",
@@ -135,14 +135,14 @@
     "note": "Coinbase x402 Bazaar. Only observed unique URLs and hosts are counted. Listings do not prove payments."
   },
   "agentSupply": {
-    "asOf": "2026-12-31T23:18:01.145Z",
-    "officialMcpServers": 113495,
+    "asOf": "2027-01-01T23:23:51.626Z",
+    "officialMcpServers": 114354,
     "walk": {
-      "count": 113495,
-      "pages": 1135,
+      "count": 114354,
+      "pages": 1144,
       "exhausted": true,
-      "sha256": "4ca0856e12b4d8e15b1d11a62e2f621addef282cb74849dfc308e7348abdb723",
-      "startedAt": "2026-12-31T23:14:57.211Z",
+      "sha256": "455edde8e8e1fec69ff9df5571eca51a561c1c5971954a6c16debe6899c68504",
+      "startedAt": "2027-01-01T23:21:07.365Z",
       "method": "sequential-cursor"
     },
     "smitheryMcpServers": 20729,
@@ -159,9 +159,9 @@
       "ETH": 2
     },
     "launchFailedScans": 0,
-    "launchedAsOf": "2027-01-01T14:40:26.200Z",
+    "launchedAsOf": "2027-01-01T23:21:09.371Z",
     "acpRegisteredAgents": 44704,
-    "acpAsOf": "2027-01-01T14:40:26.837Z",
+    "acpAsOf": "2027-01-01T23:21:09.775Z",
     "aggregates": {
       "asOf": "2026-12-16T16:52:40.745Z",
       "grossAgenticUsd": 429985260,
@@ -296,7 +296,7 @@
       "aggregates"
     ],
     "aggregateStatus": "historical",
-    "asOf": "2027-01-01T14:40:26.200Z"
+    "asOf": "2027-01-01T23:21:09.371Z"
   },
   "devAdoption": {
     "asOf": "2027-01-01T14:42:28.429Z",
@@ -352,7 +352,7 @@
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2027-01-01T14:40:30.453Z",
+    "asOf": "2027-01-01T23:21:15.547Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
