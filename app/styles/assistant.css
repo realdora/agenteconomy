@@ -10,14 +10,26 @@
 .ai-setup-heading{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
 .ai-setup-heading a{display:inline-flex;align-items:center;gap:4px;min-height:38px;font-size:14px;font-weight:510;white-space:nowrap;letter-spacing:-.01em}
 .ai-setup h3{font-size:23px;font-weight:580;letter-spacing:-.037em;line-height:1.25}
+.ai-setup .ai-intro{max-width:48ch;margin:12px 0 20px;font-size:16px;line-height:1.55;color:var(--a-muted);text-wrap:pretty}
+.ai-setup a.ai-open{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:12px 20px;border-radius:8px;font-size:16px;line-height:1.4;font-weight:550;letter-spacing:-.02em;color:white;background:var(--a-green)}
+.ai-setup a.ai-open:hover{background:#005437;color:white;text-decoration:none}
+.ai-manual{margin-top:8px}
+.ai-manual summary{display:flex;align-items:center;gap:8px;width:fit-content;min-height:44px;cursor:pointer;font-size:14px;color:var(--a-muted);list-style:none}
+.ai-manual summary::-webkit-details-marker{display:none}
+.ai-manual summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.ai-manual[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.ai-manual summary:hover,.ai-manual[open] summary{color:var(--a-green)}
+.ai-manual .ai-setup-heading{margin-top:8px}
+.ai-manual h3{font-size:17px}
+.ai-guide:has(.ai-manual[open]){align-items:start}
 .ai-address{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fffefa;border:1px solid var(--a-line);border-radius:8px;margin:17px 0 19px;padding:6px 6px 6px 15px}
 .ai-address code{font:400 13px/1.6 var(--font-geist-mono),monospace;overflow-wrap:anywhere;user-select:all;min-width:0}
 .ai-access button{cursor:pointer}
-.ai-access button:focus-visible,.ai-access a:focus-visible{outline:2px solid var(--a-green);outline-offset:3px}
+.ai-access :is(button,a,summary):focus-visible{outline:2px solid var(--a-green);outline-offset:3px}
 .ai-copy button{display:inline-flex;align-items:center;justify-content:center;font-size:14px;letter-spacing:-.01em;line-height:1.35;font-weight:540;gap:7px;min-height:40px;white-space:nowrap}
 .ai-copy .ai-copy-url{background:var(--a-green);color:#fff;border-radius:5px;padding:10px 15px;min-width:116px}
 .ai-copy .ai-copy-url:hover{background:#005437}
-.ai-copy-question,.ai-access a,.edition .ai-access a{color:var(--a-green)}
+.ai-copy-question,.ai-access a:where(:not(.ai-open)),.edition .ai-access a:where(:not(.ai-open)){color:var(--a-green)}
 .ai-copy-question:hover,.ai-access a:hover{text-decoration:underline;text-underline-offset:4px}
 .ai-feedback{display:block;color:var(--a-green);font-size:13px;margin:5px 0}
 .ai-setup ol{list-style:none;padding:0;counter-reset:guide;display:grid;gap:11px}
@@ -37,6 +49,8 @@
 @media(max-width:950px){.ai-guide{grid-template-columns:1fr 1fr;gap:22px}.ai-address{align-items:flex-start;flex-direction:column;padding:12px 14px}.ai-copy .ai-copy-url{min-height:38px}}
 @media(max-width:730px){.ai-guide{grid-template-columns:1fr;gap:24px;padding-top:23px}.ai-tabs button{font-size:16px;gap:7px}.ai-tabs img{width:21px;height:21px}.ai-tabs{margin-top:18px}.ai-access,.edition .ai-band .ai-access{padding-top:43px}.ai-setup h3{font-size:21px}.ai-setup-heading a,.ai-note{font-size:13px}.ai-address .ai-copy,.ai-address .ai-copy-url{width:100%}.ai-address code{font-size:12px}.ai-prompt{padding:12px 20px}.ai-prompt blockquote{margin:15px 0 12px}.ai-access h2 em{display:block}}
 @media(max-width:420px){.ai-tabs button{font-size:15px;flex-direction:column;gap:6px;padding-block:12px}.ai-tabs img{width:24px;height:24px}.ai-setup li{font-size:14px;gap:9px}}
+@media(max-width:1024px),(any-pointer:coarse){.ai-access .ai-copy button,.ai-prompt-top button,.ai-setup-heading a{min-height:44px}}
+@media(max-width:730px){.ai-setup a.ai-open{width:100%}.ai-setup .ai-intro{max-width:none;margin-bottom:16px}.ai-guide:has(.ai-manual){gap:12px}}
 @media(prefers-reduced-motion:reduce){.ai-prompt-top button:hover span{transform:none}}
 .service-note h2{margin:2rem 0 .45rem;font-weight:580;font-size:23px;letter-spacing:-.03em}
 .service-note p{font-size:17px;color:var(--muted);line-height:1.68;margin-top:1rem}

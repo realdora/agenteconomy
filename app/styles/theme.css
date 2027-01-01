@@ -68,10 +68,10 @@ html:not([data-theme=dark]) .theme-quick .to-light,html[data-theme=dark] .theme-
  /* The two opaque PNGs need to retain their internal contrast. */
  html[data-theme=dark] .citation-marks img[src$=".png"]{filter:grayscale(1) invert(1);mix-blend-mode:screen}
  html[data-theme=dark] .citation-marks .cite-coinbase img{opacity:1}
- html[data-theme=dark] :is(.edition .primary,.ae-hero-cta,.ri-actions .ri-read,.read-issue,.journal .share-report,.share-options .copy-link,.ai-copy .ai-copy-url,.lab-quiz button[aria-pressed=true]){
+ html[data-theme=dark] :is(.edition .primary,.ae-hero-cta,.ri-actions .ri-read,.read-issue,.journal .share-report,.share-options .copy-link,.ai-setup a.ai-open,.ai-copy .ai-copy-url,.lab-quiz button[aria-pressed=true]){
   background:var(--green);color:#08261c;border-color:transparent
  }
- html[data-theme=dark] :is(.edition .primary,.ae-hero-cta,.ri-actions .ri-read,.latest .read-issue,.journal .share-report,.share-options .copy-link,.ai-copy .ai-copy-url):hover{background:#96f0ce;color:#08261c}
+ html[data-theme=dark] :is(.edition .primary,.ae-hero-cta,.ri-actions .ri-read,.latest .read-issue,.journal .share-report,.share-options .copy-link,.ai-setup a.ai-open,.ai-copy .ai-copy-url):hover{background:#96f0ce;color:#08261c}
  html[data-theme=dark] [class~="text-[#006f49]"]{color:var(--green)}
  html[data-theme=dark] [class~="border-[#006f49]"]{border-color:var(--green)}
  html[data-theme=dark] :is([class~="text-[#3e443c]"],.lab-intro,.lab-intro p,.lab-prose p,.lab-prose blockquote,.stat-copy p,.spread>div,.ucp-hero header p:first-of-type,.ucp-body>div p,.ucp-study #evidence p,.checkout #method p,.commerce-research :is(.research-scan,.research-records) p){color:var(--body-copy)}

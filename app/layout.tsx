@@ -3,7 +3,7 @@ import { study } from "@/lib/ucp-study";
 import { CreatorSupport } from "@/components/CreatorSupport";
 import "./styles/creator.css";
 import Script from "next/script";
-import { DASHBOARD_URL } from "@/lib/site-data";
+import { CHATGPT_PLUGIN_URL, DASHBOARD_URL } from "@/lib/site-data";
 import type { Metadata } from "next";
 import { UsageAnalytics } from "@/components/UsageAnalytics";
 import { safeJsonLd, SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_TITLE, pageMetadata, GUIDE_PATH } from "@/lib/seo";
@@ -110,19 +110,20 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         {/* Keep Support the creator first. Update the entries and release version on both hosts for every product release. */}
-        <aside id="whats-new" data-version="edition-research-1222" aria-labelledby="news-heading" hidden>
-          <div className="news-date">December 2026</div>
+        <aside id="whats-new" data-version="edition-chatgpt-20270101" aria-labelledby="news-heading" hidden>
+          <div className="news-date">January 2027</div>
           <h2 id="news-heading">What’s new</h2>
           <button type="button" aria-label="Close updates" data-dismiss><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
           <div className="news-entries">
             <button className="support-pin" aria-controls="creator" data-creator type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21 3.6 12.5C-2.8 5.2 6.4-1.6 12 5.9c5.6-7.5 14.8-.7 8.4 6.6Z"/></svg><strong>Support the creator</strong></button>
+            <a href={CHATGPT_PLUGIN_URL} target="_blank" rel="noopener noreferrer"><strong>Use AgentEconomy in ChatGPT</strong><span>Ask about agent payments, jobs or adoption and get figures with dates and source links.</span></a>
             <a href="/citations"><strong>Who cites our data?</strong><span>Find our data in the 2027 outlooks from Coinbase Institutional and Sygnum Bank, alongside reporting and tools.</span></a>
             <a href="/research"><strong>Two revised studies on AI shopping</strong><span>See why an AI-assisted sale can look like a click, and how AI shapes what people buy before they reach checkout.</span></a>
             <a href="/data/usage-v1"><strong>Check the terms before you reuse data</strong><span>See which license or terms apply to each source. Cloudflare Radar data carries a non-commercial license.</span></a>
             <a href={DASHBOARD_URL + "/virtuals-acp"}><strong>Current figures and historical data</strong><span>Check the last Bazaar refresh, see which Virtuals totals are historical and review past ERC-8004 differences.</span></a>
             <a href={study.path}><strong>{study.title}</strong><span>{study.finding}</span></a>
             <a href="/stats"><strong>Explore the new Stats directory</strong></a>
-            <a href="/data#mcp"><strong>Ask an AI assistant about the data</strong><span>Set up ChatGPT, Claude or Gemini to check figures and find the sources behind them.</span></a>
+            <a href="/data#mcp"><strong>AI assistant setup guides</strong></a>
             <a href="/reports/2026-11"><strong>Share November’s findings</strong><span>The new share card pairs payment and registration trends with Visa’s issuer figures.</span></a>
             <a href={DASHBOARD_URL + "/agent-supply"}><strong>Source dates</strong><span>Check when MCP and Virtuals figures were last verified. Smithery is now shown as a historical snapshot.</span></a>
             <a href={DASHBOARD_URL + "/x402#activity"}><strong>Share a chart with its source</strong><span>Open a chart snapshot and choose Copy source link to send readers straight to the chart.</span></a>

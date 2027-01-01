@@ -46,7 +46,7 @@ await p.context().route('**/*',async r=>{
   await r.fulfill({path:f})
 })
 await p.addInitScript(()=>{
-  localStorage.setItem('ae_updates','edition-chart-links-1215')
+  localStorage.setItem('ae_updates','edition-chatgpt-20270101')
   window.qa={copy:'',native:[],failed:false}
   const guard=()=>{if(window.qa.failed)throw new DOMException('cancel','AbortError')}
   Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{guard();window.qa.copy=t},write:async()=>{guard();window.qa.image=true}}})
@@ -66,8 +66,9 @@ async function visit(url){
 async function checkRelease(){
  const entries=p.locator('#whats-new .news-entries > *')
  assert(await entries.first().evaluate(e=>e.classList.contains('support-pin')))
- assert((await entries.nth(1).getAttribute('href')).endsWith('/x402#activity'))
- assert.equal(await p.locator('#whats-new').getAttribute('data-version'),'edition-chart-links-1215')
+ assert.equal(await entries.nth(1).getAttribute('href'),'https://chatgpt.com/plugins/plugin_asdk_app_6b2720c67d588191aafff10bfaa31178')
+ assert((await entries.filter({hasText:'Share a chart with its source'}).getAttribute('href')).endsWith('/x402#activity'))
+ assert.equal(await p.locator('#whats-new').getAttribute('data-version'),'edition-chatgpt-20270101')
 }
 const expectAction=async(name,action,item)=>{const a=(await get()).at(-1);assert.deepEqual(a?.slice(0,3),[name,action,item])}
 try{
@@ -141,7 +142,8 @@ try{
  await p.waitForFunction(()=>document.querySelector('.share-sheet img')?.naturalWidth>0)
  await click('.copy-link');await expectAction('report_share','copy_link','report_2026-11')
  const link=await copy();assert(link.includes('utm_source=copy'))
- await modal.getByText('Copy post',{exact:true}).click()
+ const postAction=await modal.getAttribute('data-insight')===null?'Copy post':'Copy post + link'
+ await modal.getByRole('button',{name:postAction,exact:true}).click()
  assert((await copy()).endsWith('utm_content=2026-11')&&(await copy()).includes('utm_source=post'))
  await modal.getByText('Save image',{exact:true}).click()
  await expectAction('report_share','download','report_2026-11')
