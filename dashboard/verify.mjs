@@ -14,6 +14,14 @@ const institutional = read('dist/assets/coinbase-institutional-horizontal.svg')
 assert.deepEqual([...institutional.matchAll(/<path fill="(#[0-9A-F]+)"/g)].map(m=>m[1]), ['#0052FF','#071422'])
 const files = readdirSync(local('dist/')).filter(name=>name.endsWith('.html'))
 assert.equal(files.length,15)
+const EXPECTED_INTERNAL_NAV = [
+  '/',
+  '/agentic-commerce', '/standards-adoption', '/demand-developers', '/agent-supply',
+  '/x402', '/tempo-mpp', '/masumi',
+  '/virtuals-acp', '/erc-8004', '/olas', '/base-agentic', '/market',
+  '/methodology', '/data-api',
+]
+const EXPECTED_PROTO_RING = ['x402', 'tempo-mpp', 'masumi', 'virtuals-acp', 'erc-8004', 'olas', 'base-agentic']
 const pages = new Map(files.map(f=>[f==='index.html'?'/':'/'+f.slice(0,-5),read('dist/'+f)]))
 const records = JSON.parse(read('dist/commerce-disclosures.json'))
 const reviewed = JSON.parse(read('disclosures.json'))
@@ -35,9 +43,14 @@ for (const [url,html] of pages) {
   const content = html.split('<body>')[1].split('<script>')[0]
   assert.doesNotMatch(content,/\b(NaN|undefined|Invalid Date)\b/,url)
   const nav = content.match(/<nav class="nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || ''
-  const links = [...nav.matchAll(/<a [^>]+>(.*?)<\/a>/g)]
-  assert.equal(links.length,pages.size,url)
-  for(const [,label] of links) assert.match(label,/^<(img class="protocol-mark |svg class="icon")/,url)
+  const navAnchors = [...nav.matchAll(/<a ([^>]+)>(.*?)<\/a>/g)].map(([, attrs, label]) => ({
+    href: attrs.match(/\bhref="([^"]+)"/)?.[1],
+    current: /\baria-current="page"/.test(attrs),
+    activeClass: /\bclass="on"/.test(attrs),
+    label,
+  }))
+  assert.equal(navAnchors.length,pages.size + 2,url)
+  for(const {label} of navAnchors) assert.match(label,/^<(img class="protocol-mark |svg class="icon")/,url)
   assert.match(content,/<div class="news-entries">\s*<button [^>]*class="support-pin" data-creator [^>]*aria-controls="creator">/,url)
   const press = content.match(/<section class="press"[\s\S]*?<\/section>/)?.[0] ?? ''
   const sources = [...press.matchAll(/<a class="cite-([a-z]+)" href="(https:\/\/[^"]+)" target="_blank" rel="noopener noreferrer"/g)]
@@ -53,6 +66,22 @@ for (const [url,html] of pages) {
   const home = new URL('/', archive).href
   const logoLinks = [...content.matchAll(/<a class="logo" href="([^"]+)"/g)]
   assert.deepEqual(logoLinks.map(m=>m[1]), [home,home], url+' sidebar and mobile logos must open the website')
+  assert.deepEqual(navAnchors.map(a=>a.href), [
+    ...EXPECTED_INTERNAL_NAV,
+    new URL('/research', home).href,
+    new URL('/reports', home).href,
+  ], url+' sidebar must list all 15 internal and 2 external destinations once in order')
+  const activeNav = navAnchors.filter(a => a.current || a.activeClass)
+  assert.equal(activeNav.length, 1, url+' sidebar must mark exactly one active item')
+  assert.equal(activeNav[0].href, url, url+' aria-current must match current page path')
+  assert.ok(activeNav[0].current && activeNav[0].activeClass, url+' active link must carry both class="on" and aria-current="page"')
+  const protoIdx = EXPECTED_PROTO_RING.indexOf(url.slice(1))
+  if (protoIdx !== -1) {
+    const prevSlug = EXPECTED_PROTO_RING[(protoIdx + EXPECTED_PROTO_RING.length - 1) % EXPECTED_PROTO_RING.length]
+    const nextSlug = EXPECTED_PROTO_RING[(protoIdx + 1) % EXPECTED_PROTO_RING.length]
+    const pnHrefs = [...(content.match(/<div class="pn">([\s\S]*?)<\/div>/)?.[1] || '').matchAll(/href="([^"]+)"/g)].map(m => m[1])
+    assert.deepEqual(pnHrefs, ['/' + prevSlug, '/' + nextSlug], url+' protocol prev/next must follow sidebar ring order')
+  }
   assert.match(nav, /<a href="\/"[^>]*>[^<]*?(?:<[^>]+>)*Overview<\/a>/, url+' Overview must stay on the dashboard')
   assert.equal((content.match(/<dialog id="creator"/g)||[]).length,1,url)
   assert.ok(html.includes('<script src="/assets/creator.js" integrity="'+supportIntegrity+'"></script>'),url)

@@ -115,9 +115,10 @@ const pageDate={'x402':d.x402.asOf,'erc-8004':d.erc8004Registry.asOf,'virtuals-a
 // ── nav ──────────────────────────────────────────────────────────────────────
 const NAV = [
   { group: null, items: [['index', 'Overview']] },
-  { group: 'Measured on-chain', items: [['x402', 'x402'], ['olas', 'Olas'], ['virtuals-acp', 'Virtuals ACP'], ['erc-8004', 'ERC-8004'], ['tempo-mpp', 'Tempo MPP'], ['base-agentic', 'Base agentic'], ['masumi', 'Masumi']] },
-  { group: 'Sourced off-chain', items: [['agentic-commerce','Agentic commerce'], ['market', 'Market'], ['agent-supply', 'Agent supply'], ['standards-adoption', 'Standards adoption'], ['demand-developers', 'Demand & developers']] },
-  { group: 'About the data', items: [['methodology', 'Methodology'], ['data-api', 'Data API']] },
+  { group: 'Commerce & adoption', items: [['agentic-commerce', 'Commerce & retail'], ['standards-adoption', 'Web standards'], ['demand-developers', 'Demand & SDKs'], ['agent-supply', 'Agents & tools']] },
+  { group: 'Payments & settlement', items: [['x402', 'x402'], ['tempo-mpp', 'Tempo MPP'], ['masumi', 'Masumi']] },
+  { group: 'Jobs, IDs & markets', items: [['virtuals-acp', 'Virtuals ACP'], ['erc-8004', 'ERC-8004'], ['olas', 'Olas'], ['base-agentic', 'Base agentic'], ['market', 'Token market']] },
+  { group: 'Reference & research', items: [['methodology', 'Sources & pipeline'], ['data-api', 'Feeds & API'], ['site-research', 'Research', '/research', 'open'], ['site-reports', 'Monthly reports ↗', '/reports', 'calendar']] },
 ]
 
 // Vercel Web Analytics for a no-framework static site — the queue shim plus the
@@ -185,7 +186,7 @@ const hbars = (rows, unit = fmt) => rows.map(r => {
 const kpis = items => `<div class="kpis" style="--n:${items.length}">${items.map(k => `<div class="kpi"><div class="l">${esc(k.l)}</div><div class="v">${k.v}</div>${k.f ? `<div class="f">${esc(k.f)}</div>` : ''}${qualityFlag(k.flag)}</div>`).join('')}</div>`
 const sec = (kick, h, inner, id) => `<div class="sec"${id ? ` id="${esc(id)}"` : ''}><div class="section-title"><h2>${h.replace(/\.$/, "")}</h2>${kick ? `<span>${kick}</span>` : ''}</div>${inner}</div>`
 const fnotes = list => `<div class="sec"><div class="fnote"><div class="fnote-h">Reading the data</div><ul>${list.map(x => `<li>${typeof x === 'string' ? esc(x) : `<a href="https://agenteconomy.to${esc(x.path)}">${esc(x.label)} →</a>`}</li>`).join('')}</ul></div></div>`
-const PROTO_ORDER = ['x402', 'olas', 'virtuals-acp', 'erc-8004', 'tempo-mpp', 'base-agentic', 'masumi']
+const PROTO_ORDER = ['x402', 'tempo-mpp', 'masumi', 'virtuals-acp', 'erc-8004', 'olas', 'base-agentic']
 const PROTO_NAMES = { 'x402': 'x402', 'olas': 'Olas', 'virtuals-acp': 'Virtuals ACP', 'erc-8004': 'ERC-8004', 'tempo-mpp': 'Tempo MPP', 'base-agentic': 'Base agentic', 'masumi': 'Masumi' }
 const prevNext = slug => { const i = PROTO_ORDER.indexOf(slug); const L = PROTO_ORDER.length; const p = PROTO_ORDER[(i + L - 1) % L], n = PROTO_ORDER[(i + 1) % L]; return `<div class="pn"><a href="/${p}">← ${PROTO_NAMES[p]}</a><a href="/${n}">${PROTO_NAMES[n]} →</a></div>` }
 

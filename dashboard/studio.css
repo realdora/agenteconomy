@@ -14,8 +14,14 @@
 .theme-switch[aria-checked=true] i:before{transform:translateX(12px)}
 .theme-switch:hover,.capture:hover{color:var(--brand)}
 .foot{flex-wrap:wrap}
+.foot>a{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .foot .export{margin-left:auto}
-.foot .menu{top:auto;bottom:calc(100% + 6px)}
+.foot .menu{top:auto;bottom:calc(100% + 6px);width:min(230px,calc(100vw - 2 * var(--gutter)))}
+.side{overflow:hidden}
+.side-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-block:12px 28px;padding:5px;margin:-5px;display:flex;flex-direction:column}
+.side-body .nav{flex:none;overflow:visible;padding:0;margin:0}
+.side-body .press{margin-top:auto}
+.side-body[data-more=true]{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 .foot .menu a{margin:0}
 .foot .export summary{color:var(--muted);background:none;border-color:var(--line)}
 .chartv{height:clamp(258px,21vw,370px);isolation:isolate}
@@ -186,12 +192,18 @@ body:has(dialog[open]){overflow:hidden}
  .chart-top:has([data-field]) .controls{width:100%}
  .chart-top:has([data-field]) .controls .pills:last-child{margin-left:auto}
  .submit-source{font-size:11.5px}
- .foot .export{margin-left:0}
- .foot .menu{left:0;right:auto}
+ .foot .export{margin-left:auto}
+ .foot .menu{left:auto;right:0}
+}
+@media(max-width:1024px),(any-pointer:coarse){
+ .topbar a.logo,.topbar button,.foot>a,.foot .export summary,.foot .menu a,.side .brand .logo,.side .close,.side .theme-switch,.side .press a{min-width:44px;min-height:44px}
+ .foot .export summary,.foot .menu a{display:flex;align-items:center}
 }
 @media(max-width:860px){
- .nav a{min-height:clamp(28px,6vh - 22px,38px);padding-block:3px}
- .nav .h{padding-block:8px 4px}
+ .side{transition:transform .22s ease,visibility 0s linear .22s}
+ .side.open{transition:transform .22s ease,visibility 0s}
+ .side .nav a{min-height:44px;padding:6px 12px;font-size:14px}
+ .side .nav .h{padding-block:10px 4px;font-size:12px}
  .brand{height:56px}
  .press{padding-top:7px}
 }
