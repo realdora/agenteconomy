@@ -25,7 +25,7 @@ mkdirSync(join(DIST, 'fonts'), { recursive: true })
 
 const todayUTC = new Date().toISOString().slice(0, 10)
 const fmt = n => Number(n).toLocaleString('en-US')
-const compact = n => n >= 1e12 ? (n / 1e12).toFixed(2) + 'T' : n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(Math.round(n))
+const compact = n => n >= 1e12 ? (n / 1e12).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + 'T' : n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(Math.round(n))
 // The feeds carry third-party strings (CoinGecko symbols, Dune facilitator/chain
 // names, registry labels) and this static builder has no framework auto-escaping —
 // every feed-derived string must pass through esc() before landing in HTML.
