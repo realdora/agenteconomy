@@ -196,6 +196,13 @@
   .edition footer .end-brand .plain{font-size:13px;gap:5px}
   .edition .end-social{gap:10px}
 }
+@media(max-width:1024px),(any-pointer:coarse){
+  .edition footer .end-col{gap:0}
+  .edition footer :is(.end-col,.end-brand)>:is(a,button),.edition footer .end-social a{
+    display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding-block:6px
+  }
+  .edition footer .end-social a{justify-content:center}
+}
 @media(max-width:375px){
   .edition .end-brand .wordmark img{width:37vw}
   .edition footer .end-col,.edition .end-social{font-size:12px}
