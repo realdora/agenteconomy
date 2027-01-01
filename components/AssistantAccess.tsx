@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CHATGPT_PLUGIN_URL } from "@/lib/site-data";
 import { trackUsage } from "@/lib/analytics-events";
 
 const guides = [
@@ -9,7 +10,7 @@ const guides = [
     help: "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
     note: "Requires permission to add plugins in a supported ChatGPT workspace.",
     steps: ["On the web, open Plugins → + → Add custom MCP server.", "Enter AgentEconomy as the name and paste the URL. Review the permissions, then create and install the plugin."],
-    usage: "Type @ and select AgentEconomy for each new lookup. Skip this when discussing earlier results.",
+    usage: "Select AgentEconomy in your chat, then ask a question like this.",
   },
   {
     key: "claude", name: "Claude",
@@ -60,6 +61,20 @@ export function AssistantAccess() {
     setSelected(index);
     trackUsage("ai_connect", {ae_channel: guides[index].key, action:"select"});
   }
+  const setup = (
+    <>
+      <div className="ai-setup-heading">
+        <h3>{guide.key === "chatgpt" ? "Custom server" : "One-time setup"}</h3>
+        <a href={guide.help} target="_blank" rel="noopener noreferrer"
+          onClick={()=>trackUsage("ai_connect",{ae_channel:guide.key,action:"guide"})}>
+          {guide.name} guide <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p className="ai-note">{guide.note}</p>
+      <div className="ai-address"><code>{url}</code><Copy key={guide.key} label="Copy URL" value={url} platform={guide.key} kind="url"/></div>
+      <ol>{guide.steps.map(step=><li key={step}>{step}</li>)}</ol>
+    </>
+  );
   return <section className="ai-access" id="mcp" aria-labelledby="ai-title">
     <h2 id="ai-title">Connect your <em>AI assistant.</em></h2>
     <div className="ai-tabs" role="tablist" aria-label="Assistant">
@@ -75,19 +90,24 @@ export function AssistantAccess() {
     </div>
     <div className="ai-guide" role="tabpanel" aria-labelledby={"ai-"+guide.key} id="ai-guide">
       <div className="ai-setup">
-        <div className="ai-setup-heading">
-          <h3>One-time setup</h3>
-          <a href={guide.help} target="_blank" rel="noopener noreferrer"
-            onClick={()=>trackUsage("ai_connect",{ae_channel:guide.key,action:"guide"})}>
-            {guide.name} guide <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-        <p className="ai-note">{guide.note}</p>
-        <div className="ai-address"><code>{url}</code><Copy key={guide.key} label="Copy URL" value={url} platform={guide.key} kind="url"/></div>
-        <ol>{guide.steps.map(step=><li key={step}>{step}</li>)}</ol>
+        {guide.key === "chatgpt" ? (
+          <>
+            <h3>AgentEconomy for ChatGPT</h3>
+            <p className="ai-intro">Look up agent payments, completed jobs and adoption. See when each figure was measured and follow the link to its source.</p>
+            <a className="ai-open" href={CHATGPT_PLUGIN_URL} target="_blank" rel="noopener noreferrer"
+              onClick={()=>trackUsage("ai_connect",{ae_channel:guide.key,action:"open_plugin"})}>
+              Open in ChatGPT
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+            </a>
+            <details className="ai-manual">
+              <summary>Manual MCP setup</summary>
+              {setup}
+            </details>
+          </>
+        ) : setup}
       </div>
       <div className="ai-prompt">
-        <div className="ai-prompt-top"><span>In the chat</span><button type="button" onClick={()=>setExample((example+1)%examples.length)} aria-label="Next question">0{example+1} / 0{examples.length} <span aria-hidden="true">→</span></button></div>
+        <div className="ai-prompt-top"><span>{guide.key === "chatgpt" ? "Try a question" : "In the chat"}</span><button type="button" onClick={()=>setExample((example+1)%examples.length)} aria-label="Next question">0{example+1} / 0{examples.length} <span aria-hidden="true">→</span></button></div>
         <p className="ai-usage">{guide.usage}</p>
         <blockquote aria-live="polite">“{examples[example]}”</blockquote>
         <Copy key={guide.key+example} label="Copy question" value={examples[example]} platform={guide.key} kind="question"/>
