@@ -6,7 +6,7 @@ import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
 import "./citations.css";
 
 const title = "Citations of AgentEconomy data | Research and reporting";
-const description = "Explore AgentEconomy data in research by Coinbase Institutional, Rothschild & Co Asset Management and Sygnum Bank, news coverage and developer tools.";
+const description = "See where Coinbase Institutional, Circle, Rothschild & Co Asset Management and Sygnum Bank cite AgentEconomy data, alongside news coverage and tools.";
 export const metadata = pageMetadata("/citations", title, description);
 
 type Citation = {
@@ -17,6 +17,7 @@ type Citation = {
   published?: string;
   updated?: string;
   person?: boolean;
+  authors?: { "@type": string; name: string }[];
   label?: string;
   related?: { label: string; links: { name: string; url: string }[] };
   icon: string;
@@ -46,7 +47,10 @@ const structured = {
         "@type": "CreativeWork",
         url: entry.url,
         name: entry.title,
-        publisher: { "@type": entry.person ? "Person" : "Organization", name: entry.publisher },
+        ...(entry.authors
+          ? { author: entry.authors }
+          : { publisher: { "@type": entry.person ? "Person" : "Organization", name: entry.publisher } }),
+        genre: entry.label === "Directory" ? "Directory" : undefined,
         datePublished: entry.published,
         dateModified: entry.updated,
       },

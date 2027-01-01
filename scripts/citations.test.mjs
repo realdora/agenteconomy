@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 const load = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const { featured, coverage, media, community, reviewed } = JSON.parse(load("content/citations.json"));
 
-test("featured marks identify eight distinct publications in the archive", () => {
-  assert.deepEqual(featured, ["coinbase", "rothschild", "sygnum", "fireblocks", "weiss", "defiant", "insider", "eco"]);
+test("featured marks identify distinct publications in the archive", () => {
+  assert.deepEqual(featured, ["coinbase", "circle", "rothschild", "sygnum", "fireblocks", "weiss", "defiant", "insider", "eco"]);
   for (const id of [...featured, "cambrian"]) {
     const { logo } = [...coverage, ...media].find(item => item.id === id);
     assert.ok(logo.width > 0 && logo.height > 0);
@@ -14,6 +14,20 @@ test("featured marks identify eight distinct publications in the archive", () =>
     assert.ok(file.length);
     if (logo.file.endsWith(".svg")) assert.doesNotMatch(file, /<script|<foreignObject|onload=|href=["']https?:/i);
   }
+});
+
+test("Circle links to its annual review and secondary reports stay grouped", () => {
+  const circle = coverage.find(c => c.id === "circle");
+  assert.equal(circle.url, "https://www.circle.com/executiveinsights/circle-2026-year-in-review");
+  assert.equal(circle.published, "2026-12-18");
+  assert.equal(circle.icon, "/logos/wall/circle.svg");
+  const domains = id => [...coverage, ...media].find(c => c.id === id).related.links.map(l => new URL(l.url).hostname);
+  for (const host of ["www.frontierdesk.ai", "cryptocadet.io", "www.idzoom.com", "ecosistemastartup.com"]) {
+    assert.ok(domains("fireblocks").includes(host));
+  }
+  assert.ok(domains("dev").includes("coderlegion.com"));
+  assert.ok(domains("blockhead").includes("news.hodlfm.io"));
+  assert.equal(community.find(c => c.id === "tsubasakong").label, "Directory");
 });
 
 test("the directory pairs every publisher name with a local icon separate from its wordmark", () => {
