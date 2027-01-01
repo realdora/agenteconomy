@@ -1,5 +1,48 @@
 # Owned production queries and registries
 
+## January 1 · EVM coverage review (offline only)
+
+Run `node scripts/dune/owned/preview-evm.mjs YYYY-MM-DD` with a future UTC
+date after every published window. The command checks the four current
+definition hashes, then writes four candidate queries and an inactive
+`review.json` to a new temporary directory. Nothing loads these definitions
+in the collector, the deployment build or the existing PayAI review.
+Run `node --test scripts/test/evm-review.test.mjs` for an offline SQLite replay.
+
+* **Brave** · The [candidate Base signer](https://github.com/Merit-Systems/x402scan/blob/306ec1717e8d6ece0eee479a5a99dda40ab1bb1b/packages/external/facilitators/src/facilitators/brave.ts)
+  matched 127 successful transfers in December 26–30 UTC. Require the
+  [Search API](https://api-dashboard.search.brave.com/documentation/guides/agent-payments)
+  quote captured on January 1, 2027, including the USDC contract, merchant
+  and 5,000 raw units. Reconfirm the quote before approval. A price, asset,
+  signer or payee change needs another review. The evidence supports payment
+  activity only. It cannot confirm delivery or count unique agents.
+* **xEcho / FluxA** · The [FluxA signer](https://facilitator.fluxapay.xyz/supported)
+  overlaps the xEcho entry on Base. Keep one signer and the xEcho historical
+  label while attribution is unresolved. Preserve both claims for review.
+  The daily join collapses this alias first. Transfers use membership tests
+  so another alias cannot multiply volume. No other FluxA sender is enrolled.
+* **Questflow** · Correct the [Polygon signer](https://agentic-docs.polygon.technology/general/x402/analytics/#questflow)
+  from the boundary only. For that signer and the ten Base signers require a
+  positive [native USDC](https://developers.circle.com/stablecoins/usdc-contract-addresses)
+  ERC-20 event on the registered chain with distinct external endpoints.
+  Exclude gas, native-coin sends, mint/burn, zero, self, and transfers to or
+  from any of the eleven wallets. Ten October 30, 2025 POL transfers to the
+  ten Base wallets failed that test. Other assets are held out. An eligible
+  USDC transfer still cannot prove the purpose of an order.
+* Count once per chain and transaction. Sum eligible priced legs only. Keep
+  the daily and chain complete-day cutoffs, ongoing cumulative window and
+  Base rolling 30-day share. Polymer stays out. No frozen history is refolded.
+
+The local replay does not test Dune execution, index lag or credits. The
+daily definition adds a scan of Base and Polygon transfer events. Before
+any switch, review this cost on a bounded window, check query receipts and
+match counts and volumes across the four outputs. Stage a matching collector
+version and coverage disclosure together, including the daily validator,
+baseline lineage, manifest, PayAI signer checks and saved-execution guards.
+The current collector must reject the new daily version. Do not copy these
+queries over the live definitions piecemeal. Keep the existing queries,
+baselines and feed together for rollback.
+
 ## December 14 offline review
 
 `node scripts/dune/owned/preview-scope.mjs YYYY-MM-DD` writes three prospective SQL files and a review manifest in a temporary directory. They share a start date for the Questflow Polygon label and the PayAI Solana transfer rule. See the [replay and rollout notes](../../../ops/audit/verification-20261214/dune/README.md) for exclusions, missing batches, and the required collector changes. Keep the existing saved queries and live manifest together until a coordinated switch.
