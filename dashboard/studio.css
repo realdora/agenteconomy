@@ -195,7 +195,13 @@ body:has(dialog[open]){overflow:hidden}
  .foot .export{margin-left:auto}
  .foot .menu{left:auto;right:0}
 }
+@media(max-width:1024px),(any-pointer:coarse){
+ .topbar a.logo,.topbar button,.foot>a,.foot .export summary,.foot .menu a,.side .brand .logo,.side .close,.side .theme-switch,.side .press a{min-width:44px;min-height:44px}
+ .foot .export summary,.foot .menu a{display:flex;align-items:center}
+}
 @media(max-width:860px){
+ .side{transition:transform .22s ease,visibility 0s linear .22s}
+ .side.open{transition:transform .22s ease,visibility 0s}
  .side .nav a{min-height:44px;padding:6px 12px;font-size:14px}
  .side .nav .h{padding-block:10px 4px;font-size:12px}
  .brand{height:56px}

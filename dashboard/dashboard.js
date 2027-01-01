@@ -3,32 +3,71 @@
   const $$ = (selector, root=document) => [...root.querySelectorAll(selector)]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const side = $('.side'), sideBody = $('.side-body'), burger = $('.burger'), scrim = $('.scrim'), menu = $('.export')
+  const currentNav = $('.nav a.on', side)
+  let lastSideHeight = 0, currentWasVisible = true
+  function isVisibleInSide(el) {
+    if (!sideBody || !el || !sideBody.clientHeight) return false
+    const box = sideBody.getBoundingClientRect(), item = el.getBoundingClientRect()
+    return item.top >= box.top && item.bottom <= box.bottom - 4
+  }
+  function revealInSide(el) {
+    if (!sideBody || !el || !sideBody.clientHeight) return
+    const box = sideBody.getBoundingClientRect(), item = el.getBoundingClientRect()
+    const padBottom = sideBody.scrollHeight - sideBody.scrollTop - sideBody.clientHeight > 4 ? 24 : 8
+    if (item.top < box.top + 8) sideBody.scrollTop -= (box.top + 8 - item.top)
+    else if (item.bottom > box.bottom - padBottom) sideBody.scrollTop += (item.bottom - box.bottom + padBottom)
+  }
   function syncSideCue() {
     if (!sideBody) return
     sideBody.dataset.more = String(sideBody.scrollHeight - sideBody.scrollTop - sideBody.clientHeight > 4)
+    if (sideBody.clientHeight) {
+      currentWasVisible = isVisibleInSide(currentNav)
+      lastSideHeight = sideBody.clientHeight
+    }
   }
   function keepActiveVisible() {
-    const current = $('.nav a.on', side)
-    if (!sideBody || !current || !sideBody.clientHeight) return
-    const box = sideBody.getBoundingClientRect(), item = current.getBoundingClientRect()
-    if (item.top < box.top + 8) sideBody.scrollTop -= (box.top + 8 - item.top)
-    else if (item.bottom > box.bottom - 24) sideBody.scrollTop += (item.bottom - box.bottom + 24)
+    revealInSide(currentNav)
     syncSideCue()
   }
   if (sideBody) {
     sideBody.addEventListener('scroll', syncSideCue, { passive: true })
-    window.addEventListener('resize', syncSideCue, { passive: true })
+    sideBody.addEventListener('focusin', e => {
+      if (e.target.matches?.('a,button')) { revealInSide(e.target); syncSideCue() }
+    })
+    window.addEventListener('resize', () => {
+      const h = sideBody.clientHeight
+      if (h > 0 && lastSideHeight > 0 && h < lastSideHeight) {
+        const focused = document.activeElement
+        if (focused && sideBody.contains(focused) && focused.matches('a,button')) revealInSide(focused)
+        else if (currentWasVisible) revealInSide(currentNav)
+      }
+      syncSideCue()
+    }, { passive: true })
     keepActiveVisible()
-    syncSideCue()
   }
   function drawer(open) {
     side.classList.toggle('open',open)
     scrim.classList.toggle('open',open)
+    if (open) void side.offsetWidth
     burger.setAttribute('aria-expanded',String(open))
-    $('.main').inert = $('.topbar').inert = open
+    for (const el of [$('.skip'), $('.topbar'), $('.main'), $('#whats-new')]) {
+      if (el) el.inert = open
+    }
     document.body.classList.toggle('locked',open)
-    if(open) { keepActiveVisible(); $('.close').focus({ preventScroll: true }) }
-    else if(burger.offsetWidth) burger.focus({ preventScroll: true })
+    if (open) {
+      keepActiveVisible()
+      const closeBtn = $('.close', side)
+      const focusClose = () => {
+        if (!side.classList.contains('open') || !closeBtn) return
+        if (getComputedStyle(side).visibility !== 'hidden' && closeBtn.offsetWidth) {
+          closeBtn.focus({ preventScroll: true })
+        }
+      }
+      focusClose()
+      if (document.activeElement !== closeBtn) requestAnimationFrame(focusClose)
+    } else if (burger.offsetWidth) {
+      burger.focus({ preventScroll: true })
+    }
   }
   burger.onclick = () => drawer(true)
   scrim.onclick = $('.close').onclick = () => drawer(false)
