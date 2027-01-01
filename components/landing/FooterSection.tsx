@@ -13,7 +13,7 @@ export function FooterSection(){
       <a href="/research">All studies</a>
       <a href="/agentic-commerce">Commerce data</a>
       <a href="/reports">Monthly reports</a>
-      <a href="/stats/guide">26 questions guide</a>
+      <a href="/stats/guide">Guide to the agent economy</a>
       <a href="/stats">Stats directory</a>
       <a href="/learn">Learn</a>
       <a href="/stats/what-is-the-agent-economy">What is the agent economy?</a>
