@@ -142,7 +142,8 @@ try{
  await p.waitForFunction(()=>document.querySelector('.share-sheet img')?.naturalWidth>0)
  await click('.copy-link');await expectAction('report_share','copy_link','report_2026-11')
  const link=await copy();assert(link.includes('utm_source=copy'))
- await modal.getByText('Copy post',{exact:true}).click()
+ const postAction=await modal.getAttribute('data-insight')===null?'Copy post':'Copy post + link'
+ await modal.getByRole('button',{name:postAction,exact:true}).click()
  assert((await copy()).endsWith('utm_content=2026-11')&&(await copy()).includes('utm_source=post'))
  await modal.getByText('Save image',{exact:true}).click()
  await expectAction('report_share','download','report_2026-11')
