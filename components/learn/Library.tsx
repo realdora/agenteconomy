@@ -14,6 +14,11 @@ export default function Library({guides,feature}:{guides:Lesson[],feature:{path:
         <input type="search" aria-label="Search guides and research" placeholder="Search guides and research" value={query} onChange={e=>search(e.target.value)}/>
       </label>
     </div>
+    <nav className="lab-subnav" aria-label="Overview guides">
+      <a href="/stats/what-is-the-agent-economy">What is the agent economy? →</a>
+      <a href="/stats/guide">Guide to the agent economy →</a>
+      <a href="/agentic-commerce">Agentic commerce →</a>
+    </nav>
     {showFeature&&<a href={feature.path} className="lab-feature">
       <div className="lab-plate"><Cover/></div>
       <div className="lab-feature-copy"><div className="lab-label">Original research <i/> {stamp(feature.date)}</div>

@@ -60,9 +60,10 @@ const num = (v: unknown): number => (Number.isFinite(Number(v)) ? Number(v) : 0)
 const tokensT = (v: unknown): string => {
   const n = Number(v);
   if (!Number.isFinite(n)) return "—";
-  if (n >= 1e12) return `${(n / 1e12).toFixed(2)} trillion tokens`;
-  if (n >= 1e9) return `${(n / 1e9).toFixed(2)} billion tokens`;
-  if (n >= 1e6) return `${(n / 1e6).toFixed(2)} million tokens`;
+  const fixed2 = (x: number) => x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (n >= 1e12) return `${fixed2(n / 1e12)} trillion tokens`;
+  if (n >= 1e9) return `${fixed2(n / 1e9)} billion tokens`;
+  if (n >= 1e6) return `${fixed2(n / 1e6)} million tokens`;
   return `${n.toLocaleString("en-US")} tokens`;
 };
 
