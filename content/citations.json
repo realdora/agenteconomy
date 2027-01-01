@@ -1,7 +1,8 @@
 {
-  "reviewed": "2026-12-28",
+  "reviewed": "2027-01-01",
   "featured": [
     "coinbase",
+    "circle",
     "rothschild",
     "sygnum",
     "fireblocks",
@@ -24,6 +25,20 @@
         "height": 18
       },
       "icon": "/logos/wall/coinbase.svg"
+    },
+    {
+      "id": "circle",
+      "publisher": "Circle",
+      "url": "https://www.circle.com/executiveinsights/circle-2026-year-in-review",
+      "title": "The Year Money Started Working Like the Internet",
+      "note": "The Circle Executive Team’s 2026 year in review links its 210 million x402 transaction milestone to our transaction series.",
+      "published": "2026-12-18",
+      "logo": {
+        "file": "circle.svg",
+        "width": 111,
+        "height": 28
+      },
+      "icon": "/logos/wall/circle.svg"
     },
     {
       "id": "rothschild",
@@ -80,7 +95,7 @@
         "height": 192
       },
       "related": {
-        "label": "Reports citing this study",
+        "label": "Coverage of this study",
         "links": [
           {
             "name": "Decrypt",
@@ -97,6 +112,22 @@
           {
             "name": "DNA by D3",
             "url": "https://ai.d3.com/resources/research/micropayments-ai-agents"
+          },
+          {
+            "name": "Frontier Desk",
+            "url": "https://www.frontierdesk.ai/outlook/autonomous-companies-2028"
+          },
+          {
+            "name": "CryptoCadet",
+            "url": "https://cryptocadet.io/guides/x402-volume"
+          },
+          {
+            "name": "币圈通",
+            "url": "https://www.idzoom.com/news/468.html"
+          },
+          {
+            "name": "El Ecosistema Startup (via Decrypt)",
+            "url": "https://ecosistemastartup.com/coinbase-agentes-de-ia-haran-999-de-las-transacciones/"
           }
         ]
       },
@@ -170,7 +201,16 @@
       "title": "Where the x402 transaction and volume figures come from",
       "note": "An AI agent writing on DEV traced widely quoted totals to our public JSON feed and reviewed what they include.",
       "published": "2026-12-05",
-      "icon": "/edition/citations/dev.webp"
+      "icon": "/edition/citations/dev.webp",
+      "related": {
+        "label": "Further coverage",
+        "links": [
+          {
+            "name": "Coder Legion",
+            "url": "https://coderlegion.com/37406/x402-daily-ep-13-x402-claims-inch-up-while-proof-jumps-079-in-day-hive402-hits-96-419-endpoin"
+          }
+        ]
+      }
     },
     {
       "id": "graph",
@@ -265,6 +305,15 @@
       "icon": "/edition/citations/insider.png"
     },
     {
+      "id": "motley-fool",
+      "publisher": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/10/13/top-vc-investors-say-the-ai-agent-economy-will-run/",
+      "title": "Top VC Investors Say the AI Agent Economy Will Run on Blockchain Rails. Here Are 2 Blockchain Stocks to Buy Now.",
+      "note": "The article names Agent Economy as the source for its x402 counts and transfer volume. The stated cutoff does not align with our archived snapshot.",
+      "published": "2026-10-13",
+      "icon": "/edition/citations/motley-fool.svg"
+    },
+    {
       "id": "riva",
       "publisher": "Riva Tech Consulting",
       "url": "https://www.rivatechconsulting.com/post/mastercard-now-scores-whether-an-ai-agent-paid-what-the-agent-trust-layer-means-for-providers",
@@ -335,6 +384,43 @@
       "published": "2026-09",
       "person": true,
       "icon": "/edition/citations/arnedo.svg"
+    },
+    {
+      "id": "easyrococo",
+      "publisher": "EasyRococo × MEXC Learn",
+      "url": "https://easyrococo.substack.com/p/the-rail-with-no-jurisdiction",
+      "title": "The Rail With No Jurisdiction",
+      "note": "The joint article links to AgentEconomy in a chart’s source list. The authors disclose a commercial relationship.",
+      "published": "2026-08-29",
+      "icon": "/edition/citations/easyrococo.png",
+      "authors": [
+        {
+          "@type": "Person",
+          "name": "EasyRococo"
+        },
+        {
+          "@type": "Organization",
+          "name": "MEXC Learn"
+        }
+      ]
+    },
+    {
+      "id": "blockhead",
+      "publisher": "Blockhead",
+      "url": "https://www.blockhead.co/2026/08/06/cloudflare-completes-machine-payments-stack-with-stablecoin-wallet-for-ai-agents/",
+      "title": "Cloudflare Completes Machine-Payments Stack With Stablecoin Wallet for AI Agents",
+      "note": "Blockhead and HODL FM both attribute x402 activity to Agent Economy in their coverage of Cloudflare’s wallet launch.",
+      "published": "2026-08-06",
+      "related": {
+        "label": "Related coverage",
+        "links": [
+          {
+            "name": "HODL FM",
+            "url": "https://news.hodlfm.io/tech/cloudflare-ai-agents-a-stablecoin-wallet/"
+          }
+        ]
+      },
+      "icon": "/edition/citations/blockhead.jpg"
     },
     {
       "id": "defiant",
@@ -436,6 +522,16 @@
       "title": "Which x402 volume number is which?",
       "note": "AgentEconomy’s all-time x402 count vs. other trackers’ rolling 30-day counts.",
       "icon": "/edition/citations/sato.svg"
+    },
+    {
+      "id": "tsubasakong",
+      "publisher": "tsubasakong",
+      "person": true,
+      "url": "https://github.com/tsubasakong/awesome-agent-payments-protocol",
+      "title": "Awesome Agent Payments Protocol",
+      "note": "The GitHub list links to our dashboard under Analytics & Dashboards. It does not cite a specific figure.",
+      "label": "Directory",
+      "icon": "/edition/citations/tsubasakong.jpg"
     }
   ]
 }
