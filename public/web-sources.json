@@ -1,75 +1,75 @@
 {
-  "updatedAt": "2027-01-01T05:50:35.884Z",
+  "updatedAt": "2027-01-01T14:40:24.230Z",
   "schema": 2,
   "staleSections": [],
   "agentTokens": {
-    "asOf": "2027-01-01T05:50:36.244Z",
+    "asOf": "2027-01-01T14:40:24.502Z",
     "basket": [
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 204976544,
-        "price": 0.066228,
-        "change24h": 0.64838
+        "mcap": 201040069,
+        "price": 0.0649,
+        "change24h": -1.51271
       },
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 188580404,
-        "price": 0.286427,
-        "change24h": -7.3417
+        "mcap": 190509302,
+        "price": 0.28931,
+        "change24h": -4.13713
       },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 165265331,
-        "price": 0.071512,
-        "change24h": -3.73692
+        "mcap": 167016140,
+        "price": 0.072289,
+        "change24h": -2.43093
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9817468,
-        "price": 0.03204487,
-        "change24h": -0.23368
+        "mcap": 9845348,
+        "price": 0.03213589,
+        "change24h": -1.07052
       }
     ],
-    "basketMcap": 568639747,
-    "basketVol24h": 65909764,
+    "basketMcap": 568410859,
+    "basketVol24h": 59934350,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 3029928873,
-        "vol24h": 194094118,
-        "updatedAt": "2027-01-01T05:44:40.000Z"
+        "mcap": 3136875919,
+        "vol24h": 197739853,
+        "updatedAt": "2027-01-01T14:35:50.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 592047271,
-        "vol24h": 77066174,
-        "updatedAt": "2027-01-01T05:44:40.000Z"
+        "mcap": 592127619,
+        "vol24h": 68524740,
+        "updatedAt": "2027-01-01T14:35:50.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402CatalogCheck": {
     "mode": "daily-v1",
-    "startedAt": "2027-01-01T05:50:35.923Z",
-    "checkedAt": "2027-01-01T05:51:16.694Z",
-    "runId": "53096796315",
+    "startedAt": "2027-01-01T14:40:24.266Z",
+    "checkedAt": "2027-01-01T14:40:24.564Z",
+    "runId": "53153232704",
     "declaration": {
       "requests": 1,
       "httpRetries": 0,
       "waitMs": 0,
-      "elapsedMs": 384
+      "elapsedMs": 298
     },
     "reported": {
-      "total": 58951,
-      "asOf": "2027-01-01T05:50:36.307Z"
+      "total": 59533,
+      "asOf": "2027-01-01T14:40:24.564Z"
     },
     "scan": {
       "runId": "53096796315",
@@ -151,17 +151,17 @@
     "note": "Official MCP Registry, latest version per unique name across all statuses. Smithery is a separate historical snapshot."
   },
   "virtuals": {
-    "launchedAgents": 60492,
+    "launchedAgents": 60493,
     "launchHost": "api.virtuals.io",
     "launchesByChain": {
-      "BASE": 59872,
+      "BASE": 59873,
       "SOLANA": 618,
       "ETH": 2
     },
     "launchFailedScans": 0,
-    "launchedAsOf": "2027-01-01T05:50:37.394Z",
+    "launchedAsOf": "2027-01-01T14:40:26.200Z",
     "acpRegisteredAgents": 44704,
-    "acpAsOf": "2027-01-01T05:50:37.811Z",
+    "acpAsOf": "2027-01-01T14:40:26.837Z",
     "aggregates": {
       "asOf": "2026-12-16T16:52:40.745Z",
       "grossAgenticUsd": 429985260,
@@ -296,51 +296,51 @@
       "aggregates"
     ],
     "aggregateStatus": "historical",
-    "asOf": "2027-01-01T05:50:37.394Z"
+    "asOf": "2027-01-01T14:40:26.200Z"
   },
   "devAdoption": {
-    "asOf": "2026-12-31T14:03:09.786Z",
-    "totalWeeklyAvg4w": 1563714,
+    "asOf": "2027-01-01T14:42:28.429Z",
+    "totalWeeklyAvg4w": 1563895,
     "components": [
       {
         "registry": "npm",
         "pkg": "@x402/core",
-        "weeklyAvg4w": 843963
+        "weeklyAvg4w": 853339
       },
       {
         "registry": "npm",
         "pkg": "x402",
-        "weeklyAvg4w": 487199
+        "weeklyAvg4w": 478662
       },
       {
         "registry": "npm",
         "pkg": "@coinbase/x402",
-        "weeklyAvg4w": 91497
+        "weeklyAvg4w": 92028
       },
       {
         "registry": "pypi",
         "pkg": "x402",
-        "weeklyAvg4w": 84440
+        "weeklyAvg4w": 83399
       },
       {
         "registry": "pypi",
         "pkg": "cdp-sdk",
-        "weeklyAvg4w": 44505
+        "weeklyAvg4w": 44181
       },
       {
         "registry": "npm",
         "pkg": "@virtuals-protocol/acp-node",
-        "weeklyAvg4w": 5937
+        "weeklyAvg4w": 6087
       },
       {
         "registry": "npm",
         "pkg": "@virtuals-protocol/acp-node-v2",
-        "weeklyAvg4w": 4112
+        "weeklyAvg4w": 4122
       },
       {
         "registry": "npm",
         "pkg": "agent0-sdk",
-        "weeklyAvg4w": 1931
+        "weeklyAvg4w": 1947
       },
       {
         "registry": "pypi",
@@ -352,7 +352,7 @@
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2027-01-01T05:50:45.578Z",
+    "asOf": "2027-01-01T14:40:30.453Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
@@ -672,13 +672,13 @@
     "note": "Transactions on the Masumi mainnet payment (escrow) contract, counted via Koios. Weekly series reconstructed from the contract’s on-chain transaction history (block timestamps, Monday-start UTC weeks). Cross-verified against the Masumi explorer on 2026-06-10."
   },
   "solanaAgents": {
-    "asOf": "2026-12-31T14:01:06.586Z",
+    "asOf": "2027-01-01T14:40:25.360Z",
     "registries": [
       {
         "key": "metaplex",
         "label": "Metaplex MPL Agent Identity",
         "program": "1DREGFgysWYxLnRnKQnwrxnJQeSMk2HmGaC6whw2B2p",
-        "accounts": 2033
+        "accounts": 2040
       },
       {
         "key": "sati",
@@ -687,7 +687,7 @@
         "accounts": 1683
       }
     ],
-    "totalAccounts": 3716,
+    "totalAccounts": 3723,
     "note": "getProgramAccounts counts on Solana agent-registry programs (public RPC). Upper bound of registrations. By-registry breakdown for the census page; do not cite the Foundation \"9,000+\" marketing figure."
   },
   "standardsAdoption": {
@@ -1985,13 +1985,9 @@
     "note": "Weekly Cloudflare Radar domain counts. Dates are scan dates. Detection criteria and denominators differ by check. UCP can include partial implementations. Not payment counts."
   },
   "inferenceDemand": {
-    "asOf": "2026-12-31T14:01:05.782Z",
+    "asOf": "2027-01-01T14:40:25.612Z",
     "windowDays": 30,
     "days": [
-      {
-        "date": "2026-12-01",
-        "tokens": 38410560344136
-      },
       {
         "date": "2026-12-02",
         "tokens": 35936799253091
@@ -2106,10 +2102,14 @@
       },
       {
         "date": "2026-12-30",
-        "tokens": 48125131855339
+        "tokens": 48125149720580
+      },
+      {
+        "date": "2026-12-31",
+        "tokens": 42771175957254
       }
     ],
-    "totalTokens": 1185034549270827,
+    "totalTokens": 1189395182749186,
     "attribution": "Source: OpenRouter (openrouter.ai/rankings)",
     "note": "Daily token usage of top-50 public models on OpenRouter + aggregated other row (trailing default window). Provider-specific tokenizers — totals not comparable across models. Demand-side CONTEXT metric, not on-chain data."
   },
