@@ -9,7 +9,7 @@
 }
 #whats-new .news-date{color:#006f49;font:500 11px/1.5 GeistMono,monospace;text-transform:uppercase;letter-spacing:.08em}
 #whats-new h2{font-size:27px;font-weight:580;letter-spacing:-.045em;line-height:1.15;margin:6px 0 10px}
-#whats-new [data-dismiss]{position:absolute;right:11px;top:11px;border-radius:50%;display:grid;place-items:center;width:36px;height:36px;cursor:pointer}
+#whats-new [data-dismiss]{position:absolute;right:7px;top:7px;border-radius:50%;display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
 #whats-new [data-dismiss]:hover{background:#eeefe9}
 #whats-new a{display:block;position:relative;padding:13px 20px 13px 0;border-top:1px solid #e0e2d9}
 #whats-new .news-entries{
