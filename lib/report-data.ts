@@ -5,6 +5,7 @@ import { latestEdition, type ReportCatalog } from './report-catalog';
 export { asOfLabel };
 export function isValidYm(ym:string){return /^20\d\d-(0[1-9]|1[0-2])$/.test(ym);}
 export function monthName(ym:string){return new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});}
+export function nextMonthYm(ym:string){const [y,m]=ym.split('-').map(Number);return m===12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,'0')}`;}
 export function isClosedMonth(ym:string,now:Date){return ym<now.toISOString().slice(0,7);}
 export function buildMonthlyReport(ym:string,catalog:ReportCatalog,coverage:CoverageSummary|null=null){
   const edition=latestEdition(catalog,ym);

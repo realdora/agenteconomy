@@ -11,6 +11,7 @@ import "./globals.css";
 import "./styles/edition.css";
 import "./styles/routes.css";
 import "./styles/reports.css";
+import "./styles/subscribe.css";
 import "./styles/updates.css";
 import "./styles/assistant.css";
 
@@ -105,6 +106,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
+        />
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title="AgentEconomy — Research & Monthly Reports"
+          href={`${SITE_URL}/feed.xml`}
         />
       </head>
       <body>

@@ -41,6 +41,7 @@ export function FooterSection(){
       <a href="/citations">Citations</a>
       <a href="/data.json">On-chain JSON</a>
       <a href="/web-sources.json">Web sources JSON</a>
+      <a href="/feed.xml">RSS feed</a>
       <a href="/about">About</a>
       <button type="button" data-updates aria-expanded="false" aria-controls="whats-new">What’s new</button></div>
     </footer>

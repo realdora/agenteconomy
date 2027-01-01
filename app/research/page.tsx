@@ -1,5 +1,6 @@
 import { HeaderSection } from "@/components/landing/HeaderSection";
 import { FooterSection } from "@/components/landing/FooterSection";
+import { ReportNotify } from "@/components/ReportNotify";
 import { research, stamp } from "@/lib/learn";
 import { study } from "@/lib/ucp-study";
 import { pageMetadata, safeJsonLd, SITE_URL } from "@/lib/seo";
@@ -61,6 +62,7 @@ export default function ResearchIndex() {
           </div>
         </article>
       ))}
+      <ReportNotify kind="research" />
       <nav className="ri-more" aria-label="Further reading">
         <a href="/methodology">How we measure <Arrow /></a>
         <a href="/reports">Monthly reports <Arrow /></a>
