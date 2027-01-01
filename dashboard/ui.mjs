@@ -100,7 +100,7 @@ export function page(slug, title, content, nav, analytics, date, subtitle) {
 <title>${title} · Agent Economy Dashboard</title><style>${CSS}${extraCSS}</style>${analytics}</head><body>
 <a class="skip" href="#main">Skip to data</a><div class="scrim"></div>
 <aside class="side" id="sidebar"><div class="brand">${logo}<button class="close" aria-label="Close navigation">${icon('close')}</button></div>
-<nav class="nav" aria-label="Dashboard">
+<div class="side-body"><nav class="nav" aria-label="Dashboard">
 ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(([s, l, sitePath, iconId]) => `<a href="${sitePath ? website + sitePath : (s === 'index' ? '/' : '/' + s)}"${s === slug ? ' class="on" aria-current="page"' : ''}>${protocolMark(s) || icon(iconId || s,18)}${l}</a>`).join('')).join('')}
 </nav>
 <section class="press" aria-labelledby="cited-title">
@@ -139,7 +139,7 @@ ${nav.map(g => (g.group ? `<div class="h">${g.group}</div>` : '') + g.items.map(
       <img src="/assets/eco.svg" alt="Eco" width="67" height="22">
     </a>
   </div>
-</section><button class="theme-switch" data-theme-toggle role="switch" aria-checked="false">${icon('moon',17)} Dark mode<i></i></button></aside>
+</section></div><button class="theme-switch" data-theme-toggle role="switch" aria-checked="false">${icon('moon',17)} Dark mode<i></i></button></aside>
 <div class="topbar"><button class="burger" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">${icon('menu',21)}</button><button type="button" class="theme-quick" data-theme-toggle>
         <span class="to-dark">Switch to dark mode</span>
         <span class="to-light">Switch to light mode</span>

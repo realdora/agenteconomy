@@ -2,15 +2,33 @@
   const $ = (selector, root=document) => root.querySelector(selector)
   const $$ = (selector, root=document) => [...root.querySelectorAll(selector)]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const side = $('.side'), burger = $('.burger'), scrim = $('.scrim'), menu = $('.export')
+  const side = $('.side'), sideBody = $('.side-body'), burger = $('.burger'), scrim = $('.scrim'), menu = $('.export')
+  function syncSideCue() {
+    if (!sideBody) return
+    sideBody.dataset.more = String(sideBody.scrollHeight - sideBody.scrollTop - sideBody.clientHeight > 4)
+  }
+  function keepActiveVisible() {
+    const current = $('.nav a.on', side)
+    if (!sideBody || !current || !sideBody.clientHeight) return
+    const box = sideBody.getBoundingClientRect(), item = current.getBoundingClientRect()
+    if (item.top < box.top + 8) sideBody.scrollTop -= (box.top + 8 - item.top)
+    else if (item.bottom > box.bottom - 24) sideBody.scrollTop += (item.bottom - box.bottom + 24)
+    syncSideCue()
+  }
+  if (sideBody) {
+    sideBody.addEventListener('scroll', syncSideCue, { passive: true })
+    window.addEventListener('resize', syncSideCue, { passive: true })
+    keepActiveVisible()
+    syncSideCue()
+  }
   function drawer(open) {
     side.classList.toggle('open',open)
     scrim.classList.toggle('open',open)
     burger.setAttribute('aria-expanded',String(open))
     $('.main').inert = $('.topbar').inert = open
     document.body.classList.toggle('locked',open)
-    if(open) $('.close').focus()
-    else if(burger.offsetWidth) burger.focus()
+    if(open) { keepActiveVisible(); $('.close').focus({ preventScroll: true }) }
+    else if(burger.offsetWidth) burger.focus({ preventScroll: true })
   }
   burger.onclick = () => drawer(true)
   scrim.onclick = $('.close').onclick = () => drawer(false)

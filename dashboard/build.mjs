@@ -118,7 +118,7 @@ const NAV = [
   { group: 'Commerce & adoption', items: [['agentic-commerce', 'Commerce & retail'], ['standards-adoption', 'Web standards'], ['demand-developers', 'Demand & SDKs'], ['agent-supply', 'Agents & tools']] },
   { group: 'Payments & settlement', items: [['x402', 'x402'], ['tempo-mpp', 'Tempo MPP'], ['masumi', 'Masumi']] },
   { group: 'Jobs, IDs & markets', items: [['virtuals-acp', 'Virtuals ACP'], ['erc-8004', 'ERC-8004'], ['olas', 'Olas'], ['base-agentic', 'Base agentic'], ['market', 'Token market']] },
-  { group: 'Reference & research', items: [['methodology', 'Sources & pipeline'], ['data-api', 'Feeds & API'], ['site-research', 'Research ↗', '/research', 'open'], ['site-reports', 'Monthly reports ↗', '/reports', 'calendar']] },
+  { group: 'Reference & research', items: [['methodology', 'Sources & pipeline'], ['data-api', 'Feeds & API'], ['site-research', 'Research', '/research', 'open'], ['site-reports', 'Monthly reports ↗', '/reports', 'calendar']] },
 ]
 
 // Vercel Web Analytics for a no-framework static site — the queue shim plus the
