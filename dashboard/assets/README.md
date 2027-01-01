@@ -25,11 +25,12 @@ It uses the Iconify Logos collection for Shopify, Visa, Mastercard and Adobe
 and the Alipay glyph from the local icon set. Use each mark only to identify
 the reporting organization. Source links are in `dashboard/disclosures.json`.
 
-## Citations added December 2026
+## Featured citations
 
 - Coinbase Institutional, horizontal artwork from page 19 of [2027 Crypto Market Outlook](https://assets.ctfassets.net/k3n74unfin40/4DwPYtLxv44fhM53aaiYF2/4cfb0877b5e3506d76fb2132d4c67806/CB_CryptoMarketOutlook_2027.pdf#page=19). Light mode preserves the original Coinbase blue (#0052FF) and Institutional lettering (#071422). Dark mode uses the white treatment from the cover. Chart 13 credits AgentEconomy and Coinbase.
 - Rothschild & Co Asset Management, [official masthead](https://am.eu.rothschildandco.com/img/logo.svg) from the [article citing ERC-8004 in footnote 8](https://am.eu.rothschildandco.com/en/news/blockchain-cryptography-under-scrutiny-adoption-accelerating/).
 - Sygnum, [vector wordmark](https://wp.logos-download.com/wp-content/uploads/2023/02/Sygnum_Digital_Banking_Logo.svg) framed to the visible artwork and compared with the [joint release with PKB](https://www.pkb.ch/wp-content/uploads/2024/03/20230312_PKB-SYGNUM-Press-Release_EN-1.pdf).
 - Weiss Ratings, [official masthead](https://cdn.weissratings.com/website/media/production/logos/logo.svg?rv=2026.12.18.0854).
+- Circle, horizontal `circle-logo-2021.svg` from the [Circle brand kit](https://www.circle.com/pressroom). The [2026 year in review](https://www.circle.com/executiveinsights/circle-2026-year-in-review) links the 210 million milestone to our x402 chart.
 
-Match the website’s eight featured publishers in `content/citations.json`. Each logo links to the original coverage. The website hosts the full list at `/citations`.
+Match the website’s featured publishers in `content/citations.json`. Each logo links to the original coverage. The website hosts the full list at `/citations`.

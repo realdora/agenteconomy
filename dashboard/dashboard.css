@@ -22,14 +22,17 @@ svg,img{display:block}.icon{flex-shrink:0}
 .h{padding:23px 10px 8px}
 .press{flex:none;margin-top:auto;padding-top:24px}
 .press .h{padding:15px 7px 5px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px}
-.press-all{display:inline-flex;align-items:center;gap:3px;color:var(--brand);font:520 11px/1.35 Geist,sans-serif;letter-spacing:-.012em;text-transform:none;min-height:28px;margin-block:-5px}
+.press-all{display:inline-flex;align-items:center;gap:3px;color:var(--brand);font:520 11px/1.35 Geist,sans-serif;letter-spacing:-.012em;text-transform:none;min-height:28px}
 .press-all:hover{text-decoration:underline;text-underline-offset:3px}
-.press-marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:1px 9px;padding:0 6px}
-.press-marks a{display:grid;place-items:center;min-width:0;height:clamp(29px,3.8vh,38px);border-radius:4px}
+.press-marks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:1px 9px;padding:0 6px}
+.press-marks a{grid-column:span 3;display:flex;align-items:center;justify-content:center;min-width:0;height:clamp(29px,3.8vh,38px);border-radius:4px}
 .press-marks img{height:auto;max-width:100%;opacity:.88;mix-blend-mode:multiply;transition:opacity .15s}
 .press-marks a:is(:hover,:focus-visible) img{opacity:1}
-.press-marks :is(.cite-coinbase,.cite-rothschild){grid-column:1/-1;height:clamp(28px,3.8vh,38px)}
+.press-marks .cite-coinbase{grid-column:span 4}
+.press-marks .cite-circle{grid-column:span 2}
+.press-marks .cite-rothschild{grid-column:1/-1}
 .press-marks .cite-coinbase img{width:186px;opacity:1;mix-blend-mode:normal}
+.press-marks .cite-circle img{width:64px;opacity:1;mix-blend-mode:normal}
 .press-marks .cite-rothschild img{width:136px}
 .press-marks .cite-sygnum img{width:80px}
 .press-marks .cite-fireblocks img{width:88px}

@@ -127,7 +127,7 @@ body:has(dialog[open]){overflow:hidden}
 [data-theme=dark] .readout .negative{color:var(--down);background:#512e2b}
 [data-theme=dark] .mark-olas,[data-theme=dark] .mark-tempo-mpp,[data-theme=dark] .press img{filter:grayscale(1) invert(1) brightness(1.25)}
 [data-theme=dark] .org img{background:#fff;padding:4px;border-radius:5px}
-[data-theme=dark] .press-marks :is(.cite-rothschild,.cite-coinbase) img{filter:brightness(0) invert(1)}
+[data-theme=dark] .press-marks :is(.cite-rothschild,.cite-coinbase,.cite-circle) img{filter:brightness(0) invert(1)}
 [data-theme=dark] .press-marks .cite-weiss img{filter:grayscale(1)}
 [data-theme=dark] .dot{box-shadow:0 0 0 4px var(--hover)}
 [data-theme=dark] #whats-new{background:var(--card);color:var(--ink);border-color:var(--line)}
