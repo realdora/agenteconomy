@@ -1,108 +1,96 @@
 {
-  "updatedAt": "2027-01-01T23:21:07.237Z",
+  "updatedAt": "2027-01-02T05:17:30.408Z",
   "schema": 2,
   "staleSections": [],
   "agentTokens": {
-    "asOf": "2027-01-01T23:21:07.911Z",
+    "asOf": "2027-01-02T05:17:30.928Z",
     "basket": [
       {
         "label": "Kite",
         "symbol": "KITE",
         "note": "x402 facilitator",
-        "mcap": 192623224,
-        "price": 0.062237,
-        "change24h": -5.98938
+        "mcap": 187565292,
+        "price": 0.060601,
+        "change24h": -8.70575
       },
       {
         "label": "Virtuals",
         "symbol": "VIRTUAL",
         "note": "ACP / agent commerce",
-        "mcap": 178758546,
-        "price": 0.27151,
-        "change24h": -5.45506
+        "mcap": 174825873,
+        "price": 0.265536,
+        "change24h": -7.05697
       },
       {
         "label": "Fetch (ASI)",
         "symbol": "FET",
         "note": "agent infrastructure",
-        "mcap": 161480727,
-        "price": 0.069859,
-        "change24h": -1.17297
+        "mcap": 158488810,
+        "price": 0.068645,
+        "change24h": -3.7099
       },
       {
         "label": "Olas",
         "symbol": "OLAS",
         "note": "autonomous agents",
-        "mcap": 9659183,
-        "price": 0.03152824,
-        "change24h": -2.00506
+        "mcap": 9493060,
+        "price": 0.03100278,
+        "change24h": -3.33388
       }
     ],
-    "basketMcap": 542521680,
-    "basketVol24h": 57019657,
+    "basketMcap": 530373035,
+    "basketVol24h": 63527311,
     "categories": [
       {
         "name": "AI Agents",
-        "mcap": 3049664970,
-        "vol24h": 198420253,
-        "updatedAt": "2027-01-01T23:15:50.000Z"
+        "mcap": 3007636875,
+        "vol24h": 217100062,
+        "updatedAt": "2027-01-02T05:11:40.000Z"
       },
       {
         "name": "AI Agent Launchpad",
-        "mcap": 568175213,
-        "vol24h": 64592631,
-        "updatedAt": "2027-01-01T23:15:50.000Z"
+        "mcap": 557452032,
+        "vol24h": 71763814,
+        "updatedAt": "2027-01-02T05:11:40.000Z"
       }
     ],
     "note": "Basket is hand-curated (agenteconomy-tracked + core agent tokens). Category totals are CoinGecko-defined and include some memecoins."
   },
   "x402CatalogCheck": {
     "mode": "daily-v1",
-    "startedAt": "2027-01-01T23:21:07.362Z",
-    "checkedAt": "2027-01-01T23:21:07.866Z",
-    "runId": "53215511400",
+    "startedAt": "2027-01-02T05:17:30.447Z",
+    "checkedAt": "2027-01-02T05:18:23.159Z",
+    "runId": "53253122034",
     "declaration": {
       "requests": 1,
       "httpRetries": 0,
       "waitMs": 0,
-      "elapsedMs": 504
+      "elapsedMs": 494
     },
     "reported": {
-      "total": 60003,
-      "asOf": "2027-01-01T23:21:07.866Z"
+      "total": 60164,
+      "asOf": "2027-01-02T05:17:30.941Z"
     },
     "scan": {
-      "runId": "53096796315",
-      "startedAt": "2027-01-01T05:50:35.923Z",
-      "checkedAt": "2027-01-01T05:51:16.694Z",
-      "elapsedMs": 40771,
-      "requests": 71,
+      "runId": "53253122034",
+      "startedAt": "2027-01-02T05:17:30.447Z",
+      "checkedAt": "2027-01-02T05:18:23.159Z",
+      "elapsedMs": 52712,
+      "requests": 62,
       "httpRetries": 0,
-      "waitMs": 9000,
+      "waitMs": 15250,
       "walks": [
         {
           "limit": 1000,
-          "phase": "pages",
-          "reported": 58951,
-          "returned": 6000,
-          "distinctUrls": 6000,
-          "domains": 1539,
-          "headRechecked": null,
+          "phase": "verified",
+          "reported": 60164,
+          "returned": 60164,
+          "distinctUrls": 60164,
+          "domains": 3742,
+          "headRechecked": true,
           "tailRechecked": null,
           "emptyNext": null,
-          "offset": 6000
-        },
-        {
-          "limit": 970,
-          "phase": "verified",
-          "reported": 58951,
-          "returned": 58951,
-          "distinctUrls": 58951,
-          "domains": 3697,
-          "headRechecked": true,
-          "tailRechecked": true,
-          "emptyNext": true,
-          "offset": 59170
+          "offset": 0
         }
       ],
       "difference": null
@@ -110,29 +98,23 @@
     "failedScans": 0
   },
   "x402Services": {
-    "asOf": "2027-01-01T05:51:16.694Z",
-    "uniqueProviders": 3697,
-    "totalListings": 58951,
-    "reportedTotal": 58951,
-    "returnedListings": 58951,
+    "asOf": "2027-01-02T05:18:23.135Z",
+    "uniqueProviders": 3742,
+    "totalListings": 60164,
+    "reportedTotal": 60164,
+    "returnedListings": 60164,
     "unreturnedListings": 0,
     "duplicateListings": 0,
     "walk": {
       "pages": 61,
-      "limit": 970,
-      "total": 58951,
+      "limit": 1000,
+      "total": 60164,
       "headRechecked": true,
-      "tailRechecked": true,
-      "distinctUrls": 58951,
-      "sha256": "ea1f0fa307fdfa1a3f5e1de83584c71a5e990c05be03dec1447bbd3d9e1a55e7",
-      "repairs": [],
-      "alternate": 990,
-      "guard": 32,
-      "emptyNext": true,
-      "displayChanges": 27
+      "distinctUrls": 60164,
+      "sha256": "b6038c8087aa500c0c904c4e0fd4c5a9b0b058d4d70b863eab58f3f937e5eefd"
     },
     "top2ListingSharePct": 9,
-    "note": "Coinbase x402 Bazaar. Only observed unique URLs and hosts are counted. Listings do not prove payments."
+    "note": "Coinbase x402 Bazaar. Only returned listings and observed hosts are counted. Listings do not prove payments."
   },
   "agentSupply": {
     "asOf": "2027-01-01T23:23:51.626Z",
@@ -159,9 +141,9 @@
       "ETH": 2
     },
     "launchFailedScans": 0,
-    "launchedAsOf": "2027-01-01T23:21:09.371Z",
+    "launchedAsOf": "2027-01-02T05:17:32.121Z",
     "acpRegisteredAgents": 44704,
-    "acpAsOf": "2027-01-01T23:21:09.775Z",
+    "acpAsOf": "2027-01-02T05:17:32.588Z",
     "aggregates": {
       "asOf": "2026-12-16T16:52:40.745Z",
       "grossAgenticUsd": 429985260,
@@ -173,13 +155,9 @@
     "aggregateProblem": "missing-fields",
     "platformJobs": {
       "source": "https://api.acp.virtuals.io/metrics?metricType=JOB&granularity=1d",
-      "through": "2026-12-31",
-      "asOf": "2027-01-01T05:50:38.583Z",
+      "through": "2027-01-01",
+      "asOf": "2027-01-02T05:17:33.441Z",
       "daily": [
-        {
-          "day": "2026-12-04",
-          "increment": 5
-        },
         {
           "day": "2026-12-05",
           "increment": 18
@@ -287,16 +265,20 @@
         {
           "day": "2026-12-31",
           "increment": 1
+        },
+        {
+          "day": "2027-01-01",
+          "increment": 0
         }
       ],
-      "last7": 10,
+      "last7": 4,
       "note": "Virtuals JOB counter changes. Separate from on-chain completed jobs."
     },
     "staleParts": [
       "aggregates"
     ],
     "aggregateStatus": "historical",
-    "asOf": "2027-01-01T23:21:09.371Z"
+    "asOf": "2027-01-02T05:17:32.121Z"
   },
   "devAdoption": {
     "asOf": "2027-01-01T14:42:28.429Z",
@@ -352,7 +334,7 @@
     "note": "Weekly SDK download estimate across a fixed nine-package basket. npm uses 28 complete days and PyPI scales last_month by 7/30. Includes CI traffic, not a count of people."
   },
   "masumi": {
-    "asOf": "2027-01-01T23:21:15.547Z",
+    "asOf": "2027-01-02T05:17:34.077Z",
     "totalTxs": 40616,
     "lastBlock": 14342512,
     "weekly": [
@@ -2114,13 +2096,13 @@
     "note": "Daily token usage of top-50 public models on OpenRouter + aggregated other row (trailing default window). Provider-specific tokenizers — totals not comparable across models. Demand-side CONTEXT metric, not on-chain data."
   },
   "x402TokenSplit": {
-    "asOf": "2027-01-01T03:20:01.15641Z",
+    "asOf": "2027-01-02T03:19:20.141576Z",
     "windowDays": 30,
-    "usdcVol": 765826.4137877193,
-    "totalVol": 765828.7273567892,
-    "usdcTxs": 6167706,
-    "usdcSharePct": 99.99969789993673,
-    "totalPayments": 6167940,
+    "usdcVol": 691305.1037367639,
+    "totalVol": 691307.427835844,
+    "usdcTxs": 5994302,
+    "usdcSharePct": 99.99966381106488,
+    "totalPayments": 5994536,
     "note": "trailing 30d, Base, tracked facilitators, share of priced gross transfer volume"
   },
   "commerceMonitor": {
